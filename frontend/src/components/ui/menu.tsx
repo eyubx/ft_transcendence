@@ -7,6 +7,7 @@ export function Menu() {
     <>
       <Navbar />
       <Adds />
+      <Plats />
     </>
   ); 
 }
