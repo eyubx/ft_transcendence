@@ -4,7 +4,7 @@ import pizza  from "/src/assets/pizza.jpeg";
 function Adds() {
 
     return (
-        <div className=" m-6 rounded-2xl flex item-center bg-linear-900 bg-blend-luminosity from-red-900== to-red-900 justify-between">
+        <div className=" m-6 rounded-2xl flex item-center bg-linear-900 from-red-900 to-red-900 justify-between">
             <div className="flex flex-col  gap-9 p-5">
                 <h4 className="text-white bg-orange-600 w-40 p-2 rounded-4xl font-bold">Lmited Time Offer</h4>
                 <div className="flex gap-4">
