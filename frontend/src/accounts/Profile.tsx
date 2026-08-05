@@ -11,8 +11,8 @@ import {
   Trash2Icon,
 } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { ButtonGroup } from "@/components/ui/button-group"
+import { Button } from "@/app/components/ui/button"
+import { ButtonGroup } from "@/app/components/ui/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +25,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/app/components/ui/dropdown-menu"
+import { ModeToggle } from "@/app/components/mode-toggle"
 
 export function Profile() {
   const [label, setLabel] = React.useState("personal")

@@ -1,6 +1,7 @@
 
 
-import { Button } from "@/components/ui/button"
+import { ModeToggle } from "@/app/components/mode-toggle"
+import { Button } from "@/app/components/ui/button"
 import {
   Card,
   CardAction,
@@ -9,14 +10,16 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/app/components/ui/card"
+import { Input } from "@/app/components/ui/input"
+import { Label } from "@/app/components/ui/label"
 import { Outlet } from "react-router"
 
 export default function Test() {
   return (
 	<div className="container">
+
+<ModeToggle></ModeToggle>
     <Card className="w-full max-w-sm">
       <CardHeader>
         <CardTitle>Login to your account</CardTitle>
