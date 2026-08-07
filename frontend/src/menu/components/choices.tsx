@@ -10,7 +10,7 @@ interface p{
 export function TypeOfCuisine(obj : p){
     return (
     <div className=" bg-[url(`${obj.img}`)] bg-no-repeat bg-cover bg-center">
-        <p className="">moroocen</p>
+        <p className="">mal limag mabatch tkhdm walakin rnsawb mha db</p>
     </div>
     );
 }
@@ -19,14 +19,16 @@ export function Cuisines(){
     return (
     <div className="flex gap-3">
         <TypeOfCuisine img="@/menu/assets/couscous.jpeg" />
+
     </div>
     );
 } 
 
 export function Cart(){
+    fetch('frontend/src/menu/components/cuisines.json').then((res) => res.json()).then((json) => {console.log(json)});
     return (
         <div className="bg-amber-500">
-            <p>Cart Cection</p>
+            <p>chi 9alwa</p>
         </div>
     );
 }

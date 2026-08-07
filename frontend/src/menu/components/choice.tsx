@@ -1,5 +1,5 @@
 import type React from "react";
-import { Button } from "./button";
+import { Button } from "@/app/components/ui/button";
 
 interface p {
 
