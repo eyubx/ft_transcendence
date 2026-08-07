@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "title": "Moroccan",
+    "image": "/images/cuisines/moroccan.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Italian",
+    "image": "/images/cuisines/italian.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Japanese",
+    "image": "/images/cuisines/japanese.jpg"
+  },
+  {
+    "id": 4,
+    "title": "Mexican",
+    "image": "/images/cuisines/mexican.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Indian",
+    "image": "/images/cuisines/indian.jpg"
+  },
+  {
+    "id": 6,
+    "title": "Chinese",
+    "image": "/images/cuisines/chinese.jpg"
+  },
+  {
+    "id": 7,
+    "title": "French",
+    "image": "/images/cuisines/french.jpg"
+  },
+  {
+    "id": 8,
+    "title": "Turkish",
+    "image": "/images/cuisines/turkish.jpg"
+  }
+]

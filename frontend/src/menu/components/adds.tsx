@@ -1,4 +1,4 @@
-import pizza  from "/src/assets/pizza.jpeg";
+import pizza  from "@/menu/assets/pizza.jpeg";
 
 
 function Adds() {

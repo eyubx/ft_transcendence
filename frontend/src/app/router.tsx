@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import Test from "@/accounts/Test";
 import { Profile } from "@/accounts/Profile";
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/menu/components/menu";
 
 const router = createBrowserRouter([
 	{
