@@ -1,4 +1,4 @@
-import type { GetScrollRestorationKeyFunction } from "react-router";
+import { useState, useEffect } from "react";
 
 interface p{
     img :string;
@@ -15,27 +15,40 @@ export function TypeOfCuisine(obj : p){
     );
 }
 
-export function Cuisines(){
-    return (
-    <div className="flex gap-3">
-        <TypeOfCuisine img="@/menu/assets/couscous.jpeg" />
 
+function Choices() {
+  const [cuisines, setCuisines] = useState([]);
+
+  useEffect(() => {
+    fetch('/cuisines.json')
+      .then((res) => res.json())
+      .then((data) => {
+        setCuisines(data);
+      });
+  }, []);
+
+  return (
+    <div className="flex p-2 h-full w-100">
+      {/* {cuisines.map((cuisine) => (
+        <div key={cuisine.id} style={{ backgroundImage: `url(${cuisine.image})` }} className=" bg-cover bg-center ">
+           <h1 className="text-2xl p-20 ">{cuisine.title}</h1>
+        </div>
+      ))} */}
     </div>
-    );
-} 
-
+  );
+}
 export function Cart(){
-    fetch('frontend/src/menu/components/cuisines.json').then((res) => res.json()).then((json) => {console.log(json)});
+  
     return (
         <div className="bg-amber-500">
-            <p>chi 9alwa</p>
+            <p>factura</p>
         </div>
     );
 }
 export default function Body(){
     return (
     <div className="flex justify-between gap-10 bg-amber-200 rounded-xl mx-6">
-       <Cuisines/>
+       <Choices/>
        <Cart/>
     </div>
     );
