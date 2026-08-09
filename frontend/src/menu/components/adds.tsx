@@ -1,22 +1,37 @@
-import pizza  from "/pizza.jpeg";
+import pizza from "/pizza.jpeg";
 
 function Adds() {
-
-    return (
-        <div className=" m-6 rounded-2xl flex item-center bg-linear-900 from-red-900 to-red-900 justify-between">
-            <div className="flex flex-col  gap-9 p-5">
-                <h4 className="text-white bg-orange-600 w-40 p-2 rounded-4xl font-bold">Lmited Time Offer</h4>
-                <div className="flex gap-4">
-                    <h1 className="text-orange-600 text-6xl font-bold ">44.00DH</h1>
-                    <h1 className="text-gray-500 text-3xl line-through  pt-6 ">50.00DH</h1>
-                    <h5 className=" bg-green-400 text-white mt-9 font-bold rounded-full px-3">-12%</h5>
-                </div>
-                <p className="text-gray-500 w-70">Freshly baked, loaded with premium ingredients, and made with love. Order today and savor every bite!</p>
-                <button className="text-white bg-orange-600 w-39 p-2 rounded-4xl font-bold">Order now ➜ </button>
-            </div>
-            <img src={pizza} alt="pizza" className=" rounded-full w-90"/>
+  return (
+    <div className="m-6 rounded-2xl flex items-center bg-gradient-to-r from-red-950 to-orange-950 justify-between overflow-hidden shadow-xl">
+      <div className="flex flex-col gap-6 p-6 max-w-xl">
+        <span className="text-white bg-orange-600 w-fit px-4 py-2 rounded-full font-bold text-center text-sm tracking-wide">
+          Limited Time Offer
+        </span>
+        <div className="flex items-baseline gap-4 flex-wrap">
+          <h1 className="text-orange-500 text-5xl md:text-6xl font-black tracking-tight">
+            44.00DH
+          </h1>
+          <h2 className="text-gray-400 text-2xl line-through">50.00DH</h2>
+          <span className="bg-emerald-500 text-white  font-bold text-xs rounded-full px-2.5 py-1 self-center">
+            -12%
+          </span>
         </div>
-    );
+        <p className="text-gray-300 max-w-sm text-sm leading-relaxed">
+          Freshly baked, loaded with premium ingredients, and made with love.
+          Order today and savor every bite!
+        </p>
+        <button className="text-white bg-orange-600 hover:bg-orange-700 active:scale-95 transition-all w-fit px-6 py-2.5 rounded-full font-bold shadow-lg shadow-orange-600/20">
+          Order now ➜
+        </button>
+      </div>
+      <div className="hidden md:flex p-6 items-center justify-center">
+        <img
+          src={pizza}
+          alt="Pizza promotion"
+          className="rounded-full w-80 h-80 object-cover  animate-spin"
+        />
+      </div>
+    </div>
+  );
 }
-
 export default Adds;
