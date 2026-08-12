@@ -1,7 +1,7 @@
 import "@/index.css";
 import Navbar from "@/menu/components/navbar";
 import Adds from "./adds";
-import Food from "./choices";
+import Food from "./food";
 export function Menu() {
   return (
     <>

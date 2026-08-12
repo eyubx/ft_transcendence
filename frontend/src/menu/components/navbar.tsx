@@ -10,7 +10,7 @@ function Navbar() {
 
         <Input
           placeholder="Search dishes..."
-          className="w-96 rounded-full py-6 focus:ring-0"
+          className="xl:w-96  md:w-70 sm:w-50 rounded-full py-6 focus:ring-0"
         />
       </div>
 
