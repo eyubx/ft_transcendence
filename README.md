@@ -50,34 +50,112 @@ main                        (protected, always deployable)
 
 Examples: `menu-product-details`, `accounts-password-reset`, `chef-status-updates`, `rag-embedding-service`.
 
-### Rules
-1. Create a new branch from `main` **per task**, named `<feature>-<task>` (e.g. `menu-add-cart`), not one giant branch per person.
-2. Work **only inside your feature's folder/package** (see structure below). Touching another feature's package requires a heads-up in the team channel.
-3. Rebase on `main` regularly to avoid painful conflicts:
-   ```bash
-   git config push.autoSetupRemote true # set it once
-   
-   git fetch origin
-   
-   git rebase origin/main
-   ```
-4. Open a **Pull Request** into `main` when the task is working end-to-end (build passes, demoable).
-5. PRs require **at least 1 review** from another team member before merge.
-6. Squash-merge preferred, to keep `main` history clean.
-7. No `git push --force` on `main`, ever.
-8. Delete the branch after it's merged — keeps the branch list clean and readable.
+
+### Full workflow, step by step
+
+#### 1. Start a new task
+
+Always branch from an up-to-date `main`.
 
 ```bash
 git checkout main
-git pull
+git pull origin main
 git checkout -b menu-add-cart
-# ... work, commit ...
-git push -u origin menu-add-cart
-# open PR: menu-add-cart -> main
 ```
+
+#### 2. Work and commit
+
+Commit often, in small logical chunks — not one giant commit at the end.
+
+```bash
+git add .
+git commit -m "menu: add cart state and add-to-cart button"
+```
+
+#### 3. First push
+
+```bash
+git push -u origin menu-add-cart
+```
+
+`-u` links your local branch to the remote one, so every push/pull after this just needs `git push` / `git pull`.
+
+#### 4. Keep your branch up to date with `main` (do this daily, and always before opening a PR)
+
+```bash
+git fetch origin
+git rebase origin/main
+```
+
+- If there are conflicts, git will pause and tell you which files. Open them, resolve the conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`), then:
+  ```bash
+  git add <fixed-file>
+  git rebase --continue
+  ```
+- Repeat until the rebase finishes (`git rebase --continue` may stop multiple times, once per conflicting commit).
+- To bail out entirely and go back to how things were: `git rebase --abort`.
+
+#### 5. Push again after rebasing
+
+Rebase rewrites your commits (new hashes), so the remote branch and your local branch now disagree — a normal push will be **rejected**. This is expected, not an error:
+
+```bash
+git push --force-with-lease origin menu-add-cart
+```
+
+- Use `--force-with-lease`, never plain `--force`. It refuses to push if someone else changed the remote branch since you last fetched, protecting against accidentally wiping a teammate's work.
+- This is only safe on **your own feature branch**. Never force-push `main` or a branch others are actively committing to.
+
+#### 6. Open the Pull Request
+
+- Target: `main`
+- Title: same as branch name or a short human summary
+- Description: what changed, how to test it
+- Make sure the build passes and it's demoable before opening it (per rule 4 above)
+
+#### 7. Review
+
+- Wait for at least 1 approval (rule 5).
+- If the reviewer asks for changes: commit the fix, push (`git push`, no force needed unless you rebased again), the PR updates automatically.
+
+#### 8. Merge
+
+- Squash-merge from the GitHub UI (rule 6). This collapses all your small commits into one clean commit on `main`.
+- Use the PR title/description as the squash commit message — edit it to be clear if needed.
+
+#### 9. Clean up
+
+```bash
+git checkout main
+git pull origin main
+git branch -d menu-add-cart          # delete local branch
+git push origin --delete menu-add-cart  # delete remote branch (skip if GitHub auto-deletes on merge)
+```
+
+Turn on **"Automatically delete head branches"** in GitHub repo settings → Pull Requests, so step 9's remote delete happens for everyone automatically.
+
+#### 10. Start the next task
+
+Back to step 1, always from a freshly pulled `main`.
 
 ---
 
+### Quick troubleshooting
+
+**`! [rejected] ... non-fast-forward` after a rebase**
+→ Expected. Force-push your own branch: `git push --force-with-lease origin <branch>`.
+
+**Rebase conflict and you're not sure what to do**
+→ `git status` shows conflicting files. Fix them, `git add`, `git rebase --continue`. Or `git rebase --abort` to cancel and try again later.
+
+**Accidentally committed to `main` locally**
+→
+```bash
+git branch menu-fix-name   # save your work on a new branch
+git reset --hard origin/main  # reset main back to remote
+git checkout menu-fix-name
+```
+---
 ## 3. Backend Structure (Spring Boot)
 
 **Package-per-feature**, with simple, familiar layer names inside each one. Package root: `com.ordex.backend`.
