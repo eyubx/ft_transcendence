@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "name": "Couscous",
+    "cuisineId": 1,
+    "image": "/images/couscous.jpeg"
+  },
+  {
+    "id": 2,
+    "name": "Chicken Tagine",
+    "cuisineId": 1,
+    "image": "/images/chicken-tagine.jpeg"
+  },
+  {
+    "id": 3,
+    "name": "Harira",
+    "cuisineId": 1,
+    "image": "/images/harira.jpeg"
+  },
+  {
+    "id": 4,
+    "name": "Pastilla",
+    "cuisineId": 1,
+    "image": "/images/pastilla.jpeg"
+  },
+  {
+    "id": 5,
+    "name": "Pizza Margherita",
+    "cuisineId": 2,
+    "image": "/images/pizza-margherita.jpeg"
+  },
+  {
+    "id": 6,
+    "name": "Lasagna",
+    "cuisineId": 2,
+    "image": "/images/lasagna.jpeg"
+  },
+  {
+    "id": 7,
+    "name": "Spaghetti Carbonara",
+    "cuisineId": 2,
+    "image": "/images/carbonara.jpeg"
+  },
+  {
+    "id": 8,
+    "name": "Risotto",
+    "cuisineId": 2,
+    "image": "/images/risotto.jpeg"
+  },
+  {
+    "id": 9,
+    "name": "Sushi",
+    "cuisineId": 3,
+    "image": "/images/sushi.jpeg"
+  },
+  {
+    "id": 10,
+    "name": "Ramen",
+    "cuisineId": 3,
+    "image": "/images/ramen.jpeg"
+  },
+  {
+    "id": 11,
+    "name": "Tempura",
+    "cuisineId": 3,
+    "image": "/images/tempura.jpeg"
+  },
+  {
+    "id": 12,
+    "name": "Yakitori",
+    "cuisineId": 3,
+    "image": "/images/yakitori.jpeg"
+  },
+  {
+    "id": 13,
+    "name": "Tacos",
+    "cuisineId": 4,
+    "image": "/images/tacos.jpeg"
+  },
+  {
+    "id": 14,
+    "name": "Burrito",
+    "cuisineId": 4,
+    "image": "/images/burrito.jpeg"
+  },
+  {
+    "id": 15,
+    "name": "Enchiladas",
+    "cuisineId": 4,
+    "image": "/images/enchiladas.jpeg"
+  },
+  {
+    "id": 16,
+    "name": "Guacamole",
+    "cuisineId": 4,
+    "image": "/images/guacamole.jpeg"
+  },
+  {
+    "id": 17,
+    "name": "Butter Chicken",
+    "cuisineId": 5,
+    "image": "/images/butter-chicken.jpeg"
+  },
+  {
+    "id": 18,
+    "name": "Biryani",
+    "cuisineId": 5,
+    "image": "/images/biryani.jpeg"
+  },
+  {
+    "id": 19,
+    "name": "Tandoori Chicken",
+    "cuisineId": 5,
+    "image": "/images/tandoori-chicken.jpeg"
+  },
+  {
+    "id": 20,
+    "name": "Naan",
+    "cuisineId": 5,
+    "image": "/images/naan.jpeg"
+  }
+]

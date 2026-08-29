@@ -21,8 +21,8 @@ export default function Food()
 			)
 			}
 		{open && (
-			<div>
-				<h1>onclick</h1>
+			<div className="w-1 h-full bg-black">
+				<h1>hey there </h1>
 			</div>
 		)
 
