@@ -3,120 +3,160 @@
     "id": 1,
     "name": "Couscous",
     "cuisineId": 1,
-    "image": "/images/couscous.jpeg"
+    "price": 45,
+    "description": "Moroccan couscous with vegetables and tender meat.",
+    "image": "/images/food/couscous.jpeg"
   },
   {
     "id": 2,
     "name": "Chicken Tagine",
     "cuisineId": 1,
-    "image": "/images/chicken-tagine.jpeg"
+    "price": 55,
+    "description": "Tender chicken with Moroccan spices and lemon.",
+    "image": "/images/food/chicken-tagine.jpeg"
   },
   {
     "id": 3,
     "name": "Harira",
     "cuisineId": 1,
-    "image": "/images/harira.jpeg"
+    "price": 20,
+    "description": "Warm Moroccan soup with lentils and chickpeas.",
+    "image": "/images/food/harira.jpeg"
   },
   {
     "id": 4,
     "name": "Pastilla",
     "cuisineId": 1,
-    "image": "/images/pastilla.jpeg"
+    "price": 65,
+    "description": "Crispy pastry filled with spiced chicken and almonds.",
+    "image": "/images/food/pastilla.jpeg"
   },
   {
     "id": 5,
     "name": "Pizza Margherita",
     "cuisineId": 2,
-    "image": "/images/pizza-margherita.jpeg"
+    "price": 50,
+    "description": "Classic pizza with tomato, mozzarella, and basil.",
+    "image": "/images/food/pizza-margherita.jpeg"
   },
   {
     "id": 6,
     "name": "Lasagna",
     "cuisineId": 2,
-    "image": "/images/lasagna.jpeg"
+    "price": 60,
+    "description": "Layers of pasta, meat sauce, and melted cheese.",
+    "image": "/images/food/lasagna.jpeg"
   },
   {
     "id": 7,
     "name": "Spaghetti Carbonara",
     "cuisineId": 2,
-    "image": "/images/carbonara.jpeg"
+    "price": 55,
+    "description": "Creamy spaghetti with eggs, cheese, and crispy meat.",
+    "image": "/images/food/carbonara.jpeg"
   },
   {
     "id": 8,
     "name": "Risotto",
     "cuisineId": 2,
-    "image": "/images/risotto.jpeg"
+    "price": 60,
+    "description": "Creamy Italian rice with Parmesan cheese.",
+    "image": "/images/food/risotto.jpeg"
   },
   {
     "id": 9,
     "name": "Sushi",
     "cuisineId": 3,
-    "image": "/images/sushi.jpeg"
+    "price": 80,
+    "description": "Japanese rice rolls with fresh fish and vegetables.",
+    "image": "/images/food/sushi.jpeg"
   },
   {
     "id": 10,
     "name": "Ramen",
     "cuisineId": 3,
-    "image": "/images/ramen.jpeg"
+    "price": 65,
+    "description": "Japanese noodles served in a rich flavorful broth.",
+    "image": "/images/food/ramen.jpeg"
   },
   {
     "id": 11,
     "name": "Tempura",
     "cuisineId": 3,
-    "image": "/images/tempura.jpeg"
+    "price": 70,
+    "description": "Crispy battered seafood and vegetables.",
+    "image": "/images/food/tempura.jpeg"
   },
   {
     "id": 12,
     "name": "Yakitori",
     "cuisineId": 3,
-    "image": "/images/yakitori.jpeg"
+    "price": 55,
+    "description": "Grilled chicken skewers with a sweet savory glaze.",
+    "image": "/images/food/yakitori.jpeg"
   },
   {
     "id": 13,
     "name": "Tacos",
     "cuisineId": 4,
-    "image": "/images/tacos.jpeg"
+    "price": 45,
+    "description": "Tortillas filled with seasoned meat and fresh toppings.",
+    "image": "/images/food/tacos.jpeg"
   },
   {
     "id": 14,
     "name": "Burrito",
     "cuisineId": 4,
-    "image": "/images/burrito.jpeg"
+    "price": 55,
+    "description": "Flour tortilla filled with meat, rice, beans, and cheese.",
+    "image": "/images/food/burrito.jpeg"
   },
   {
     "id": 15,
     "name": "Enchiladas",
     "cuisineId": 4,
-    "image": "/images/enchiladas.jpeg"
+    "price": 60,
+    "description": "Corn tortillas filled with meat and chili sauce.",
+    "image": "/images/food/enchiladas.jpeg"
   },
   {
     "id": 16,
     "name": "Guacamole",
     "cuisineId": 4,
-    "image": "/images/guacamole.jpeg"
+    "price": 35,
+    "description": "Fresh avocado dip with lime, tomato, and herbs.",
+    "image": "/images/food/guacamole.jpeg"
   },
   {
     "id": 17,
     "name": "Butter Chicken",
     "cuisineId": 5,
-    "image": "/images/butter-chicken.jpeg"
+    "price": 65,
+    "description": "Tender chicken in a creamy spiced tomato sauce.",
+    "image": "/images/food/butter-chicken.jpeg"
   },
   {
     "id": 18,
     "name": "Biryani",
     "cuisineId": 5,
-    "image": "/images/biryani.jpeg"
+    "price": 60,
+    "description": "Fragrant rice cooked with meat and aromatic spices.",
+    "image": "/images/food/biryani.jpeg"
   },
   {
     "id": 19,
     "name": "Tandoori Chicken",
     "cuisineId": 5,
-    "image": "/images/tandoori-chicken.jpeg"
+    "price": 70,
+    "description": "Spiced chicken grilled to a smoky finish.",
+    "image": "/images/food/tandoori-chicken.jpeg"
   },
   {
     "id": 20,
     "name": "Naan",
     "cuisineId": 5,
-    "image": "/images/naan.jpeg"
+    "price": 15,
+    "description": "Soft Indian flatbread baked fresh and served warm.",
+    "image": "/images/food/naan.jpeg"
   }
 ]

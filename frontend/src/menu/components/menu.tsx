@@ -7,7 +7,6 @@ export function Menu() {
   return (
     <>
       <Navbar />
-      <Adds />
       <Food />
     </>
   ); 
