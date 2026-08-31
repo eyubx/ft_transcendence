@@ -1,7 +1,14 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Outlet, useParams } from "react-router";
 import Test from "@/accounts/Test";
 import { Profile } from "@/accounts/Profile";
 import { Menu } from "@/menu/components/menu";
+import TerminalLayout from "@/cashier/TerminalLayout.tsx";
+
+export function TableIndex () {
+
+	let params = useParams();
+  return <div>Table Index {params.tableId}</div>;
+}
 
 const router = createBrowserRouter([
 	{
@@ -17,6 +24,24 @@ const router = createBrowserRouter([
 	  element: <Menu /> ,
  
 	},
+	
+		{
+			path: "cashier",
+			element: <TerminalLayout />,
+			children: [
+				{index: true, element: <>Cashier Home</>},
+				{ path: "orders", element: <>Live-orders</> },
+				{ path: "tables" , element: <Outlet />, 
+					children : [
+						{index:true , element: <>labla</>},
+						{path: ":tableId",  element: <TableIndex />},
+					]
+				},
+				{ path: "reports", element: <>Reports</> },
+
+
+			]
+		}
 
   ]);
 
