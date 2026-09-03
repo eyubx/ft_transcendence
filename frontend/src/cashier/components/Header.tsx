@@ -12,8 +12,8 @@ import {
 export function InputGroupInlineStart() {
   return (
     <Field className="max-w-sm">
-      <InputGroup>
-        <InputGroupInput id="inline-start-input" placeholder="Search..." />
+      <InputGroup className="bg-[#ffffff] font-geist has-[[data-slot=input-group-control]:focus-visible]:border-input has-[[data-slot=input-group-control]:focus-visible]:ring-0">
+        <InputGroupInput id="inline-start-input" placeholder="Search ingredients, suppliers or purchase order..." />
         <InputGroupAddon align="inline-start">
           <SearchIcon className="text-muted-foreground" />
         </InputGroupAddon>
@@ -30,7 +30,7 @@ export default function HeaderLayout() {
       <div className="bg-[#440E03] w-1/5 h-[80%] text-white flex items-center justify-center font-mono font-medium "> Dazia Hamza</div> 
 
       {/* search bar */}
-      <div className="w-3/5 h-[80%] "> <InputGroupInlineStart/></div>
+      <div className="w-3/5 h-[80%] flex justify-center items-center"> <InputGroupInlineStart/></div>
 
       {/* profile picture  and lock Button  and notifications & refrech*/}
       <div className="bg-[#440E03] w-2/5 h-[80%] "></div>

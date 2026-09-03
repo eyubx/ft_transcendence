@@ -15,9 +15,7 @@ export default function TerminalLayout() {
         </header>
       </div>
 
-      {/* BOTTOM ROW */}
       <div className="flex flex-row w-full flex-1">
-        {/* Added shrink-0 and h-full */}
         <nav className="hidden md:block rounded-br-lg shrink-0 bg-amber-200  xl:w-[5vw] lg:w-[7vw] md:w-[8vw] h-full">
           Navigation
         </nav>
