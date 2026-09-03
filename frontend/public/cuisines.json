@@ -2,46 +2,46 @@
   {
     "id": 1,
     "title": "Moroccan",
-    "image": "/images/cuisines/Moroccan.jpeg"
+    "image": "🇲🇦"
   },
   {
     "id": 2,
     "title": "Italian",
-    "image": "/images/cuisines/Italian.jpeg"
+    "image": "🇮🇹"
   },
   {
     "id": 3,
     "title": "Japanese",
-    "image": "/images/cuisines/Japanese.jpeg"
+    "image": "🇯🇵"
   },
   {
     "id": 4,
     "title": "Mexican",
-    "image": "/images/cuisines/Mexican.jpeg"
+    "image": "🇲🇽"
   },
   {
     "id": 5,
     "title": "Indian",
-    "image": "/images/cuisines/Indian.jpeg"
+    "image": "🇮🇳"
   },
   {
     "id": 6,
     "title": "Chinese",
-    "image": "/images/cuisines/Chinese.jpeg"
+    "image": "🇨🇳"
   },
   {
     "id": 7,
     "title": "French",
-    "image": "/images/cuisines/French.jpeg"
+    "image": "🇫🇷"
   },
   {
     "id": 8,
     "title": "Turkish",
-    "image": "/images/cuisines/Turkish.jpeg"
+    "image": "🇹🇷"
   },
   {
     "id": 9,
     "title": "Drinks",
-    "image": "/images/cuisines/Drinks.jpeg"
+    "image": "🍹"
   }
 ]
