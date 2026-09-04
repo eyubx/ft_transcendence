@@ -2,6 +2,7 @@ import "@/index.css";
 import Navbar from "@/menu/components/navbar";
 import Adds from "./adds";
 import DeleteIcon from '@mui/icons-material/Delete';
+import ListIcon from '@mui/icons-material/List';
 import Food from "./food";
 import { useState, useEffect } from "react";
 // import Choices from "./choices";
@@ -12,17 +13,23 @@ function Categories() {
     fetch('/cuisines.json').then((data) => data.json()).then((json) => { setData(json) });
   }, []);
   return (
-    <div className="col-span-2 rounded-2xl bg-white  p-2  ">
-      <h1 className="font-bold  text-3xl">Menu</h1>
-      <div className=" font-bold text-2xl grid gap-3 pt-6">
-        {
-          data.map(c =>
-            <button className=" p-2 border-1 rounded-xl">{c.image}{c.title}</button>
-          )
-        }
-      </div>
+    <>
+      <div className="hidden md:block col-span-2 rounded-2xl bg-white  p-2  ">
+        <h1 className="font-bold  text-3xl">Menu</h1>
+        <div className=" font-bold text-2xl grid gap-3 pt-6">
+          {
+            data.map(c =>
+              <button className=" p-2 border-1 rounded-xl">{c.image}{c.title}</button>
+            )
+          }
+        </div>
 
-    </div>
+        <div className="hidden sm:block">
+            <ListIcon/>
+            <p>fghj</p>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -38,7 +45,7 @@ function Choices() {
   }, []);
   const selectedFoods = food.filter((food) => food.cuisineId === selectedId);
   return (
-    <div className="p-1 grid col-span-6  gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols- sm:grid-cols-1 bg-amber-50">
+    <div className="p-1 grid col-span-6  gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
       {
         selectedFoods.map(c =>
           <div className="bg-white gap-1 p-3 flex flex-col w-full items-center rounded-2xl ">
@@ -56,11 +63,12 @@ function Choices() {
   );
 }
 
+
 function Cart() {
   return (
-    <div className="border col-span-2 p-4 bg-amber-50">
+    <div className="sm:col-span-2 border col-span-2 p-4 bg-amber-50">
       <h1 className="text-2xl font-bold">Your Order</h1>
-      <div>
+      <div className="text-2xl font-bold">
         <div className="flex border p-3 rounded-2xl justify-between">
           <div className="flex gap-3">
             <img src="/images/food/harira.jpeg" className="w-10 " alt="l7rira" />
@@ -69,12 +77,12 @@ function Cart() {
               <p>price</p>
             </div>
           </div>
-          <div >
-            <DeleteIcon className="text-red-600 "/>
-            <div className="bg-blue-950 flex gap-8">
-              <button>+</button>
-              <p>1</p>
+          <div className="flex flex-col bg-amber-400 justify-between">
+            <DeleteIcon className="text-red-600 ml-auto" />
+            <div className=" bg-white flex gap-2">
               <button>-</button>
+              <p>1</p>
+              <button>+</button>
             </div>
           </div>
         </div>
@@ -97,6 +105,7 @@ export function Menu() {
         <Adds />
         <div className="grid grid-cols-10  m-6 border-1 rounded-2xl">
           <Categories />
+
           <Choices />
           <Cart />
         </div>
