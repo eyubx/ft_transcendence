@@ -21,7 +21,7 @@ export function ButtonsHeader() {
         type="button"
         aria-label="Refresh terminal"
         title="Refresh terminal"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors hover:bg-[#F0E2D3] sm:size-12 lg:size-14"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] sm:size-12 lg:size-14"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -43,7 +43,7 @@ export function ButtonsHeader() {
         type="button"
         aria-label="Notifications"
         title="Notifications"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors hover:bg-[#F0E2D3] sm:size-12 lg:size-14"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] sm:size-12 lg:size-14"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -74,7 +74,7 @@ export function ButtonsHeader() {
       <button
         type="button"
         aria-label="Lock terminal"
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#561B0B] bg-transparent px-3 font-geist text-xs font-semibold tracking-wide text-[#561B0B] transition-colors hover:bg-[#F0E2D3] sm:h-12 sm:gap-2 sm:px-5 sm:text-sm"
+        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#561B0B] bg-transparent px-3 font-geist text-xs font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] sm:h-12 sm:gap-2 sm:px-4 sm:text-sm lg:px-5"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -88,7 +88,7 @@ export function ButtonsHeader() {
             fill="#561B0B"
           />
         </svg>
-        <span className="font-geist font-bold text-sm"> Lock Terminal </span>
+        <span className="font-geist text-xs font-bold sm:text-sm"> Lock Terminal </span>
       </button>
     </>
   );
@@ -96,7 +96,7 @@ export function ButtonsHeader() {
 
 export function ImageUser() {
   return (
-    <Avatar className="size-10 border border-[#1A1A1A]  sm:size-12 lg:size-13">
+    <Avatar className="size-10 shrink-0 border border-[#1A1A1A] sm:size-12 lg:size-14">
       <AvatarImage
         src="https://i.pinimg.com/1200x/ad/5c/91/ad5c91d53023826173c9ef0bafbd9c0b.jpg"
         alt="Cashier profile picture"
@@ -111,13 +111,15 @@ export function ChaierName() {
   // const users = useLoaderData();
   return (
     <>
-      <div className="border-4 border-[#F54E1E] bg-[#F54E1E] rounded-full"></div>
-      <div className="flex  flex-row gap-3 shrink-0 ">
-        <h2 className="font-geist font-medium tracking-wider text-xl text-[#561B0B] ">
-          Terminal #04
-        </h2>
-        <div className="border-2 border-[#A58477] "></div>
-        <h2 className="font-momo font-medium tracking-wider text-xl text-[#561B0B]">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
+        <div className="flex min-w-0 items-center gap-0.5">
+          <div className="size-2 shrink-0 rounded-full border-2 border-[#F54E1E] bg-[#F54E1E] "></div>
+          <h2 className="wrap-break-word font-geist text-base font-medium tracking-wide text-[#561B0B] sm:text-lg lg:text-xl">
+            Terminal #04
+          </h2>
+        </div>
+        <div className="hidden h-5 border-l-2 border-[#A58477] sm:block"></div>
+        <h2 className="wrap-break-word font-momo text-base font-medium tracking-wide text-[#561B0B] sm:text-lg lg:text-xl">
           Dazia Hamza
         </h2>
       </div>
