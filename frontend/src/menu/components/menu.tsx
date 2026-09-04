@@ -16,7 +16,7 @@ function Categories() {
       <div className=" font-bold text-2xl grid gap-3 pt-6">
         {
           data.map(c =>
-              <button className=" p-2 border-1 rounded-xl">{c.image}{c.title}</button>
+            <button className=" p-2 border-1 rounded-xl">{c.image}{c.title}</button>
           )
         }
       </div>
@@ -57,23 +57,17 @@ function Choices() {
 
 function Cart() {
   return (
-    <div className="border p-4 bg-amber-50">
-      <div className="">
-        <div >
-          <h1 className="text-2xl font-bold">Your Order</h1>
-          <h5>table 12</h5>
-        </div>
+    <div className=" border p-4 bg-amber-50 w-auto ">
+      <div className="flex justify-between  gap-10">
+        <h1 className="text-2xl font-bold">Your preview orders</h1>
         <button className="px-3 font-bold text-3xl border-1 rounded-full">x</button>
-      </div>
-      <div className="border-1 flex">
-        your order
       </div>
       <div>
         <div className="flex justify-between">
           <h1>Total</h1>
           <h1>10.00MAD</h1>
         </div>
-        <button className="">submit my order</button>
+        <button className="">Order now</button>
       </div>
     </div>
   );
@@ -81,15 +75,15 @@ function Cart() {
 export function Menu() {
   return (
     <>
-    <div className="w-full h-full bg-amber-50">
-      <Navbar />
-      <Adds />
-      <div className="flex  m-6 border-1 rounded-2xl">
-        <Categories />
-        <Choices />
-        <Cart />
+      <div className="w-full h-full bg-amber-50">
+        <Navbar />
+        <Adds />
+        <div className="flex  m-6 border-1 rounded-2xl">
+          <Categories />
+          <Choices />
+          <Cart />
+        </div>
       </div>
-    </div>
     </>
   );
 }
