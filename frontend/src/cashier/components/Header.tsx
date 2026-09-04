@@ -1,3 +1,4 @@
+import {ChaierName , ButtonsHeader , ImageUser }from "@/cashier/components/cashierData"
 // import { SearchIcon } from "lucide-react"
 
 // import {
@@ -26,15 +27,16 @@
 
 export default function HeaderLayout() {
   return (
-    <div className="flex flex-row w-full h-full items-center justify-between px-4 gap-2">
+    <div className="flex flex-row w-full items-center justify-between pb-2 pt-2 gap-2 ">
       {/* load name of cahier man*/ }
-      <div className="bg-[#440E03] w-2/5 h-[80%] text-white flex items-center justify-center font-mono font-medium "> Dazia Hamza</div> 
+      <div className=" w-1/2  text-white flex   items-center  font-mono font-medium "><ChaierName/></div> 
 
-      {/* search bar */}
-      <div className="w-2/5 h-[80%] flex justify-center items-center"></div>
 
       {/* profile picture  and lock Button  and notifications & refrech*/}
-      <div className="bg-[#440E03] w-2/5 h-[80%] "></div>
+      <div className="  w-1/2  flex flex-row  items-center justify-end gap-4  rounded-lg bg-[#F4EDE3] px-2">
+        <ButtonsHeader/>
+        <ImageUser/>
+      </div>
     </div>
   );
 };

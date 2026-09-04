@@ -4,6 +4,8 @@ import { Profile } from "@/accounts/Profile";
 import { Menu } from "@/menu/components/menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 
+// import { usersLoader } from "@/cashier/components/cashierName";
+
 // export function TableIndex () {
 
 // 	let params = useParams();
@@ -28,6 +30,8 @@ const router = createBrowserRouter([
 		{
 			path: "cashier",
 			element: <TerminalLayout />,
+			// loader: usersLoader,
+			// errorElement: <ErrorPage />, // <-- React Router renders this if the loader fails
 			children: [
 				{index: true, element: <>Cashier Home</>},
 				{ path: "orders", element: <>Live-orders</> },
