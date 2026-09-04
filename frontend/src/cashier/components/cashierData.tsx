@@ -114,12 +114,12 @@ export function ChaierName() {
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
         <div className="flex min-w-0 items-center gap-0.5">
           <div className="size-2 shrink-0 rounded-full border-2 border-[#F54E1E] bg-[#F54E1E] "></div>
-          <h2 className="wrap-break-word font-geist text-base font-medium tracking-wide text-[#561B0B] sm:text-lg lg:text-xl">
+          <h2 className="wrap-break-word font-geist text-[1.1rem] font-medium tracking-wide text-[#561B0B] sm:text-[1.2375rem] lg:text-[1.375rem]">
             Terminal #04
           </h2>
         </div>
         <div className="hidden h-5 border-l-2 border-[#A58477] sm:block"></div>
-        <h2 className="wrap-break-word font-momo text-base font-medium tracking-wide text-[#561B0B] sm:text-lg lg:text-xl">
+        <h2 className="wrap-break-word font-momo text-[1.1rem] font-medium tracking-wide text-[#561B0B] sm:text-[1.2375rem] lg:text-[1.375rem]">
           Dazia Hamza
         </h2>
       </div>
