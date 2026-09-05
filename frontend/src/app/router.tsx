@@ -3,7 +3,8 @@ import Test from "@/accounts/Test";
 import { Profile } from "@/accounts/Profile";
 import { Menu } from "@/menu/components/menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
-
+import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
+import NotificationPage from "@/cashier/components/notificationPage.tsx";
 // import { usersLoader } from "@/cashier/components/cashierName";
 
 // export function TableIndex () {
@@ -29,21 +30,20 @@ const router = createBrowserRouter([
 	
 		{
 			path: "cashier",
-			element: <TerminalLayout />,
+			element: < TerminalLayout />,
 			// loader: usersLoader,
-			// errorElement: <ErrorPage />, // <-- React Router renders this if the loader fails
+			errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
 			children: [
-				{index: true, element: <>Cashier Home</>},
+				{ index: true, element: <>Cashier Home</> },
+				{ path: "notification", element: <NotificationPage /> },
 				{ path: "orders", element: <>Live-orders</> },
-				{ path: "tables" , element: <Outlet />, 
-					children : [
-						{index:true , element: <>labla</>},
-						{path: ":tableId",  element: <> Daynamic </>},
+				{ path: "tables", element: <Outlet />, 
+					children: [
+						{ index: true, element: <>labla</> },
+						{ path: ":tableId", element: <>Daynamic</> },
 					]
 				},
-				{ path: "reports", element: <>Reports</> },
-
-
+				{ path: "reports", element: <>Reports</> }
 			]
 		}
 
