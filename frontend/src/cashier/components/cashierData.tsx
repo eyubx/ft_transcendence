@@ -3,6 +3,8 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/app/components/ui/avatar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
+import NotificationBox from "@/cashier/components/notificationBox";
 
 // export function usersLoader()
 // {
@@ -14,10 +16,14 @@ import {
 //     return response.json(); // await response.json();
 // }
 
+const handleRefresh = () => {
+  window.location.reload();
+};
 export function ButtonsHeader() {
   return (
     <>
       <button
+        onClick={handleRefresh}
         type="button"
         aria-label="Refresh terminal"
         title="Refresh terminal"
@@ -39,7 +45,47 @@ export function ButtonsHeader() {
           />
         </svg>
       </button>
-      <button
+
+      <Popover>
+        <PopoverTrigger
+          render={
+            <button
+              type="button"
+              aria-label="Notifications"
+              title="Notifications"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] sm:size-12 lg:size-14"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 22 22"
+                fill="none"
+              >
+                <g clip-path="url(#clip0_2235_309)">
+                  <path
+                    d="M9.44163 19.25C9.59506 19.5291 9.82062 19.7618 10.0947 19.9239C10.3689 20.086 10.6815 20.1716 11 20.1716C11.3184 20.1716 11.6311 20.086 11.9052 19.9239C12.1793 19.7618 12.4049 19.5291 12.5583 19.25M3.66659 1.83334C2.56659 3.39167 1.83325 5.225 1.83325 7.33334M20.1666 7.33334C20.1666 5.225 19.4333 3.39167 18.3333 1.83334M5.49992 7.33334C5.49992 5.87465 6.07938 4.4757 7.11083 3.44425C8.14228 2.4128 9.54123 1.83334 10.9999 1.83334C12.4586 1.83334 13.8576 2.4128 14.889 3.44425C15.9205 4.4757 16.4999 5.87465 16.4999 7.33334C16.4999 13.75 19.2499 15.5833 19.2499 15.5833H2.74992C2.74992 15.5833 5.49992 13.75 5.49992 7.33334Z"
+                    stroke="#1A1A1A"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+                <defs>
+                  <clipPath id="clip0_2235_309">
+                    <rect width="22" height="22" fill="white" />
+                  </clipPath>
+                </defs>
+              </svg>
+            </button>
+          }
+        />
+        <PopoverContent className={"bg-white w-100 ring-0 border border-gray-300 shadow-none"}>
+
+          <NotificationBox/>
+        </PopoverContent>
+      </Popover>
+      {/* <button
         type="button"
         aria-label="Notifications"
         title="Notifications"
@@ -67,9 +113,12 @@ export function ButtonsHeader() {
             </clipPath>
           </defs>
         </svg>
-      </button>
+      </button> */}
 
-      <span aria-hidden="true" className="mx-0.5 h-8 shrink-0 border-l border-[#6F625C] sm:mx-1 sm:h-11" />
+      <span
+        aria-hidden="true"
+        className="mx-0.5 h-8 shrink-0 border-l border-[#6F625C] sm:mx-1 sm:h-11"
+      />
 
       <button
         type="button"
@@ -88,7 +137,10 @@ export function ButtonsHeader() {
             fill="#561B0B"
           />
         </svg>
-        <span className="font-geist text-xs font-bold sm:text-sm"> Lock Terminal </span>
+        <span className="font-geist text-xs font-bold sm:text-sm">
+          {" "}
+          Lock Terminal{" "}
+        </span>
       </button>
     </>
   );
