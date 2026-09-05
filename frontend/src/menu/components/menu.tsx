@@ -2,36 +2,33 @@ import "@/index.css";
 import Navbar from "@/menu/components/navbar";
 import Adds from "./adds";
 import DeleteIcon from '@mui/icons-material/Delete';
-import ListIcon from '@mui/icons-material/List';
-import Food from "./food";
 import { useState, useEffect } from "react";
 // import Choices from "./choices";
 
-function Categories() {
+function Categories({ selectedId, setSelectedId }) {
   const [data, setData] = useState([])
-  const [selected, setSelected] = useState("");
 
   useEffect(() => {
     fetch('/cuisines.json').then((data) => data.json()).then((json) => { setData(json) });
   }, []);
   return (
-    <div>
+    <div className="p-2 text-2xl font-bold border flex gap-3 justify-center">
       <select
-        value={selected}
-        onChange={(e) => setSelected(e.target.value)}
-        >
+        value={selectedId}
+        onChange={(e) => setSelectedId(Number(e.target.value))}
+
+      >
         {
           data.map(c =>
-            <div>
-              <option value={c.title}>{c.image}{c.title}</option>
-              </div>
-              )
-          }
-            </select>
+            <option className="font-bold" key={c.id} value={c.id}>{c.image}{c.title}</option>
+          )
+        }
+      </select>
 
     </div>
   );
 }
+
 
 function Choices() {
   const [selectedId, setSelectedId] = useState(1)
@@ -45,10 +42,13 @@ function Choices() {
   }, []);
   const selectedFoods = food.filter((food) => food.cuisineId === selectedId);
   return (
-    <div>
+    <div className="col-span-6">
 
-      <Categories />
-      <div className="p-1 grid col-span-6 gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
+      <Categories
+        selectedId={selectedId}
+        setSelectedId={setSelectedId}
+      />
+      <div className="p-1 grid  gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
         {
           selectedFoods.map(c =>
             <div className="bg-white gap-1 p-3 flex flex-col w-full items-center rounded-2xl ">
@@ -69,7 +69,7 @@ function Choices() {
 
 function Cart() {
   return (
-    <div className="border col-span-2 p-4 bg-amber-50">
+    <div className="border col-span-4 p-4 bg-amber-50">
       <h1 className="text-2xl font-bold">Your Order</h1>
       <div className="text-2xl font-bold">
         <div className="flex border p-3 rounded-2xl justify-between">
