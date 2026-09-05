@@ -9,27 +9,27 @@ import { useState, useEffect } from "react";
 
 function Categories() {
   const [data, setData] = useState([])
+  const [selected, setSelected] = useState("");
+
   useEffect(() => {
     fetch('/cuisines.json').then((data) => data.json()).then((json) => { setData(json) });
   }, []);
   return (
-    <>
-      <div className="hidden md:block col-span-2 rounded-2xl bg-white  p-2  ">
-        <h1 className="font-bold  text-3xl">Menu</h1>
-        <div className=" font-bold text-2xl grid gap-3 pt-6">
-          {
-            data.map(c =>
-              <button className=" p-2 border-1 rounded-xl">{c.image}{c.title}</button>
-            )
+    <div>
+      <select
+        value={selected}
+        onChange={(e) => setSelected(e.target.value)}
+        >
+        {
+          data.map(c =>
+            <div>
+              <option value={c.title}>{c.image}{c.title}</option>
+              </div>
+              )
           }
-        </div>
+            </select>
 
-        <div className="hidden sm:block">
-            <ListIcon/>
-            <p>fghj</p>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -45,33 +45,36 @@ function Choices() {
   }, []);
   const selectedFoods = food.filter((food) => food.cuisineId === selectedId);
   return (
-    <div className="p-1 grid col-span-6  gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
-      {
-        selectedFoods.map(c =>
-          <div className="bg-white gap-1 p-3 flex flex-col w-full items-center rounded-2xl ">
-            <img src={c.image} alt={c.name} className="w-40 h-40  object-cover " />
-            <h1 className="text-xl font-extrabold">{c.name}</h1>
-            <p className="text-sm">{c.description}</p>
-            <div className="flex justify-between w-full   text-2xl font-bold">
-              <h1>{c.price}MAD</h1>
-              <button className="bg-amber-600  px-2 rounded-full ">+</button>
+    <div>
+
+      <Categories />
+      <div className="p-1 grid col-span-6 gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
+        {
+          selectedFoods.map(c =>
+            <div className="bg-white gap-1 p-3 flex flex-col w-full items-center rounded-2xl ">
+              <img src={c.image} alt={c.name} className="w-40 h-40  object-cover " />
+              <h1 className="text-xl font-extrabold">{c.name}</h1>
+              <p className="text-sm">{c.description}</p>
+              <div className="flex justify-between w-full   text-2xl font-bold">
+                <h1>{c.price}MAD</h1>
+                <button className="bg-amber-600  px-2 rounded-full ">+</button>
+              </div>
             </div>
-          </div>
-        )
-      }
+          )
+        }
+      </div>
     </div>
   );
 }
 
-
 function Cart() {
   return (
-    <div className="sm:col-span-2 border col-span-2 p-4 bg-amber-50">
+    <div className="border col-span-2 p-4 bg-amber-50">
       <h1 className="text-2xl font-bold">Your Order</h1>
       <div className="text-2xl font-bold">
         <div className="flex border p-3 rounded-2xl justify-between">
           <div className="flex gap-3">
-            <img src="/images/food/harira.jpeg" className="w-10 " alt="l7rira" />
+            <img src="/images/food/harira.jpeg" className="w-15 object-cover" alt="l7rira" />
             <div>
               <p>name</p>
               <p>price</p>
@@ -98,18 +101,21 @@ function Cart() {
   );
 }
 export function Menu() {
+
   return (
     <>
       <div className="w-full h-full bg-amber-50">
         <Navbar />
         <Adds />
         <div className="grid grid-cols-10  m-6 border-1 rounded-2xl">
-          <Categories />
 
           <Choices />
           <Cart />
         </div>
       </div>
+
     </>
   );
 }
+
+
