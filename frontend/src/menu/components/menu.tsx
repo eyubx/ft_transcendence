@@ -41,13 +41,13 @@ function Choices() {
   }, []);
   const selectedFoods = food.filter((food) => food.cuisineId === selectedId);
   return (
-    <div className="col-span-6">
+    <div className="md:col-span-5 lg:col-span-6">
 
       <Categories
         selectedId={selectedId}
         setSelectedId={setSelectedId}
       />
-      <div className="p-1 grid  gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
+      <div className="p-1 grid  gap-3 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-1 sm:grid-cols-1 bg-amber-50">
         {
           selectedFoods.map(c =>
             <div className="bg-white gap-1 p-3 flex flex-col w-full items-center rounded-2xl ">
@@ -68,7 +68,7 @@ function Choices() {
 
 function Cart() {
   return (
-    <div className="border flex flex-col gap-2 col-span-4 p-4 bg-amber-50">
+    <div className="border flex flex-col gap-2 md:col-span-5 lg:col-span-4 p-4 bg-amber-50">
       <h1 className="text-2xl font-bold">Your Order</h1>
       <div className="text-2xl font-bold">
         <div className="flex border p-3 rounded-2xl justify-between">
