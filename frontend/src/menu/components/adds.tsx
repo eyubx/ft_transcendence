@@ -2,7 +2,7 @@ import avatara5 from "/avatara5.jpeg";
 
 function Adds() {
   return (
-      <div className=" bg-white flex items-center border-1 m-6 rounded-2xl">
+      <div className=" bg-white flex items-center border m-6 rounded-2xl">
         <img
           src={avatara5}
           alt="wemen eating"

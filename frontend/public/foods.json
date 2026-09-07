@@ -109,7 +109,7 @@
     "cuisineId": 1,
     "price": 55,
     "description": "Flour tortilla filled with meat, rice, beans, and cheese.",
-    "image": "/images/food/burrito.jpeg"
+    "image": "/images/food/burrito.png"
   },
   {
     "id": 15,

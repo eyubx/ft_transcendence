@@ -25,7 +25,7 @@ export default function Food() {
 		return (
 
 			<div>
-				<div className=" m-6 flex items-center border-1 rounded-2xl">
+				<div className=" m-6 flex items-center border rounded-2xl">
 					<img src={avatara5} alt="wemen eating" className="h-40 rounded-2xl object-cover	" />
 					<h1 className="xl:text-7xl lg:text-3xl md:text-3xl sm:text-3xl m-0"><span className="font-extrabold font-mono">Y'oure live </span> to <span className="font-bold font-mono">eat  Not</span> eat <span className="font-bold font-mono"> to live </span></h1>
 				</div>
@@ -46,7 +46,7 @@ export default function Food() {
 			<div className="grid xl:grid-cols-4 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 m-6 gap-4 w-full">
 				{
 					selectedFoods.map(c =>
-						<div key={c.id} className="max-w-3/4 flex  flex-col p-6 items-center  rounded-2xl justify-center  border-1 rounded-1xl">
+						<div key={c.id} className="max-w-3/4 flex  flex-col p-6 items-center  rounded-2xl justify-center  border rounded-1xl">
 							<img src={c.image} alt={c.name} className="w-40 h-40  object-center" />
 							<div className="flex flex-col max-w-3/4 gap-1 justify-between">
 								<p className="font-bold text-2xl">{c.name}</p>
