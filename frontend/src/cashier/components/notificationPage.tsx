@@ -13,7 +13,7 @@ const notificationData: NotificationItem[] = Array.from({ length: 42 }, (_, inde
   title: index % 2 === 0 ? `Table #${(index % 11) + 1}:` : `Order #${4000 + index}:`,
   label: index % 2 === 0 ? "Waiter Requested" : "Ready for pickup",
   time: `${(index % 5) + 1}m ago`,
-
+ 
 }));
 
 const PAGE_SIZE = 14;
@@ -30,7 +30,7 @@ export default function NotificationPage() {
   const goToNext = () => setPage((prev) => Math.min(prev + 1, totalPages));
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 -mt-8" >
+    <div className="flex h-full items-center justify-center p-4 " >
       <div className="w-full  rounded-[20px] border border-[#D8D7D7] bg-[#F6F7F9] ">
         <div className="border-b border-[#E2E2E2] px-5 py-4 sm:px-6">
           <h1 className="font-geist text-[2rem] font-bold leading-none tracking-[-0.04em] text-[#1D2430]">

@@ -5,6 +5,7 @@ import { Menu } from "@/menu/components/menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
 import NotificationPage from "@/cashier/components/notificationPage.tsx";
+import Tables from "@/cashier/Tables/tables";
 // import { usersLoader } from "@/cashier/components/cashierName";
 
 // export function TableIndex () {
@@ -39,7 +40,7 @@ const router = createBrowserRouter([
 				{ path: "orders", element: <>Live-orders</> },
 				{ path: "tables", element: <Outlet />, 
 					children: [
-						{ index: true, element: <>labla</> },
+						{ index: true, element: <Tables/> },
 						{ path: ":tableId", element: <>Daynamic</> },
 					]
 				},

@@ -3,6 +3,13 @@
 @import "shadcn/tailwind.css"; 
 @import "@fontsource-variable/geist";
 
+:root {
+   --color-background: #F4EDE3;
+   --color-primary: #F54E1E;
+   --color-avilable: #6E230D;
+   --color-occupied: #F56D1E;
+   --color-needsAttention: #E53935;
+}
 html, body, #root {
   margin: 0;
   width: 100%;
