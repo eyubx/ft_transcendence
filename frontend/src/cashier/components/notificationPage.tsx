@@ -16,7 +16,7 @@ const notificationData: NotificationItem[] = Array.from({ length: 42 }, (_, inde
  
 }));
 
-const PAGE_SIZE = 14;
+const PAGE_SIZE = 18;
 
 export default function NotificationPage() {
   const [notifications, setNotifications] = useState(notificationData);

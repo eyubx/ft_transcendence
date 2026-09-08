@@ -6,6 +6,7 @@ import { ButtonExit } from "./components/buttonDashboard";
 
 export default function TerminalLayout() {
   return (
+    
     <div className="flex h-screen w-full flex-col overflow-hidden bg-[#F4EDE3]">
       <div className="flex w-full flex-col md:flex-row">
         <div className="flex h-16 w-full shrink-0 items-center justify-center overflow-hidden rounded-br-lg bg-[#16232F] sm:h-20 md:h-auto md:w-16 md:rounded-tr-lg md:rounded-br-none lg:w-24 xl:w-28 2xl:w-30">
