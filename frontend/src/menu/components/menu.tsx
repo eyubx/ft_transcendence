@@ -1,6 +1,5 @@
 import "@/index.css";
 import Navbar from "@/menu/components/navbar";
-import Adds from "./adds";
 import { useState, useEffect } from "react";
 
 
@@ -17,15 +16,12 @@ function Categories() {
       });
   }, []);
   return (
-    <div className="m-6 p-4 bg-white  flex items-center justify-center  rounded-2xl">
-      <ul className="grid   gap-3 place-items-center w-full ">
-
+    <div className="flex flex-col gap-4">
       {
         data.map(c =>
-          <li className="rounded-full bg-[#F54E1E] p-5 w-full flex items-center justify-center gap-4 text-2xl font-bold text-white  hover:bg-[#E54C20]" key={c.id} value={c.id}>{c.image}{c.title}</li>
+          <button className=" bg-amber-100" key={c.id} value={c.id}>{c.image}{c.title}</button>
         )
       }
-      </ul>
     </div>
   );
 }
@@ -46,8 +42,6 @@ function Choices() {
   }, []);
   const selectedFoods = food.filter((food) => food.cuisineId === selectedId);
   return (
-    <div className="col-span-8 ">
-
       <div className="p-1 grid  gap-3 xl:grid-cols-4 rounded-2xl lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
         {selectedFoods.map((c) => (
           <div className="bg-white gap-3 p-3 flex flex-col w-full items-center rounded-2xl ">
@@ -65,18 +59,25 @@ function Choices() {
           </div>
         ))}
       </div>
-    </div>
   );
 }
 
 export function Menu() {
   return (
-      <div className="w-full h-full bg-amber-50">
-        <Navbar />
-        <Adds />
+    <div className="flex w-full  bg-amber-50">
+      <div className="bg-gray-200 flex flex-col md:60 lg:w-90 gap-12 p-10">
+        <h1 className="text-3xl font-bold ">
+          Orde<span className="text-orange-600">x</span>
+        </h1>
+
+        <h2 >Menu</h2>
         <Categories />
-          {/* <Choices /> */}
-          {/* <Cart /> */}
       </div>
+      <div className="flex-1">
+        <Navbar />
+        <Choices />
+      </div>
+      {/* <Cart /> */}
+    </div>
   );
 }
