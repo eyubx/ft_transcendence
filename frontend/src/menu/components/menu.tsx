@@ -17,17 +17,15 @@ function Categories() {
       });
   }, []);
   return (
-    <div className="col-span-2">
-      <div className=" sticky top-19">
-        <div className="p-2 text-2xl font-bold border flex flex-col gap-3">
-          <h1>Menu</h1>
-          {
-            data.map(c =>
-              <button className="p-3 font-semibold rounded-2xl bg-[#F54E1E] text-white  hover:bg-[#E54C20] font-mono" key={c.id} value={c.id}>{c.image}{c.title}</button>
-            )
-          }
-        </div>
-      </div>
+    <div className="m-6 p-4 bg-white  flex items-center justify-center  rounded-2xl">
+      <ul className="grid   gap-3 place-items-center w-full ">
+
+      {
+        data.map(c =>
+          <li className="rounded-full bg-[#F54E1E] p-5 w-full flex items-center justify-center gap-4 text-2xl font-bold text-white  hover:bg-[#E54C20]" key={c.id} value={c.id}>{c.image}{c.title}</li>
+        )
+      }
+      </ul>
     </div>
   );
 }
@@ -50,19 +48,19 @@ function Choices() {
   return (
     <div className="col-span-8 ">
 
-      <div className="p-1 grid  gap-3 xl:grid-cols-4 rounded-2xl lg:grid-cols-3 md:grid-cols-3 sm:grid-cols-1 bg-amber-50">
+      <div className="p-1 grid  gap-3 xl:grid-cols-4 rounded-2xl lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-amber-50">
         {selectedFoods.map((c) => (
-          <div className="bg-white gap-1 p-3 flex flex-col w-full items-center rounded-2xl ">
+          <div className="bg-white gap-3 p-3 flex flex-col w-full items-center rounded-2xl ">
             <img
               src={c.image}
               alt={c.name}
               className="w-40 h-40   object-cover "
             />
             <h1 className="text-xl font-extrabold">{c.name}</h1>
-            <p className="text-sm">{c.description}</p>
-            <div className="flex justify-between w-full text-2xl font-bold">
+            <p className="text-lg m-auto ">{c.description}</p>
+            <div className="flex justify-between w-full">
               <h1>{c.price}MAD</h1>
-              <button className="bg-amber-600  px-2 rounded-full ">+</button>
+              <button className="bg-amber-600  px-2 rounded-full ">Add to cart</button>
             </div>
           </div>
         ))}
@@ -73,16 +71,12 @@ function Choices() {
 
 export function Menu() {
   return (
-    <>
-      <div className="w-full bg-amber-50">
+      <div className="w-full h-full bg-amber-50">
         <Navbar />
         <Adds />
-        <div className="grid grid-cols-10  m-6 border rounded-2xl">
-          <Categories />
-          <Choices />
+        <Categories />
+          {/* <Choices /> */}
           {/* <Cart /> */}
-        </div>
       </div>
-    </>
   );
 }
