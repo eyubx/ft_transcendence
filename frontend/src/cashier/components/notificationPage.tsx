@@ -22,55 +22,54 @@ export default function NotificationPage() {
   const [notifications] = useState(notificationData);
   const [page, setPage] = useState(1);
 
-  const totalPages = Math.ceil(notifications.length / PAGE_SIZE);
-  const startIndex = (page - 1) * PAGE_SIZE;
+  const totalPages = Math.max(Math.ceil(notifications.length / PAGE_SIZE), 1);
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
   const currentPageItems = notifications.slice(startIndex, startIndex + PAGE_SIZE);
 
   const goToPrevious = () => setPage((prev) => Math.max(prev - 1, 1));
   const goToNext = () => setPage((prev) => Math.min(prev + 1, totalPages));
 
   return (
-    <div className="flex h-full items-center justify-center p-4 " >
-      <div className="w-full  rounded-[20px] border border-[#D8D7D7] bg-[#F6F7F9] ">
-        <div className="border-b border-[#E2E2E2] px-6 py-4">
-          <h1 className="font-geist text-[2rem] font-bold leading-none tracking-[-0.04em] text-[#1D2430]">
+    <div className="flex min-h-full w-full items-center justify-center p-3 sm:p-4 lg:p-6">
+      <div className="w-full max-w-5xl overflow-hidden rounded-[20px] border border-[#D8D7D7] bg-[#F6F7F9] shadow-[0_12px_30px_rgba(17,24,39,0.06)]">
+        <div className="border-b border-[#E2E2E2] px-4 py-4 sm:px-6 sm:py-5">
+          <h1 className="font-geist text-[1.6rem] font-bold leading-none tracking-[-0.04em] text-[#1D2430] sm:text-[2rem]">
             Notifications
           </h1>
         </div>
 
-        <div className="space-y-1 p-3">
+        <div className="divide-y divide-[#E9EBEE]">
           {currentPageItems.map((item) => (
             <div
               key={item.id}
-              className="flex items-center   px-3 py-3  "
+              className="flex items-center px-3 py-3 sm:px-4 sm:py-4"
             >
-
-
-              <div className="flex min-w-0 flex-1 items-center justify-between ">
+              <div className="flex min-w-0 flex-1 items-center justify-between">
                 <div className="min-w-0">
-                  <p className="truncate font-geist text-[1.14rem] font-bold leading-tight text-[#1B2430]">
+                  <p className="truncate font-geist text-sm font-bold leading-tight text-[#1B2430] sm:text-base lg:text-[1.14rem]">
                     {item.title} <span className="font-medium">{item.label}</span>
                   </p>
-                  <p className="mt-1 font-geist text-[0.82rem] font-medium text-[#6B6F76]">
+                  <p className="mt-1 font-geist text-[0.75rem] font-medium text-[#6B6F76] sm:text-[0.82rem]">
                     {item.time}
                   </p>
-                </div> 
+                </div>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="flex flex-row items-center justify-between gap-4 border-t border-[#E2E2E2] px-5 py-4">
-          <div className="text-left font-geist text-[0.95rem] font-medium text-[#58606A]">
-            Page {page} of {totalPages}
+        <div className="flex flex-col items-stretch justify-between gap-3 border-t border-[#E2E2E2] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+          <div className="text-left font-geist text-sm font-medium text-[#58606A] sm:text-[0.95rem]">
+            Page {safePage} of {totalPages}
           </div>
 
           <div className="flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={goToPrevious}
-              disabled={page === 1}
-              className="rounded-lg border border-[#D7D7D7] bg-white px-4 py-2 font-geist text-[0.9rem] font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={safePage === 1}
+              className="w-full rounded-lg border border-[#D7D7D7] bg-white px-4 py-2 font-geist text-sm font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:text-[0.9rem]"
             >
               Previous
             </button>
@@ -78,8 +77,8 @@ export default function NotificationPage() {
             <button
               type="button"
               onClick={goToNext}
-              disabled={page === totalPages}
-              className="rounded-lg bg-[#FF5A36] px-4 py-2 font-geist text-[0.9rem] font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={safePage === totalPages}
+              className="w-full rounded-lg bg-[#FF5A36] px-4 py-2 font-geist text-sm font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:text-[0.9rem]"
             >
               Next
             </button>

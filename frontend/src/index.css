@@ -27,3 +27,7 @@ body {
 .font-geist {
   font-family: "Geist", sans-serif;
 }
+
+body {
+  position: relative;
+}
