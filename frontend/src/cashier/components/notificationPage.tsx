@@ -19,7 +19,7 @@ const notificationData: NotificationItem[] = Array.from({ length: 42 }, (_, inde
 const PAGE_SIZE = 18;
 
 export default function NotificationPage() {
-  const [notifications, setNotifications] = useState(notificationData);
+  const [notifications] = useState(notificationData);
   const [page, setPage] = useState(1);
 
   const totalPages = Math.ceil(notifications.length / PAGE_SIZE);
@@ -32,13 +32,13 @@ export default function NotificationPage() {
   return (
     <div className="flex h-full items-center justify-center p-4 " >
       <div className="w-full  rounded-[20px] border border-[#D8D7D7] bg-[#F6F7F9] ">
-        <div className="border-b border-[#E2E2E2] px-5 py-4 sm:px-6">
+        <div className="border-b border-[#E2E2E2] px-6 py-4">
           <h1 className="font-geist text-[2rem] font-bold leading-none tracking-[-0.04em] text-[#1D2430]">
             Notifications
           </h1>
         </div>
 
-        <div className="space-y-1 p-2 sm:p-3">
+        <div className="space-y-1 p-3">
           {currentPageItems.map((item) => (
             <div
               key={item.id}
@@ -60,8 +60,8 @@ export default function NotificationPage() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-[#E2E2E2] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-center font-geist text-[0.95rem] font-medium text-[#58606A] sm:text-left">
+        <div className="flex flex-row items-center justify-between gap-4 border-t border-[#E2E2E2] px-5 py-4">
+          <div className="text-left font-geist text-[0.95rem] font-medium text-[#58606A]">
             Page {page} of {totalPages}
           </div>
 

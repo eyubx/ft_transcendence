@@ -26,12 +26,12 @@ export default function Tables()
     return (
         <div className="flex h-full flex-col  p-4 gap-4" >
             <div className= "w-full h-16 flex flex-row items-center justify-between ">
-                <div className="flex flex-col items-start justify-start ">
+                <div className="flex flex-col shrink-0 items-start justify-start ">
                     <h2 className="font-geist font-bold  text-3xl text-[#1e293b] ">Table Management</h2>
                     <p className="font-geist font-regular text-base text-[#64748B]">Main Dining Room floor plan and statuses.</p>
                 </div>
                 <div className="flex h-full flex-row gap-4  justify-center items-center ">
-                    <div className=" flex h-11 w-36 justify-center items-center  bg-(--color-avilable) rounded-xl">
+                    <div className=" flex h-11 w-36   justify-center items-center  bg-(--color-avilable) rounded-xl">
                         <p className="font-geist font-semibold text-base text-white">Available (12)</p>
                     </div>
                     <div className=" flex h-11 w-36 justify-center items-center  bg-(--color-occupied) rounded-xl">
@@ -42,7 +42,7 @@ export default function Tables()
                     </div>
                 </div>
             </div>
-            <div className="grid  grid-cols-1 content-start gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
                 {tables.map((table) => {
                     const needsAttention = table.status === "Waiter Requested";
                     const isOccupied = table.status === "Ready for pickup";

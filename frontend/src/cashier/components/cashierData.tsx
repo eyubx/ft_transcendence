@@ -27,7 +27,7 @@ export function ButtonsHeader() {
         type="button"
         aria-label="Refresh terminal"
         title="Refresh terminal"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] sm:size-12 lg:size-14"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -53,7 +53,7 @@ export function ButtonsHeader() {
               type="button"
               aria-label="Notifications"
               title="Notifications"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] sm:size-12 lg:size-14"
+              className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -89,7 +89,7 @@ export function ButtonsHeader() {
         type="button"
         aria-label="Notifications"
         title="Notifications"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] sm:size-12 lg:size-14"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -117,13 +117,13 @@ export function ButtonsHeader() {
 
       <span
         aria-hidden="true"
-        className="mx-0.5 h-8 shrink-0 border-l border-[#6F625C] sm:mx-1 sm:h-11"
+        className="mx-1 h-11 shrink-0 border-l border-[#6F625C]"
       />
 
       <button
         type="button"
         aria-label="Lock terminal"
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#561B0B] bg-transparent px-3 font-geist text-xs font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] sm:h-12 sm:gap-2 sm:px-4 sm:text-sm lg:px-5"
+        className="flex h-12 shrink-0 items-center gap-2 rounded-full border border-[#561B0B] bg-transparent px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -137,7 +137,7 @@ export function ButtonsHeader() {
             fill="#561B0B"
           />
         </svg>
-        <span className="font-geist text-xs font-bold sm:text-sm">
+        <span className="font-geist text-sm font-bold">
           {" "}
           Lock Terminal{" "}
         </span>
@@ -148,7 +148,7 @@ export function ButtonsHeader() {
 
 export function ImageUser() {
   return (
-    <Avatar className="size-10 shrink-0 border border-[#1A1A1A] sm:size-12 lg:size-14">
+    <Avatar className="size-12 shrink-0 border border-[#1A1A1A] lg:size-14">
       <AvatarImage
         src="https://i.pinimg.com/1200x/ad/5c/91/ad5c91d53023826173c9ef0bafbd9c0b.jpg"
         alt="Cashier profile picture"
@@ -163,15 +163,15 @@ export function ChaierName() {
   // const users = useLoaderData();
   return (
     <>
-      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
-        <div className="flex min-w-0 items-center gap-0.5">
+      <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">
+        <div className="flex min-w-0 items-center  gap-0.5">
           <div className="size-2 shrink-0 rounded-full border-2 border-[#F54E1E] bg-[#F54E1E] "></div>
-          <h2 className="wrap-break-word font-geist text-[1.1rem] font-medium tracking-wide text-[#561B0B] sm:text-[1.2375rem] lg:text-[1.375rem]">
+          <h2 className="wrap-break-word font-geist text-[1.2375rem] font-medium tracking-wide text-[#561B0B] lg:text-[1.375rem]">
             Terminal #04
           </h2>
         </div>
-        <div className="hidden h-5 border-l-2 border-[#A58477] sm:block"></div>
-        <h2 className="wrap-break-word font-momo text-[1.1rem] font-medium tracking-wide text-[#561B0B] sm:text-[1.2375rem] lg:text-[1.375rem]">
+        <div className="h-5 border-l-2 border-[#A58477]"></div>
+        <h2 className="wrap-break-word font-momo text-[1.2375rem] font-medium tracking-wide text-[#561B0B] lg:text-[1.375rem]">
           Dazia Hamza
         </h2>
       </div>
