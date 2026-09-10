@@ -8,7 +8,7 @@ function Navbar() {
       <div className="flex items-center gap-10 ">
         
         <div>
-          <h1>Hungry?</h1>
+          <h1 className="text-3xl font-bold">Hungry?</h1>
           <p>Let's eat something Delcious😋</p>
         </div>
       </div>
