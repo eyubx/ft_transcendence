@@ -108,7 +108,26 @@ export default function Tables() {
       </div>
       <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {tables.map((table) => (
-          <TableBox {...table}/>
+          <Drawer dire>
+            <DrawerTrigger><TableBox {...table}/></DrawerTrigger>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>
+
+                </DrawerTitle>
+                <DrawerDescription>
+
+                </DrawerDescription>
+              </DrawerHeader>
+            {/* content here */}
+
+              <DrawerFooter>
+                {/* here buttons  */}
+              </DrawerFooter>
+
+            </DrawerContent>
+          </Drawer >
+     
         ))}
       </div>
 
