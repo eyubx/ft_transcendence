@@ -2,46 +2,46 @@
   {
     "id": 1,
     "title": "Moroccan",
-    "image": "🇲🇦"
+    "image": "/images/food/couscous.jpeg"
   },
   {
     "id": 2,
     "title": "Italian",
-    "image": "🇮🇹"
+    "image": "/images/food/carbonara.jpeg"
   },
   {
     "id": 3,
     "title": "Japanese",
-    "image": "🇯🇵"
+    "image": "/images/food/harira.jpeg"
   },
   {
     "id": 4,
     "title": "Mexican",
-    "image": "🇲🇽"
+    "image": "/images/food/risotto.jpeg"
   },
   {
     "id": 5,
     "title": "Indian",
-    "image": "🇮🇳"
+    "image": "/images/food/sushi.jpeg"
   },
   {
     "id": 6,
     "title": "Chinese",
-    "image": "🇨🇳"
+    "image": "/images/food/tacos.jpeg"
   },
   {
     "id": 7,
     "title": "French",
-    "image": "🇫🇷"
+    "image": "/images/food/burrito.png"
   },
   {
     "id": 8,
     "title": "Turkish",
-    "image": "🇹🇷"
+    "image": "/images/food/guacamole.jpeg"
   },
   {
     "id": 9,
     "title": "Drinks",
-    "image": "🍹"
+    "image": "/images/food/tandoori-chicken.jpeg"
   }
 ]

@@ -21,7 +21,7 @@
     "cuisineId": 1,
     "price": 20,
     "description": "Warm Moroccan soup with lentils and chickpeas.",
-    "image": "/images/food/harira.jpeg"
+    "image": "/images/food/harira.jpeg" 
   },
   {
     "id": 4,
