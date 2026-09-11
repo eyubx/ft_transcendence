@@ -28,6 +28,10 @@ body {
   font-family: "Geist", sans-serif;
 }
 
+.font-space-mono {
+  font-family: "Space Mono", monospace;
+}
+
 body {
   position: relative;
 }

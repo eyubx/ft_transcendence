@@ -22,7 +22,7 @@ export default function TerminalLayout() {
             <img src="/images/images-Cashier/logoPOS.svg" alt="Ordex POS" className="h-full w-full object-contain p-2" />
           </div>
           <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-[#F4EDE3]">
-          <HeaderLayout />
+          <HeaderLayout /> 
           </header>
         </div>
 
@@ -31,7 +31,7 @@ export default function TerminalLayout() {
           <ButtonDashboard />
           <ButtonExit />
           </nav>
-          <main className="order-2 min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#F4EDE3]">
+          <main className="order-2 min-h-0 min-w-0 flex-1 overflow-y-auto bg-[#ffffff]">
           <Outlet />
           </main>
         </div>
