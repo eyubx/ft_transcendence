@@ -46,7 +46,7 @@ export function InputInline() {
 
 export function BoxOrdersStatus(props: Status) {
   return (
-    <div className="flex flex-col justify-between items-center w-full h-full gap-3  bg-[#ffffff69] rounded-lg p-2">
+    <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-between gap-3 overflow-y-auto rounded-lg bg-[#ffffff69] p-2">
       <div className="flex flex-row justify-between itemes-center gap-2 w-full p-4 bg-[#ffffff69] rounded-lg">
         <div className="flex flex-row justify-between items-center gap-2 p-2">
           <img
@@ -78,7 +78,7 @@ export function BoxOrdersStatus(props: Status) {
 
 export default function Orders() {
   return (
-    <div className="flex w-full min-h-full flex-col ">
+    <div className="flex w-full min-h-full flex-col  ">
       <div className="flex w-full flex-row justify-between items-center">
         <div className="p-3 flex flex-col  ml-4 gap-1 ">
           <h2 className="font-geist font-bold text-3xl text-[#1E293B]">
@@ -104,7 +104,7 @@ export default function Orders() {
           </div>
         </div>
       </div>
-      <div className="flex flex-row gap-5 p-3 h-full mr-4 ml-4">
+      <div className="flex flex-row gap-5 p-3 h-full mr-4 ml-4  overflow-y-hidden">
           {status.map((item) =>(
             <BoxOrdersStatus key={item.status} {...item} />
           ))}

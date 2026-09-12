@@ -8,8 +8,9 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/app/components/ui/drawer";
+import { CircleAlert } from "lucide-react";
 import DrawerDataTable from "@/cashier/Tables/drawerDataTable";
-import FlagAttentionPanel from "@/cashier/Tables/flagAttentionPanel";
+
 
 type TablesProps = {
   id: string;
@@ -113,9 +114,9 @@ export default function Tables() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {tables.map((table) => (
-          table.status == "Available" ? <TableBox {...table} /> :
+          
           <Drawer swipeDirection="right" key={table.id}>
             <DrawerTrigger>
               <TableBox {...table} />
@@ -135,14 +136,23 @@ export default function Tables() {
                   </div>
                 </DrawerTitle>
                 <DrawerDescription className="bg-[#F4EDE3] w-full ">
-                
-                  {(table.status == "Waiter Requested" ? <FlagAttentionPanel /> : null)}
-                        
+                  <div className="flex flex-row items-center justify-between ">
+                    <div className="flex flex-row items-center justify-start gap-2 pl-4">
+                      <span className=" bg-red-500 rounded-full  flex items-center justify-center w-6 h-6 ">
+                        <CircleAlert className="text-white w-4 h-4 " />
+                      </span>
+                      <p className="text-red-600 font-geist font-bold text-sm">
+                        Check requested
+                      </p>
+                    </div>
+
+                    <span className="text-white font-geist font-bold text-sm bg-red-500 text-center m-3 mr-2 p-2.5 rounded-full">
+                      Resolved
+                    </span>
+                  </div>
                 </DrawerDescription>
               </DrawerHeader>
-              
               <DrawerDataTable />
-              
               <DrawerFooter className="gap-4 p-4 pt-0">
                 <hr className="border-[#16232f21]" />
                 <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">
