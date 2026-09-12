@@ -1,7 +1,6 @@
 import { Clock3, DollarSign } from "lucide-react";
 import {
   Drawer,
-  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -9,7 +8,8 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/app/components/ui/drawer";
-import { CircleAlert } from "lucide-react";
+import DrawerDataTable from "@/cashier/Tables/drawerDataTable";
+import FlagAttentionPanel from "@/cashier/Tables/flagAttentionPanel";
 
 type TablesProps = {
   id: string;
@@ -82,6 +82,7 @@ export function TableBox(table: TablesProps) {
   );
 }
 
+
 export default function Tables() {
   return (
     <div className="flex h-full flex-col  p-4 gap-4">
@@ -112,13 +113,14 @@ export default function Tables() {
           </div>
         </div>
       </div>
-      <div className="grid grid-0cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-7">
         {tables.map((table) => (
-          <Drawer swipeDirection="right">
+          table.status == "Available" ? <TableBox {...table} /> :
+          <Drawer swipeDirection="right" key={table.id}>
             <DrawerTrigger>
               <TableBox {...table} />
             </DrawerTrigger>
-            <DrawerContent className="bg-white flex flex-row items-start justify-start gap-4">
+            <DrawerContent className="flex h-full flex-col items-stretch justify-start gap-4 bg-white xl:w-[26%]">
               <DrawerHeader className="bg-[#16232F] flex flex-col items-center justify-center gap-1.5 m-0 p-0 ">
                 <DrawerTitle className="flex flex-col items-center justify-start gap-1.5 p-4">
                   <div className="flex flex-row gap-4 items-center justify-start ">
@@ -133,39 +135,36 @@ export default function Tables() {
                   </div>
                 </DrawerTitle>
                 <DrawerDescription className="bg-[#F4EDE3] w-full ">
-                  <div className="flex flex-row items-center justify-between ">
-                    <div className="flex flex-row items-center justify-start gap-2 pl-4">
-                      <span className=" bg-red-500 rounded-full  flex items-center justify-center w-6 h-6 ">
-                        <CircleAlert className="text-white w-4 h-4 " />
-                      </span>
-                      <p className="text-red-600 font-geist font-bold text-sm">
-                        Check requested
-                      </p>
-                    </div>
-
-                    <span className="text-white font-geist font-bold text-sm bg-red-500 text-center m-3 mr-2 p-2.5 rounded-full">
-                      Resolved
-                    </span>
-                  </div>
+                
+                  {(table.status == "Waiter Requested" ? <FlagAttentionPanel /> : null)}
+                        
                 </DrawerDescription>
               </DrawerHeader>
-              {/* content here */}
-              <div className="w-full h-full flex flex-col items-start justify-center gap-4 ">
-                <div className="flex flex-row items-center justify-start gap-2 m-5 text-[#5A6A76]">
-                  <p className="font-space-mono font-bold text-xs  ">ORDER</p>
-                  <span className="rounded-full w-1 h-1 border bg-[#5A6A76] border-[#5A6A76]"></span>
-                  <span className="font-space-mono font-bold text-xs">
-                    4 ITEMS
-                  </span>
+              
+              <DrawerDataTable />
+              
+              <DrawerFooter className="gap-4 p-4 pt-0">
+                <hr className="border-[#16232f21]" />
+                <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">
+                  <div className="flex items-center justify-between">
+                    <span>Subtotal</span>
+                    <span>$45.00</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Tax (10%)</span>
+                    <span>$4.50</span>
+                  </div>
+                  <hr className="border-[#16232f21]" />
+                  <div className="flex items-center justify-between font-geist text-xl font-bold text-[#16232F]">
+                    <span>Total</span>
+                    <span>$49.50</span>
+                  </div>
                 </div>
-              </div>
-              <div className="w-full bg-black h-full grid grid-cols-5 gap-4 "></div>
-              <DrawerFooter>
-                <button className="bg-[#16232F] text-white font-geist font-bold text-basic rounded-lg p-3.5 w-full">
-                  Resolve
+                <button className="w-full rounded-2xl bg-[#F0ECE4] p-4 font-geist text-base font-bold text-[#16232F]">
+                  Print check
                 </button>
-                <button className="bg-[#16232F] text-white font-geist font-bold text-sm rounded-lg p-3.5 w-full">
-                  Resolve
+                <button className="w-full rounded-2xl bg-[#18A5B5] p-4 font-geist text-base font-bold text-white">
+                  Mark paid &amp; close
                 </button>
               </DrawerFooter>
             </DrawerContent>
