@@ -2,46 +2,46 @@
   {
     "id": 1,
     "title": "Moroccan",
-    "image": "/images/food/couscous.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
   },
   {
     "id": 2,
     "title": "Italian",
-    "image": "/images/food/carbonara.jpeg"
+    "image": "/images/cuisines/italy.jpeg"
   },
   {
     "id": 3,
     "title": "Japanese",
-    "image": "/images/food/harira.jpeg"
+    "image": "/images/cuisines/japan.jpeg"
   },
   {
     "id": 4,
     "title": "Mexican",
-    "image": "/images/food/risotto.jpeg"
+    "image": "/images/cuisines/mexico.jpeg"
   },
   {
     "id": 5,
     "title": "Indian",
-    "image": "/images/food/sushi.jpeg"
+    "image": "/images/cuisines/indian.jpeg"
   },
   {
     "id": 6,
     "title": "Chinese",
-    "image": "/images/food/tacos.jpeg"
+    "image": "/images/cuisines/chinese.jpeg"
   },
   {
     "id": 7,
     "title": "French",
-    "image": "/images/food/burrito.png"
+    "image": "/images/cuisines/french.jpeg"
   },
   {
     "id": 8,
     "title": "Turkish",
-    "image": "/images/food/guacamole.jpeg"
+    "image": "/images/cuisines/turky.jpeg"
   },
   {
     "id": 9,
     "title": "Drinks",
-    "image": "/images/food/tandoori-chicken.jpeg"
+    "image": "/images/cuisines/drinks.jpeg"
   }
 ]

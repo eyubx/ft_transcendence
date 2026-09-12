@@ -3,7 +3,7 @@ import Navbar from "@/menu/components/navbar";
 import { useState, useEffect } from "react";
 
 function Categories() {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<{ image: string }[]>([]);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -17,11 +17,23 @@ function Categories() {
   }, []);
 
   return (
-    <div className="p-6 grid w-full gap-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl::grid-cols-5">
+    <div className="p-6 grid w-full gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {data.map((c) => (
-        <div  className={` flex flex-col items-center bg-white  rounded-2xl justify-center border`} >
-          <img src="/images/food/couscous.jpeg" className="w-50" alt="image" />
-        <h1 className="text-white font-bold text-3xl"  key={c.id}>{c.title}</h1>
+        <div
+          key={c.id}
+          className="relative overflow-hidden rounded-2xl border bg-white  duration-300 hover:scale-105"
+        >
+          <img
+            src={c.image}
+            className="w-full h-full object-cover"
+            alt={c.title}
+          />
+
+          <div className="absolute bottom-0 left-0 w-full h-1/2 bg-linear-to-t from-black/80 to-transparent" />
+
+          <h1 className="absolute bottom-4 left-0 w-full text-center text-3xl font-bold text-white">
+            {c.title}
+          </h1>
         </div>
       ))}
     </div>
@@ -40,7 +52,7 @@ function Choices({ selectedId }) {
   const selectedFoods = foods.filter((f) => f.cuisineId === selectedId);
 
   return (
-    <div className="p-4 grid gap-4 xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 bg-orange-50 rounded-2xl">
+    <div className="p-4 grid gap-4 xl:grid-cols-4 lg:grid-cols-4 md:grid-cols-4 sm:grid-cols-1 bg-orange-50 rounded-2xl">
       {selectedFoods.map((c) => (
         <div
           key={c.id}
@@ -49,7 +61,7 @@ function Choices({ selectedId }) {
           <img
             src={c.image}
             alt={c.name}
-            className="w-40 h-40 object-cover rounded-xl"
+            className="w-40 h-40 object-cover object-centerr rounded-xl"
           />
           <div className="flex justify-between w-full">
             <h1 className="text-xl font-extrabold">{c.name}</h1>
@@ -79,7 +91,7 @@ export function Menu() {
           </div>
           </div>
           </div> */}
-
+    
       <Categories />
       {/* <Choices selectedId={selectedId} /> */}
     </div>
