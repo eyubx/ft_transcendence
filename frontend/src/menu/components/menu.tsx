@@ -1,10 +1,10 @@
 import "@/index.css";
 import Navbar from "@/menu/components/navbar";
 import { useState, useEffect } from "react";
+import { CloseButton } from "@heroui/react";
 
-function Categories() {
+function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
-
   useEffect(() => {
     async function fetchCategories() {
       const res = await fetch("/cuisines.json");
@@ -17,43 +17,36 @@ function Categories() {
   }, []);
 
   return (
-    <div className="p-6 grid w-full gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3">
-      {data.map((c) => (
-        <div
-          className={`overflow-hidden rounded-2xl flex items-end  justify-center h-52 bg-cover bg-center w-full border bg-white  duration-300 hover:scale-105`}
-           style={{
-    backgroundImage: `
-      linear-gradient(to top, rgba(0,0,0,0.8), transparent),
-      url("${c.image}")
-    `,
-  }}
-        >
+    <>
 
-          <h1 className="text-3xl   font-bold text-white ">
-            {c.title}
-          </h1>
-        </div>
-      ))
-      }
-    </div >
-    //    <div
-    //   className="w-120 h-52 rounded-2xl overflow-hidden bg-cover bg-center flex items-end justify-center"
-    //   style={{
-    //     backgroundImage: `
-    //       linear-gradient(to top, rgba(0,0,0,0.8), transparent),
-    //       url("/images/cuisines/chinese.jpeg")
-    //     `,
-    //   }}
-    // >
-    //   <h1 className="p-5 text-white text-3xl font-bold">
-    //     Chinese
-    //   </h1>
-    // </div>
+      <div className="p-6 grid w-full gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3">
+        {data.map((c) => (
+          <div
+            onClick={() => setSid(c.id)}
+            className={`overflow-hidden rounded-2xl flex items-end  justify-center h-52 bg-cover bg-center w-full border bg-white  duration-300 hover:scale-102`}
+            style={{
+              backgroundImage: `
+          linear-gradient(to top, rgba(0,0,0,1), transparent),
+          url("${c.image}")
+          `,
+            }}
+          >
 
+
+            <h1 className="text-4xl  p-1 font-semibold text-white">
+              {c.title}
+            </h1>
+          </div>
+        ))
+        }
+      </div >
+
+    </>
   );
 }
 
-function Choices({ selectedId }) {
+function Choices({ sid }) {
+
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
 
   useEffect(() => {
@@ -62,10 +55,12 @@ function Choices({ selectedId }) {
       .then((json) => setFoods(json));
   }, []);
 
-  const selectedFoods = foods.filter((f) => f.cuisineId === selectedId);
+  const selectedFoods = foods.filter((f) => f.cuisineId === sid);
 
   return (
-    <div className="p-4 grid gap-4 xl:grid-cols-4 lg:grid-cols-4 md:grid-cols-4 sm:grid-cols-1 bg-orange-50 rounded-2xl">
+    <div>
+      <CloseButton/>
+    <div className="p-4 grid gap-4 xl:grid-cols-8 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-1 bg-orange-50 rounded-2xl">
       {selectedFoods.map((c) => (
         <div
           key={c.id}
@@ -87,26 +82,24 @@ function Choices({ selectedId }) {
         </div>
       ))}
     </div>
+    </div>
+
   );
 }
 
 export function Menu() {
-  const [selectedId, setSelectedId] = useState(1);
+  const [sid, setSid] = useState(0);
+
 
   return (
     <div className="flex w-screen h-screen flex-col  bg-orange-50">
       <Navbar />
-      {/* <div className="bg-gray-200 md:60 lg:w-90">
-        <div className="sticky w-full flex gap-12 flex-col top-0">
-          <div className="space-y-10 p-6">
-           
-            <h2 className="font-mono text-gray-600 text-2xl">Menu</h2>
-          </div>
-          </div>
-          </div> */}
+      {!sid ?
+        <Categories setSid={setSid} />
+        :
+        <Choices sid={sid} />
+      }
 
-      <Categories />
-      {/* <Choices selectedId={selectedId} /> */}
     </div>
   );
 }
