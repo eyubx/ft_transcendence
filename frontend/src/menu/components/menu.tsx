@@ -20,31 +20,35 @@ function Categories() {
     <div className="p-6 grid w-full gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3">
       {data.map((c) => (
         <div
-          key={c.id}
-          className={`overflow-hidden rounded-2xl flex items-end justify-center bg-[url("/images/cuisines/chinese.jpeg")] linear-gradient(to top, rgba(0,0,0,0.8), transparent) h-52 w-full border bg-white  duration-300 hover:scale-105`}
+          className={`overflow-hidden rounded-2xl flex items-end  justify-center h-52 bg-cover bg-center w-full border bg-white  duration-300 hover:scale-105`}
+           style={{
+    backgroundImage: `
+      linear-gradient(to top, rgba(0,0,0,0.8), transparent),
+      url("${c.image}")
+    `,
+  }}
         >
 
-          <div className="absolute bottom-0 left-0 w-full h-1/2 " />
-          <h1 className="w-full text-3xl font-bold text-white bg-linear-to-t h/1/2  from-black/80 to-transparent">
+          <h1 className="text-3xl   font-bold text-white ">
             {c.title}
           </h1>
-          </div>
-  ))
-}
+        </div>
+      ))
+      }
     </div >
-//    <div
-//   className="w-120 h-52 rounded-2xl overflow-hidden bg-cover bg-center flex items-end justify-center"
-//   style={{
-//     backgroundImage: `
-//       linear-gradient(to top, rgba(0,0,0,0.8), transparent),
-//       url("/images/cuisines/chinese.jpeg")
-//     `,
-//   }}
-// >
-//   <h1 className="p-5 text-white text-3xl font-bold">
-//     Chinese
-//   </h1>
-// </div>
+    //    <div
+    //   className="w-120 h-52 rounded-2xl overflow-hidden bg-cover bg-center flex items-end justify-center"
+    //   style={{
+    //     backgroundImage: `
+    //       linear-gradient(to top, rgba(0,0,0,0.8), transparent),
+    //       url("/images/cuisines/chinese.jpeg")
+    //     `,
+    //   }}
+    // >
+    //   <h1 className="p-5 text-white text-3xl font-bold">
+    //     Chinese
+    //   </h1>
+    // </div>
 
   );
 }
