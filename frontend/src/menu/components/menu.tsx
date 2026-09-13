@@ -3,7 +3,7 @@ import Navbar from "@/menu/components/navbar";
 import { useState, useEffect } from "react";
 
 function Categories() {
-  const [data, setData] = useState<{ image: string }[]>([]);
+  const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -17,31 +17,40 @@ function Categories() {
   }, []);
 
   return (
-    <div className="p-6 grid w-full gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div className="p-6 grid w-full gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3">
       {data.map((c) => (
         <div
           key={c.id}
-          className="relative overflow-hidden rounded-2xl border bg-white  duration-300 hover:scale-105"
+          className={`overflow-hidden rounded-2xl flex items-end justify-center bg-[url("/images/cuisines/chinese.jpeg")] linear-gradient(to top, rgba(0,0,0,0.8), transparent) h-52 w-full border bg-white  duration-300 hover:scale-105`}
         >
-          <img
-            src={c.image}
-            className="w-full h-full object-cover"
-            alt={c.title}
-          />
 
-          <div className="absolute bottom-0 left-0 w-full h-1/2 bg-linear-to-t from-black/80 to-transparent" />
-
-          <h1 className="absolute bottom-4 left-0 w-full text-center text-3xl font-bold text-white">
+          <div className="absolute bottom-0 left-0 w-full h-1/2 " />
+          <h1 className="w-full text-3xl font-bold text-white bg-linear-to-t h/1/2  from-black/80 to-transparent">
             {c.title}
           </h1>
-        </div>
-      ))}
-    </div>
+          </div>
+  ))
+}
+    </div >
+//    <div
+//   className="w-120 h-52 rounded-2xl overflow-hidden bg-cover bg-center flex items-end justify-center"
+//   style={{
+//     backgroundImage: `
+//       linear-gradient(to top, rgba(0,0,0,0.8), transparent),
+//       url("/images/cuisines/chinese.jpeg")
+//     `,
+//   }}
+// >
+//   <h1 className="p-5 text-white text-3xl font-bold">
+//     Chinese
+//   </h1>
+// </div>
+
   );
 }
 
 function Choices({ selectedId }) {
-  const [foods, setFoods] = useState([]);
+  const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
 
   useEffect(() => {
     fetch("/foods.json")
@@ -91,7 +100,7 @@ export function Menu() {
           </div>
           </div>
           </div> */}
-    
+
       <Categories />
       {/* <Choices selectedId={selectedId} /> */}
     </div>

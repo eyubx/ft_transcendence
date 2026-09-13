@@ -17,7 +17,8 @@
   {
     "id": 4,
     "title": "Mexican",
-    "image": "/images/cuisines/mexico.jpeg"
+    "image": "/images/cuisines/turky.jpeg"
+
   },
   {
     "id": 5,
@@ -37,7 +38,8 @@
   {
     "id": 8,
     "title": "Turkish",
-    "image": "/images/cuisines/turky.jpeg"
+    "image": "/images/cuisines/mexico.jpeg"
+
   },
   {
     "id": 9,
