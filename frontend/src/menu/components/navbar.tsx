@@ -6,7 +6,7 @@ function Navbar({setOpen}) {
   return (
     <nav className="sticky top-0 flex items-center justify-between px-5 py-3 bg-white shadow">
       <div className="flex items-center gap-10 ">
-        <h1 className="text-6xl font-bold">
+        <h1 className="text-6xl  font-bold">
           Orde<span className="text-orange-600">x</span>
         </h1>
       </div>

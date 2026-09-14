@@ -5,7 +5,7 @@
     "cuisineId": 1,
     "price": 45,
     "description": "Moroccan couscous with vegetables and tender meat.",
-    "image": "/images/food/couscous.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
   },
   {
     "id": 2,
@@ -13,7 +13,8 @@
     "cuisineId": 1,
     "price": 55,
     "description": "Tender chicken with Moroccan spices and lemon.",
-    "image": "/images/food/chicken-tagine.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 3,
@@ -21,7 +22,8 @@
     "cuisineId": 1,
     "price": 20,
     "description": "Warm Moroccan soup with lentils and chickpeas.",
-    "image": "/images/food/harira.jpeg" 
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 4,
@@ -29,7 +31,8 @@
     "cuisineId": 1,
     "price": 65,
     "description": "Crispy pastry filled with spiced chicken and almonds.",
-    "image": "/images/food/pastilla.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 5,
@@ -37,7 +40,8 @@
     "cuisineId": 1,
     "price": 50,
     "description": "Classic pizza with tomato, mozzarella, and basil.",
-    "image": "/images/food/pizza-margherita.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 6,
@@ -45,7 +49,8 @@
     "cuisineId": 1,
     "price": 60,
     "description": "Layers of pasta, meat sauce, and melted cheese.",
-    "image": "/images/food/lasagna.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 7,
@@ -53,7 +58,8 @@
     "cuisineId": 1,
     "price": 55,
     "description": "Creamy spaghetti with eggs, cheese, and crispy meat.",
-    "image": "/images/food/carbonara.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 8,
@@ -61,7 +67,8 @@
     "cuisineId": 1,
     "price": 60,
     "description": "Creamy Italian rice with Parmesan cheese.",
-    "image": "/images/food/risotto.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 9,
@@ -69,7 +76,8 @@
     "cuisineId": 1,
     "price": 80,
     "description": "Japanese rice rolls with fresh fish and vegetables.",
-    "image": "/images/food/sushi.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 10,
@@ -77,7 +85,8 @@
     "cuisineId": 1,
     "price": 65,
     "description": "Japanese noodles served in a rich flavorful broth.",
-    "image": "/images/food/ramen.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 11,
@@ -85,7 +94,8 @@
     "cuisineId": 1,
     "price": 70,
     "description": "Crispy battered seafood and vegetables.",
-    "image": "/images/food/tempura.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 12,
@@ -93,7 +103,8 @@
     "cuisineId": 1,
     "price": 55,
     "description": "Grilled chicken skewers with a sweet savory glaze.",
-    "image": "/images/food/yakitori.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 13,
@@ -101,7 +112,8 @@
     "cuisineId": 1,
     "price": 45,
     "description": "Tortillas filled with seasoned meat and fresh toppings.",
-    "image": "/images/food/tacos.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 14,
@@ -109,7 +121,8 @@
     "cuisineId": 1,
     "price": 55,
     "description": "Flour tortilla filled with meat, rice, beans, and cheese.",
-    "image": "/images/food/burrito.png"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 15,
@@ -117,7 +130,8 @@
     "cuisineId": 1,
     "price": 60,
     "description": "Corn tortillas filled with meat and chili sauce.",
-    "image": "/images/food/enchiladas.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 16,
@@ -125,7 +139,8 @@
     "cuisineId": 1,
     "price": 35,
     "description": "Fresh avocado dip with lime, tomato, and herbs.",
-    "image": "/images/food/guacamole.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 17,
@@ -133,7 +148,8 @@
     "cuisineId": 1,
     "price": 65,
     "description": "Tender chicken in a creamy spiced tomato sauce.",
-    "image": "/images/food/butter-chicken.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 18,
@@ -141,7 +157,8 @@
     "cuisineId": 1,
     "price": 60,
     "description": "Fragrant rice cooked with meat and aromatic spices.",
-    "image": "/images/food/biryani.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 19,
@@ -149,7 +166,8 @@
     "cuisineId": 1,
     "price": 70,
     "description": "Spiced chicken grilled to a smoky finish.",
-    "image": "/images/food/tandoori-chicken.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   },
   {
     "id": 20,
@@ -157,6 +175,7 @@
     "cuisineId": 1,
     "price": 15,
     "description": "Soft Indian flatbread baked fresh and served warm.",
-    "image": "/images/food/naan.jpeg"
+    "image": "/images/cuisines/morocco.jpeg"
+
   }
 ]
