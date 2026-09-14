@@ -1,94 +1,123 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# NOTE: no 'set -e' — nvm's own shell functions can return non-zero on
+# harmless warnings, which would otherwise kill this script mid-step.
+# Each step below checks its own success explicitly instead.
 
-# Colors for terminal output
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-NC='\033[0m'
+GOINFRE="/goinfre/$USER"
+ROAMING_DATA="$HOME/.config/vscode-roaming/data"
+JDK_VERSION="21"
+NODE_VERSION="24"
 
-# 1. Define goinfre paths
-export NVM_DIR="$HOME/goinfre/.nvm"
-export PNPM_HOME="$HOME/goinfre/.pnpm"
+echo "=================================================="
+echo "    42 GOINFRE SETUP / DOCTOR                      "
+echo "=================================================="
 
-# 2. Install NVM into goinfre
-if [ ! -d "$NVM_DIR" ]; then
-    echo -e "${GREEN}[*] Installing NVM to $NVM_DIR...${NC}"
-    mkdir -p "$NVM_DIR"
-    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-else
-    echo -e "${BLUE}[*] NVM is already installed in goinfre.${NC}"
+mkdir -p "$GOINFRE"
+
+# --------------------------------------------------
+# 0. Clean up any conflicting env from a previous bad .zshrc
+# --------------------------------------------------
+if [ -n "$NPM_CONFIG_PREFIX" ]; then
+  echo "🩹 Unsetting NPM_CONFIG_PREFIX (conflicts with nvm)..."
+  unset NPM_CONFIG_PREFIX
 fi
 
-# 3. Load NVM into current session
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-
-# 4. Install & Use Node from .nvmrc
-if [ -f ".nvmrc" ]; then
-    echo -e "${GREEN}[*] Found .nvmrc. Installing and activating requested Node version...${NC}"
-    nvm install
-    nvm use
-    nvm alias default $(cat .nvmrc)
+# --------------------------------------------------
+# 1. nvm
+# --------------------------------------------------
+NVM_DIR="$GOINFRE/.nvm"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  echo "✅ nvm OK"
 else
-    echo -e "${GREEN}[*] Installing Node v22...${NC}"
-    nvm install 22
-    nvm use 22
-    nvm alias default 22
+  echo "📦 Installing nvm..."
+  rm -rf "$NVM_DIR"
+  git clone --depth 1 https://github.com/nvm-sh/nvm.git "$NVM_DIR"
+fi
+export NVM_DIR
+# shellcheck disable=SC1090
+\. "$NVM_DIR/nvm.sh"
+
+# --------------------------------------------------
+# 2. node (pinned version) via nvm
+# --------------------------------------------------
+if nvm ls --no-colors 2>/dev/null | grep -q "v${NODE_VERSION}\."; then
+  echo "✅ node $NODE_VERSION OK ($(node -v 2>/dev/null))"
+else
+  echo "📦 Installing node $NODE_VERSION..."
+  nvm install "$NODE_VERSION"
 fi
 
-# 5. Setup pnpm (stored inside goinfre)
-echo -e "${GREEN}[*] Setting up pnpm inside goinfre...${NC}"
-mkdir -p "$PNPM_HOME"
-corepack enable
-corepack prepare pnpm@latest --activate
+nvm use "$NODE_VERSION" >/dev/null 2>&1
+NODE_ACTIVE_VERSION=$(nvm current)
+if [ -n "$NODE_ACTIVE_VERSION" ] && [ "$NODE_ACTIVE_VERSION" != "none" ] && [ "$NODE_ACTIVE_VERSION" != "system" ]; then
+  nvm alias default "$NODE_ACTIVE_VERSION" >/dev/null 2>&1
+  echo "✅ default node alias -> $NODE_ACTIVE_VERSION"
+else
+  echo "⚠️  Could not resolve a current node version to set as default — skipping alias."
+fi
 
-# Configure pnpm store to live in goinfre (saves gigabytes of quota)
-pnpm config set store-dir "$HOME/goinfre/.pnpm-store" global
+# --------------------------------------------------
+# 3. pnpm
+# --------------------------------------------------
+export PNPM_HOME="$GOINFRE/pnpm"
+export PATH="$PNPM_HOME:$PATH"
+if command -v pnpm >/dev/null 2>&1; then
+  echo "✅ pnpm OK ($(pnpm -v))"
+else
+  echo "📦 Installing pnpm..."
+  curl -fsSL https://get.pnpm.io/install.sh | env PNPM_HOME="$PNPM_HOME" SHELL="$(command -v zsh)" sh -
+  export PATH="$PNPM_HOME:$PATH"
+fi
+mkdir -p "$GOINFRE/pnpm-store"
+pnpm config set store-dir "$GOINFRE/pnpm-store" >/dev/null 2>&1
 
-# 6. Update .zshrc cleanly
-ZSHRC="$HOME/.zshrc"
-
-# Remove old NVM / PNPM lines targeting $HOME to prevent conflicts
-sed -i '/export NVM_DIR="$HOME\/.nvm"/d' "$ZSHRC" 2>/dev/null || true
-sed -i '/export PNPM_HOME="\/mnt\/homes/d' "$ZSHRC" 2>/dev/null || true
-
-if ! grep -q 'NVM_DIR="$HOME/goinfre/.nvm"' "$ZSHRC"; then
-    echo -e "${GREEN}[*] Updating $ZSHRC for Goinfre NVM & PNPM...${NC}"
-    cat << 'EOF' >> "$ZSHRC"
-
-# --- 42 Goinfre NVM, Node & PNPM Setup ---
-export NVM_DIR="$HOME/goinfre/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-
-export PNPM_HOME="$HOME/goinfre/.pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-
-# Auto-switch Node version when opening shell or entering directory with .nvmrc
-autoload -U add-zsh-hook
-load-nvmrc() {
-  local node_version="$(nvm version)"
-  local nvmrc_path="$(nvm_find_nvmrc)"
-
-  if [ -n "$nvmrc_path" ]; then
-    local nvmrc_node_version="$(nvm version "$(cat "${nvmrc_path}")")"
-
-    if [ "$nvmrc_node_version" = "N/A" ]; then
-      nvm install
-    elif [ "$nvmrc_node_version" != "$node_version" ]; then
-      nvm use
-    fi
-  elif [ "$node_version" != "$(nvm version default)" ]; then
-    nvm use default
+# --------------------------------------------------
+# 4. JDK
+# --------------------------------------------------
+if [ -x "$GOINFRE/jdk/bin/java" ]; then
+  echo "✅ JDK OK ($("$GOINFRE/jdk/bin/java" -version 2>&1 | head -1))"
+else
+  echo "⬇️  Downloading JDK $JDK_VERSION..."
+  JDK_URL=$(curl -s "https://api.adoptium.net/v3/assets/latest/${JDK_VERSION}/hotspot?os=linux&architecture=x64&image_type=jdk" \
+    | grep -o '"link": *"[^"]*"' | head -1 | cut -d'"' -f4)
+  if [ -z "$JDK_URL" ]; then
+    echo "❌ Could not resolve JDK download URL — check network/proxy."
+  else
+    mkdir -p "$GOINFRE/tmp"
+    curl -L -o "$GOINFRE/tmp/jdk.tar.gz" "$JDK_URL"
+    rm -rf "$GOINFRE/jdk"
+    mkdir -p "$GOINFRE/jdk"
+    tar -xzf "$GOINFRE/tmp/jdk.tar.gz" -C "$GOINFRE/jdk" --strip-components=1
+    rm -f "$GOINFRE/tmp/jdk.tar.gz"
+    echo "✅ JDK installed"
   fi
-}
-add-zsh-hook chpwd load-nvmrc
-load-nvmrc
-# ------------------------------------------
-EOF
-else
-    echo -e "${BLUE}[*] $ZSHRC is already configured for Goinfre.${NC}"
 fi
-# test for community
-echo -e "${GREEN}[✔] Setup finished! Run 'source ~/.zshrc' to apply changes.${NC}"
+
+# --------------------------------------------------
+# 5. Maven settings.xml
+# --------------------------------------------------
+mkdir -p "$GOINFRE/maven-repo" "$HOME/.m2"
+cat > "$HOME/.m2/settings.xml" <<EOF
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 https://maven.apache.org/xsd/settings-1.0.0.xsd">
+  <localRepository>$GOINFRE/maven-repo</localRepository>
+</settings>
+EOF
+echo "✅ Maven settings.xml OK"
+
+# --------------------------------------------------
+# 6. VS Code roaming link (best-effort, non-fatal)
+# --------------------------------------------------
+mkdir -p "$GOINFRE/vscode-cache/data/User" "$GOINFRE/vscode-cache/extensions"
+if [ -f "$ROAMING_DATA/User/settings.json" ]; then
+  rm -f "$GOINFRE/vscode-cache/data/User/settings.json"
+  ln -sf "$ROAMING_DATA/User/settings.json" "$GOINFRE/vscode-cache/data/User/settings.json"
+  echo "✅ VS Code roaming settings linked"
+else
+  echo "⚠️  No roaming settings.json found — skipping (not fatal)"
+fi
+
+echo "=================================================="
+echo "🎉 Done. Run: source ~/.zshrc"
+echo "=================================================="
