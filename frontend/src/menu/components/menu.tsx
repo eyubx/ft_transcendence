@@ -45,7 +45,64 @@ function Categories({ setSid }) {
   );
 }
 
-function Choices({ sid , setSid, setOpen}) {
+function Opt({ fid }) {
+  const [opt, setOpt] = useState<{ foodId: number }[]>([]);
+  useEffect(() => {
+    fetch("/options.json")
+      .then((res) => res.json())
+      .then(json => setOpt(json))
+  }, []);
+
+  const target = opt.find((f) => f.foodId === fid);
+  const sauces = target?.options.filter(o => o.type === "sauce");
+  const extras = target?.options.filter(o => o.type === "extra");
+  const fries = target?.options.filter(o => o.type === "fries");
+
+  return (
+    <div>
+      {
+        target?.options?.map((o) => {
+          switch (o.type) {
+            case "sauce":
+              sauces.map((s)=>
+                <p>{s.name}</p>
+              )
+
+            case "extra":
+              // render extra
+              break;
+
+            case "fries":
+              // render fries
+              break;
+        }
+
+      <p key={o.id}>{o.id}</p>
+        )}
+    </div>
+    eturn (
+   <div>
+  {target?.options.map((o) => {
+    switch (o.type) {
+      case "sauce":
+        return <p key={o.id}>{o.name}</p>;
+
+      case "extra":
+        return <p key={o.id}>{o.name}</p>;
+
+      case "fries":
+        return <p key={o.id}>{o.name}</p>;
+
+      default:
+        return null;
+    }
+  })}
+</div>
+  );
+  );
+}
+
+function Choices({ sid, setSid, setOpen, setFid }) {
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
 
   useEffect(() => {
@@ -70,12 +127,12 @@ function Choices({ sid , setSid, setOpen}) {
               alt={c.name}
               className="w-full h-40 object-cover  rounded-xl"
             />
-            <div className="flex justify-between w-full">
+            <div className="flex justify-between w-full m-auto">
               <h1 className="text-xl font-extrabold">{c.name}</h1>
               <h1>{c.price} MAD</h1>
             </div>
             <p className="text-lg text-center line-clamp-3 flex-1">{c.description}</p>
-            <button className="bg-orange-600 hover:bg-orange-700 text-white w-full font-bold p-2 rounded-full transition-colors">
+            <button onClick={() => setFid(c.id)} className="bg-orange-600 hover:bg-orange-700 text-white w-full font-bold p-2 rounded-full transition-colors">
               Add to cart
             </button>
           </div>
@@ -85,23 +142,28 @@ function Choices({ sid , setSid, setOpen}) {
 
   );
 }
-import Dialog from "@mui/material/Dialog";
+
+
 export function Menu() {
-  // const [sid, setSid] = useState(0);
-  // const [open, setOpen] = useState(1);
+  const [sid, setSid] = useState(1);
+  const [open, setOpen] = useState(1);
+  const [fid, setFid] = useState(1);
 
   return (
-    <>
-      <Dialog />
-    </>
     // <div className="text-black flex w-screen h-screen flex-col  bg-orange-50">
-    //   <Navbar setOpen={setOpen} />
-    //   {!sid ?
-    //     <Categories setSid={setSid} />
-    //     :
-    //     <Choices sid={sid} setOpen={setOpen} setSid={setSid}/>
-    //   }
-    //   {!open && <Cart setOpen={setOpen} />}
+    //   <Dialog>
+    //     <Navbar setOpen={setOpen} />
+    //     {!sid ?
+    //       <Categories setSid={setSid} />
+    //       :
+    //     }
+    //     <DialogContent className={`pt-9`}>
+    //       <Cart />
+    //     </DialogContent>
+    //   </Dialog>
     // </div>
+    <>
+      <Opt fid={1} />
+    </>
   );
 }

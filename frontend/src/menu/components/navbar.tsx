@@ -1,5 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 import { Bell } from 'lucide-react';
+import {  DialogTrigger} from "@/app/components/ui/dialog";
 
 
 function Navbar({setOpen}) {
@@ -15,9 +16,11 @@ function Navbar({setOpen}) {
           <p>Call waiter</p>
           <Bell />
         </button>
+        <DialogTrigger>
         <button onClick={() => setOpen(0)} className="rounded-full p-2 hover:bg-gray-100 cursor-pointer">
           <ShoppingCart className="size-7" />
         </button>
+        </DialogTrigger>
       </div>
     </nav>
   );

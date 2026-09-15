@@ -1,13 +1,10 @@
 import DeleteIcon from "@mui/icons-material/Delete";
 
-function Cart({setOpen}) {
+function Cart() {
   return (
     <div className="md:col-span-5 lg:col-span-4">
       <div className="sticky top-0  border flex flex-col gap-2  p-4 bg-amber-50">
-        <div className="flex justify-between">
           <h1 className="text-2xl font-bold">Your Order</h1>
-          <button onClick={() => setOpen(1)} className="size-8 bg-white rounded-full font-mono">x</button>
-        </div>
         <div className="text-2xl font-bold">
           <div className="flex border p-3 rounded-2xl justify-between">
             <div className="flex gap-3">
