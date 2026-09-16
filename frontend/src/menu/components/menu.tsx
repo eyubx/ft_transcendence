@@ -136,7 +136,15 @@ function Choices({ sid, setSid, setOpen, setFid }) {
               <DialogContent>
                 <Opt fid={c.id} />
                 <input type="text" className="border border-gray-400 p-3 rounded-lg" placeholder="some instruction in the cocking part...." />
-                <button className="bg-orange-600 text-3xl p-2 rounded-xl  text-white font-semibold">add</button>
+                <div className="flex justify-between">
+                  <div className="flex gap-3">
+                    <button w-40 h-30 size-8 font-bold bg-orange-600 text-3xl >ewfwefwef-</button>
+                    <button>1</button>
+                    <button>+</button>
+                  </div>
+                  <p>le prix</p>
+                </div>
+                <button className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold">add</button>
               </DialogContent>
             </Dialog>
           </div>
