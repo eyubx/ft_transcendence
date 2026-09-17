@@ -31,6 +31,17 @@
         "type": "extra",
         "name": "Bacon",
         "price": 2
+      },      {
+        "id": 4,
+        "type": "fries",
+        "name": "Cheese",
+        "price": 1
+      },
+      {
+        "id": 5,
+        "type": "fries",
+        "name": "Bacon",
+        "price": 2
       }
     ]
   },
