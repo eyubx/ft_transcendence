@@ -103,8 +103,16 @@ export function Opt({ fid }: { fid: number }) {
 
 }
 
+type Choicespros = {
+  sid : (value : number) => void;
+  setSid : (value : number) => void;
+  setOpen : (value : number) => void;
+  setFid : (value : number) => void;
+  setOrder : (value : string) => void;
 
-function Choices({ sid, setSid, setOpen, setFid , setOrder}) {
+}
+
+function Choices({ sid, setSid, setOpen, setFid , setOrder} : Choicespros) {
   const [count, setCount] = useState(1)
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
 
@@ -115,22 +123,22 @@ function Choices({ sid, setSid, setOpen, setFid , setOrder}) {
   }, []);
 
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
-o
+
   return (
-    <div className="border grid m-9 bg-white rounded-2xl">
-      <button onClick={() => setSid(0)} className="w-10 h-10 bg-gray-100 text-3xl hover:bg-gray-200 rounded-full font-mono m-2">x</button>
-      <div className="p-4 m-3 grid col-span-full gap-4 xl:grid-cols-5 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-1 bg-orange-50 rounded-2xl">
+    <div className="border grid m-6 bg-white rounded-2xl">
+      <button onClick={() => setSid(0)} className="w-10 h-10 bg-gray-100 text-3xl hover:bg-gray-200 rounded-full font-mono ml-auto mt-2 mr-2">x</button>
+      <div className="p-2 grid col-span-full gap-2 xl:grid-cols-7 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 rounded-2xl">
         {selectedFoods.map((c) => (
           <div
             key={c.id}
-            className="bg-white gap-3 p-2 flex flex-col w-full h-full rounded-2xl shadow-sm"
+            className="bg-white gap-3 p-2 flex flex-col w-full h-full rounded-2xl border border-gray-400"
           >
             <img
               src={c.image}
               alt={c.name}
               className="w-full h-40 object-cover  rounded-xl"
             />
-            <div className="flex justify-between w-full m-auto">
+            <div className="flex justify-between w-full mt-a">
               <h1 className="text-xl font-extrabold">{c.name}</h1>
               <h1>{c.price} MAD</h1>
             </div>
@@ -142,7 +150,7 @@ o
                   Add to cart
                 </button>
               </DialogTrigger>
-              <DialogContent className="">
+              <DialogContent >
                 <div className="flex flex-col items-center gap-2">
                   <img src={c.image} alt="choice image" className="rounded-full object-cover w-40 h-40" />
                   <h2 className="font-bold text-2xl">{c.name}</h2>
@@ -154,17 +162,15 @@ o
                 </div>
                 <Opt fid={c.id} />
                 <input type="text" className="border border-gray-400 p-3 rounded-lg" placeholder="some instruction in the cocking part...." />
-                <button className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold" onClick={ creareItemAppend}>add</button>
+                <button className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold" >add</button>
               </DialogContent>
             </Dialog>
           </div>
         ))}
       </div>
     </div>
-
   );
 }
-
 
 export function Menu() {
   const [sid, setSid] = useState(0);
@@ -184,11 +190,13 @@ export function Menu() {
           <Cart />
         </DialogContent>
       </Dialog>
-    {/* <Dialog>
-      <DialogTrigger className="m-6 flex items-end justify-end">
-        <BsChatRightText className="w" />
+    <Dialog >
+      <DialogTrigger className="font-bold text-2xl fixed  right-0 bottom-0  m-2 bg-gray-300 ">
+        <h1>chat with ai</h1>
       </DialogTrigger>
-    </Dialog> */}
+      <DialogContent>
+      </DialogContent>
+    </Dialog>
     </div>
   );
 }
