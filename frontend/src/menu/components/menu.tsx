@@ -1,13 +1,14 @@
 import "@/index.css";
 import Navbar from "@/menu/components/navbar";
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import {
   Dialog,
   DialogContent,
   DialogTrigger
 } from "@/app/components/ui/dialog";
-import { BsChatRightText } from "react-icons/bs";
+import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
 
+import { MdSend } from "react-icons/md";
 import Cart from "./cart";
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
@@ -104,15 +105,15 @@ export function Opt({ fid }: { fid: number }) {
 }
 
 type Choicespros = {
-  sid : (value : number) => void;
-  setSid : (value : number) => void;
-  setOpen : (value : number) => void;
-  setFid : (value : number) => void;
-  setOrder : (value : string) => void;
+  sid: (value: number) => void;
+  setSid: (value: number) => void;
+  setOpen: (value: number) => void;
+  setFid: (value: number) => void;
+  setOrder: (value: string) => void;
 
 }
 
-function Choices({ sid, setSid, setOpen, setFid , setOrder} : Choicespros) {
+function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const [count, setCount] = useState(1)
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
 
@@ -125,9 +126,9 @@ function Choices({ sid, setSid, setOpen, setFid , setOrder} : Choicespros) {
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
 
   return (
-    <div className="border grid m-6 bg-white rounded-2xl">
-      <button onClick={() => setSid(0)} className="w-10 h-10 bg-gray-100 text-3xl hover:bg-gray-200 rounded-full font-mono ml-auto mt-2 mr-2">x</button>
-      <div className="p-2 grid col-span-full gap-2 xl:grid-cols-7 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 rounded-2xl">
+    <div className=" grid m-6">
+      <HiOutlineArrowNarrowLeft onClick={() => setSid(0)} className="size-9   ml-3 bg-orange-600 text-white  hover:bg-orange-700 rounded-full" />
+      <div className="p-2 grid col-span-full gap-6 xl:grid-cols-7 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 rounded-2xl">
         {selectedFoods.map((c) => (
           <div
             key={c.id}
@@ -142,11 +143,11 @@ function Choices({ sid, setSid, setOpen, setFid , setOrder} : Choicespros) {
               <h1 className="text-xl font-extrabold">{c.name}</h1>
               <h1>{c.price} MAD</h1>
             </div>
-            <p className="text-lg line-clamp-3 flex-1">{c.description}</p>
+            <p className="text-lg line-clamp-3 m-auto">{c.description}</p>
             <Dialog>
 
               <DialogTrigger>
-                <button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-2 rounded-full transition-colors">
+                <button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-3 rounded-full transition-colors">
                   Add to cart
                 </button>
               </DialogTrigger>
@@ -155,7 +156,7 @@ function Choices({ sid, setSid, setOpen, setFid , setOrder} : Choicespros) {
                   <img src={c.image} alt="choice image" className="rounded-full object-cover w-40 h-40" />
                   <h2 className="font-bold text-2xl">{c.name}</h2>
                   <div className="flex font-bold text-xl justify-between items-center  gap-2 ">
-                    <button onClick={()=> setCount(count - 1)} disabled={ count <= 1} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
+                    <button onClick={() => setCount(count - 1)} disabled={count <= 1} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
                     <button className="w-8 h-8">{count}</button>
                     <button onClick={() => setCount(count + 1)} disabled={count >= 10} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
                   </div>
@@ -172,11 +173,65 @@ function Choices({ sid, setSid, setOpen, setFid , setOrder} : Choicespros) {
   );
 }
 
+export function MiniChat() {
+
+  return (
+    <div className="w-80 h-120 fixed  bottom-10 right-6 duration-200 bg-white">
+      <div className="flex flex-col bg-amber-200">
+        <div className="w-full  h-108 bg-amber-50">
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+          <h1>conversation</h1>
+        </div>
+        <hr  />
+        <div className="flex  justify-between h-12 w-full bg-gray-100">
+ 
+          <input className="w-full bg-amber-200" type="message" placeholder="messge " />
+          <MdSend  className="bg-gray-500 size-8 rounded-full p-1 text-center" />
+        </div>
+      </div>
+    </div>
+  );
+}
 export function Menu() {
   const [sid, setSid] = useState(0);
   const [open, setOpen] = useState(0);
   const [fid, setFid] = useState(1);
-  const [order,setOrder] = useState([]);
+  const [order, setOrder] = useState([]);
+  const [chat, setChat] = useState(0);
   return (
     <div className="text-black flex w-screen h-screen flex-col  bg-orange-50">
       <Dialog>
@@ -184,19 +239,14 @@ export function Menu() {
         {!sid ?
           <Categories setSid={setSid} />
           :
-          <Choices sid={sid} setSid={setSid} setOpen={setOpen} setFid={setFid}  setOrder={setOrder} />
+          <Choices sid={sid} setSid={setSid} setOpen={setOpen} setFid={setFid} setOrder={setOrder} />
         }
         <DialogContent className={`pt-9`}>
           <Cart />
         </DialogContent>
       </Dialog>
-    <Dialog >
-      <DialogTrigger className="font-bold text-2xl fixed  right-0 bottom-0  m-2 bg-gray-300 ">
-        <h1>chat with ai</h1>
-      </DialogTrigger>
-      <DialogContent>
-      </DialogContent>
-    </Dialog>
+      <button onClick={() => setChat(!chat ? chat + 1 : chat - 1)} className="font-bold text-2xl fixed   right-0 bottom-0  m-2 bg-gray-300 ">chat with ai</button>
+      {chat && <MiniChat />}
     </div>
   );
-}
+} 

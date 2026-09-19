@@ -17,7 +17,7 @@ function Navbar({setOpen}) {
           <Bell />
         </button>
         <DialogTrigger>
-        <button onClick={() => setOpen(0)} className="rounded-full p-2 hover:bg-gray-100 cursor-pointer">
+        <button onClick={() => setOpen(0)} className="rounded-full p-2 hover:shadow  hover:bg-gray-100 cursor-pointer">
           <ShoppingCart className="size-7" />
         </button>
         </DialogTrigger>
