@@ -163,36 +163,28 @@ git checkout menu-fix-name
 ```
 src/main/java/com/ordex/backend/
 ├── menu/
-│   ├── entity/          # Menu, MenuItem, Product (JPA @Entity classes)
-│   ├── repository/      # MenuRepository, ProductRepository (JPA interfaces)
 │   ├── service/          # MenuService (business logic)
 │   └── api/              # MenuController, request/response DTOs
 │
 ├── stock/
-│   ├── entity/
-│   ├── repository/
 │   ├── service/
 │   └── api/
 │
 ├── cashier/
-│   ├── entity/
-│   ├── repository/
 │   ├── service/
 │   └── api/
 │
 ├── chef/
-│   ├── entity/
-│   ├── repository/
 │   ├── service/
 │   └── api/
 │
 ├── accounts/
-│   ├── entity/
-│   ├── repository/
 │   ├── service/
 │   └── api/
 │
 └── common/                # shared config, security, exceptions, base classes
+    ├── entity/
+    ├── repository/ 
     ├── config/
     ├── security/
     └── exception/
