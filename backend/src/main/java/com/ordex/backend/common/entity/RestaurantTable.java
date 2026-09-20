@@ -1,5 +1,5 @@
 package com.ordex.backend.common.entity;
 
-public class Table {
+public class RestaurantTable {
 
 }
