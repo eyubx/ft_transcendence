@@ -10,6 +10,7 @@ import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
 
 import { MdSend } from "react-icons/md";
 import Cart from "./cart";
+import { Divide, Flag } from "lucide-react";
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
   useEffect(() => {
@@ -174,56 +175,31 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 }
 
 export function MiniChat() {
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="w-80 h-120 fixed  bottom-10 right-6 duration-200 bg-white">
-      <div className="flex flex-col bg-amber-200">
-        <div className="w-full  h-108 bg-amber-50">
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
-          <h1>conversation</h1>
+    <>
+      {open &&
+        <div className="fixed bottom-0 rounded-2xl flex flex-col right-0 m-6  w-110 h-1/2 ">
+          <div className="rounded-t-2xl text-white bg-orange-600 flex justify-between p-3">
+            <h1>chat</h1>
+            <button onClick={() => setOpen(false)} >x</button>
+          </div>
+          <div className="flex-1  p-3 overflow-y-auto ">
+            <h1>chat content</h1>
+          </div>
+          <div className="flex  rounded-b-2xl justify-between gap-3 items-center px-2 bottom-0  ">
+            <input type="text" className="p-2 w-full border rounded-2xl" placeholder="chat with ai" />
+            <MdSend className="w-8 border text-white h-8 rounded-full bg-orange-600" />
+          </div>
         </div>
-        <hr  />
-        <div className="flex  justify-between h-12 w-full bg-gray-100">
- 
-          <input className="w-full bg-amber-200" type="message" placeholder="messge " />
-          <MdSend  className="bg-gray-500 size-8 rounded-full p-1 text-center" />
+      }
+      {!open &&
+        <div className="fixed bottom-0 rounded-2xl  right-0 m-6  bg-amber-300">
+          <button onClick={() => setOpen(true)}>open chat</button>
         </div>
-      </div>
-    </div>
+      }
+    </>
   );
 }
 export function Menu() {
@@ -231,10 +207,9 @@ export function Menu() {
   const [open, setOpen] = useState(0);
   const [fid, setFid] = useState(1);
   const [order, setOrder] = useState([]);
-  const [chat, setChat] = useState(0);
   return (
     <div className="text-black flex w-screen h-screen flex-col  bg-orange-50">
-      <Dialog>
+      {/* <Dialog>
         <Navbar setOpen={setOpen} />
         {!sid ?
           <Categories setSid={setSid} />
@@ -244,9 +219,8 @@ export function Menu() {
         <DialogContent className={`pt-9`}>
           <Cart />
         </DialogContent>
-      </Dialog>
-      <button onClick={() => setChat(!chat ? chat + 1 : chat - 1)} className="font-bold text-2xl fixed   right-0 bottom-0  m-2 bg-gray-300 ">chat with ai</button>
-      {chat && <MiniChat />}
+      </Dialog> */}
+      <MiniChat />
     </div>
   );
 } 
