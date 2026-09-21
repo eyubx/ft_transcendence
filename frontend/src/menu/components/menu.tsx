@@ -176,20 +176,22 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 
 export function MiniChat() {
   const [open, setOpen] = useState(false);
-
+  const [val, setVal] = useState('')
+  console.log(val);
   return (
     <>
       {open &&
         <div className="fixed bottom-0 rounded-2xl flex flex-col right-0 m-6  w-110 h-1/2 ">
-          <div className="rounded-t-2xl text-white bg-orange-600 flex justify-between p-3">
+          <div className="rounded-t-2xl font-mono text-xl text-white bg-orange-600 flex justify-between p-3">
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
           <div className="flex-1  p-3 overflow-y-auto ">
-            <h1>chat content</h1>
+            <h1 className="w-10">{val}
+            </h1>
           </div>
           <div className="flex  rounded-b-2xl justify-between gap-3 items-center px-2 bottom-0  ">
-            <input type="text" className="p-2 w-full border rounded-2xl" placeholder="chat with ai" />
+            <input type="text" onChange={(event) => setVal(event.target.value)} className="p-2 w-full border-2 border-orange-600 rounded-2xl" placeholder="chat with ai" />
             <MdSend className="w-8 border text-white h-8 rounded-full bg-orange-600" />
           </div>
         </div>
