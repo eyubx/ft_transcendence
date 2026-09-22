@@ -11,6 +11,10 @@ import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
 import { MdSend } from "react-icons/md";
 import Cart from "./cart";
 import { Divide, Flag } from "lucide-react";
+import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
+
+
+
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
   useEffect(() => {
@@ -181,24 +185,24 @@ export function MiniChat() {
   return (
     <>
       {open &&
-        <div className="fixed bottom-0 rounded-2xl flex flex-col right-0 m-6  w-110 h-1/2 ">
-          <div className="rounded-t-2xl font-mono text-xl text-white bg-orange-600 flex justify-between p-3">
+        <div className="fixed bottom-0 text-white rounded-2xl flex  flex-col right-0 m-6  w-110 h-1/2 bg-[url('/images/ai.jpeg')] bg-cover bg-center">
+          <div className="rounded-t-2xl font-mono text-xl text-white  flex justify-between p-3">
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
-          <div className="flex-1  p-3 overflow-y-auto ">
-            <h1 className="w-10">{val}
-            </h1>
+          <div className="flex-1  p-3 overflow-y-scroll">
+            <h1 className="w-10 h-auto  bg-amber-200 overflow-scroll">wehfgiwefh   fouh  gioweg</h1>
           </div>
-          <div className="flex  rounded-b-2xl justify-between gap-3 items-center px-2 bottom-0  ">
-            <input type="text" onChange={(event) => setVal(event.target.value)} className="p-2 w-full border-2 border-orange-600 rounded-2xl" placeholder="chat with ai" />
-            <MdSend className="w-8 border text-white h-8 rounded-full bg-orange-600" />
+
+          <div className="flex   rounded-b-2xl justify-between gap-3 items-center m-2 bottom-0  ">
+            <input type="text" onChange={(event) => setVal(event.target.value)} className="p-2 w-full  outline-2 outline-orange-600 rounded-2xl  " placeholder="chat with ai" />
+            <MdSend className="w-10 border p-1 text-white h-10 rounded-full bg-orange-600" />
           </div>
         </div>
       }
       {!open &&
-        <div className="fixed bottom-0 rounded-2xl  right-0 m-6  bg-amber-300">
-          <button onClick={() => setOpen(true)}>open chat</button>
+        <div className="fixed bottom-0 rounded-2xl  right-0 m-6">
+          <IoChatbubbleEllipsesOutline onClick={() => setOpen(true)}  className="bg-orange-600 w-10 h-10 rounded-full p-2 text-white "/>
         </div>
       }
     </>
@@ -211,7 +215,7 @@ export function Menu() {
   const [order, setOrder] = useState([]);
   return (
     <div className="text-black flex w-screen h-screen flex-col  bg-orange-50">
-      {/* <Dialog>
+      <Dialog>
         <Navbar setOpen={setOpen} />
         {!sid ?
           <Categories setSid={setSid} />
@@ -221,7 +225,7 @@ export function Menu() {
         <DialogContent className={`pt-9`}>
           <Cart />
         </DialogContent>
-      </Dialog> */}
+      </Dialog>
       <MiniChat />
     </div>
   );
