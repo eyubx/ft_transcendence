@@ -8,7 +8,7 @@ export default function ErrorRouter() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#D7DCD5] px-4 py-10 text-[#2D2D2D]">
       <div className="flex w-full max-w-155 flex-col items-center justify-center">
-        <div className="mb-8 flex w-full max-w-140` items-center justify-center rounded-[10px] bg-[#000000] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+        <div className="mb-8 flex w-full max-w-140 items-center justify-center rounded-[10px] bg-[#000000] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
 
           <img src="/images/images-Cashier/gif.gif" alt="Maintenance illustration" className="h-auto w-full max-w-140" />
         </div>
