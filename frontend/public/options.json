@@ -1,70 +1,32 @@
 [
   {
     "foodId": 1,
-    "options": [
+    "choices": [
       {
-        "id": 1,
         "type": "sauce",
-        "name": "Ketchup",
-        "price": 0
+        "options": [
+          { "id": 1, "name": "Ketchup", "price": 0 },
+          { "id": 2, "name": "BBQ", "price": 0.5 }
+        ]
       },
       {
-        "id": 2,
-        "type": "sauce",
-        "name": "Mayonnaise",
-        "price": 0
-      },
-      {
-        "id": 3,
-        "type": "sauce",
-        "name": "BBQ",
-        "price": 0.5
-      },
-      {
-        "id": 4,
         "type": "extra",
-        "name": "Cheese",
-        "price": 1
+        "options": [
+          { "id": 3, "name": "Cheese", "price": 1 },
+          { "id": 4, "name": "Bacon", "price": 2 }
+        ]
       },
       {
-        "id": 5,
-        "type": "extra",
-        "name": "Bacon",
-        "price": 2
-      },      {
-        "id": 4,
         "type": "fries",
-        "name": "Cheese",
-        "price": 1
+        "options": [
+          { "id": 5, "name": "Large fries", "price": 2 }
+        ]
       },
       {
-        "id": 5,
-        "type": "fries",
-        "name": "Bacon",
-        "price": 2
-      }
-    ]
-  },
-  {
-    "foodId": 2,
-    "options": [
-      {
-        "id": 6,
-        "type": "sauce",
-        "name": "Ketchup",
-        "price": 0
-      },
-      {
-        "id": 7,
-        "type": "sauce",
-        "name": "BBQ",
-        "price": 0.5
-      },
-      {
-        "id": 8,
-        "type": "extra",
-        "name": "Cheese",
-        "price": 1
+        "type": "9lawi",
+        "options": [
+          { "id": 5, "name": "Large 9alwa", "price": 0 }
+        ]
       }
     ]
   }

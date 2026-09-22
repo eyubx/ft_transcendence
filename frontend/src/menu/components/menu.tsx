@@ -57,56 +57,64 @@ function Categories({ setSid }) {
   );
 }
 
+type Option = {
+  id: number;
+  name: string;
+  price: number;
+};
+
+type Choice = {
+  type: string;
+  options: Option[];
+};
+
+type FoodOptions = {
+  foodId: number;
+  choices: Choice[];
+};
+
 export function Opt({ fid }: { fid: number }) {
-  const [opt, setOpt] = useState<{ foodId: number }[]>([]);
+  const [opt, setOpt] = useState<FoodOptions[]>([]);
+
   useEffect(() => {
     fetch("/options.json")
       .then((res) => res.json())
-      .then(json => setOpt(json))
+      .then((json) => setOpt(json));
   }, []);
 
   const target = opt.find((f) => f.foodId === fid);
-  const sauces = target?.options.filter(o => o.type === "sauce");
-  const extras = target?.options.filter(o => o.type === "extra");
-  const fries = target?.options.filter(o => o.type === "fries");
-
-  const sections = [
-    { title: "Sauce", items: sauces },
-    { title: "Extra", items: extras },
-    { title: "Fries", items: fries },
-  ];
 
   return (
     <div className="flex flex-col gap-6">
-      {sections.map(
-        ({ title, items }) =>
-          items?.length > 0 && (
-            <>
-              <h2 className="text-xl font-bold">{title}</h2>
-              <div key={title} className="flex gap-3">
+      {target?.choices.map((choice) => (
+        <div key={choice.type} className="flex flex-col gap-3">
+          <h2 className="text-xl font-bold capitalize">
+            {choice.type}
+          </h2>
 
-                {items.map((item) => (
-                  <label
-                    key={item.id}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      value={item.id}
-                      className="h-4 w-4"
-                    />
-                    <span>{item.name}</span>
-                  </label>
-                ))}
+          {choice.options.map((option) => (
+            <label
+              key={option.id}
+              className="flex cursor-pointer items-center justify-between rounded-lg border p-3 hover:bg-gray-100"
+            >
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4"
+                />
+
+                <span>{option.name}</span>
               </div>
-            </>
-          )
-      )}
+
+              <span className="font-medium">
+                {option.price} MAD
+              </span>
+            </label>
+          ))}
+        </div>
+      ))}
     </div>
   );
-
-
-
 }
 
 type Choicespros = {
@@ -190,19 +198,20 @@ export function MiniChat() {
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
-          <div className="flex-1  p-3 overflow-y-scroll">
-            <h1 className="w-10 h-auto  bg-amber-200 overflow-scroll">wehfgiwefh   fouh  gioweg</h1>
+          <div className="flex gap-3 flex-col flex-1  p-3 overflow-y-scroll0">
+            <p className="h-auto max-w-[90%] p-1.5   bg-orange-600 wrap-break-word rounded-sm">message from ai</p>
+            <p className=" w-fit  ml-auto h-auto max-w-[70%] p-1.5   bg-orange-600 wrap-break-word rounded-sm">message from you</p>
           </div>
 
           <div className="flex   rounded-b-2xl justify-between gap-3 items-center m-2 bottom-0  ">
             <input type="text" onChange={(event) => setVal(event.target.value)} className="p-2 w-full  outline-2 outline-orange-600 rounded-2xl  " placeholder="chat with ai" />
-            <MdSend className="w-10 border p-1 text-white h-10 rounded-full bg-orange-600" />
+            <MdSend className="w-10  p-1 text-white h-10 rounded-full bg-orange-600" />
           </div>
         </div>
       }
       {!open &&
         <div className="fixed bottom-0 rounded-2xl  right-0 m-6">
-          <IoChatbubbleEllipsesOutline onClick={() => setOpen(true)}  className="bg-orange-600 w-10 h-10 rounded-full p-2 text-white "/>
+          <IoChatbubbleEllipsesOutline onClick={() => setOpen(true)} className="bg-orange-600 w-10 h-10 rounded-full p-2 text-white " />
         </div>
       }
     </>
@@ -216,17 +225,18 @@ export function Menu() {
   return (
     <div className="text-black flex w-screen h-screen flex-col  bg-orange-50">
       <Dialog>
-        <Navbar setOpen={setOpen} />
+        <Navbar />
         {!sid ?
           <Categories setSid={setSid} />
           :
           <Choices sid={sid} setSid={setSid} setOpen={setOpen} setFid={setFid} setOrder={setOrder} />
         }
-        <DialogContent className={`pt-9`}>
+        <DialogContent className={`bg-orange-50`}>
           <Cart />
         </DialogContent>
       </Dialog>
       <MiniChat />
     </div>
   );
-} 
+}
+
