@@ -4,9 +4,9 @@ import { useState } from "react";
 function Cart() {
   const [count, setCount] = useState(1);
   return (
-    <div className="flex   flex-col gap-2">
-      <h1 className="text-center text-2xl rounded-xl bg-orange-500 mt-6 p-2 font-semibold">My cart</h1>
-      <div>
+    <div className="flex h-100 text-black flex-col gap-2">
+      <h1 className="text-center text-2xl rounded-xl text-white bg-orange-600 mt-6 p-2 font-semibold">My cart</h1>
+      <div className="overflow-y-auto flex-1">
         <div className="flex bg-white p-2 gap-3 rounded-2xl ">
           <img src="/images/cuisines/morocco.jpeg" className="w-20 object-cover rounded-xl" alt="cousous" />
           <div className="flex flex-col justify-between">
@@ -23,12 +23,12 @@ function Cart() {
           </div>
         </div>
       </div>
-      <div className="flex flex-col border p-2 rounded-xl">
-        <div className="flex justify-between">
+      <div className="flex flex-col gap-3 border-gray-400 border p-2 rounded-xl">
+        <div className="flex border rounded-lg border-gray-600 p-2 justify-between">
           <h1>total</h1>
           <p>price</p>
         </div>
-        <button>submit my order</button>
+        <button className="bg-orange-600 p-3 rounded-xl">submit my order</button>
       </div>
     </div>
   );

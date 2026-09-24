@@ -10,7 +10,7 @@ import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
 
 import { MdSend } from "react-icons/md";
 import Cart from "./cart";
-import { Divide, Flag } from "lucide-react";
+import { Cpu, Divide, Flag } from "lucide-react";
 import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
 
 
@@ -57,24 +57,9 @@ function Categories({ setSid }) {
   );
 }
 
-type Option = {
-  id: number;
-  name: string;
-  price: number;
-};
-
-type Choice = {
-  type: string;
-  options: Option[];
-};
-
-type FoodOptions = {
-  foodId: number;
-  choices: Choice[];
-};
 
 export function Opt({ fid }: { fid: number }) {
-  const [opt, setOpt] = useState<FoodOptions[]>([]);
+  const [opt, setOpt] = useState([]);
 
   useEffect(() => {
     fetch("/options.json")
@@ -85,9 +70,9 @@ export function Opt({ fid }: { fid: number }) {
   const target = opt.find((f) => f.foodId === fid);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-2">
       {target?.choices.map((choice) => (
-        <div key={choice.type} className="flex flex-col gap-3">
+        <div key={choice.type} className="flex flex-col gap-2">
           <h2 className="text-xl font-bold capitalize">
             {choice.type}
           </h2>
@@ -95,7 +80,7 @@ export function Opt({ fid }: { fid: number }) {
           {choice.options.map((option) => (
             <label
               key={option.id}
-              className="flex cursor-pointer items-center justify-between rounded-lg border p-3 hover:bg-gray-100"
+              className="flex cursor-pointer items-center justify-between rounded-lg border p-2 hover:bg-gray-100"
             >
               <div className="flex items-center gap-3">
                 <input
@@ -123,8 +108,8 @@ type Choicespros = {
   setOpen: (value: number) => void;
   setFid: (value: number) => void;
   setOrder: (value: string) => void;
-
 }
+
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const [count, setCount] = useState(1)
@@ -167,7 +152,10 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
               <DialogContent >
                 <div className="flex flex-col items-center gap-2">
                   <img src={c.image} alt="choice image" className="rounded-full object-cover w-40 h-40" />
-                  <h2 className="font-bold text-2xl">{c.name}</h2>
+                  <div className="flex gap-10">
+                    <h2 className="font-bold text-2xl">{c.name}</h2>
+                    <h3 className="m-auto">{c.price}MAD</h3>
+                  </div>
                   <div className="flex font-bold text-xl justify-between items-center  gap-2 ">
                     <button onClick={() => setCount(count - 1)} disabled={count <= 1} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
                     <button className="w-8 h-8">{count}</button>
@@ -210,8 +198,10 @@ export function MiniChat() {
         </div>
       }
       {!open &&
-        <div className="fixed bottom-0 rounded-2xl  right-0 m-6">
-          <IoChatbubbleEllipsesOutline onClick={() => setOpen(true)} className="bg-orange-600 w-10 h-10 rounded-full p-2 text-white " />
+        <div onClick={() => setOpen(true)} className="fixed  flex flex-col items-center justify-center bottom-0 w-20 h-20 rounded-full p-4  bg-orange-600 right-0 m-6">
+          <img src="/robo.png" className="w-10  h-10" alt="robo" />
+          <h1 className="font-normal text-sm ">Ask Ai</h1>
+          {/* <IoChatbubbleEllipsesOutline  className="bg-orange-600 w-10 h-10 rounded-full p-2 text-white " /> */}
         </div>
       }
     </>
