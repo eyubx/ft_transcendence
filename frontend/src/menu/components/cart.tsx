@@ -1,8 +1,7 @@
 import DeleteIcon from "@mui/icons-material/Delete";
-import { useState } from "react";
-
+import useCount from "./store/countstore";
 function Cart() {
-  const [count, setCount] = useState(1);
+  const { counter, increment, decrement} = useCount();
   return (
     <div className="flex h-100 text-black flex-col gap-2">
       <h1 className="text-center text-2xl rounded-xl text-white bg-orange-600 mt-6 p-2 font-semibold">My cart</h1>
@@ -12,9 +11,9 @@ function Cart() {
           <div className="flex flex-col justify-between">
             <p className="text-xl font-medium">name</p>
             <div className="flex">
-              <button onClick={() => setCount(count - 1)} disabled={count <= 1} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
-              <button className="w-8 h-8">{count}</button>
-              <button onClick={() => setCount(count + 1)} disabled={count >= 10} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
+              <button onClick={decrement} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
+              <button className="w-8 h-8">{counter}</button>
+              <button onClick={increment} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
             </div>
           </div>
           <div className="flex flex-col justify-between ml-auto">

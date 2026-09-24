@@ -13,7 +13,7 @@ import Cart from "./cart";
 import { Cpu, Divide, Flag } from "lucide-react";
 import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
 
-
+import useCount from "./store/countstore";
 
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
@@ -86,6 +86,8 @@ export function Opt({ fid }: { fid: number }) {
                 <input
                   type="checkbox"
                   className="h-4 w-4"
+                  name={option.type}
+                  value={option.id}
                 />
 
                 <span>{option.name}</span>
@@ -112,7 +114,7 @@ type Choicespros = {
 
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
-  const [count, setCount] = useState(1)
+  const {counter, increment, decrement} = useCount();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
 
   useEffect(() => {
@@ -126,7 +128,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   return (
     <div className=" grid m-6">
       <HiOutlineArrowNarrowLeft onClick={() => setSid(0)} className="size-9   ml-3 bg-orange-600 text-white  hover:bg-orange-700 rounded-full" />
-      <div className="p-2 grid col-span-full gap-6 xl:grid-cols-7 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 rounded-2xl">
+      <div className="p-2 grid col-span-full gap-5 xl:grid-cols-7 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 rounded-2xl">
         {selectedFoods.map((c) => (
           <div
             key={c.id}
@@ -157,9 +159,9 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
                     <h3 className="m-auto">{c.price}MAD</h3>
                   </div>
                   <div className="flex font-bold text-xl justify-between items-center  gap-2 ">
-                    <button onClick={() => setCount(count - 1)} disabled={count <= 1} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
-                    <button className="w-8 h-8">{count}</button>
-                    <button onClick={() => setCount(count + 1)} disabled={count >= 10} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
+                    <button onClick={decrement}  className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
+                    <button className="w-8 h-8">{counter}</button>
+                    <button onClick={increment}  className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
                   </div>
                 </div>
                 <Opt fid={c.id} />
@@ -177,7 +179,6 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 export function MiniChat() {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState('')
-  console.log(val);
   return (
     <>
       {open &&
