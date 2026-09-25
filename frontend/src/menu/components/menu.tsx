@@ -10,10 +10,8 @@ import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
 
 import { MdSend } from "react-icons/md";
 import Cart from "./cart";
-import { Cpu, Divide, Flag } from "lucide-react";
-import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
 
-import useCount from "./store/countstore";
+import {useCount, useOrderItem} from "./store/countstore";
 
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
@@ -114,9 +112,10 @@ type Choicespros = {
 
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
-  const {counter, increment, decrement} = useCount();
+  const { counter, increment, decrement } = useCount();
+  const { addItem, print } = useOrderItem();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
-
+  const [note, setNote] = useState('');
   useEffect(() => {
     fetch("/foods.json")
       .then((res) => res.json())
@@ -124,7 +123,17 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   }, []);
 
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
+  const handleAdd = (plat) => {
+    const item = {
+      name: plat.name,
+      quantity: counter,
+      price: plat.price,
+      note: note,
+      Choices,
+    }
 
+    addItem(item);
+  }
   return (
     <div className=" grid m-6">
       <HiOutlineArrowNarrowLeft onClick={() => setSid(0)} className="size-9   ml-3 bg-orange-600 text-white  hover:bg-orange-700 rounded-full" />
@@ -165,8 +174,8 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
                   </div>
                 </div>
                 <Opt fid={c.id} />
-                <input type="text" className="border border-gray-400 p-3 rounded-lg" placeholder="some instruction in the cocking part...." />
-                <button className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold" >add</button>
+                <input type="text" onChange={() => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
+                <button onClick={() =>  handleAdd(c)} className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold" >add</button>
               </DialogContent>
             </Dialog>
           </div>
