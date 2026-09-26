@@ -1,4 +1,4 @@
-import type { SetURLSearchParams } from "react-router";
+
 import { create } from "zustand"
  
 type countActions = {
@@ -17,13 +17,17 @@ export const useCount = create<countActions>((set) => ({
 }));
 
 type OrederActions = {
+    total: number;
     items: orderitem[];
+    claculateTotal: () => void;
     addItem: (item: orderitem) => void;
     print: () => void;
 }
 
 export const useOrderItem = create<OrederActions>((set) =>({
     items: [],
+    total: 0,
+    claculateTotal: (itemprice) => ((state) => (state.total + itemprice))
     print : () => ((state) => console.log(state.items)),
     addItem: (item) => 
         set((state) =>  ({

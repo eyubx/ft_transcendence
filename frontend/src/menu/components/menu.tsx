@@ -56,7 +56,7 @@ function Categories({ setSid }) {
 }
 
 
-export function Opt({ fid }: { fid: number }) {
+export function Opt({ fid , setselectedChoices}: { fid: number , setselectedChoices: (pev) => void}) {
   const [opt, setOpt] = useState([]);
 
   useEffect(() => {
@@ -82,6 +82,7 @@ export function Opt({ fid }: { fid: number }) {
             >
               <div className="flex items-center gap-3">
                 <input
+                  onClick={() => setselectedChoices((prev) => [...prev,option])}
                   type="checkbox"
                   className="h-4 w-4"
                   name={option.type}
@@ -116,6 +117,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const { addItem, print } = useOrderItem();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
+  const [selectedChoices, setselectedChoices] = useState([]);
   useEffect(() => {
     fetch("/foods.json")
       .then((res) => res.json())
@@ -129,10 +131,12 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
       quantity: counter,
       price: plat.price,
       note: note,
-      Choices,
+      options:selectedChoices,
     }
 
     addItem(item);
+    selectedChoices.map((c) => console.log(c.name));
+    print();
   }
   return (
     <div className=" grid m-6">
@@ -173,8 +177,8 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
                     <button onClick={increment}  className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
                   </div>
                 </div>
-                <Opt fid={c.id} />
-                <input type="text" onChange={() => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
+                <Opt fid={c.id} setselectedChoices={setselectedChoices} />
+                <input type="text" onChange={(e) => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
                 <button onClick={() =>  handleAdd(c)} className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold" >add</button>
               </DialogContent>
             </Dialog>
@@ -211,7 +215,6 @@ export function MiniChat() {
         <div onClick={() => setOpen(true)} className="fixed  flex flex-col items-center justify-center bottom-0 w-20 h-20 rounded-full p-4  bg-orange-600 right-0 m-6">
           <img src="/robo.png" className="w-10  h-10" alt="robo" />
           <h1 className="font-normal text-sm ">Ask Ai</h1>
-          {/* <IoChatbubbleEllipsesOutline  className="bg-orange-600 w-10 h-10 rounded-full p-2 text-white " /> */}
         </div>
       }
     </>
