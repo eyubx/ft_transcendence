@@ -8,5 +8,6 @@ import java.util.List;
 
 @Repository
 public interface IngredientMovementRepository extends JpaRepository<IngredientMovement, Long> {
-    List<IngredientMovement> findByIngredientIdOrderByCreatedAtDesc(Long ingredientId);
+    List<IngredientMovement> findByIngredientId(Long ingredientId);
+    void deleteByIngredientId(Long ingredientId);
 }

@@ -6,20 +6,20 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "ingredients")
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class Ingredient {
+public class Ingredient{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Boolean status;
+    @Column(nullable = false, length = 255)
+    private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
@@ -31,6 +31,11 @@ public class Ingredient {
 
     @Column(name = "available_quantity")
     private Double availableQuantity;
+
+    @Column(name = "minimum_stock")
+    private Double minimumStock;
+
+    private Double price;
 
     @Column(length = 10)
     private String unit;
