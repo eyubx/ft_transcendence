@@ -12,7 +12,7 @@ import { MdSend } from "react-icons/md";
 import Cart from "./cart";
 
 import {useCount, useOrderItem} from "./store/countstore";
-import { isEqual, omit, isEmpty } from "lodash";
+import { isEqual, omit } from "lodash";
 
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
@@ -115,7 +115,7 @@ type Choicespros = {
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const { counter, increment, decrement } = useCount();
-  const { items, addItem, print } = useOrderItem();
+  const { items, addItem, incressq } = useOrderItem();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
@@ -128,6 +128,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
     const newordr = {
+      image: plat.image,
       name: plat.name,
       quantity: counter,
       price: plat.price,
@@ -142,24 +143,11 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 
    
     
-    // console.log(isexist)
 
     if (isexist != null)
-    {
-      isEmpty.quantity += newordr.quantity;
-    }
+      incressq(isexist, newordr.quantity)
     else
-    {
-      console.log("younes")
       addItem(newordr);
-    }
-
-    console.log("-< " , newordr.quantity)
-
-
-
-    // console.log('ana radi ldar');
-    // print(items);
   }
 
   return (

@@ -1,6 +1,7 @@
 
 import { create } from "zustand"
 import isEqual from "lodash/isEqual";
+import type { Item } from "node_modules/@base-ui/react/menu/index.parts.d.mts";
 
 type countActions = {
     counter: number;
@@ -21,6 +22,7 @@ type OrederActions = {
     total: number;
     items: orderitem[];
     addItem: (item: orderitem) => void;
+    incressq: (item: orderitem, num : number) => void;
     print: (state) => void;
 }
 
@@ -31,6 +33,7 @@ export const useOrderItem = create<OrederActions>((set) => ({
         set((state) => ({
             items: [...state.items, item]
         })),
+    incressq: (item, num) => set(() => item.quantity + num),
     print: (items) => items.forEach((p) => console.log(p)),
 }));
 
