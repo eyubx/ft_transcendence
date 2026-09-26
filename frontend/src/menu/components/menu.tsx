@@ -6,12 +6,13 @@ import {
   DialogContent,
   DialogTrigger
 } from "@/app/components/ui/dialog";
-import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
+import { HiOutlineArrowNarrowLeft, HiOutlineMicrophone } from "react-icons/hi";
 
 import { MdSend } from "react-icons/md";
 import Cart from "./cart";
 
 import {useCount, useOrderItem} from "./store/countstore";
+import { isEqual, omit, isEmpty } from "lodash";
 
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
@@ -31,7 +32,7 @@ function Categories({ setSid }) {
 
       <div className="p-6 grid w-full gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-3">
         {data.map((c) => (
-          <div
+          <div key={c.id}
             onClick={() => setSid(c.id)}
             className={`overflow-hidden rounded-2xl flex items-end  justify-center h-52 bg-cover bg-center w-full border bg-white  duration-300 hover:scale-102`}
             style={{
@@ -114,7 +115,7 @@ type Choicespros = {
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const { counter, increment, decrement } = useCount();
-  const { addItem, print } = useOrderItem();
+  const { items, addItem, print } = useOrderItem();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
@@ -126,7 +127,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
-    const item = {
+    const newordr = {
       name: plat.name,
       quantity: counter,
       price: plat.price,
@@ -134,10 +135,33 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
       options:selectedChoices,
     }
 
-    addItem(item);
-    selectedChoices.map((c) => console.log(c.name));
-    print();
+    const isexist = items.find(ords =>
+    
+      isEqual(omit(ords, ["quantity"]), omit(newordr, ["quantity"]))
+    )
+
+   
+    
+    // console.log(isexist)
+
+    if (isexist != null)
+    {
+      isEmpty.quantity += newordr.quantity;
+    }
+    else
+    {
+      console.log("younes")
+      addItem(newordr);
+    }
+
+    console.log("-< " , newordr.quantity)
+
+
+
+    // console.log('ana radi ldar');
+    // print(items);
   }
+
   return (
     <div className=" grid m-6">
       <HiOutlineArrowNarrowLeft onClick={() => setSid(0)} className="size-9   ml-3 bg-orange-600 text-white  hover:bg-orange-700 rounded-full" />
@@ -160,9 +184,9 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
             <Dialog>
 
               <DialogTrigger>
-                <button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-3 rounded-full transition-colors">
+                <div onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-3 rounded-full transition-colors">
                   Add to cart
-                </button>
+                </div>
               </DialogTrigger>
               <DialogContent >
                 <div className="flex flex-col items-center gap-2">

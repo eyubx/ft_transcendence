@@ -17,9 +17,9 @@ function Navbar() {
           <Bell />
         </button>
         <DialogTrigger>
-        <button  className="rounded-full p-2 hover:shadow  hover:bg-gray-100 cursor-pointer">
+        <div  className="rounded-full p-2 hover:shadow  hover:bg-gray-100 cursor-pointer">
           <ShoppingCart className="size-7" />
-        </button>
+        </div>
         </DialogTrigger>
       </div>
     </nav>
