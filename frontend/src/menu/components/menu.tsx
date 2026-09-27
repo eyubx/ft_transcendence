@@ -130,7 +130,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
     const newordr = {
-      id: plat.id,
+      id:  crypto.randomUUID(),
       image: plat.image,
       name: plat.name,
       quantity: counter,
