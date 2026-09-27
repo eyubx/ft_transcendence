@@ -21,51 +21,51 @@ public class StockController {
 
     private final ingredientsService stockService;
 
-    @GetMapping("/ingredients")
-    public ResponseEntity<List<IngredientResponse>> getIngredients() {
+    // @GetMapping("/ingredients")
+    // public ResponseEntity<List<IngredientResponse>> getIngredients() {
 
-        return ResponseEntity.ok(
-                stockService.getIngredients()
-        );
-    }
+    //     return ResponseEntity.ok(
+    //             stockService.getIngredients()
+    //     );
+    // }
 
-    @GetMapping("/ingredients/{id}")
-    public ResponseEntity<IngredientResponse> getIngredient(
-            @PathVariable Long id) {
+    // @GetMapping("/ingredients/{id}")
+    // public ResponseEntity<IngredientResponse> getIngredient(
+    //         @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                stockService.getIngredient(id)
-        );
-    }
+    //     return ResponseEntity.ok(
+    //             stockService.getIngredient(id)
+    //     );
+    // }
 
-    @PostMapping("/ingredients")
-    public ResponseEntity<IngredientResponse> createIngredient(
-            @Valid @RequestBody CreateIngredientRequest request) {
+    // @PostMapping("/ingredients")
+    // public ResponseEntity<IngredientResponse> createIngredient(
+    //         @Valid @RequestBody CreateIngredientRequest request) {
 
-        IngredientResponse ingredient
-                = stockService.createIngredient(request);
+    //     IngredientResponse ingredient
+    //             = stockService.createIngredient(request);
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(ingredient);
-    }
+    //     return ResponseEntity
+    //             .status(HttpStatus.CREATED)
+    //             .body(ingredient);
+    // }
 
-    @PutMapping("/ingredients/{id}")
-    public ResponseEntity<IngredientResponse> updateIngredient(
-            @PathVariable Long id,
-            @Valid @RequestBody UpdateIngredientRequest request) {
+    // @PutMapping("/ingredients/{id}")
+    // public ResponseEntity<IngredientResponse> updateIngredient(
+    //         @PathVariable Long id,
+    //         @Valid @RequestBody UpdateIngredientRequest request) {
 
-        return ResponseEntity.ok(stockService.updateIngredient(id, request));
-    }
+    //     return ResponseEntity.ok(stockService.updateIngredient(id, request));
+    // }
 
-    @DeleteMapping("/ingredients/{id}")
-    public ResponseEntity<Void> deleteIngredient(
-            @PathVariable Long id) {
+    // @DeleteMapping("/ingredients/{id}")
+    // public ResponseEntity<Void> deleteIngredient(
+    //         @PathVariable Long id) {
 
-        stockService.deleteIngredient(id);
+    //     stockService.deleteIngredient(id);
 
-        return ResponseEntity
-                .noContent()
-                .build();
-    }
+    //     return ResponseEntity
+    //             .noContent()
+    //             .build();
+    // }
 }
