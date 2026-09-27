@@ -11,8 +11,10 @@ import { HiOutlineArrowNarrowLeft, HiOutlineMicrophone } from "react-icons/hi";
 import { MdSend } from "react-icons/md";
 import Cart from "./cart";
 
-import {useCount, useOrderItem} from "./store/countstore";
+import { useCount, useOrderItem } from "./store/countstore";
 import { isEqual, omit } from "lodash";
+import { Button } from "@/app/components/ui/button";
+import { MenuIcon, ChefHat } from "lucide-react";
 
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
@@ -57,7 +59,7 @@ function Categories({ setSid }) {
 }
 
 
-export function Opt({ fid , setselectedChoices}: { fid: number , setselectedChoices: (pev) => void}) {
+export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (pev) => void }) {
   const [opt, setOpt] = useState([]);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export function Opt({ fid , setselectedChoices}: { fid: number , setselectedChoi
             >
               <div className="flex items-center gap-3">
                 <input
-                  onClick={() => setselectedChoices((prev) => [...prev,option])}
+                  onClick={() => setselectedChoices((prev) => [...prev, option])}
                   type="checkbox"
                   className="h-4 w-4"
                   name={option.type}
@@ -114,7 +116,7 @@ type Choicespros = {
 
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
-  const { counter, increment, decrement } = useCount();
+  const { counter, increment, reset, decrement } = useCount();
   const { items, addItem, incressq } = useOrderItem();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
@@ -128,36 +130,28 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
     const newordr = {
+      id: plat.id,
       image: plat.image,
       name: plat.name,
       quantity: counter,
       price: plat.price,
       note: note,
-      options:selectedChoices,
+      options: selectedChoices,
     }
 
-    const isexist = items.find(ords =>
-    
-      isEqual(omit(ords, ["quantity"]), omit(newordr, ["quantity"]))
-    )
-
-   
-    
-
-    if (isexist != null)
-      incressq(isexist, newordr.quantity)
-    else
-      addItem(newordr);
+    const isexist = items.find(ords => isEqual(omit(ords, ["quantity"]), omit(newordr, ["quantity"])));
+    isexist != null ? incressq(isexist, newordr.quantity) : addItem(newordr);
+    // reset(counter);
   }
 
   return (
     <div className=" grid m-6">
       <HiOutlineArrowNarrowLeft onClick={() => setSid(0)} className="size-9   ml-3 bg-orange-600 text-white  hover:bg-orange-700 rounded-full" />
-      <div className="p-2 grid col-span-full gap-5 xl:grid-cols-7 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 rounded-2xl">
+      <div className="p-2 grid col-span-full gap-5 xl:grid-cols-7 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 rounded-2xl">
         {selectedFoods.map((c) => (
           <div
             key={c.id}
-            className="bg-white gap-3 p-2 flex flex-col w-full h-full rounded-2xl border border-gray-400"
+            className="bg-white gap-3 p-4 flex flex-col w-full h-full rounded-sm border border-gray-400"
           >
             <img
               src={c.image}
@@ -171,11 +165,9 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
             <p className="text-lg line-clamp-3 m-auto">{c.description}</p>
             <Dialog>
 
-              <DialogTrigger>
-                <div onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-3 rounded-full transition-colors">
-                  Add to cart
-                </div>
-              </DialogTrigger>
+              <DialogTrigger render={
+                <Button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-5 rounded-sm mt-2 transition-colors"><ChefHat size={26} /> Add Item</Button>
+              } />
               <DialogContent >
                 <div className="flex flex-col items-center gap-2">
                   <img src={c.image} alt="choice image" className="rounded-full object-cover w-40 h-40" />
@@ -184,14 +176,14 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
                     <h3 className="m-auto">{c.price}MAD</h3>
                   </div>
                   <div className="flex font-bold text-xl justify-between items-center  gap-2 ">
-                    <button onClick={decrement}  className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
+                    <button onClick={decrement} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
                     <button className="w-8 h-8">{counter}</button>
-                    <button onClick={increment}  className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
+                    <button onClick={increment} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
                   </div>
                 </div>
                 <Opt fid={c.id} setselectedChoices={setselectedChoices} />
                 <input type="text" onChange={(e) => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
-                <button onClick={() =>  handleAdd(c)} className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-xl  text-white font-semibold" >add</button>
+                <button onClick={() => handleAdd(c)} className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-sm  text-white font-semibold" >add</button>
               </DialogContent>
             </Dialog>
           </div>
