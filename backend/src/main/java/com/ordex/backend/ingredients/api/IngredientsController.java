@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/stock")
 @RequiredArgsConstructor
-public class IngredientsController {
+public class IngredientsController { 
 
         private final ingredientsService stockService;
 
