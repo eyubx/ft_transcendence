@@ -1,6 +1,6 @@
 package com.ordex.backend.ingredients.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
@@ -8,7 +8,17 @@ import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
 
 public interface ingredientsService {
 
-    List<IngredientResponse> getIngredients();
+    Page<IngredientResponse> getIngredients(
+            String search,
+            int page,
+            int size
+    );
+
+    Page<IngredientResponse> getArchivedIngredients(
+            String search,
+            int page,
+            int size
+    );
 
     IngredientResponse getIngredient(Long id);
 
@@ -22,4 +32,6 @@ public interface ingredientsService {
     );
 
     void deleteIngredient(Long id);
+
+    void restoreIngredient(Long id);
 }
