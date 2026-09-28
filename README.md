@@ -265,26 +265,24 @@ Coordinate any shared table changes (`Tables`, `Orders` if cross-owned) with the
 
 ---
 
-## 6. Local Development
+## 6. Local Development (FROM ROOT FOLDER)
 
 ```bash
-# Backend
-./mvnw spring-boot:run
+# to run Backend locally with dockedized db
+make backend # make db && backend/mvnw -f backend/ spring-boot:run
 
-# Frontend
-cd frontend
-npm install
-npm run dev
+# to run Frontend locally
+make frontend # pnpm -C frontend run dev
 
-# Full stack via Docker
-docker compose up --build
+# Database (Dockerized)
+make db
 ```
 
 ---
 
 ## 7. Definition of Done (per feature branch)
 
-- [ ] Builds and runs via `docker compose up`.
+<!-- - [ ] Builds and runs via `docker compose up`. -->
 - [ ] No code added outside your feature package/folder without team agreement.
 - [ ] Basic tests for services/controllers in your package.
 - [ ] PR opened against `main` with a short description + screenshot/gif if UI.

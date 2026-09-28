@@ -8,6 +8,13 @@ build:
 db:
 	docker compose up -d db
 
+backend:
+	make db
+	backend/mvnw -f backend/ spring-boot:run
+
+frontend:
+	pnpm -C frontend run dev
+
 up:
 	docker compose up --build -d
 
@@ -16,3 +23,5 @@ down:
 
 nukedb:
 	docker compose down -v
+
+.PHONY: frontend backend
