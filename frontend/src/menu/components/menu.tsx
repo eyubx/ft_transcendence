@@ -8,7 +8,7 @@ import {
 } from "@/app/components/ui/dialog";
 import { HiOutlineArrowNarrowLeft, HiOutlineMicrophone } from "react-icons/hi";
 
-import { MdSend } from "react-icons/md";
+import { MdAdd, MdSend } from "react-icons/md";
 import Cart from "./cart";
 
 import { useCount, useOrderItem } from "./store/countstore";
@@ -61,7 +61,6 @@ function Categories({ setSid }) {
 
 export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (pev) => void }) {
   const [opt, setOpt] = useState([]);
-
   useEffect(() => {
     fetch("/options.json")
       .then((res) => res.json())
@@ -117,7 +116,7 @@ type Choicespros = {
 
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const { counter, increment, reset, decrement } = useCount();
-  const { items, addItem, incressq } = useOrderItem();
+  const { items, addItem, updateItem } = useOrderItem();
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
@@ -130,17 +129,20 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
     const newordr = {
-      id:  crypto.randomUUID(),
+      cartId:  crypto.randomUUID(),
+      foodId: plat.id,
       image: plat.image,
       name: plat.name,
       quantity: counter,
       price: plat.price,
       note: note,
+      total: plat.price,
       options: selectedChoices,
+      // i have to add a mini total for each object in case of increasse or decresse 
     }
 
-    const isexist = items.find(ords => isEqual(omit(ords, ["quantity"]), omit(newordr, ["quantity"])));
-    isexist != null ? incressq(isexist, newordr.quantity) : addItem(newordr);
+    const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "cartId"]), omit(newordr, ["quantity", "cartId"])));
+    isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
     // reset(counter);
   }
 
@@ -166,7 +168,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
             <Dialog>
 
               <DialogTrigger render={
-                <Button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-5 rounded-sm mt-2 transition-colors"><ChefHat size={26} /> Add Item</Button>
+                <Button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-5 rounded-sm mt-2 transition-colors"><MdAdd/> Add Item</Button>
               } />
               <DialogContent >
                 <div className="flex flex-col items-center gap-2">

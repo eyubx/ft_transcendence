@@ -1,10 +1,11 @@
-import DeleteIcon from "@mui/icons-material/Delete";
+import {Trash } from "lucide-react";
 import { useOrderItem } from "./store/countstore";
 function Cart() {
-  const { items, hanleCartAdd, hanleCartMin } = useOrderItem();
+  const { items, hanleCartAdd,remouveItem,total, hanleCartMin } = useOrderItem();
 
-  const handlerAdd = (c) =>  hanleCartAdd(c, +1) ;
-  const handlerMin = (c) => hanleCartMin(c, -1);
+  const handlerAdd = (c) =>  hanleCartAdd(c) ;
+  const handlerMin = (c) => hanleCartMin(c);
+  const handlerDelete = (c) => remouveItem(c);
 
   return (
     <div className="flex h-100 text-black flex-col gap-2">
@@ -12,7 +13,7 @@ function Cart() {
       <div className="overflow-y-auto flex-1">
         {
           items.map((c) => (
-            <div key={c.id} className="flex bg-white p-2 gap-3 rounded-2xl ">
+            <div key={c.cartId} className="flex bg-white p-2 gap-3 rounded-2xl ">
 
               <img src={c.image} className="w-20 object-cover rounded-xl" alt="cousous" />
               <div className="flex flex-col justify-between">
@@ -26,7 +27,7 @@ function Cart() {
 
 
               <div className="flex flex-col justify-between ml-auto">
-                <DeleteIcon />
+                <Trash onClick={(c) => handlerDelete(c)} />
                 <p>{c.price}MAD</p>
               </div>
             </div>
@@ -35,8 +36,8 @@ function Cart() {
       </div>
       <div className="flex flex-col gap-3 border-gray-400 border p-2 rounded-xl">
         <div className="flex border rounded-lg border-gray-600 p-2 justify-between">
-          <h1>total</h1>
-          <p>price</p>
+          <h1>Total</h1>
+          <p>{total}MAD</p>
         </div>
         <button className="bg-orange-600 p-3 rounded-xl">submit my order</button>
       </div>
