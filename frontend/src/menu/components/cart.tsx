@@ -27,8 +27,8 @@ function Cart() {
 
 
               <div className="flex flex-col justify-between ml-auto">
-                <Trash onClick={(c) => handlerDelete(c)} />
-                <p>{c.price}MAD</p>
+                <Trash className="ml-auto" onClick={() => handlerDelete(c)} />
+                <p>{c.total}MAD</p>
               </div>
             </div>
           ))

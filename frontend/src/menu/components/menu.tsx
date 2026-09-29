@@ -59,7 +59,8 @@ function Categories({ setSid }) {
 }
 
 
-export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (pev) => void }) {
+export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (prev) => void }) {
+  
   const [opt, setOpt] = useState([]);
   useEffect(() => {
     fetch("/options.json")
@@ -128,6 +129,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
+    const optprice  = selectedChoices.reduce((a, b) => a + b.price , 0)
     const newordr = {
       cartId:  crypto.randomUUID(),
       foodId: plat.id,
@@ -135,13 +137,15 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
       name: plat.name,
       quantity: counter,
       price: plat.price,
+      mealPrice: plat.price + optprice,
       note: note,
-      total: plat.price,
+      
+      total: (plat.price + optprice) * counter,
       options: selectedChoices,
       // i have to add a mini total for each object in case of increasse or decresse 
     }
 
-    const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "cartId"]), omit(newordr, ["quantity", "cartId"])));
+    const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "total","cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
     isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
     // reset(counter);
   }
