@@ -1,7 +1,5 @@
 
 import { create } from "zustand"
-import isEqual from "lodash/isEqual";
-import type { Item } from "node_modules/@base-ui/react/menu/index.parts.d.mts";
 
 type countActions = {
     counter: number;
@@ -11,7 +9,15 @@ type countActions = {
 };
 
 type orderitem = {
-    cartId: number,
+    cartId:number,
+    foodId:number,
+    image: string,
+    name:string,
+    quantity: number,
+    price: number,
+    mealPrice: number,
+    note: string,
+    total: number,
 }
 export const useCount = create<countActions>((set) => ({
     counter: 1,
@@ -50,36 +56,49 @@ export const useOrderItem = create<OrederActions>((set) => ({
     }))),
     remouveItem: (wanted) => (
         set((state) => ({
-            items: state.items.filter((item) => wanted.cartId !== item.cartId)
+            items: state.items.filter((item) => wanted.cartId !== item.cartId),
+            total: state.total - wanted.total,
         }))),
-    hanleCartAdd: (item) => set((state) => ({
-        if (item.quantity <= 1)
-            return state,
-         
-        items: state.items.map((c) => (
-            c.cartId === item.cartId ?
-                {
-                    ...c,
-                    quantity: c.quantity < 10 ? c.quantity + 1 : c.quantity,
-                    total: c.quantity < 10 ? c.total + c.mealPrice : c.total
-                }
-                : c
+    hanleCartAdd: (item) =>
+        set((state) => {
+            if (item.quantity >= 10)
+                return state;
 
+            return {
+                items: state.items.map((c) =>
+                    c.cartId === item.cartId
+                        ? {
+                            ...c,
+                            quantity: c.quantity < 10 ? c.quantity + 1 : c.quantity,
+                            total: c.quantity < 10 ? c.total + item.mealPrice : c.total
+                        }
 
-        )
-        ),
-        total: state.total + item.mealPrice
-    })),
-    hanleCartMin: (item) => set((state) => ({
-        items: state.items.map((c) => (
-            c.cartId === item.cartId ? {
-                ...c,
-                quantity: (c.quantity > 1 ? c.quantity - 1 : c.quantity),
-                total: c.quantity > 1 ? c.total - c.mealPrice : c.total ,
-            } : c)
-        ),
-        total: state.total - item.mealPrice
-    })),
+                        : c
+                ),
+
+                total: item.quantity < 10 ? state.total + item.mealPrice : state.total,
+            };
+        }),
+    hanleCartMin: (item) =>
+        set((state) => {
+            if (item.quantity >= 10)
+                return state;
+
+            return {
+                items: state.items.map((c) =>
+                    c.cartId === item.cartId
+                        ? {
+                            ...c,
+                            quantity: c.quantity > 1 ? c.quantity - 1 : c.quantity,
+                            total: c.quantity > 1 ? c.total - item.mealPrice : c.total
+                        }
+
+                        : c
+                ),
+
+                total: item.quantity > 1 ? state.total - item.mealPrice : state.total,
+            };
+        }),
     print: (items) => items.forEach((p) => console.log(p)),
 }));
 

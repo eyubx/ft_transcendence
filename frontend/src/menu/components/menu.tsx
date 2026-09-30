@@ -60,7 +60,7 @@ function Categories({ setSid }) {
 
 
 export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (prev) => void }) {
-  
+
   const [opt, setOpt] = useState([]);
   useEffect(() => {
     fetch("/options.json")
@@ -121,17 +121,13 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
-  useEffect(() => {
-    fetch("/foods.json")
-      .then((res) => res.json())
-      .then((json) => setFoods(json));
-  }, []);
+  useEffect(() => { fetch("/foods.json").then((res) => res.json()).then((json) => setFoods(json)); }, []);
 
   const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
-    const optprice  = selectedChoices.reduce((a, b) => a + b.price , 0)
+    const optprice = selectedChoices.reduce((a, b) => a + b.price, 0)
     const newordr = {
-      cartId:  crypto.randomUUID(),
+      cartId: crypto.randomUUID(),
       foodId: plat.id,
       image: plat.image,
       name: plat.name,
@@ -139,15 +135,15 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
       price: plat.price,
       mealPrice: plat.price + optprice,
       note: note,
-      
+
       total: (plat.price + optprice) * counter,
       options: selectedChoices,
       // i have to add a mini total for each object in case of increasse or decresse 
     }
 
-    const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "total","cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
+    const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
     isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
-    // reset(counter);
+    reset();
   }
 
   return (
@@ -172,7 +168,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
             <Dialog>
 
               <DialogTrigger render={
-                <Button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-5 rounded-sm mt-2 transition-colors"><MdAdd/> Add Item</Button>
+                <Button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-5 rounded-sm mt-2 transition-colors"><MdAdd /> Add Item</Button>
               } />
               <DialogContent >
                 <div className="flex flex-col items-center gap-2">
@@ -201,7 +197,13 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 
 export function MiniChat() {
   const [open, setOpen] = useState(false);
-  const [val, setVal] = useState('')
+  const [val, setVal] = useState('');
+  const [data, setData] = useState([]);
+
+  useEffect(() => { fetch("/chat.json").then((res) => res.json()).then((json) => setData(json)); }, []);
+
+
+
   return (
     <>
       {open &&
@@ -210,9 +212,15 @@ export function MiniChat() {
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
-          <div className="flex gap-3 flex-col flex-1  p-3 overflow-y-scroll0">
-            <p className="h-auto max-w-[90%] p-1.5   bg-orange-600 wrap-break-word rounded-sm">message from ai</p>
-            <p className=" w-fit  ml-auto h-auto max-w-[70%] p-1.5   bg-orange-600 wrap-break-word rounded-sm">message from you</p>
+          <div className="flex gap-3 flex-col flex-1  p-3 overflow-y-scroll">
+            {
+              data.map((chat) => (
+                <div className={ chat.role === "user" ? "rounded-lg bg-amber-600 text-white self-end" : "rounded-lg bg-gray-500 text-white "}>
+                  <p>{chat.time}</p>
+                  <p className=" ">{chat.content}</p>
+                </div>
+              ))
+            }
           </div>
 
           <div className="flex   rounded-b-2xl justify-between gap-3 items-center m-2 bottom-0  ">
