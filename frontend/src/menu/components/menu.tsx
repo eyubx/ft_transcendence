@@ -1,6 +1,6 @@
 import "@/index.css";
 import Navbar from "@/menu/components/navbar";
-import { useState, useEffect, use } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -184,7 +184,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
                   </div>
                 </div>
                 <Opt fid={c.id} setselectedChoices={setselectedChoices} />
-                <input type="text" onChange={(e) => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
+                <input type="reset" onChange={(e) => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
                 <button onClick={() => handleAdd(c)} className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-sm  text-white font-semibold" >add</button>
               </DialogContent>
             </Dialog>
@@ -197,35 +197,57 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
 
 export function MiniChat() {
   const [open, setOpen] = useState(false);
-  const [val, setVal] = useState('');
+  const [val, setVal] = useState("");
+
   const [data, setData] = useState([]);
-
   useEffect(() => { fetch("/chat.json").then((res) => res.json()).then((json) => setData(json)); }, []);
+  const addmessage = () => {
+console.log(val);
+    if (val === "")
+        return ;
+    const userMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: val,
+    };
 
+    setData((prev) => [...prev, userMessage]);
+    setVal("");
+  };
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({
+      behavior: "smooth"
+    });
+  }, [data]);
 
 
   return (
     <>
       {open &&
-        <div className="fixed bottom-0 text-white rounded-2xl flex  flex-col right-0 m-6  w-110 h-1/2 bg-[url('/images/ai.jpeg')] bg-cover bg-center">
-          <div className="rounded-t-2xl font-mono text-xl text-white  flex justify-between p-3">
+        <div className="fixed bg-orange-100 bottom-0  rounded-2xl flex  flex-col right-0 m-6  w-110 h-1/2 bg-cover bg-center">
+          <div className="rounded-t-2xl font-mono text-xl text-white  bg-orange-600 flex justify-between p-3">
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
-          <div className="flex gap-3 flex-col flex-1  p-3 overflow-y-scroll">
+          <div className="flex  gap-3 flex-col flex-1  p-3 overflow-y-scroll">
             {
               data.map((chat) => (
-                <div className={ chat.role === "user" ? "rounded-lg bg-amber-600 text-white self-end" : "rounded-lg bg-gray-500 text-white "}>
-                  <p>{chat.time}</p>
-                  <p className=" ">{chat.content}</p>
+                <div className={chat.role === "user" ? "rounded-lg w-3/4 bg-amber-600 text-white self-end" : "rounded-lg w-4/5  bg-gray-500 text-white "}>
+                  <div className="p-2 rounded-sm">
+                    <p className=" ">{chat.content}</p>
+                    <p className="text-end pt-1 text-sm ">{chat.time}</p>
+                    <div ref={bottomRef}></div>
+                  </div>
                 </div>
               ))
             }
-          </div>
 
-          <div className="flex   rounded-b-2xl justify-between gap-3 items-center m-2 bottom-0  ">
-            <input type="text" onChange={(event) => setVal(event.target.value)} className="p-2 w-full  outline-2 outline-orange-600 rounded-2xl  " placeholder="chat with ai" />
-            <MdSend className="w-10  p-1 text-white h-10 rounded-full bg-orange-600" />
+          </div>
+          <div className="flex   rounded-b-2xl justify-between gap-3  items-center m-2 bottom-0  ">
+            <input type="text" value={val} onChange={(event) => (setVal(event.target.value))} onKeyDown={(e) => e.key === 'Enter' ? addmessage() : null} className="p-2 w-full  outline-2 outline-orange-600 rounded-2xl  " placeholder="chat with ai" />
+            <MdSend  className="w-10   p-1 text-white h-10 bg-orange-600 rounded-full "  onClick={addmessage} />
           </div>
         </div>
       }
