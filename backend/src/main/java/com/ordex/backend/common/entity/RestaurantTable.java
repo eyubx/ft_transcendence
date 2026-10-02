@@ -19,6 +19,10 @@ public class RestaurantTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    private TableStatus status = TableStatus.AVAILABLE;
+    
     private Boolean status;
 
     @CreationTimestamp
