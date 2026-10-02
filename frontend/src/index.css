@@ -4,6 +4,7 @@
 @import "@fontsource-variable/geist";
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 :root {
    --color-background: #F4EDE3;
    --color-primary: #F54E1E;
@@ -37,6 +38,8 @@ body {
   position: relative;
 }
 =======
+=======
+>>>>>>> menu
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -161,5 +164,9 @@ body {
   html {
     @apply font-sans;
     }
+<<<<<<< HEAD
+}
+>>>>>>> menu
+=======
 }
 >>>>>>> menu

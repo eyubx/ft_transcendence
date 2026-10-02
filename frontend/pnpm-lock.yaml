@@ -46,9 +46,12 @@ importers:
         version: 2.1.1
       cn:
 <<<<<<< HEAD
+<<<<<<< HEAD
         specifier: ^0.2.5
         version: 0.2.5
 =======
+=======
+>>>>>>> menu
         specifier: ^0.3.0
         version: 0.3.0
       install:
@@ -57,6 +60,9 @@ importers:
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
+<<<<<<< HEAD
+>>>>>>> menu
+=======
 >>>>>>> menu
       lucide-react:
         specifier: ^1.28.0
@@ -74,9 +80,15 @@ importers:
         specifier: ^7.83.0
         version: 7.83.0(react@19.2.8)
 <<<<<<< HEAD
+<<<<<<< HEAD
       react-icons:
         specifier: ^5.7.0
         version: 5.7.0(react@19.2.8)
+=======
+      react-lodash:
+        specifier: ^0.1.2
+        version: 0.1.2
+>>>>>>> menu
 =======
       react-lodash:
         specifier: ^0.1.2
@@ -1181,9 +1193,12 @@ packages:
     engines: {node: '>=6'}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   cn@0.2.5:
     resolution: {integrity: sha512-OCjZtMeQfXbI4Es1+EIjkd77gvWzaE689gD8KhfexlqjClC06qR1MQBR+Z35ZMSPNEBWyHiItW1Soy0UvwNv9w==}
 =======
+=======
+>>>>>>> menu
   cn@0.2.6:
     resolution: {integrity: sha512-+i4L0zUGgRcEnhsxueVrP7iBGxBx5iD0WOTYg1MwFEu2ZyCmH5Ov2V1cul2Ht5UchRQQgftCf4be/RxspuW6QQ==}
     engines: {node: '>=20'}
@@ -1191,6 +1206,9 @@ packages:
 
   cn@0.3.0:
     resolution: {integrity: sha512-qRoU0ARrZD3Bbj1wKFftEKxPjSnzTEdFkf22NVhW+zU9D/wajhoP+qUZ5DChhhSOBCH1onV12hrmGqfu1+5Z2Q==}
+<<<<<<< HEAD
+>>>>>>> menu
+=======
 >>>>>>> menu
     engines: {node: '>=20'}
     hasBin: true
@@ -2293,7 +2311,10 @@ packages:
       react: '*'
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> menu
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
 
@@ -2309,6 +2330,9 @@ packages:
   react-lodash@0.1.2:
     resolution: {integrity: sha512-0yE7/CjDgF72tRKZka6sZf0XUx1uG0lcpBZqhKp7oRo84K1ZzPMNiEUjAEcsXw6rsYHLqwttClO4BhPJ7e+R5w==}
 
+<<<<<<< HEAD
+>>>>>>> menu
+=======
 >>>>>>> menu
   react-router@8.3.0:
     resolution: {integrity: sha512-qyPMvW83jGIct3yiieisxdk9M745anqhpIMKN5m1t6yBMfgVPpt77aHOqs5fUlEJRMCGffg9BaQLH9oPVOL7xQ==}
@@ -3845,7 +3869,13 @@ snapshots:
   clsx@2.1.1: {}
 
 <<<<<<< HEAD
+<<<<<<< HEAD
   cn@0.2.5: {}
+=======
+  cn@0.2.6: {}
+
+  cn@0.3.0: {}
+>>>>>>> menu
 =======
   cn@0.2.6: {}
 
@@ -4823,7 +4853,10 @@ snapshots:
       react: 19.2.8
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> menu
   react-is@16.13.1: {}
 
   react-is@19.2.8: {}
@@ -4838,6 +4871,9 @@ snapshots:
     dependencies:
       lodash: 4.18.1
 
+<<<<<<< HEAD
+>>>>>>> menu
+=======
 >>>>>>> menu
   react-router@8.3.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:

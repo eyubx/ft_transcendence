@@ -23,7 +23,13 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "cn": "^0.2.5",
+=======
+    "cn": "^0.3.0",
+    "install": "^0.13.0",
+    "lodash": "^4.18.1",
+>>>>>>> menu
 =======
     "cn": "^0.3.0",
     "install": "^0.13.0",
@@ -35,7 +41,11 @@
     "react-dom": "^19.2.7",
     "react-hook-form": "^7.83.0",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "react-icons": "^5.7.0",
+=======
+    "react-lodash": "^0.1.2",
+>>>>>>> menu
 =======
     "react-lodash": "^0.1.2",
 >>>>>>> menu
