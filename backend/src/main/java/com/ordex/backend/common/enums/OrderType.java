@@ -2,5 +2,5 @@ package com.ordex.backend.common.enums;
 
 
 public enum OrderType {
-    DINE_IN, TAKEAWAY, UNKNOWN
+     IDLE , DINE_IN, TAKEAWAY, UNKNOWN
 }
