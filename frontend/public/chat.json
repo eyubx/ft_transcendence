@@ -1,0 +1,337 @@
+[
+  {
+    "id": 1,
+    "conversationId": 1,
+    "role": "user",
+    "content": "Hello, can you help me understand Docker?",
+    "time": "2026-09-30T09:00:00Z"
+  },
+  {
+    "id": 2,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "Of course. Docker is a platform that allows you to package and run applications inside containers.",
+    "time": "2026-09-30T09:00:04Z",
+    "sources": [
+      {
+        "documentId": 1,
+        "title": "docker-guide.pdf",
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "conversationId": 1,
+    "role": "user",
+    "content": "What exactly is a container?",
+    "time": "2026-09-30T09:01:10Z"
+  },
+  {
+    "id": 4,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "A container is an isolated environment that packages an application together with the dependencies it needs to run.",
+    "time": "2026-09-30T09:01:13Z",
+    "sources": [
+      {
+        "documentId": 1,
+        "title": "docker-guide.pdf",
+        "page": 5
+      },
+      {
+        "documentId": 2,
+        "title": "containers-introduction.pdf",
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "conversationId": 1,
+    "role": "user",
+    "content": "What is the difference between a container and a virtual machine?",
+    "time": "2026-09-30T09:03:00Z"
+  },
+  {
+    "id": 6,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "A virtual machine includes a complete guest operating system, while a container shares the host operating system kernel. This usually makes containers more lightweight.",
+    "time": "2026-09-30T09:03:06Z",
+    "sources": [
+      {
+        "documentId": 2,
+        "title": "containers-introduction.pdf",
+        "page": 7
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "conversationId": 1,
+    "role": "user",
+    "content": "Can Docker run multiple containers at the same time?",
+    "time": "2026-09-30T09:05:20Z"
+  },
+  {
+    "id": 8,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "Yes. Docker can run multiple containers simultaneously. Each container can run a different service such as a frontend, backend, database, or reverse proxy.",
+    "time": "2026-09-30T09:05:24Z",
+    "sources": [
+      {
+        "documentId": 1,
+        "title": "docker-guide.pdf",
+        "page": 11
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "conversationId": 1,
+    "role": "user",
+    "content": "What is Docker Compose?",
+    "time": "2026-09-30T09:07:00Z"
+  },
+  {
+    "id": 10,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "Docker Compose lets you define and run multiple Docker containers as a single application using a Compose configuration file.",
+    "time": "2026-09-30T09:07:05Z",
+    "sources": [
+      {
+        "documentId": 3,
+        "title": "docker-compose.pdf",
+        "page": 1
+      },
+      {
+        "documentId": 3,
+        "title": "docker-compose.pdf",
+        "page": 4
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "conversationId": 1,
+    "role": "user",
+    "content": "Give me an example of services I could have.",
+    "time": "2026-09-30T09:08:30Z"
+  },
+  {
+    "id": 12,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "A typical web application could have a React frontend container, a Spring Boot backend container, a PostgreSQL database container, and an Nginx reverse proxy container.",
+    "time": "2026-09-30T09:08:35Z",
+    "sources": [
+      {
+        "documentId": 3,
+        "title": "docker-compose.pdf",
+        "page": 8
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "conversationId": 1,
+    "role": "user",
+    "content": "What does Nginx do?",
+    "time": "2026-09-30T09:10:00Z"
+  },
+  {
+    "id": 14,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "Nginx can act as a web server and reverse proxy. For example, it can receive requests from users and forward API requests to your backend.",
+    "time": "2026-09-30T09:10:04Z",
+    "sources": [
+      {
+        "documentId": 4,
+        "title": "nginx-basics.pdf",
+        "page": 6
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "conversationId": 1,
+    "role": "user",
+    "content": "Why would I use PostgreSQL in a container?",
+    "time": "2026-09-30T09:12:00Z"
+  },
+  {
+    "id": 16,
+    "conversationId": 1,
+    "role": "assistant",
+    "content": "Running PostgreSQL in a container can make your development environment easier to reproduce because the database version and configuration can be defined as part of your application infrastructure.",
+    "time": "2026-09-30T09:12:05Z",
+    "sources": [
+      {
+        "documentId": 5,
+        "title": "postgres-docker.pdf",
+        "page": 3
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "conversationId": 2,
+    "role": "user",
+    "content": "What is a REST API?",
+    "time": "2026-09-30T10:00:00Z"
+  },
+  {
+    "id": 18,
+    "conversationId": 2,
+    "role": "assistant",
+    "content": "A REST API is an interface that allows applications to communicate over HTTP using operations commonly represented by methods such as GET, POST, PUT, PATCH, and DELETE.",
+    "time": "2026-09-30T10:00:05Z",
+    "sources": [
+      {
+        "documentId": 6,
+        "title": "rest-api-guide.pdf",
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "conversationId": 2,
+    "role": "user",
+    "content": "What would GET /users do?",
+    "time": "2026-09-30T10:02:00Z"
+  },
+  {
+    "id": 20,
+    "conversationId": 2,
+    "role": "assistant",
+    "content": "In a typical REST API, GET /users would retrieve a collection of users. The exact behavior depends on how the API is designed.",
+    "time": "2026-09-30T10:02:04Z",
+    "sources": [
+      {
+        "documentId": 6,
+        "title": "rest-api-guide.pdf",
+        "page": 5
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "conversationId": 2,
+    "role": "user",
+    "content": "And POST /users?",
+    "time": "2026-09-30T10:03:10Z"
+  },
+  {
+    "id": 22,
+    "conversationId": 2,
+    "role": "assistant",
+    "content": "POST /users would commonly be used to create a new user by sending the user's data in the HTTP request body.",
+    "time": "2026-09-30T10:03:15Z",
+    "sources": [
+      {
+        "documentId": 6,
+        "title": "rest-api-guide.pdf",
+        "page": 6
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "conversationId": 3,
+    "role": "user",
+    "content": "Explain RAG to me.",
+    "time": "2026-09-30T10:30:00Z"
+  },
+  {
+    "id": 24,
+    "conversationId": 3,
+    "role": "assistant",
+    "content": "RAG stands for Retrieval-Augmented Generation. A RAG system retrieves relevant information from external documents and provides that information as context to a language model before generating an answer.",
+    "time": "2026-09-30T10:30:08Z",
+    "sources": [
+      {
+        "documentId": 7,
+        "title": "rag-introduction.pdf",
+        "page": 1
+      },
+      {
+        "documentId": 7,
+        "title": "rag-introduction.pdf",
+        "page": 2
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "conversationId": 3,
+    "role": "user",
+    "content": "Why do we need embeddings?",
+    "time": "2026-09-30T10:31:20Z"
+  },
+  {
+    "id": 26,
+    "conversationId": 3,
+    "role": "assistant",
+    "content": "Embeddings represent text as numerical vectors. These vectors allow a RAG system to compare the semantic similarity between a user's question and pieces of text from stored documents.",
+    "time": "2026-09-30T10:31:27Z",
+    "sources": [
+      {
+        "documentId": 8,
+        "title": "embeddings-guide.pdf",
+        "page": 4
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "conversationId": 3,
+    "role": "user",
+    "content": "What happens after the documents are retrieved?",
+    "time": "2026-09-30T10:33:00Z"
+  },
+  {
+    "id": 28,
+    "conversationId": 3,
+    "role": "assistant",
+    "content": "The retrieved document chunks are typically added to the prompt as context. The language model then uses the user's question together with that context to generate its response.",
+    "time": "2026-09-30T10:33:07Z",
+    "sources": [
+      {
+        "documentId": 7,
+        "title": "rag-introduction.pdf",
+        "page": 8
+      },
+      {
+        "documentId": 9,
+        "title": "rag-pipeline.pdf",
+        "page": 11
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "conversationId": 3,
+    "role": "user",
+    "content": "So the model doesn't search the database directly?",
+    "time": "2026-09-30T10:34:40Z"
+  },
+  {
+    "id": 30,
+    "conversationId": 3,
+    "role": "assistant",
+    "content": "Usually, no. The retrieval layer searches the document or vector database first. The relevant results are then passed to the language model as context.",
+    "time": "2026-09-30T10:34:47Z",
+    "sources": [
+      {
+        "documentId": 9,
+        "title": "rag-pipeline.pdf",
+        "page": 14
+      }
+    ]
+  }
+]

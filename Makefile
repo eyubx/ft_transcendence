@@ -1,27 +1,3 @@
 setup:
 	./setup.sh
-	@echo "Setup completed! Please run: source ~/.zshrc"
-
-build:
-	docker compose build backend
-
-db:
-	docker compose up -d db adminer
-
-backend:
-	make db
-	backend/mvnw -f backend/ spring-boot:run
-
-frontend:
-	pnpm -C frontend run dev
-
-up:
-	docker compose up --build -d
-
-down:
-	docker compose down
-
-nukedb:
-	docker compose down -v
-
-.PHONY: frontend backend
+	source ~/.zshrc
