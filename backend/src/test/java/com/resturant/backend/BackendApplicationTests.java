@@ -1,4 +1,4 @@
-package com.ordex.backend;
+package com.resturant.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
