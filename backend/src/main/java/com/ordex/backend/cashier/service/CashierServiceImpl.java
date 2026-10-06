@@ -1,12 +1,13 @@
 package com.ordex.backend.cashier.service;
 
-import com.ordex.backend.cashier.dto.SessionBillResponse;
-import com.ordex.backend.cashier.dto.TableInfo;
-import com.ordex.backend.cashier.dto.TablesResponse;
+import com.ordex.backend.cashier.dto.*;
+import com.ordex.backend.common.entity.OrderItem;
 import com.ordex.backend.common.entity.RestaurantTable;
+import com.ordex.backend.common.entity.Session;
+import com.ordex.backend.common.repository.OrderItemRepository;
+import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
-import com.ordex.backend.common.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -16,10 +17,10 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@RequiredArgsConstructor
 public class CashierServiceImpl implements CashierService{
     private final RestaurantTableRepository restaurantTableRepository;
-    private final SessionRepository sessionRepository; // testing purpose
+    private final SessionRepository sessionRepository;
+//    private  final OrderItemRepository orderItemRepository;
 //    private final UserRepository userRepository; // testing purpose
 
     public TablesResponse getAllRestaurantTable()
@@ -37,6 +38,13 @@ public class CashierServiceImpl implements CashierService{
 
         return (new TablesResponse(TablesInfo, availableCount, occupiedCount, needsAttentionCount));
     };
+
+
+        /*Find the table; return 404 if it does not exist.
+    Find its active session (endedAt == null).
+    Retrieve that session’s orders.
+    Return order IDs, statuses, items, supplements, and the combined total.
+    Exclude refused orders from the payable total.*/
 
     public SessionBillResponse getBill(long tableId){
 

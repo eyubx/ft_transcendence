@@ -43,14 +43,8 @@ public class CashierController {
     Exclude refused orders from the payable total.*/
 
     @GetMapping("/{tableId}/bill")
-    public ResponseEntity<Session> getBill(@PathVariable("tableId") long tableId) {
-
-/*        Session session = sessionRepository.findByTable_IdAndEndedAtIsNull(tableId).orElseThrow(()  -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "The session that have this table does not exist"));
-
-        SessionBillResponse sessionBillResponse(
-
-                )*/
+    public ResponseEntity<SessionBillResponse> getBill(@PathVariable("tableId") long tableId) {
+        return ResponseEntity.ok(cashierService.getBill(tableId));
     }
 
 

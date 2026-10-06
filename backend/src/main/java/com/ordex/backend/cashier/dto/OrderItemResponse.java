@@ -7,8 +7,9 @@ public record OrderItemResponse(
         long orderItemId,
         long productId,
         String title,
-        String description,
         BigDecimal price,
-        List<SupplementResponse> supplements
+        String orderNote,
+        List<SupplementResponse> supplements,
+        BigDecimal supplementationPrice
 ) {
 }
