@@ -36,7 +36,7 @@ public class OrderItem {
 
     @Builder.Default
     @Column(nullable = false, precision = 12, scale = 2)
-    BigDecimal price;
+    BigDecimal price = BigDecimal.ZERO;
 
     @Builder.Default
     @OneToMany(mappedBy = "orderItem", cascade = CascadeType.ALL, orphanRemoval = true)

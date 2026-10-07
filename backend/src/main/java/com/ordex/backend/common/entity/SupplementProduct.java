@@ -32,7 +32,7 @@ public class SupplementProduct {
 
     @Builder.Default
     @Column(nullable = false, precision = 12, scale = 2)
-    BigDecimal price;
+    BigDecimal price = BigDecimal.ZERO;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

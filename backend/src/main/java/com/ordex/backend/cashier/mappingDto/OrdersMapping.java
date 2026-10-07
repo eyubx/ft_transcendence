@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
+import static java.util.stream.Collectors.toList;
+
 @Component
 @RequiredArgsConstructor
 public class OrdersMapping {
@@ -29,16 +31,16 @@ public class OrdersMapping {
         List<OrderItemSupplement> orderItemSupplementsList =
                 orderItem.getSupplements();
 
-        List<Supplement> supplementsList =
+        List<SupplementProduct> supplementsList =
                 orderItemSupplementsList.stream()
-                        .map(OrderItemSupplement::getSupplement)
+                        .map(OrderItemSupplement::getSupplementProduct)
                         .toList();
 
         return supplementsList.stream()
-                .map(supplement -> new SupplementResponse(
-                        supplement.getId(),
-                        supplement.getTitle(),
-                        supplement.getPrice()
+                .map(supplementProduct -> new SupplementResponse(
+                        supplementProduct.getId(),
+                        supplementProduct.getSupplement().getTitle(),
+                        supplementProduct.getPrice()
                 ))
                 .toList();
     }
@@ -53,7 +55,7 @@ public class OrdersMapping {
         return new OrderItemResponse(orderItem.getId(),
                 product.getId(),
                 product.getTitle(),
-                product.getPrice(),
+                orderItem.getPrice(),
                 orderItem.getNote(),
                 SupplementResponse,
                 totalSupplements);
