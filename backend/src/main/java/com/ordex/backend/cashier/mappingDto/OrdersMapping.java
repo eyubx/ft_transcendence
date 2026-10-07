@@ -16,8 +16,6 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 
-import static java.util.stream.Collectors.toList;
-
 @Component
 @RequiredArgsConstructor
 public class OrdersMapping {
@@ -25,22 +23,19 @@ public class OrdersMapping {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
 
+    private BigDecimal validatePrice(BigDecimal price) {
+        if (price == null || price.signum() < 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "INVALID_ITEM_PRICE");
+        }
+        return price;
+    }
 
     private List<SupplementResponse> getSupplementResponse(OrderItem orderItem) {
-
-        List<OrderItemSupplement> orderItemSupplementsList =
-                orderItem.getSupplements();
-
-        List<SupplementProduct> supplementsList =
-                orderItemSupplementsList.stream()
-                        .map(OrderItemSupplement::getSupplementProduct)
-                        .toList();
-
-        return supplementsList.stream()
-                .map(supplementProduct -> new SupplementResponse(
-                        supplementProduct.getId(),
-                        supplementProduct.getSupplement().getTitle(),
-                        supplementProduct.getPrice()
+        return orderItem.getSupplements().stream()
+                .map(orderedSupplement -> new SupplementResponse(
+                        orderedSupplement.getSupplementProduct().getSupplement().getId(),
+                        orderedSupplement.getSupplementProduct().getSupplement().getTitle(),
+                        validatePrice(orderedSupplement.getPrice())
                 ))
                 .toList();
     }
@@ -55,7 +50,7 @@ public class OrdersMapping {
         return new OrderItemResponse(orderItem.getId(),
                 product.getId(),
                 product.getTitle(),
-                orderItem.getPrice(),
+                validatePrice(orderItem.getPrice()),
                 orderItem.getNote(),
                 SupplementResponse,
                 totalSupplements);

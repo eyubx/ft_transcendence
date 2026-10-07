@@ -6,6 +6,7 @@ import com.ordex.backend.common.entity.OrderItem;
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import com.ordex.backend.common.enums.OrderStatus;
+import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.OrderItemRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
@@ -14,7 +15,6 @@ import jakarta.persistence.Table;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -26,8 +26,6 @@ public class CashierServiceImpl implements CashierService{
     private final SessionRepository sessionRepository;
     private final OrderRepository orderRepository;
     private final OrdersMapping ordersMapping;
-//    private  final OrderItemRepository orderItemRepository;
-//    private final UserRepository userRepository; // testing purpose
 
     public TablesResponse getAllRestaurantTable()
     {
@@ -49,8 +47,8 @@ public class CashierServiceImpl implements CashierService{
 
     public SessionBillResponse getBill(long tableId){
 
-        Session session = sessionRepository.findByTable_IdAndEndedAtIsNull(tableId).orElseThrow(()  -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "The session that have this table does not exist"));
+        Session session = sessionRepository.findByTable_IdAndEndedAtIsNull(tableId).orElseThrow(() -> new ApiException(
+                HttpStatus.NOT_FOUND, "ACTIVE_SESSION_NOT_FOUND"));
 
         TableInfo tableInfo = new TableInfo(session.getTable().getId(), session.getTable().getName(), session.getTable().getStatus(), session.getTable().getNeedAttention());
 
