@@ -9,7 +9,7 @@ public record SessionBillResponse(
         TableInfo tableInfo,
         LocalDateTime startedAt,
         String waiterName,
-        String cashierName,
+//        String cashierName,
         List<OrdersInfoResponse> orders,
         BigDecimal total
 ) {
