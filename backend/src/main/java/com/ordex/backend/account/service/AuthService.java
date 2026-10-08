@@ -4,6 +4,7 @@ import com.ordex.backend.account.dto.auth.*;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.UserRepository;
+import org.springframework.security.core.Authentication;
 
 import jakarta.transaction.Transactional;
 
@@ -117,5 +118,13 @@ public class AuthService {
                 new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
                 refreshToken
         );
+    }
+
+    public AuthenticatedResponse me(Authentication authentication) {
+        User user = userRepo.findById(Long.parseLong(authentication.getName())).orElseThrow(() -> 
+                        new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED")
+                    );
+
+        return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 }

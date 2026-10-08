@@ -2,17 +2,25 @@ package com.ordex.backend.account.api;
 
 
 import com.ordex.backend.account.dto.auth.*;
+
+import io.jsonwebtoken.Jwt;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import java.time.Duration;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import com.ordex.backend.account.service.AuthService;
+import com.ordex.backend.account.service.CookieService;
 import com.ordex.backend.common.security.JwtProperties;
 
 import jakarta.validation.Valid;
+
 
 
 
@@ -23,22 +31,21 @@ public class AuthController {
 
     private final AuthService authService;
     private final JwtProperties jwtProps;
+    private final CookieService cookieService;
 
-    public AuthController (AuthService authService, JwtProperties jwtProps) {
+    public AuthController (AuthService authService, JwtProperties jwtProps, CookieService cookieService) {
         this.authService = authService;
         this.jwtProps = jwtProps;
+        this.cookieService = cookieService;
     }
     
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         TokenResponse tokenResponse = authService.login(request);
-        ResponseCookie cookie = ResponseCookie.from("refreshToken", tokenResponse.refreshToken())
-            .httpOnly(true)
-            .secure(true)
-            .path("/api/auth")
-            .maxAge(jwtProps.refreshTokenTtl())
-            .sameSite("Lax")
-            .build();
+        ResponseCookie cookie = cookieService.returnCookie(
+                    tokenResponse.refreshToken(), 
+                    jwtProps.refreshTokenTtl()
+        );
 
         return ResponseEntity.ok()
             .header(HttpHeaders.SET_COOKIE, cookie.toString())
@@ -55,14 +62,7 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@CookieValue(name="refreshtoken", required = false) String refreshToken) {
         authService.logout(refreshToken);
-        ResponseCookie cookie = ResponseCookie.from("refreshToken", "")
-            .httpOnly(true)
-            .secure(true)
-            .path("/api/auth")
-            .maxAge(0)
-            .sameSite("Lax")
-            .build();
-
+        ResponseCookie cookie = cookieService.returnCookie("",Duration.ZERO);
         return ResponseEntity.noContent()
             .header(HttpHeaders.SET_COOKIE, cookie.toString())
             .build();
@@ -77,17 +77,18 @@ public class AuthController {
     @PostMapping("/onboarding/complete")
     public ResponseEntity<LoginResponse> completeOnboarding(@Valid @RequestBody CompleteOnboardingRequest request) {
         TokenResponse tokenResponse = authService.completeOnboarding(request);
-        ResponseCookie cookie = ResponseCookie.from("refreshToken", tokenResponse.refreshToken())
-                .httpOnly(true)
-                .secure(true)
-                .path("/api/auth")
-                .maxAge(jwtProps.refreshTokenTtl())
-                .sameSite("Lax")
-                .build();
-
+        ResponseCookie cookie = cookieService.returnCookie(
+                    tokenResponse.refreshToken(), 
+                    jwtProps.refreshTokenTtl()
+        );
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(tokenResponse.res());
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<AuthenticatedResponse> me(Authentication authentication) {
+        return ResponseEntity.ok(authService.me(authentication));
     }
 
 }
