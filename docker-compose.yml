@@ -39,7 +39,6 @@ services:
   db:
     image: postgres:17-alpine
     container_name: ordex_postgres
-    hostname: ${DB_HOST}
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}

@@ -12,6 +12,15 @@ echo "=================================================="
 echo "    42 GOINFRE SETUP / DOCTOR                      "
 echo "=================================================="
 
+# --------------------------------------------------
+# CRITICAL: Check if goinfre directory exists
+# --------------------------------------------------
+if [ ! -d "$GOINFRE" ]; then
+  echo "ℹ️  You are not in 42 machine, no need for this setup."
+  echo "🛑 Exiting setup (No actions taken)."
+  exit 0
+fi
+
 mkdir -p "$GOINFRE"
 
 # --------------------------------------------------
