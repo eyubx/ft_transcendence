@@ -1,6 +1,7 @@
 package com.ordex.backend.common.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
@@ -10,6 +11,8 @@ import com.ordex.backend.common.enums.UserRole;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -31,6 +34,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
+
+    @OneToMany(mappedBy = "cashier", fetch = FetchType.LAZY)
+    private List<CashierShift> cashierShifts = new ArrayList<>();
 
     @Column(nullable = false)
     @ColumnDefault("true")
@@ -83,6 +89,10 @@ public class User {
 
     public UserRole getRole() {
         return role;
+    }
+
+    public List<CashierShift> getCashierShifts() {
+        return cashierShifts;
     }
 
     public boolean isEnabled() {

@@ -2,30 +2,33 @@ package com.ordex.backend.cashier.service;
 
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.mappingDto.OrdersMapping;
-import com.ordex.backend.common.entity.OrderItem;
+import com.ordex.backend.common.entity.CashierShift;
+import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.exception.ApiException;
-import com.ordex.backend.common.repository.OrderItemRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
-import jakarta.persistence.Table;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class CashierServiceImpl implements CashierService{
     private final RestaurantTableRepository restaurantTableRepository;
-    private final SessionRepository sessionRepository;
     private final OrderRepository orderRepository;
+    private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
+    private final ShiftServce shiftServce;
 
     public TablesResponse getAllRestaurantTable()
     {
@@ -70,4 +73,47 @@ public class CashierServiceImpl implements CashierService{
         );
     }
 
+
+
+    public void setPayService(long sessionId)
+    {
+        Session session = sessionRepository.findById(sessionId).orElseThrow(() ->  new ApiException(
+                HttpStatus.NOT_FOUND , "ACTIVE_SESSION_NOT_FOUND"
+        ));
+
+        if (session.getEndedAt() != null)
+        {
+            throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
+        }
+
+
+        //get user from JWT
+        CashierShift shift = shiftServce.getCashierShift(1); // Change 1 by User ID (cashier_id)
+        List<Order> order = orderRepository.findBySessionId(sessionId);
+        if (order.isEmpty())
+            throw new  ApiException(HttpStatus.NOT_FOUND , "NO_ORDER_FOUND PAY_REJECTED");
+
+        BigDecimal total = shift.getTotalSales();
+
+
+
+        for(Order o : order){
+           if (o.getStatus() == OrderStatus.FAILED || o.getStatus() == OrderStatus.PAID)
+               continue;
+
+           o.setStatus(OrderStatus.PAID);
+           o.setCashierShift(shift);
+            o.setCashier(shift.getCashier());
+            total = total.add(ordersMapping.validatePrice(ordersMapping.calculateOrderItems(o)));
+        }
+
+        shift.setTotalSales(total);
+        session.setEndedAt(LocalDateTime.now());
+
+        RestaurantTable table = session.getTable();
+        table.setStatus(false);
+        table.setNeedAttention(false);
+
+
+    }
 }

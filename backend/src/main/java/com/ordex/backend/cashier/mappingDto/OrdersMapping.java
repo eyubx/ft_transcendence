@@ -23,7 +23,7 @@ public class OrdersMapping {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
 
-    private BigDecimal validatePrice(BigDecimal price) {
+    public BigDecimal validatePrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_ITEM_PRICE");
         }
@@ -77,6 +77,25 @@ public class OrdersMapping {
                 orderTemp.getStatus(),
                 getOrderItemList(orderTemp)
         )).toList();
+    }
+
+    private BigDecimal calculateSupplementPrice(OrderItem orderItem) {
+        List<OrderItemSupplement> supplements = orderItem.getSupplements();
+        BigDecimal totalSupplements = BigDecimal.ZERO;
+        for (OrderItemSupplement orderItemSupplement : supplements) {
+            totalSupplements = totalSupplements.add(validatePrice(orderItemSupplement.getPrice()));
+        }
+        return totalSupplements;
+    }
+    public BigDecimal calculateOrderItems(Order order) {
+
+        List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+        BigDecimal total = BigDecimal.ZERO;
+        for (OrderItem orderItem : orderItems) {
+            total = total.add(validatePrice(orderItem.getPrice()));
+            total = total.add(calculateSupplementPrice(orderItem));
+        }
+        return total;
     }
 
 }
