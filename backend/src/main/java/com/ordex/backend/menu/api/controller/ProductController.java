@@ -4,9 +4,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ordex.backend.menu.service.ProductService;
 import org.springframework.web.bind.annotation.GetMapping;
-
+import com.ordex.backend.menu.ProductProjection.*;
 import java.util.List;
-import com.ordex.backend.menu.api.dto.*;;
 
 @RestController 
 public class ProductController {
@@ -16,7 +15,7 @@ public class ProductController {
     }
 
     @GetMapping("/products")
-    public List<ProductResponse> getProducts(){
+    public List<ProductProjection> getProducts(){
         return productService.getProducts();
     }
     
