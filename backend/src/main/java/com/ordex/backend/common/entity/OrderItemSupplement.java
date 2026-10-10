@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -26,8 +27,12 @@ public class OrderItemSupplement {
     private OrderItem orderItem;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "supplement_id", nullable = false)
-    private Supplement supplement;
+    @JoinColumn(name = "supplement_product_id", nullable = false)
+    private SupplementProduct supplementProduct;
+
+    @Builder.Default
+    @Column(nullable = false, precision = 12, scale = 2)
+    BigDecimal price = BigDecimal.ZERO;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

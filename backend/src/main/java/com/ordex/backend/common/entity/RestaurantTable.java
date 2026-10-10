@@ -19,7 +19,12 @@ public class RestaurantTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String name; //Example : T-01 ....
+
     private Boolean status;
+
+    @Column(name = "need_attention")
+    private Boolean needAttention;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
