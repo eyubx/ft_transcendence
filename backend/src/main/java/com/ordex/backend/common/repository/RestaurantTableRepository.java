@@ -8,7 +8,7 @@ import java.util.List;
 
 @Repository
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
-    boolean countByStatusTrue();
-    boolean countByStatusFalse();
-    boolean countByNeedAttentionTrue();
+    int countByStatusTrue();
+    int countByStatusFalse();
+    int countByNeedAttentionTrue();
 }
