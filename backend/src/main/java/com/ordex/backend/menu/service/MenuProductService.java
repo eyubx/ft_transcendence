@@ -9,10 +9,10 @@ import com.ordex.backend.menu.projection.*;
 
 
 @Service 
-public class ProductService {
+public class MenuProductService {
     private  final ProductRepository productRepository;
 
-    public  ProductService(ProductRepository productRepository){
+    public  MenuProductService(ProductRepository productRepository){
         this.productRepository = productRepository;
     }
     public List<ProductProjection> getProducts() {

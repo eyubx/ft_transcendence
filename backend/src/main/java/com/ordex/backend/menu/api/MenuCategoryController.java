@@ -11,7 +11,7 @@ import java.util.*;
 
 @RestController
 
-@RequestMapping("/api/menu/categories")
+@RequestMapping("/api/menu")
 public class MenuCategoryController {
 
     private final MenuCategoryService menuCategoryService;
@@ -21,7 +21,7 @@ public class MenuCategoryController {
         this.menuCategoryService = menuCategoryService;
     }
 
-    @GetMapping("/")
+    @GetMapping("/categories")
     public List<CategoryProjection> getCategries() {
         return menuCategoryService.getCategries();
     }
