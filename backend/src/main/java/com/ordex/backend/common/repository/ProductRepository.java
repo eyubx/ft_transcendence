@@ -1,7 +1,8 @@
 package com.ordex.backend.common.repository;
 
-import com.ordex.backend.menu.ProductProjection.*;
 import com.ordex.backend.common.entity.Product;
+import com.ordex.backend.menu.projection.ProductProjection;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

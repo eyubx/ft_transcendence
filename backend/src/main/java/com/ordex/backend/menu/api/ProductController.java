@@ -1,10 +1,11 @@
-package com.ordex.backend.menu.api.controller;
+package com.ordex.backend.menu.api;
 
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ordex.backend.menu.projection.*;
 import com.ordex.backend.menu.service.ProductService;
 import org.springframework.web.bind.annotation.GetMapping;
-import com.ordex.backend.menu.ProductProjection.*;
+
 import java.util.List;
 
 @RestController 

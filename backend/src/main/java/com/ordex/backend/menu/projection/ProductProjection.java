@@ -1,4 +1,4 @@
-package com.ordex.backend.menu.ProductProjection;
+package com.ordex.backend.menu.projection;
 
 public  interface ProductProjection {
             Long getId();
