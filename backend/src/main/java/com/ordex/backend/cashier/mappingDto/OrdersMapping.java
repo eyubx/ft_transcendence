@@ -15,6 +15,8 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -42,17 +44,19 @@ public class OrdersMapping {
 
     private OrderItemResponse getOrderItemResponse(OrderItem orderItem) {
         Product product = orderItem.getProduct();
-        List<SupplementResponse> SupplementResponse = getSupplementResponse(orderItem);
+        List<SupplementResponse> supplementResponse = getSupplementResponse(orderItem);
 
-        BigDecimal totalSupplements = SupplementResponse.stream().map(com.ordex.backend.cashier.dto.SupplementResponse::price)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
+        BigDecimal totalSupplements = BigDecimal.ZERO;
+        for (SupplementResponse supp : supplementResponse)
+        {
+            totalSupplements = totalSupplements.add(supp.price());
+        }
         return new OrderItemResponse(orderItem.getId(),
                 product.getId(),
                 product.getTitle(),
                 validatePrice(orderItem.getPrice()),
                 orderItem.getNote(),
-                SupplementResponse,
+                supplementResponse,
                 totalSupplements);
     }
 
@@ -87,15 +91,34 @@ public class OrdersMapping {
         }
         return totalSupplements;
     }
-    public BigDecimal calculateOrderItems(Order order) {
+   public BigDecimal calculateOrderItems(Order order) {
 
-        List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
-        BigDecimal total = BigDecimal.ZERO;
-        for (OrderItem orderItem : orderItems) {
-            total = total.add(validatePrice(orderItem.getPrice()));
-            total = total.add(calculateSupplementPrice(orderItem));
+       List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+       BigDecimal total = BigDecimal.ZERO;
+       for (OrderItem orderItem : orderItems) {
+           total = total.add(calculateOrderItemTotal(orderItem));
+       }
+       return total;
+   }
+
+    public Map<Long, BigDecimal> calculateOrderTotals(List<Order> orders) {
+        Map<Long, BigDecimal> totals = new HashMap<>();
+
+        if (orders.isEmpty()) {
+            return totals;
         }
-        return total;
+
+        List<Long> orderIds = orders.stream().map(Order::getId).toList();
+        // Fetch only this page's items and supplements, after orders have been paginated.
+        List<OrderItem> items = orderItemRepository.findWithSupplementsByOrderIds(orderIds);
+        for (OrderItem item : items) {
+            totals.merge(item.getOrder().getId(), calculateOrderItemTotal(item), BigDecimal::add);
+        }
+        return totals;
+    }
+
+    private BigDecimal calculateOrderItemTotal(OrderItem item) {
+        return validatePrice(item.getPrice()).add(calculateSupplementPrice(item));
     }
 
 }

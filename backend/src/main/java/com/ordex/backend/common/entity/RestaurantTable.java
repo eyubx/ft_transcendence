@@ -21,10 +21,14 @@ public class RestaurantTable {
 
     private String name; //Example : T-01 ....
 
-    private Boolean status;
 
-    @Column(name = "need_attention")
-    private Boolean needAttention;
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean status = false;
+
+    @Builder.Default
+    @Column(name = "need_attention",  nullable = false)
+    private Boolean needAttention = false;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

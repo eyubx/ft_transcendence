@@ -28,8 +28,9 @@ public class CashierServiceImpl implements CashierService{
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
-    private final ShiftServce shiftServce;
+    private final ShiftServceImpl shiftServce;
 
+    @Override
     public TablesResponse getAllRestaurantTable()
     {
         List<RestaurantTable> entityList = restaurantTableRepository.findAll();
@@ -44,10 +45,10 @@ public class CashierServiceImpl implements CashierService{
         needsAttentionCount = restaurantTableRepository.countByNeedAttentionTrue();
 
         return (new TablesResponse(TablesInfo, availableCount, occupiedCount, needsAttentionCount));
-    };
+    }
 
 
-
+    @Override
     public SessionBillResponse getBill(long tableId){
 
         Session session = sessionRepository.findByTable_IdAndEndedAtIsNull(tableId).orElseThrow(() -> new ApiException(
@@ -74,8 +75,8 @@ public class CashierServiceImpl implements CashierService{
     }
 
 
-
-    public void setPayService(long sessionId)
+    @Override
+    public void setPayService(long sessionId, long cashierId)
     {
         Session session = sessionRepository.findById(sessionId).orElseThrow(() ->  new ApiException(
                 HttpStatus.NOT_FOUND , "ACTIVE_SESSION_NOT_FOUND"
@@ -86,9 +87,7 @@ public class CashierServiceImpl implements CashierService{
             throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
         }
 
-
-        //get user from JWT
-        CashierShift shift = shiftServce.getCashierShift(1); // Change 1 by User ID (cashier_id)
+        CashierShift shift = shiftServce.getCashierShift(cashierId);
         List<Order> order = orderRepository.findBySessionId(sessionId);
         if (order.isEmpty())
             throw new  ApiException(HttpStatus.NOT_FOUND , "NO_ORDER_FOUND PAY_REJECTED");
@@ -103,6 +102,7 @@ public class CashierServiceImpl implements CashierService{
 
            o.setStatus(OrderStatus.PAID);
            o.setCashierShift(shift);
+           o.setPaidAt(LocalDateTime.now());
             o.setCashier(shift.getCashier());
             total = total.add(ordersMapping.validatePrice(ordersMapping.calculateOrderItems(o)));
         }
