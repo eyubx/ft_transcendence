@@ -9,6 +9,6 @@ public interface CashierService {
 
     public TablesResponse getAllRestaurantTable();
     public SessionBillResponse getBill(long tableId);
-    public void setPayService(long sessionId);
+    public void setPayService(long sessionId, long  cashierId);
 
 }

@@ -1,12 +1,14 @@
 package com.ordex.backend.cashier.api;
 
-import com.ordex.backend.cashier.dto.SessionResponse;
 import com.ordex.backend.cashier.dto.SessionBillResponse;
+import com.ordex.backend.cashier.dto.ShiftSummaryResponse;
 import com.ordex.backend.cashier.dto.TablesResponse;
 import com.ordex.backend.cashier.service.CashierService;
+import com.ordex.backend.cashier.service.ShiftServceImpl;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class CashierController {
     private final CashierService cashierService;
-
+    private final ShiftServceImpl shiftServce;
 
     @GetMapping("/tables")
     public ResponseEntity<TablesResponse> getTables() {
@@ -26,10 +28,18 @@ public class CashierController {
         return ResponseEntity.ok(cashierService.getBill(tableId));
     }
 
+
     @PostMapping("/sessions/{sessionId}/pay")
-    public ResponseEntity<Void> setPay(@PathVariable("sessionId") long sessionId){
-        cashierService.setPayService(sessionId);
+    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
+    public ResponseEntity<Void> setPay(@PathVariable("sessionId") long sessionId, @AuthenticationPrincipal Long cashierId){
+        cashierService.setPayService(sessionId, cashierId);
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/reports/shift-summary")
+    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
+    public ResponseEntity<ShiftSummaryResponse> shiftSummary(@AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") int page ,  @RequestParam(defaultValue = "10") int size)
+    {
+        return ResponseEntity.ok(shiftServce.getshiftSummary(cashierId, page , size));
+    }
 }

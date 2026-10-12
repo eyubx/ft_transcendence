@@ -1,6 +1,7 @@
 package com.ordex.backend.common.entity;
 
 import com.ordex.backend.common.enums.OrderStatus;
+import com.ordex.backend.common.enums.OrderType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -26,6 +27,10 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status = OrderStatus.IDLE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private OrderType type;
+
     private String note;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -41,7 +46,7 @@ public class Order {
     private User chef;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cashier_shift_id" , nullable = false)
+    @JoinColumn(name = "cashier_shift_id" )
     private CashierShift cashierShift;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -58,6 +63,9 @@ public class Order {
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private List<OrderItem> items = new ArrayList<>();
+
+    @Column(name = "paid_at")
+    private  LocalDateTime paidAt;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
