@@ -1,0 +1,35 @@
+
+{
+  "table": 5,
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2,
+      "supplements": [
+        {
+          "supplementId": 1,
+          "quantity": 1
+        },
+        {
+          "supplementId": 2,
+          "quantity": 2
+        }
+      ]
+    },
+    {
+      "productId": 2,
+      "quantity": 1,
+      "supplements": []
+    },
+    {
+      "productId": 3,
+      "quantity": 3,
+      "supplements": [
+        {
+          "supplementId": 3,
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

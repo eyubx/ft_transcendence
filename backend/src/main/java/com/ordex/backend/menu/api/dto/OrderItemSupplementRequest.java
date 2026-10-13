@@ -1,5 +1,5 @@
 package com.ordex.backend.menu.api.dto;
 
-public record OrderItemSupplementRequest() {
+public record OrderItemSupplementRequest(Long id) {
 
 }
