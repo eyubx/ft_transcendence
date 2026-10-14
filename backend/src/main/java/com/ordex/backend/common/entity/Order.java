@@ -28,17 +28,17 @@ public class Order {
     private OrderStatus status = OrderStatus.IDLE;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column()
     private OrderType type;
 
     private String note;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "session_id", nullable = false)
+    @JoinColumn(name = "session_id", nullable = true)
     private Session session;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "table_id", nullable = false)
+    @JoinColumn(name = "table_id", nullable = true)
     private RestaurantTable table;
 
     @ManyToOne(fetch = FetchType.LAZY)

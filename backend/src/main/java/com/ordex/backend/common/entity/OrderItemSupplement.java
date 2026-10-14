@@ -31,7 +31,7 @@ public class OrderItemSupplement {
     private SupplementProduct supplementProduct;
 
     @Builder.Default
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(precision = 12, scale = 2)
     BigDecimal price = BigDecimal.ZERO;
 
     @CreationTimestamp
