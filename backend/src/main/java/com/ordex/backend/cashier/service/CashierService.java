@@ -11,5 +11,6 @@ public interface CashierService {
     public TablesResponse getAllRestaurantTable();
     public SessionBillResponse getBill(long tableId);
     public void setPayService(long sessionId, long  cashierId);
+
     public LiveOrdersResponse getOrders();
 }

@@ -123,8 +123,7 @@ public class OrdersMapping {
         }
         return totals;
     }
-
-
+    
     public List<LiveOrder> getLiveOrders() {
 
         List<OrderStatus> orderStatuses = new ArrayList<>();
@@ -132,11 +131,10 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.PREPARED);
         orderStatuses.add(OrderStatus.PREPARING);
         orderStatuses.add(OrderStatus.SERVED);
+        
         List<Order> orders = orderRepository.findByStatus(orderStatuses);
-
-        List<Long> orderIds = orders.stream().map(Order::getId).toList();
+        
         List<LiveOrder> liveOrders = new ArrayList<>();
-
         for (Order order : orders) {
             LiveOrder liveOrderTemp = new LiveOrder(order.getId(),
                     order.getType() ,

@@ -1,5 +1,6 @@
 package com.ordex.backend.cashier.api;
 
+import com.ordex.backend.cashier.dto.SessionResponse;
 import com.ordex.backend.cashier.dto.LiveOrdersResponse;
 import com.ordex.backend.cashier.dto.SessionBillResponse;
 import com.ordex.backend.cashier.dto.ShiftSummaryResponse;
