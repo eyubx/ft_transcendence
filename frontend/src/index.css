@@ -7,7 +7,7 @@
 
 :root {
    --color-background: #F4EDE3;
-   --color-primary: #F54E1E;
+   --color-primary: oklch(65.314% 0.21092 35.504);
    --color-avilable: #6E230D;
    --color-occupied: #F56D1E;
    --color-needsAttention: #E53935;
@@ -17,7 +17,7 @@
    --card-foreground: oklch(0.145 0 0);
    --popover: oklch(1 0 0);
    --popover-foreground: oklch(0.145 0 0);
-   --primary: oklch(0.205 0 0);
+   --primary: oklch(65.314% 0.21092 35.504);
    --primary-foreground: oklch(0.985 0 0);
    --secondary: oklch(0.97 0 0);
    --secondary-foreground: oklch(0.205 0 0);
