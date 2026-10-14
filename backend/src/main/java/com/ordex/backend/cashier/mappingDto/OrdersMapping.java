@@ -131,7 +131,7 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.IDLE);
         orderStatuses.add(OrderStatus.PREPARED);
         orderStatuses.add(OrderStatus.PREPARING);
-
+        orderStatuses.add(OrderStatus.SERVED);
         List<Order> orders = orderRepository.findByStatus(orderStatuses);
 
         List<Long> orderIds = orders.stream().map(Order::getId).toList();
@@ -139,10 +139,10 @@ public class OrdersMapping {
 
         for (Order order : orders) {
             LiveOrder liveOrderTemp = new LiveOrder(order.getId(),
-                    order.getType(),
+                    order.getType() ,
                     order.getStatus(),
                     order.getCreatedAt(),
-                    order.getTable().getName(),
+                    order.getTable() == null ? null : order.getTable().getName(),
                     getOrderItemList(order));
             liveOrders.add(liveOrderTemp);
         }

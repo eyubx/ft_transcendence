@@ -119,10 +119,20 @@ public class CashierServiceImpl implements CashierService{
     @Override
     public LiveOrdersResponse getOrders()
     {
+        List<LiveOrder> liveOrders =  ordersMapping.getLiveOrders();
+        int dinIn = 0;
+        int takeOut = 0;
+        for (LiveOrder order : liveOrders)
+        {
+            if (order.orderType() == OrderType.TAKEAWAY)
+                takeOut++;
+            else
+                dinIn++;
+        }
         return new LiveOrdersResponse(
-                orderRepository.countByType(OrderType.TAKEAWAY),
-                orderRepository.countByType(OrderType.DINE_IN),
-                ordersMapping.getLiveOrders()
+                takeOut,
+                dinIn,
+                liveOrders
         );
     }
 }

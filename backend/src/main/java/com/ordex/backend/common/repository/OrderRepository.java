@@ -27,5 +27,4 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         order by o.createdAt asc , o.id asc
 """)
     List<Order> findByStatus(@Param("statuses") List<OrderStatus> statuses);
-    int countByType(OrderType type);
 }
