@@ -95,8 +95,6 @@ public class CashierServiceImpl implements CashierService{
 
         BigDecimal total = shift.getTotalSales();
 
-
-
         for(Order o : order){
            if (o.getStatus() == OrderStatus.FAILED || o.getStatus() == OrderStatus.PAID)
                continue;
@@ -121,23 +119,56 @@ public class CashierServiceImpl implements CashierService{
     {
         List<LiveOrder> liveOrders =  ordersMapping.getLiveOrders();
         int dinIn = 0;
-        int takeOut = 0;
+        int takeAway = 0;
         for (LiveOrder order : liveOrders)
         {
             if (order.orderType() == OrderType.TAKEAWAY)
-                takeOut++;
+                takeAway++;
             else
                 dinIn++;
         }
         return new LiveOrdersResponse(
-                takeOut,
+                takeAway,
                 dinIn,
                 liveOrders
         );
     }
 
     @Override
-    @Transactional
+    public void setOrderTakeAwayPayedService(long orderId, Long cashierId){
+
+        Order order = orderRepository.findById(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
+        if (order.getPaidAt() != null)
+            throw new ApiException(HttpStatus.CONFLICT, "ORDER_ALREADY_PAID");
+        else if (order.getStatus() != OrderStatus.SERVED)
+            throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_SERVE");
+        else if (order.getType() == OrderType.DINE_IN)
+            throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER");
+        else {
+            Session session = order.getSession();
+            CashierShift shift = shiftServce.getCashierShift(cashierId);
+            if (session.getEndedAt() != null)
+            {
+                throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
+            }
+            if(shift.getEndedAt() != null)
+                throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER_BECAUSE_SHIFT_ALREADY_ENDED");
+
+            order.setPaidAt(LocalDateTime.now());
+            order.setStatus(OrderStatus.PAID);
+            order.setCashier(shift.getCashier());
+            order.setCashierShift(shift);
+
+            session.setEndedAt(LocalDateTime.now());
+            shift.setCashier(order.getCashier());
+            BigDecimal total = shift.getTotalSales();
+            total = total.add(ordersMapping.calculateOrderItems(order));
+            shift.setTotalSales(total);
+
+        }
+    }
+
+    @Override
     public void setServedService(long orderId){
         Order order = orderRepository.findById(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
         if (order.getStatus() == OrderStatus.SERVED)
@@ -150,6 +181,10 @@ public class CashierServiceImpl implements CashierService{
                     "ORDER_NOT_READY_TO_SERVE"
             );
         }
+
         order.setStatus(OrderStatus.SERVED);
+
+
     }
+
 }

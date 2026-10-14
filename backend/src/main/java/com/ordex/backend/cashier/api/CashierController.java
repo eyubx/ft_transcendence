@@ -32,7 +32,7 @@ public class CashierController {
 
     @PostMapping("/sessions/{sessionId}/pay")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<Void> setPay(@PathVariable("sessionId") long sessionId, @AuthenticationPrincipal Long cashierId){
+    public ResponseEntity<Void> setOrderTablePay(@PathVariable("sessionId") long sessionId, @AuthenticationPrincipal Long cashierId){
         cashierService.setPayService(sessionId, cashierId);
         return ResponseEntity.ok().build();
     }
@@ -58,5 +58,14 @@ public class CashierController {
         cashierService.setServedService(orderId);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/orders/{orderId}/pay")
+    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
+    public ResponseEntity<Void> setOrderTakeAwayPayed(@PathVariable("orderId") long orderId, @AuthenticationPrincipal Long cashierId)
+    {
+        cashierService.setOrderTakeAwayPayedService(orderId, cashierId);
+        return ResponseEntity.ok().build();
+    }
+
 
 }

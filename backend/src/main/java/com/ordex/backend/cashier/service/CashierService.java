@@ -13,4 +13,5 @@ public interface CashierService {
     public void setPayService(long sessionId, long  cashierId);
     public void setServedService(long orderId);
     public LiveOrdersResponse getOrders();
+    public void setOrderTakeAwayPayedService(long orderId, Long cashierId);
 }
