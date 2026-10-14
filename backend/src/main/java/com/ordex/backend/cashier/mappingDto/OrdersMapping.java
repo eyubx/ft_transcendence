@@ -4,7 +4,9 @@ package com.ordex.backend.cashier.mappingDto;
 import com.ordex.backend.cashier.dto.OrderItemResponse;
 import com.ordex.backend.cashier.dto.OrdersInfoResponse;
 import com.ordex.backend.cashier.dto.SupplementResponse;
+import com.ordex.backend.cashier.dto.LiveOrder;
 import com.ordex.backend.common.entity.*;
+import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.OrderItemRepository;
 import com.ordex.backend.common.repository.OrderRepository;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
@@ -83,6 +86,10 @@ public class OrdersMapping {
         )).toList();
     }
 
+    private BigDecimal calculateOrderItemTotal(OrderItem item) {
+        return validatePrice(item.getPrice()).add(calculateSupplementPrice(item));
+    }
+
     private BigDecimal calculateSupplementPrice(OrderItem orderItem) {
         List<OrderItemSupplement> supplements = orderItem.getSupplements();
         BigDecimal totalSupplements = BigDecimal.ZERO;
@@ -116,9 +123,28 @@ public class OrdersMapping {
         }
         return totals;
     }
+    
+    public List<LiveOrder> getLiveOrders() {
 
-    private BigDecimal calculateOrderItemTotal(OrderItem item) {
-        return validatePrice(item.getPrice()).add(calculateSupplementPrice(item));
+        List<OrderStatus> orderStatuses = new ArrayList<>();
+        orderStatuses.add(OrderStatus.IDLE);
+        orderStatuses.add(OrderStatus.PREPARED);
+        orderStatuses.add(OrderStatus.PREPARING);
+        orderStatuses.add(OrderStatus.SERVED);
+        
+        List<Order> orders = orderRepository.findByStatus(orderStatuses);
+        
+        List<LiveOrder> liveOrders = new ArrayList<>();
+        for (Order order : orders) {
+            LiveOrder liveOrderTemp = new LiveOrder(order.getId(),
+                    order.getType() ,
+                    order.getStatus(),
+                    order.getCreatedAt(),
+                    order.getTable() == null ? null : order.getTable().getName(),
+                    getOrderItemList(order));
+            liveOrders.add(liveOrderTemp);
+        }
+        return liveOrders;
     }
 
 }
