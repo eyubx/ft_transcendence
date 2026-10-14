@@ -135,4 +135,21 @@ public class CashierServiceImpl implements CashierService{
                 liveOrders
         );
     }
+
+    @Override
+    @Transactional
+    public void setServedService(long orderId){
+        Order order = orderRepository.findById(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
+        if (order.getStatus() == OrderStatus.SERVED)
+        {
+            return;
+        }
+        if (order.getStatus() != OrderStatus.PREPARED) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "ORDER_NOT_READY_TO_SERVE"
+            );
+        }
+        order.setStatus(OrderStatus.SERVED);
+    }
 }

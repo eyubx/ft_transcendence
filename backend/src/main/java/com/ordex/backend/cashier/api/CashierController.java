@@ -1,6 +1,5 @@
 package com.ordex.backend.cashier.api;
 
-import com.ordex.backend.cashier.dto.SessionResponse;
 import com.ordex.backend.cashier.dto.LiveOrdersResponse;
 import com.ordex.backend.cashier.dto.SessionBillResponse;
 import com.ordex.backend.cashier.dto.ShiftSummaryResponse;
@@ -50,6 +49,14 @@ public class CashierController {
     public ResponseEntity<LiveOrdersResponse> liveOrders()
     {
         return ResponseEntity.ok(cashierService.getOrders());
+    }
+
+    @PatchMapping("/orders/{orderId}/served")
+    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
+    public ResponseEntity<Void> setServed(@PathVariable("orderId") long orderId)
+    {
+        cashierService.setServedService(orderId);
+        return ResponseEntity.ok().build();
     }
 
 }
