@@ -7,6 +7,7 @@ import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import com.ordex.backend.common.enums.OrderStatus;
+import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
@@ -113,7 +114,15 @@ public class CashierServiceImpl implements CashierService{
         RestaurantTable table = session.getTable();
         table.setStatus(false);
         table.setNeedAttention(false);
+    }
 
-
+    @Override
+    public LiveOrdersResponse getOrders()
+    {
+        return new LiveOrdersResponse(
+                orderRepository.countByType(OrderType.TAKEAWAY),
+                orderRepository.countByType(OrderType.DINE_IN),
+                ordersMapping.getLiveOrders()
+        );
     }
 }
