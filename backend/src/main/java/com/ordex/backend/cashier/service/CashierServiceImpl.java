@@ -2,13 +2,12 @@ package com.ordex.backend.cashier.service;
 
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.mappingDto.OrdersMapping;
-import com.ordex.backend.common.entity.CashierShift;
-import com.ordex.backend.common.entity.Order;
-import com.ordex.backend.common.entity.RestaurantTable;
-import com.ordex.backend.common.entity.Session;
+import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.enums.OrderType;
+import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.exception.ApiException;
+import com.ordex.backend.common.repository.NotificationRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
@@ -18,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -30,6 +30,7 @@ public class CashierServiceImpl implements CashierService{
     private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
     private final ShiftServceImpl shiftServce;
+    private final NotificationRepository notificationRepository;
 
     @Override
     public TablesResponse getAllRestaurantTable()
@@ -180,6 +181,33 @@ public class CashierServiceImpl implements CashierService{
         }
     }
 
+
+    @Override
+    public TablesResponse setTablesAttantionService(long tableId)
+    {
+        RestaurantTable table = restaurantTableRepository.findById(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
+        if (table.getStatus() == false || table.getNeedAttention() == false)
+            throw new ApiException(HttpStatus.CONFLICT, "CONFLICT_STATUS");
+        table.setNeedAttention(false);
+        return getAllRestaurantTable();
+    }
+
+    @Override
+    public List<NotificationResponse> setNotification(){
+
+        LocalDate today = LocalDate.now();
+        LocalDateTime start = today.atStartOfDay();
+        LocalDateTime end = today.plusDays(1).atStartOfDay();
+
+        List<Notification> notifications = notificationRepository.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanAndRole(start, end , UserRole.CASHIER);
+
+        return notifications.stream().map((not -> new NotificationResponse(
+                not.getId(),
+                not.getTitle(),
+                not.getType(),
+                not.getCreatedAt()
+        ))).toList();
+    }
     @Override
     public void setServedService(long orderId){
         Order order = orderRepository.findById(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
@@ -195,8 +223,6 @@ public class CashierServiceImpl implements CashierService{
         }
 
         order.setStatus(OrderStatus.SERVED);
-
-
     }
 
 }
