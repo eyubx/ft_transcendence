@@ -1,5 +1,6 @@
 package com.ordex.backend.menu.api.dto;
+
 import  java.util.*;
-public record OrderRequest(Integer id, Integer table, List<OrderItemRequest> items) {
+public record OrderRequest(Integer id, String tableName, List<OrderItemRequest> items) {
 
 }

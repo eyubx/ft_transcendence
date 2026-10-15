@@ -11,6 +11,9 @@ db:
 backend:
 	make db
 	backend/mvnw -f backend/ spring-boot:run
+	
+mock:
+	./seed.sh
 
 frontend:
 	pnpm -C frontend run dev
@@ -25,3 +28,5 @@ nukedb:
 	docker compose down -v
 
 .PHONY: frontend backend
+
+

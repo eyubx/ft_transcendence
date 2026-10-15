@@ -15,13 +15,22 @@ import { Button } from "@/app/components/ui/button";
 
 
 function Categories({ setSid }) {
-  const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
+  const [data, setData] = useState<{ image: string, title: string, id: number}[]>([]);
   useEffect(() => {
     async function fetchCategories() {
-      const res = await fetch("/cuisines.json");
-      const json = await res.json();
+      try {
+        const res = await fetch("http://localhost:8080/api/menu/categories");
 
-      setData(json);
+        if (!res.ok) {
+          throw new Error("Failed to fetch categories");
+        }
+
+        const json = await res.json();
+        setData(json);
+
+      } catch (error) {
+        console.error(error);
+      }
     }
 
     fetchCategories();
@@ -35,16 +44,10 @@ function Categories({ setSid }) {
           <div key={c.id}
             onClick={() => setSid(c.id)}
             className={`overflow-hidden rounded-2xl flex items-end  justify-center h-52 bg-cover bg-center w-full border bg-white  duration-300 hover:scale-102`}
-            style={{
-              backgroundImage: `
-          linear-gradient(to top, rgba(0,0,0,1), transparent),
-          url("${c.image}")
-          `,
-            }}
           >
 
 
-            <h1 className="text-4xl  p-1 font-semibold text-white">
+            <h1 className="text-4xl  p-1 font-semibold text-black">
               {c.title}
             </h1>
           </div>
@@ -59,46 +62,55 @@ function Categories({ setSid }) {
 
 export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (prev) => void }) {
 
-  const [opt, setOpt] = useState([]);
+  const [supplements, setSupplements] = useState<{id : number, title : string, price: string, type: string}[]>([]);
   useEffect(() => {
-    fetch("/options.json")
-      .then((res) => res.json())
-      .then((json) => setOpt(json));
+    async function fetchSupplemebts() {
+      try {
+        console.log(fid);
+        const res = await fetch(`http://localhost:8080/api/menu/products/${fid}/supplementproduct`);
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch Supplemebts");
+        }
+
+        const json = await res.json();
+        setSupplements(json);
+
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    fetchSupplemebts();
   }, []);
 
-  const target = opt.find((f) => f.foodId === fid);
+console.log(supplements);
 
   return (
     <div className="flex flex-col gap-2">
-      {target?.choices.map((choice) => (
-        <div key={choice.type} className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold capitalize">
-            {choice.type}
-          </h2>
+      {supplements.map((option) => (
+        <label
+          key={option.id}
+          className="flex cursor-pointer items-center justify-between rounded-lg border p-2 hover:bg-gray-100"
+        >
+          <h1>{option.type}</h1>
 
-          {choice.options.map((option) => (
-            <label
-              key={option.id}
-              className="flex cursor-pointer items-center justify-between rounded-lg border p-2 hover:bg-gray-100"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  onClick={() => setselectedChoices((prev) => [...prev, option])}
-                  type="checkbox"
-                  className="h-4 w-4"
-                  name={option.type}
-                  value={option.id}
-                />
+          <div className="flex items-center gap-3">
+            <input
+              onClick={() => setselectedChoices((prev) => [...prev, option])}
+              type="checkbox"
+              className="h-4 w-4"
+              name={option.title}
+              value={option.id}
+            />
 
-                <span>{option.name}</span>
-              </div>
+            <span>{option.title}</span>
+          </div>
 
-              <span className="font-medium">
-                {option.price} MAD
-              </span>
-            </label>
-          ))}
-        </div>
+          <span className="font-medium">
+            {option.price} MAD
+          </span>
+        </label>
       ))}
     </div>
   );
@@ -116,12 +128,31 @@ type Choicespros = {
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const { counter, increment, reset, decrement } = useCount();
   const { items, addItem, updateItem } = useOrderItem();
-  const [foods, setFoods] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
+  const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
-  useEffect(() => { fetch("/foods.json").then((res) => res.json()).then((json) => setFoods(json)); }, []);
 
-  const selectedFoods = foods.filter((f) => f.cuisineId === sid);
+  useEffect(() => {
+    async function fetchProduts() {
+      try {
+        const res = await fetch("http://localhost:8080/api/menu/products");
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch Produts");
+        }
+
+        const json = await res.json();
+        setProduct(json);
+
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    fetchProduts();
+  }, []);
+
+  // const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
     const optprice = selectedChoices.reduce((a, b) => a + b.price, 0)
     const newordr = {
@@ -148,7 +179,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
     <div className=" grid m-6">
       <HiOutlineArrowNarrowLeft onClick={() => setSid(0)} className="size-9   ml-3 bg-orange-600 text-white  hover:bg-orange-700 rounded-full" />
       <div className="p-2 grid col-span-full gap-5 xl:grid-cols-7 lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-2 rounded-2xl">
-        {selectedFoods.map((c) => (
+        {product.map((c) => (
           <div
             key={c.id}
             className="bg-white gap-3 p-4 flex flex-col w-full h-full rounded-sm border border-gray-400"
@@ -279,6 +310,6 @@ export function Menu() {
       <MiniChat />
     </div>
 
-      );
+  );
 }
 
