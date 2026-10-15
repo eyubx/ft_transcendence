@@ -83,6 +83,10 @@ public class CashierServiceImpl implements CashierService{
                 HttpStatus.NOT_FOUND , "ACTIVE_SESSION_NOT_FOUND"
         ));
 
+        if (session.getTable() == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "USE_TAKEAWAY_PAYMENT_ENDPOINT");
+        }
+
         if (session.getEndedAt() != null)
         {
             throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
@@ -93,10 +97,18 @@ public class CashierServiceImpl implements CashierService{
         if (order.isEmpty())
             throw new  ApiException(HttpStatus.NOT_FOUND , "NO_ORDER_FOUND PAY_REJECTED");
 
+        for (Order o : order) {
+            if (o.getStatus() != OrderStatus.SERVED
+                    && o.getStatus() != OrderStatus.FAILED
+                    && o.getStatus() != OrderStatus.PAID) {
+                throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
+            }
+        }
+
         BigDecimal total = shift.getTotalSales();
 
         for(Order o : order){
-           if (o.getStatus() == OrderStatus.FAILED || o.getStatus() == OrderStatus.PAID)
+           if (o.getStatus() == OrderStatus.FAILED || o.getStatus() == OrderStatus.PAID )
                continue;
 
            o.setStatus(OrderStatus.PAID);

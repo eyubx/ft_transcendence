@@ -30,7 +30,7 @@ public class Session {
     private User waiter;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "table_id", nullable = false)
+    @JoinColumn(name = "table_id")
     private RestaurantTable table;
 
     @CreationTimestamp
