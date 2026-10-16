@@ -16,6 +16,10 @@ public class MenuProductService {
         this.productRepository = productRepository;
     }
     public List<ProductProjection> getProducts() {
-    return productRepository.findProdcutsBy();
-}
+        return productRepository.findProdcutsBy();
+    }
+    public  List<ProductProjection> getProductsByCategoryId(Long id) {
+        System.out.println(id);
+        return productRepository.findAllByCategoryId(id);
+    }
 }

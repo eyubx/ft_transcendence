@@ -12,4 +12,5 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
     List<ProductProjection> findProdcutsBy() ;
+    List<ProductProjection> findAllByCategoryId(Long Id) ;
 }

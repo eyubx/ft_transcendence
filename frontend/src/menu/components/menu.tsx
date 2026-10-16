@@ -12,8 +12,8 @@ import Cart from "./cart";
 import { useCount, useOrderItem } from "./store/countstore";
 import { isEqual, omit } from "lodash";
 import { Button } from "@/app/components/ui/button";
-
-
+import MiniChat from "./MiniChat";
+import Opt from "./Opt";
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number}[]>([]);
   useEffect(() => {
@@ -60,61 +60,7 @@ function Categories({ setSid }) {
 }
 
 
-export function Opt({ fid, setselectedChoices }: { fid: number, setselectedChoices: (prev) => void }) {
 
-  const [supplements, setSupplements] = useState<{id : number, title : string, price: string, type: string}[]>([]);
-  useEffect(() => {
-    async function fetchSupplemebts() {
-      try {
-        console.log(fid);
-        const res = await fetch(`http://localhost:8080/api/menu/products/${fid}/supplementproduct`);
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch Supplemebts");
-        }
-
-        const json = await res.json();
-        setSupplements(json);
-
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-    fetchSupplemebts();
-  }, []);
-
-console.log(supplements);
-
-  return (
-    <div className="flex flex-col gap-2">
-      {supplements.map((option) => (
-        <label
-          key={option.id}
-          className="flex cursor-pointer items-center justify-between rounded-lg border p-2 hover:bg-gray-100"
-        >
-          <h1>{option.type}</h1>
-
-          <div className="flex items-center gap-3">
-            <input
-              onClick={() => setselectedChoices((prev) => [...prev, option])}
-              type="checkbox"
-              className="h-4 w-4"
-              name={option.title}
-              value={option.id}
-            />
-
-            <span>{option.title}</span>
-          </div>
-
-          <span className="font-medium">
-            {option.price} MAD
-          </span>
-        </label>
-      ))}
-    </div>
-  );
-}
 
 type Choicespros = {
   sid: (value: number) => void;
@@ -128,14 +74,14 @@ type Choicespros = {
 function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const { counter, increment, reset, decrement } = useCount();
   const { items, addItem, updateItem } = useOrderItem();
-  const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, name: string }[]>([]);
+  const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
 
   useEffect(() => {
     async function fetchProduts() {
       try {
-        const res = await fetch("http://localhost:8080/api/menu/products");
+        const res = await fetch(`http://localhost:8080/api/menu/${sid}/products`);
 
         if (!res.ok) {
           throw new Error("Failed to fetch Produts");
@@ -186,11 +132,11 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
           >
             <img
               src={c.image}
-              alt={c.name}
+              alt={c.title}
               className="w-full h-40 object-cover  rounded-xl"
             />
-            <div className="flex justify-between w-full mt-a">
-              <h1 className="text-xl font-extrabold">{c.name}</h1>
+            <div className="flex  justify-between w-full mt-a">
+              <h1 className="text-xl font-extrabold">{c.title}</h1>
               <h1>{c.price} MAD</h1>
             </div>
             <p className="text-lg line-clamp-3 m-auto">{c.description}</p>
@@ -203,7 +149,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
                 <div className="flex flex-col items-center gap-2">
                   <img src={c.image} alt="choice image" className="rounded-full object-cover w-40 h-40" />
                   <div className="flex gap-10">
-                    <h2 className="font-bold text-2xl">{c.name}</h2>
+                    <h2 className="font-bold text-2xl">{c.title}</h2>
                     <h3 className="m-auto">{c.price}MAD</h3>
                   </div>
                   <div className="flex font-bold text-xl justify-between items-center  gap-2 ">
@@ -224,71 +170,7 @@ function Choices({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   );
 }
 
-export function MiniChat() {
-  const [open, setOpen] = useState(false);
-  const [val, setVal] = useState("");
 
-  const [data, setData] = useState([]);
-  useEffect(() => { fetch("/chat.json").then((res) => res.json()).then((json) => setData(json)); }, []);
-  const addmessage = () => {
-    console.log(val);
-    if (val === "")
-      return;
-    const userMessage = {
-      id: crypto.randomUUID(),
-      role: "user",
-      content: val,
-    };
-
-    setData((prev) => [...prev, userMessage]);
-    setVal("");
-  };
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({
-      behavior: "smooth"
-    });
-  }, [data]);
-
-
-  return (
-    <>
-      {open &&
-        <div className="fixed bg-orange-100 bottom-0  rounded-2xl flex  flex-col right-0 m-6  w-110 h-1/2 bg-cover bg-center">
-          <div className="rounded-t-2xl font-mono text-xl text-white  bg-orange-600 flex justify-between p-3">
-            <h1>chat</h1>
-            <button onClick={() => setOpen(false)} >x</button>
-          </div>
-          <div className="flex  gap-3 flex-col flex-1  p-3 overflow-y-scroll">
-            {
-              data.map((chat) => (
-                <div className={chat.role === "user" ? "rounded-lg w-3/4 bg-amber-600 text-white self-end" : "rounded-lg w-4/5  bg-gray-500 text-white "}>
-                  <div className="p-2 rounded-sm">
-                    <p className=" ">{chat.content}</p>
-                    <p className="text-end pt-1 text-sm ">{chat.time}</p>
-                    <div ref={bottomRef}></div>
-                  </div>
-                </div>
-              ))
-            }
-
-          </div>
-          <div className="flex   rounded-b-2xl justify-between gap-3  items-center m-2 bottom-0  ">
-            <input type="text" value={val} onChange={(event) => (setVal(event.target.value))} onKeyDown={(e) => e.key === 'Enter' ? addmessage() : null} className="p-2 w-full  outline-2 outline-orange-600 rounded-2xl  " placeholder="chat with ai" />
-            <MdSend className="w-10   p-1 text-white h-10 bg-orange-600 rounded-full " onClick={addmessage} />
-          </div>
-        </div>
-      }
-      {!open &&
-        <div onClick={() => setOpen(true)} className="fixed  flex flex-col items-center justify-center bottom-0 w-20 h-20 rounded-full p-4  bg-orange-600 right-0 m-6">
-          <img src="/robo.png" className="w-10  h-10" alt="robo" />
-          <h1 className="font-normal text-sm ">Ask Ai</h1>
-        </div>
-      }
-    </>
-  );
-}
 export function Menu() {
   const [sid, setSid] = useState(0);
   const [open, setOpen] = useState(0);

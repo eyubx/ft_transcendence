@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ordex.backend.menu.projection.*;
 import com.ordex.backend.menu.service.MenuProductService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
@@ -20,6 +21,10 @@ public class MenuProductController {
     @GetMapping("/products")
     public List<ProductProjection> getProducts(){
         return productService.getProducts();
+    }
+    @GetMapping("/{id}/products")
+    public List<ProductProjection> getProductsByCategoryId(@PathVariable Long id){
+        return productService.getProductsByCategoryId(id);
     }
     
 }

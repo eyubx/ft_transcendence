@@ -22,7 +22,6 @@ public class SupplementProductController {
 
     @GetMapping("/products/{id}/supplementproduct")
     public List<SupplementProductProjection> getSupplementProduct(@PathVariable Long id) {
-        System.out.println("jwegfjhqew" );
         return  supplementProductService.getSupplementProduct(id);
     }
 }
