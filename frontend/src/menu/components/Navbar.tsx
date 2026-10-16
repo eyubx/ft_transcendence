@@ -1,15 +1,23 @@
 import { ShoppingCart } from "lucide-react";
 import { Bell } from 'lucide-react';
-import {  DialogTrigger} from "@/app/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger
+} from "@/app/components/ui/dialog";
 
-
+import Cart from "./Cart";
 function Navbar() {
   return (
     <nav className="sticky top-0 flex items-center justify-between px-5 py-3 bg-white shadow">
-      <div className="flex items-center gap-10 ">
-        <h1 className="text-6xl  font-bold">
-          Orde<span className="text-orange-600">x</span>
-        </h1>
+      <Dialog>
+        <DialogContent className={`bg-orange-50`}>
+          <Cart />
+        </DialogContent>
+      <div>
+        <h1>comting</h1>
+        <h1>tablesbumber</h1>
+
       </div>
       <div className="flex gap-3">
         <button className="flex gap-3 p-3 hover:bg-gray-100 hover:shadow border m-t rounded-3xl">
@@ -17,11 +25,12 @@ function Navbar() {
           <Bell />
         </button>
         <DialogTrigger>
-        <div  className="rounded-full p-2 hover:shadow  hover:bg-gray-100 cursor-pointer">
-          <ShoppingCart className="size-7" />
-        </div>
+          <div className="rounded-full p-2 hover:shadow  hover:bg-gray-100 cursor-pointer">
+            <ShoppingCart className="size-7" />
+          </div>
         </DialogTrigger>
       </div>
+      </Dialog>
     </nav>
   );
 }
