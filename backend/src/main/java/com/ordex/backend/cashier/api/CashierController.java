@@ -19,6 +19,8 @@ public class CashierController {
     private final ShiftServceImpl shiftServce;
 
     @GetMapping("/tables")
+    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
+
     public ResponseEntity<TablesResponse> getTables() {
         return ResponseEntity.ok(cashierService.getAllRestaurantTable());
     }
