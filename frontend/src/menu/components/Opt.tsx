@@ -1,101 +1,78 @@
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
-type Supplement = {
+type SupplementProduct = {
   id: number;
-  title: string;
   price: number;
-  type: string;
+  supplement: {
+    id: number;
+    title: string;
+    type: string;
+  };
 };
 
 type OptProps = {
   fid: number;
-  selectedChoices: Supplement[];
-  setselectedChoices: Dispatch<SetStateAction<Supplement[]>>;
+  setselectedChoices: Dispatch<SetStateAction<SupplementProduct[]>>;
+  selectedChoices: SupplementProduct[];
 };
 
-function Opt({ fid, selectedChoices, setselectedChoices }: OptProps) {
-  const [supplements, setSupplements] = useState<Supplement[]>([]);
+export function Opt({
+  fid
+}: OptProps) {
+  const [opt, setOpt] = useState<SupplementProduct[]>([]);
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    async function fetchSupplements() {
-      try {
-        const res = await fetch(
-          `http://localhost:8080/api/menu/products/${fid}/supplementproduct`,
-          { signal: controller.signal }
-        );
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch supplements");
-        }
-
-        const json = await res.json();
-        setSupplements(json);
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          console.error(error);
-        }
-      }
-    }
-
-    fetchSupplements();
-    return () => controller.abort();
+    fetch(`http://localhost:8080/api/menu/products/${fid}/supplementproduct`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch supplements");
+        return res.json();
+      })
+      .then((json) => setOpt(json))
+      .catch(console.error);
   }, [fid]);
 
-  const grouped = Object.groupBy(
-    supplements,
-    (supplement) => supplement.type
-  );
 
-  function handleChange(option: Supplement, checked: boolean) {
-    setselectedChoices((prev) =>
-      checked
-        ? prev.some((item) => item.id === option.id)
-          ? prev
-          : [...prev, option]
-        : prev.filter((item) => item.id !== option.id)
-    );
-  }
-
+const groupedOpt = Object.groupBy(
+  opt,
+  (option) => option.supplement.type
+);
   return (
-    <div className="flex flex-col gap-4">
-      {Object.entries(grouped).map(([type, items]) => (
-        <div key={type}>
-          <h1 className="mb-2 font-bold">{type}</h1>
+  <div className="flex flex-col gap-5">
+    {Object.entries(groupedOpt).map(([type, options]) => (
+      <div key={type} className="flex flex-col gap-2">
+        <h3 className="text-lg font-semibold">
+          {type}
+        </h3>
 
-          <ul className="flex flex-col gap-2">
-            {items?.map((option) => (
-              <li key={option.id}>
-                <label className="flex cursor-pointer items-center justify-between rounded-lg border p-2 hover:bg-gray-100">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedChoices.some(
-                        (item) => item.id === option.id
-                      )}
-                      onChange={(e) =>
-                        handleChange(option, e.target.checked)
-                      }
-                      className="h-4 w-4"
-                    />
+        {options?.map((option) => (
+          <label
+            key={option.id}
+            className="flex cursor-pointer items-center
+                       justify-between rounded-lg border p-3
+                       hover:bg-orange-50"
+          >
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-orange-500"
+                name={type}
+                value={option.id}
+              />
 
-                    <span>{option.supplement.title}</span>
-                  </div>
+              <span>{option.supplement.title}</span>
+            </div>
 
-                  <span className="font-medium">
-                    {option.price} MAD
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
+            <span className="font-medium text-orange-500">
+              +{option.price} MAD
+            </span>
+          </label>
+        ))}
+      </div>
+    ))}
+  </div>
+);
 }
 
 export default Opt;
