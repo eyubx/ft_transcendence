@@ -11,12 +11,12 @@ import java.util.List;
 
 public interface CashierService {
 
-    public TablesResponse getAllRestaurantTable();
-    public SessionBillResponse getBill(long tableId);
-    public void setPayService(long sessionId, long  cashierId);
-    public void setServedService(long orderId);
-    public LiveOrdersResponse getOrders();
-    public void setOrderTakeAwayPayedService(long orderId, Long cashierId);
-    public TablesResponse setTablesAttantionService(long  tableId);
-    public List<NotificationResponse> setNotification();
+     TablesResponse getAllRestaurantTable();
+     SessionBillResponse getBill(long tableId);
+     void setPayService(long sessionId, long  cashierId);
+     void setServedService(long orderId);
+     LiveOrdersResponse getOrders();
+     void setOrderTakeAwayPayedService(long orderId, Long cashierId);
+     List<NotificationResponse> setNotification();
+     TablesResponse setTablesAttantionService(long  tableId);
 }

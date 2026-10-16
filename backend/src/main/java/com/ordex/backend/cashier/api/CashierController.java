@@ -29,9 +29,9 @@ public class CashierController {
         return ResponseEntity.ok(cashierService.getBill(tableId));
     }
 
-    @PatchMapping("/tables/tableId/attantion")
+    @PatchMapping("/tables/{tableId}/attention")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<TablesResponse> setTablesAttantion(@RequestParam("tableId") long tableId) {
+    public ResponseEntity<TablesResponse> setTablesAttantion(@PathVariable("tableId") long tableId) {
         return ResponseEntity.ok( cashierService.setTablesAttantionService(tableId));
     }
 

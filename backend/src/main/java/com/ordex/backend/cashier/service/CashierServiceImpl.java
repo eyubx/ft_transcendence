@@ -186,7 +186,7 @@ public class CashierServiceImpl implements CashierService{
     public TablesResponse setTablesAttantionService(long tableId)
     {
         RestaurantTable table = restaurantTableRepository.findById(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
-        if (table.getStatus() == false || table.getNeedAttention() == false)
+        if (table.getStatus() == false )
             throw new ApiException(HttpStatus.CONFLICT, "CONFLICT_STATUS");
         table.setNeedAttention(false);
         return getAllRestaurantTable();
@@ -199,7 +199,7 @@ public class CashierServiceImpl implements CashierService{
         LocalDateTime start = today.atStartOfDay();
         LocalDateTime end = today.plusDays(1).atStartOfDay();
 
-        List<Notification> notifications = notificationRepository.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanAndRole(start, end , UserRole.CASHIER);
+        List<Notification> notifications = notificationRepository.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanAndRoleOrderByCreatedAtDescIdDesc(start, end , UserRole.CASHIER);
 
         return notifications.stream().map((not -> new NotificationResponse(
                 not.getId(),

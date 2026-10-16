@@ -5,7 +5,7 @@ import com.ordex.backend.common.entity.CashierShift;
 
 public interface ShiftService {
 
-    public CashierShift getCashierShift(long cashierId);
-    public ShiftSummaryResponse getshiftSummary(long cashierId, int page, int size);
+     CashierShift getCashierShift(long cashierId);
+     ShiftSummaryResponse getshiftSummary(long cashierId, int page, int size);
 
 }
