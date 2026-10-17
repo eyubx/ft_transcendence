@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 
 function Categories({ setSid }) {
   const [data, setData] = useState<{ image: string, title: string, id: number }[]>([]);
-  useEffect(() => {
+  const [selected, setSetected] = useState<number | null>(1);
+   useEffect(() => {
     async function fetchCategories() {
       try {
         const res = await fetch("http://localhost:8080/api/menu/categories");
@@ -23,25 +24,24 @@ function Categories({ setSid }) {
   }, []);
 
   return (
-    <>
-
-      <div className="">
+      <div className="flex flex-col gap-2 m-3 mt-">
         {data.map((c) => (
           <div key={c.id}
-            onClick={() => setSid(c.id)}
-            className=" flex items-end  justify-center  bg-cover bg-center w-full border bg-orange-500"
+            onClick={() => {
+              setSetected( prev => prev === c.id ? null : c.id);
+              setSid(c.id);
+            }}
+            className={`  scale-105 duration-90   p-2 font-semibold rounded-xl  ${selected === c.id ? "bg-orange-50  text-black": "text-gray-400"}`}
           >
 
 
-            <h1 className="text-4xl  p-1 font-semibold text-black">
+            <h1 className={" p-2 rounded-lg  text-xl "}>
               {c.title}
             </h1>
           </div>
         ))
         }
       </div >
-
-    </>
   );
 }
 
