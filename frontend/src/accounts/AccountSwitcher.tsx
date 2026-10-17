@@ -40,9 +40,9 @@ const AccountSwitcher = (): JSX.Element => {
     ];
     return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6">
-            <div className="w-full max-w-6xl flex flex-col items-center gap-6">
+            <div className="w-full max-w-6xl flex flex-col items-center gap-12">
                 <img className="w-64 md:w-64 h-auto" alt="Logo" src="/images/Logo.png" />
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" >
+                <div className="ring-1 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 items-center" >
                     {
                         accounts.map(
                             (account) => <AccountCard
@@ -58,7 +58,7 @@ const AccountSwitcher = (): JSX.Element => {
                             className="size-32 text-gray-700 bg-gray-300 hover:bg-gray-400 rounded-full ring-1 ring-gray-400 hover:ring-gray-600"
                             onClick={() => navigate("/accounts/login")}
                         >
-                            <Plus strokeWidth={3} className="size-28 font-bold" />
+                            <Plus strokeWidth={3} className="size-16 font-bold" />
                         </Button>
                     </div>
                 </div>
