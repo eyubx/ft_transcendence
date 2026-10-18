@@ -17,6 +17,6 @@ public interface CashierService {
      void setServedService(long orderId);
      LiveOrdersResponse getOrders();
      void setOrderTakeAwayPayedService(long orderId, Long cashierId);
-     List<NotificationResponse> setNotification();
+     List<NotificationResponse> getNotification();
      TablesResponse setTablesAttantionService(long  tableId);
 }

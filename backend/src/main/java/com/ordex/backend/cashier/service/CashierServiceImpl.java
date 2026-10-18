@@ -77,10 +77,11 @@ public class CashierServiceImpl implements CashierService{
     }
 
 
+    @Transactional
     @Override
     public void setPayService(long sessionId, long cashierId)
     {
-        Session session = sessionRepository.findById(sessionId).orElseThrow(() ->  new ApiException(
+        Session session = sessionRepository.findBySessionIdForUpdate(sessionId).orElseThrow(() ->  new ApiException(
                 HttpStatus.NOT_FOUND , "ACTIVE_SESSION_NOT_FOUND"
         ));
 
@@ -150,15 +151,15 @@ public class CashierServiceImpl implements CashierService{
     @Override
     public void setOrderTakeAwayPayedService(long orderId, Long cashierId){
 
-        Order order = orderRepository.findById(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
+        Order order = orderRepository.findByOrderIdForUpdate(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
         if (order.getPaidAt() != null)
             throw new ApiException(HttpStatus.CONFLICT, "ORDER_ALREADY_PAID");
         else if (order.getStatus() != OrderStatus.SERVED)
-            throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_SERVE");
+            throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
         else if (order.getType() == OrderType.DINE_IN)
             throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER");
         else {
-            Session session = order.getSession();
+            Session session = sessionRepository.findBySessionIdForUpdate(order.getSession().getId()).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND"));
             CashierShift shift = shiftServce.getCashierShift(cashierId);
             if (session.getEndedAt() != null)
             {
@@ -185,15 +186,15 @@ public class CashierServiceImpl implements CashierService{
     @Override
     public TablesResponse setTablesAttantionService(long tableId)
     {
-        RestaurantTable table = restaurantTableRepository.findById(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
-        if (table.getStatus() == false )
-            throw new ApiException(HttpStatus.CONFLICT, "CONFLICT_STATUS");
+        RestaurantTable table = restaurantTableRepository.findByIdForUpdate(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
+//        if (table.getStatus() == false )
+//            throw new ApiException(HttpStatus.CONFLICT, "CONFLICT_STATUS");
         table.setNeedAttention(false);
         return getAllRestaurantTable();
     }
 
     @Override
-    public List<NotificationResponse> setNotification(){
+    public List<NotificationResponse> getNotification(){
 
         LocalDate today = LocalDate.now();
         LocalDateTime start = today.atStartOfDay();
@@ -210,7 +211,7 @@ public class CashierServiceImpl implements CashierService{
     }
     @Override
     public void setServedService(long orderId){
-        Order order = orderRepository.findById(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
+        Order order = orderRepository.findByOrderIdForUpdate(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
         if (order.getStatus() == OrderStatus.SERVED)
         {
             return;

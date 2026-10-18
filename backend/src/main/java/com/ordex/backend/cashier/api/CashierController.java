@@ -69,7 +69,7 @@ public class CashierController {
     @GetMapping("/notification")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<List<NotificationResponse>> getNotifications() {
-        return ResponseEntity.ok(cashierService.setNotification());
+        return ResponseEntity.ok(cashierService.getNotification());
     }
 
     @PostMapping("/orders/{orderId}/pay")
@@ -79,7 +79,5 @@ public class CashierController {
         cashierService.setOrderTakeAwayPayedService(orderId, cashierId);
         return ResponseEntity.ok().build();
     }
-
-
 
 }
