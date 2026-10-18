@@ -16,6 +16,5 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
             left join fetch item.supplements
              where item.order.id in :orderIds""")
     List<OrderItem> findWithSupplementsByOrderIds(@Param("orderIds") List<Long> orderIds);
-
 }
 

@@ -2,7 +2,6 @@ package com.ordex.backend.common.repository;
 
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
-
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,8 +19,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Order> findBySessionId(Long sessionId);
-
-
     Page<Order> findByCashierShift_IdAndStatus(
             long shiftId,
             OrderStatus status,
@@ -42,6 +39,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         where o.id in :orderId
     """)
     Optional<Order> findByOrderIdForUpdate(@Param("orderId") long orderId);
+
 
 }
 
