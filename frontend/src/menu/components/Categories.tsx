@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { SidebarMenuButton } from "@/app/components/ui/sidebar";
 
+type Category = {
+  image: string, title: string, id: number, avatar: string
+} 
 function Categories({ setSid, sid, setcategoryName }) {
-  const [data, setData] = useState<{ image: string, title: string, id: number, avatar: string }[]>([]);
-  const [selected, setSetected] = useState<number | null>(1);
+  const [data, setData] = useState<Category[]>([]);
   useEffect(() => {
     async function fetchCategories() {
       try {
@@ -36,7 +38,7 @@ function Categories({ setSid, sid, setcategoryName }) {
           onClick={() => {setSid(c.id); setcategoryName(c.title);}}
           className="
         h-12
-        transition-colors duration-200
+        transition-colors  duration-200
 
         hover:bg-orange-600/20
         hover:text-orange-500

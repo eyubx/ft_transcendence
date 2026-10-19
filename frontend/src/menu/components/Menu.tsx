@@ -13,6 +13,22 @@ import {
 } from "@/app/components/ui/sidebar";
 import Products from "./Products";
 
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/app/components/ui/native-select"
+
+export function NativeSelectDemo() {
+  return (
+    <NativeSelect>
+      <NativeSelectOption value="">Select status</NativeSelectOption>
+      <NativeSelectOption value="todo">Todo</NativeSelectOption>
+      <NativeSelectOption value="in-progress">In Progress</NativeSelectOption>
+      <NativeSelectOption value="done">Done</NativeSelectOption>
+      <NativeSelectOption value="cancelled">Cancelled</NativeSelectOption>
+    </NativeSelect>
+  )
+}
 
 export function Menu() {
   const [sid, setSid] = useState(1);
@@ -22,57 +38,51 @@ export function Menu() {
   const [categooryName, setcategooryName] = useState("Fast food");
   return (
 
-<SidebarProvider defaultOpen={true} >
-  <Sidebar  collapsible="icon" className="border-r-0">
-    <SidebarHeader
-      className="
-        bg-black text-white
-        flex flex-row items-center justify-between
-        p-3
-        group-data-[collapsible=icon]:p-1
-        group-data-[collapsible=icon]:justify-center
-      "
-    >
-      <div className="group-data-[collapsible=icon]:hidden">
-        <h1 className="text-3xl font-bold">
-          Orde<span className="text-orange-600">x</span>
-        </h1>
-        <h4 className="text-sm text-gray-400">Menu</h4>
+    <SidebarProvider style={
+      {
+        "--sidebar-width": "320px",
+        "--sidebar-width-icon": "64px",
+      } as React.CSSProperties
+    } defaultOpen={true} >
+      <div className="">
+
+        <Sidebar collapsible="icon">
+          <SidebarHeader
+            className=" bg-black text-white flex flex-row items-center justify-between p-3  group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:justify-center">
+            <div className="group-data-[collapsible=icon]:hidden">
+              <h1 className="text-3xl font-bold">
+                Orde<span className="text-orange-600">x</span>
+              </h1>
+              <h4 className="text-sm text-gray-400">Menu</h4>
+            </div>
+
+
+          </SidebarHeader>
+
+          <SidebarContent className="bg-black text-white">
+            <Categories sid={sid} setSid={setSid} setcategoryName={setcategooryName} />
+          </SidebarContent>
+        </Sidebar>
       </div>
 
-      <SidebarTrigger
-        className="
-          shrink-0
-          hover:bg-orange-600
-          hover:text-white
-          group-data-[collapsible=icon]:size-10!
-          [&>svg]:size-6!
-        "
-      />
-    </SidebarHeader>
+      <SidebarInset className="flex  flex-col">
+        <header className="flex sticky top-0 z-50 shrink-0">
 
-    <SidebarContent className="bg-black text-white">
-      <Categories sid={sid} setSid={setSid} setcategoryName={setcategooryName}/>
-    </SidebarContent>
-  </Sidebar>
+          <Navbar categooryName={categooryName} />
+        </header>
 
-  <SidebarInset className="flex min-h-svh min-w-0 flex-col">
-    <header className="sticky top-0 z-50 shrink-0">
-      <Navbar categooryName={categooryName} />
-    </header>
-
-    <main className="min-w-0 flex-1">
-      <Products
-        sid={sid}
-        setSid={setSid}
-        setOpen={setOpen}
-        setFid={setFid}
-        setOrder={setOrder}
-      />
-      <MiniChat />
-    </main>
-  </SidebarInset>
-</SidebarProvider>
+        <main className="min-w-0 flex-1">
+          <Products
+            sid={sid}
+            setSid={setSid}
+            setOpen={setOpen}
+            setFid={setFid}
+            setOrder={setOrder}
+          />
+          <MiniChat />
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
 
   );
 }

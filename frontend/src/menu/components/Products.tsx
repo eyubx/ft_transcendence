@@ -70,48 +70,150 @@ function Products({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
     reset();
   }
   return (
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5  justify-start  gap-4 m-3">
-        {product.map((c) => (
-          <div
-            key={c.id}
-            className="bg-white gap-3 p-4 flex flex-col max-w-200 h-full rounded-sm border border-gray-400"
-          >
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 p-4">
+      {product.map((c) => (
+        <div
+          key={c.id}
+          onClick={() => console.log(c.image)}
+          className="
+        flex min-w-0 flex-col overflow-hidden
+        rounded-xl border border-gray-200
+        bg-white shadow-sm
+        transition-all duration-200
+      "
+        >
+          <div className="overflow-hidden">
             <img
               src={c.image}
               alt={c.title}
-              className="w-full h-40 object-cover  rounded-xl"
+              className="aspect-4/3 w-full object-cover transition-transform duration-300 hover:scale-105"
             />
-            <div className="flex  justify-between w-full mt-a">
-              <h1 className="text-xl font-extrabold">{c.title}</h1>
-              <h1>{c.price} MAD</h1>
-            </div>
-            <p className="text-lg line-clamp-3 m-auto">{c.description}</p>
-            <Dialog>
+          </div>
 
-              <DialogTrigger render={
-                <Button onClick={() => setFid(c.id)} className="w-full bg-orange-600 hover:bg-orange-700 text-white  font-bold p-5 rounded-sm mt-2 transition-colors"><MdAdd /> Add Item</Button>
-              } />
-              <DialogContent >
-                <div className="flex flex-col items-center gap-2">
-                  <img src={c.image} alt="choice image" className="rounded-full object-cover w-40 h-40" />
-                  <div className="flex gap-10">
-                    <h2 className="font-bold text-2xl">{c.title}</h2>
-                    <h3 className="m-auto">{c.price}MAD</h3>
+          <div className="flex flex-1 flex-col gap-3 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="min-w-0 text-lg font-bold leading-tight text-gray-900">
+                {c.title}
+              </h2>
+
+              <span className="shrink-0 whitespace-nowrap text-sm font-bold text-orange-600">
+                {c.price} MAD
+              </span>
+            </div>
+
+            <p className="line-clamp-2 text-sm leading-relaxed text-gray-500">
+              {c.description}
+            </p>
+
+            <Dialog>
+              <DialogTrigger
+                render={
+                  <Button
+                    onClick={() => setFid(c.id)}
+                    className="
+                  mt-auto h-11 w-full rounded-lg
+                  bg-orange-600 font-semibold text-white
+                  hover:bg-orange-700
+                "
+                  >
+                    <MdAdd className="size-5" />
+                    Add Item
+                  </Button>
+                }
+              />
+
+              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+                <div className="flex flex-col gap-5">
+
+                  <div className="flex items-center gap-4">
+                    <img
+                      src={c.image}
+                      alt={c.title}
+                      className="size-24 shrink-0 rounded-xl object-cover"
+                    />
+
+                    <div className="min-w-0">
+                      <h2 className="text-xl font-bold">
+                        {c.title}
+                      </h2>
+                      <p className="font-semibold text-orange-600">
+                        {c.price} MAD
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex font-bold text-xl justify-between items-center  gap-2 ">
-                    <button onClick={decrement} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full"  >-</button>
-                    <button className="w-8 h-8">{counter}</button>
-                    <button onClick={increment} className="bg-gray-300 w-8 h-8 flex items-center justify-center rounded-full" >+</button>
+
+                  {/* Quantity */}
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold">Quantity</span>
+
+                    <div className="flex items-center gap-3">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={decrement}
+                        aria-label="Decrease quantity"
+                      >
+                        -
+                      </Button>
+
+                      <span className="min-w-6 text-center font-semibold">
+                        {counter}
+                      </span>
+
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={increment}
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </Button>
+                    </div>
                   </div>
+
+                  {/* Supplements */}
+                  <Opt
+                    fid={c.id}
+                    setselectedChoices={setselectedChoices}
+                  />
+
+                  {/* Notes */}
+                  <div className="flex flex-col gap-2">
+                    <label className="text-sm font-semibold">
+                      Special instructions
+                    </label>
+
+                    <textarea
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder="Add a note..."
+                      rows={3}
+                      className="
+                    w-full resize-none rounded-lg
+                    border border-gray-300 p-3 text-sm
+                    outline-none focus:border-orange-500
+                  "
+                    />
+                  </div>
+
+                  {/* Add button */}
+                  <Button
+                    onClick={() => handleAdd(c)}
+                    className="
+                  h-12 w-full rounded-lg
+                  bg-orange-600 text-base font-bold text-white
+                  hover:bg-orange-700
+                "
+                  >
+                    Add to Order
+                  </Button>
                 </div>
-                <Opt fid={c.id} setselectedChoices={setselectedChoices} />
-                <input type="reset" onChange={(e) => setNote(e.target.value)} className="border border-gray-400 p-3 rounded-lg" placeholder="note...." />
-                <button onClick={() => handleAdd(c)} className="bg-orange-600 hover:bg-orange-700 text-3xl p-2 rounded-sm  text-white font-semibold" >add</button>
               </DialogContent>
             </Dialog>
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
