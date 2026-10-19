@@ -1,7 +1,9 @@
 import { useParams } from "react-router";
-import { useCallback, useEffect, useState, type ComponentProps, type JSX, type KeyboardEventHandler } from "react";
-import { Circle, Cross, Delete, X } from "lucide-react";
+import { useEffect, useState, type JSX } from "react";
+import { Circle, Delete, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
+import { cn } from "cn";
+import { api } from "@/app/lib/http";
 
 const PinDot = ({ filled = false }) => {
     return (
@@ -15,7 +17,7 @@ const NumDigit = ({ digit, onPress }: { digit: string, onPress: ((digit: string)
     return (
         <Button
             type="button"
-            className="w-full aspect-square h-auto p-0 rounded-full border-gray-400 hover:bg-gray-300 bg-white"
+            className="w-full aspect-square h-auto p-0 rounded-full border-gray-400 duration-250 hover:bg-gray-300 bg-white"
             onClick={() => onPress(digit)}
         >
             <span className="text-xl sm:text-4xl md:text-6xl font-semibold text-gray-700">{digit}</span>
@@ -38,7 +40,7 @@ const LockScreen = (): JSX.Element => {
 
     useEffect(() => {
         const handlePinPress = (event: KeyboardEvent) => {
-            if (event.repeat) return;
+            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
             if (/^[0-9]$/.test(event.key)) {
                 pressDigit(event.key);
             }
@@ -59,18 +61,19 @@ const LockScreen = (): JSX.Element => {
         const handlePinSubmit = () => {
             if (pinCode.length === 4) {
                 console.log("submit pin to backend")
+                api.get("accounts");
             }
         }
         handlePinSubmit()
     }, [pinCode]);
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center px-6">
+        <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-sm flex flex-col items-center gap-6">
                 <img className="w-40 md:w-64 h-auto" alt="Logo" src="/images/Logo.png" />
                 <h1 className="text-lg text-gray-700">Enter your 4-digit PIN</h1>
-                
-                
-                <div className="min-w-full grid grid-cols-4 place-items-center mb-12">
+
+
+                <div className={cn("min-w-2/3 grid grid-cols-4 place-items-center mb-12")}>
                     {[0, 1, 2, 3].map(i => (
                         <PinDot key={i} filled={pinCode.length > i} />
                     ))}
