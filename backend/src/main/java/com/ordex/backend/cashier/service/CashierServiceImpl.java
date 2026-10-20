@@ -135,7 +135,6 @@ public class CashierServiceImpl implements CashierService{
         }
 
 
-
         shift.setTotalSales(total);
         session.setEndedAt(LocalDateTime.now());
 
