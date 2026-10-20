@@ -1,8 +1,9 @@
 import { create } from "zustand";
 
-type User = {
+export type User = {
     id: number,
     name: string,
+    email: string,
     username: string,
     role: "WAITER" | "CASHIER" | "CHEF" | "MANAGER",
 }

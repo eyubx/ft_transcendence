@@ -1,9 +1,9 @@
 import axios, { type CreateAxiosDefaults } from "axios"
-import { useAuthStore } from "@/accounts/authStore";
+import { useAuthStore, type User } from "@/accounts/authStore";
 
 
 const axiosConfig: CreateAxiosDefaults = {
-    baseURL: import.meta.env.API_URL,
+    baseURL: import.meta.env.VITE_API_URL,
     timeout: 5000,
     headers: {
         "Content-Type": "application/json"
@@ -30,18 +30,21 @@ api.interceptors.response.use(response => response, async error => {
 
         originalRequest._retry = true
         try {
-            const res = await publicApi.post("auth/refresh", {}, {
+            const res = await publicApi.post("/auth/refresh", {}, {
                 withCredentials: true
             });
-            const token = res.data.accessToken;
-            const user = {id: res.data.id,}
-            useAuthStore.getState().setAccessToken(token);
-            useAuthStore.getState().setUser({})
-        }
-        ;
-        if (res.data) {
-            useAuthStore.setState(set => set.accessToken = res.data);
-            return Promise.resolve(error)
+            const data = res.data;
+            const user: User = {
+                id: data.id,
+                username: data.username,
+                name: data.name,
+                email: data.email,
+                role: data.role
+            }
+            useAuthStore.getState().setAccessToken(data.accessToken);
+            useAuthStore.getState().setUser(user);
+        } catch (e) {
+            return Promise.reject(error)
         }
     }
     return Promise.reject(error)
