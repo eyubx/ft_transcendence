@@ -1,10 +1,6 @@
 package com.ordex.backend.cashier.service;
 
-import com.ordex.backend.cashier.dto.LiveOrdersResponse;
-import com.ordex.backend.cashier.dto.NotificationResponse;
-import com.ordex.backend.cashier.dto.SessionBillResponse;
-
-import com.ordex.backend.cashier.dto.TablesResponse;
+import com.ordex.backend.cashier.dto.*;
 
 import java.util.List;
 
@@ -14,9 +10,9 @@ public interface CashierService {
      TablesResponse getAllRestaurantTable();
      SessionBillResponse getBill(long tableId);
      void setPayService(long sessionId, long  cashierId);
-     void setServedService(long orderId);
+     void setServedOrderService(long orderId, long cashierId);
      LiveOrdersResponse getOrders();
      void setOrderTakeAwayPayedService(long orderId, Long cashierId);
      List<NotificationResponse> getNotification();
-     TablesResponse setTablesAttantionService(long  tableId);
+     TableInfo setTablesAttentionService(Long cashier, long  tableId);
 }

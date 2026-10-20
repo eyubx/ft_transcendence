@@ -33,8 +33,8 @@ public class CashierController {
 
     @PatchMapping("/tables/{tableId}/attention")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<TablesResponse> setTablesAttantion(@PathVariable("tableId") long tableId) {
-        return ResponseEntity.ok( cashierService.setTablesAttantionService(tableId));
+    public ResponseEntity<TableInfo> setTablesAttention(@PathVariable("tableId") long tableId , @AuthenticationPrincipal Long cashierId) {
+        return ResponseEntity.ok( cashierService.setTablesAttentionService(cashierId, tableId));
     }
 
     @PostMapping("/sessions/{sessionId}/pay")
@@ -60,9 +60,9 @@ public class CashierController {
 
     @PatchMapping("/orders/{orderId}/served")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<Void> setServed(@PathVariable("orderId") long orderId)
+    public ResponseEntity<Void> setServed(@PathVariable("orderId") long orderId, @AuthenticationPrincipal long cashierId)
     {
-        cashierService.setServedService(orderId);
+        cashierService.setServedOrderService(orderId, cashierId);
         return ResponseEntity.ok().build();
     }
 

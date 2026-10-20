@@ -11,14 +11,16 @@ import com.ordex.backend.common.repository.NotificationRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
+import com.ordex.backend.common.sse.event.SseEvent;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -31,24 +33,34 @@ public class CashierServiceImpl implements CashierService{
     private final OrdersMapping ordersMapping;
     private final ShiftServceImpl shiftServce;
     private final NotificationRepository notificationRepository;
+    private final ApplicationEventPublisher eventPublishere;
 
     @Override
     public TablesResponse getAllRestaurantTable()
     {
         List<RestaurantTable> entityList = restaurantTableRepository.findAll();
 
-        List<TableInfo> TablesInfo = entityList.stream().map(entityInfo -> new TableInfo(entityInfo.getId(), entityInfo.getName(),
-                                                                                                        entityInfo.getStatus()
-                                                                                                        , entityInfo.getNeedAttention())).toList();
-        int availableCount,occupiedCount,needsAttentionCount;
+        List<TableInfo> tablesInfo = entityList.stream()
+                .map(table -> new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention()))
+                .toList();
+        int availableCount = 0;
+        int occupiedCount = 0;
+        int needsAttentionCount = 0;
 
-        availableCount = restaurantTableRepository.countByStatusFalse();
-        occupiedCount = restaurantTableRepository.countByStatusTrue();
-        needsAttentionCount = restaurantTableRepository.countByNeedAttentionTrue();
+        for (TableInfo table : tablesInfo) {
+            if (Boolean.FALSE.equals(table.status())) {
+                availableCount++;
+            }
+            if (Boolean.TRUE.equals(table.status())) {
+                occupiedCount++;
+            }
+            if (Boolean.TRUE.equals(table.needAttention())) {
+                needsAttentionCount++;
+            }
+        }
 
-        return (new TablesResponse(TablesInfo, availableCount, occupiedCount, needsAttentionCount));
+        return new TablesResponse(tablesInfo, availableCount, occupiedCount, needsAttentionCount);
     }
-
 
     @Override
     public SessionBillResponse getBill(long tableId){
@@ -76,7 +88,6 @@ public class CashierServiceImpl implements CashierService{
         );
     }
 
-
     @Transactional
     @Override
     public void setPayService(long sessionId, long cashierId)
@@ -99,14 +110,16 @@ public class CashierServiceImpl implements CashierService{
         if (order.isEmpty())
             throw new  ApiException(HttpStatus.NOT_FOUND , "NO_ORDER_FOUND PAY_REJECTED");
 
-        for (Order o : order) {
-            if (o.getStatus() != OrderStatus.SERVED
-                    && o.getStatus() != OrderStatus.FAILED
-                    && o.getStatus() != OrderStatus.PAID) {
-                throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
-            }
-        }
+//        for (Order o : order) {
+//            if (o.getStatus() != OrderStatus.SERVED
+//                    && o.getStatus() != OrderStatus.FAILED
+//                    && o.getStatus() != OrderStatus.PAID) {
+//                throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
+//            }
+//        } in case client went just leave and pay hes order
 
+        List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
+        List<Long> orderIds = new ArrayList<>();
         BigDecimal total = shift.getTotalSales();
 
         for(Order o : order){
@@ -118,7 +131,10 @@ public class CashierServiceImpl implements CashierService{
            o.setPaidAt(LocalDateTime.now());
             o.setCashier(shift.getCashier());
             total = total.add(ordersMapping.validatePrice(ordersMapping.calculateOrderItems(o)));
+            orderIds.add(o.getId());
         }
+
+
 
         shift.setTotalSales(total);
         session.setEndedAt(LocalDateTime.now());
@@ -126,6 +142,20 @@ public class CashierServiceImpl implements CashierService{
         RestaurantTable table = session.getTable();
         table.setStatus(false);
         table.setNeedAttention(false);
+
+        eventPublishere.publishEvent(new SseEvent(cashierId,
+                roles,
+                "order status changed",
+                new SseOrderStatusChanged(orderIds,
+                        sessionId,
+                        OrderStatus.PAID)
+        ));
+        eventPublishere.publishEvent(new SseEvent(
+                cashierId,
+                roles,
+                "table status changed",
+                new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())
+        ));
     }
 
     @Override
@@ -173,24 +203,36 @@ public class CashierServiceImpl implements CashierService{
             order.setCashier(shift.getCashier());
             order.setCashierShift(shift);
 
+
             session.setEndedAt(LocalDateTime.now());
             shift.setCashier(order.getCashier());
             BigDecimal total = shift.getTotalSales();
-            total = total.add(ordersMapping.calculateOrderItems(order));
+            BigDecimal amount = ordersMapping.calculateOrderItems(order);
+            total = total.add(amount);
             shift.setTotalSales(total);
 
+            List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
+
+//            sseService.sendEvent(shift.getCashier().getId(), roles , "order.status.changed", new SseOrderStatusChanged(orderId, session.getId(), OrderStatus.PAID, amount));
+
+            eventPublishere.publishEvent( new SseEvent(shift.getCashier().getId(), roles , "order status changed", new SseOrderStatusChanged(List.of(orderId), session.getId(), OrderStatus.PAID)));
         }
     }
 
-
     @Override
-    public TablesResponse setTablesAttantionService(long tableId)
+    public TableInfo setTablesAttentionService(Long cashierId , long tableId)
     {
         RestaurantTable table = restaurantTableRepository.findByIdForUpdate(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
-//        if (table.getStatus() == false )
-//            throw new ApiException(HttpStatus.CONFLICT, "CONFLICT_STATUS");
         table.setNeedAttention(false);
-        return getAllRestaurantTable();
+
+
+        List<UserRole>  roles = new  ArrayList<>();
+        roles.add(UserRole.CASHIER);
+        roles.add(UserRole.MANAGER);
+        roles.add(UserRole.WAITER);
+        TableInfo tableInfo = new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention());
+        eventPublishere.publishEvent(new SseEvent(cashierId, roles, "table attention changed", tableInfo));
+        return tableInfo;
     }
 
     @Override
@@ -209,8 +251,9 @@ public class CashierServiceImpl implements CashierService{
                 not.getCreatedAt()
         ))).toList();
     }
+
     @Override
-    public void setServedService(long orderId){
+    public void setServedOrderService(long orderId, long cashierId){
         Order order = orderRepository.findByOrderIdForUpdate(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
         if (order.getStatus() == OrderStatus.SERVED)
         {
@@ -223,7 +266,11 @@ public class CashierServiceImpl implements CashierService{
             );
         }
 
+        List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
         order.setStatus(OrderStatus.SERVED);
+
+        eventPublishere.publishEvent(new SseEvent(cashierId, roles, "order status changed", new SseOrderStatusChanged(List.of(orderId), order.getSession().getId(), OrderStatus.SERVED)));
+
     }
 
 }

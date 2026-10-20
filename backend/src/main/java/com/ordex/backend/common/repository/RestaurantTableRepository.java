@@ -11,10 +11,6 @@ import java.util.Optional;
 
 @Repository
 public interface RestaurantTableRepository extends JpaRepository<RestaurantTable, Long> {
-    int countByStatusTrue();
-    int countByStatusFalse();
-    int countByNeedAttentionTrue();
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select table from RestaurantTable table
