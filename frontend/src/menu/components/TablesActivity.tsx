@@ -34,7 +34,7 @@ function TableActivity() {
   });
   const couts = data?.reduce<Tabescount>((count, tables) => {
     tables.status ? count.occupied++ : count.available++;
-    tables.needAttention ? count.needAttention++ : count.needAttention;
+    tables.needAttention ? count.needAttention++ : count.needAttention
 
     return count;
   },
@@ -51,26 +51,25 @@ function TableActivity() {
     <div className="m-6">
       <div className='flex justify-between '>
         <div>
-          <h1>Resturant Tabes</h1>
-          <p>Manage your dining area</p>
+          <h1 className='text-4xl'>Resturant Tabes</h1>
+          <p className='text-lg'>Manage your dining area</p>
         </div>
         <Utensils />
       </div>
-      <div className='flex'>
-        <div>
-
+      <div className='flex justify-between gap-6'>
+        <div className='w-1/3 bg-orange-600 p-10'>
           <h1>{couts?.available}</h1>
         </div>
-        <div>
+        <div className='w-1/3 bg-orange-600 p-10'>
           <h1>{couts?.occupied}</h1>
         </div>
-        <div>
+        <div className='w-1/3 bg-orange-600 p-10'>
           <h1>{couts?.needAttention}</h1>
         </div>
       </div>
       <div className='flex justify-between'>
-        <h1>All tables</h1>
-        <h3>tanes number</h3>
+        <h1 className=''>All tables</h1>
+        <h3 className='text-lg'>tanes number</h3>
       </div>
       <Bell />
       <div className='flex'>
