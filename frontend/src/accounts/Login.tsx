@@ -4,12 +4,34 @@ import { Checkbox } from "@/app/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/app/components/ui/field";
 import { Input } from "@/app/components/ui/input";
 import PasswordInput from "@/app/components/ui/PasswordInput";
-import type { JSX } from 'react'
+import { useState, type JSX, type SubmitEvent } from 'react'
+import { useMutation } from "@tanstack/react-query"
+import { login } from "./api";
+import type { AuthResponse, loginPayload } from "./types";
+import { Navigate, useNavigate } from "react-router";
 
 const Login = (): JSX.Element => {
 
+    const [loginState, setLoginState] = useState<loginPayload>({
+        username: "", password: "", rememberMe: false
+    })
 
+    const { mutate, isPending, error, isError } = useMutation({
+        mutationKey: ["login"],
+        mutationFn: login,
+        onSuccess: (data: AuthResponse) => {
+            const navigate = useNavigate();
+            if (data.role == "MANAGER")
+                navigate("/accounts")
+        }
+    });
 
+    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        mutate(loginState);
+    }
+
+    // mutate()
     return (
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2">
             <div className="flex items-center justify-center p-6 md:p-12 ring-1">
@@ -20,25 +42,27 @@ const Login = (): JSX.Element => {
                             Enter your email and password to access your account
                         </p>
                     </div>
-                    <FieldGroup className="flex flex-col gap-6 p-6">
-                        <Field>
-                            <FieldLabel htmlFor="fieldgroup-username">Username</FieldLabel>
-                            <Input id="fieldgroup-username" placeholder="Enter your username or email" />
-                        </Field>
-                        <Field>
-                            <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
-                            <PasswordInput id="fieldgroup-name" placeholder="Enter your password"/>
-                        </Field>
-                        <Field orientation="horizontal">
-                            <Checkbox id="login-remember" name="remember" />
-                            <FieldLabel htmlFor="login-remember" className="font-normal">
-                                Remember me
-                            </FieldLabel>
-                        </Field>
-                        <Field>
-                            <Button className="p-6 text-lg rounded-md uppercase" type="submit">Login</Button>
-                        </Field>
-                    </FieldGroup>
+                    <form onSubmit={handleSubmit}>
+                        <FieldGroup className="flex flex-col gap-6 p-6">
+                            <Field>
+                                <FieldLabel htmlFor="fieldgroup-username">Username</FieldLabel>
+                                <Input name="username" id="fieldgroup-username" placeholder="Enter your username or email" value={loginState.username} onChange={(e) => setLoginState(prev => ({...prev, username: e.target.value}))}/>
+                            </Field>
+                            <Field>
+                                <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
+                                <PasswordInput name="password" id="fieldgroup-name" placeholder="Enter your password" value={loginState.password} onChange={(e) => setLoginState(prev => ({...prev, password: e.target.value}))}/>
+                            </Field>
+                            <Field orientation="horizontal">
+                                <Checkbox id="login-remember" name="remember" checked={loginState.rememberMe} onCheckedChange={() => setLoginState(prev => ({...prev, rememberMe: !prev.rememberMe}))} />
+                                <FieldLabel htmlFor="login-remember" className="font-normal">
+                                    Remember me
+                                </FieldLabel>
+                            </Field>
+                            <Field>
+                                <Button className="p-6 text-lg rounded-md uppercase" type="submit">Login</Button>
+                            </Field>
+                        </FieldGroup>
+                    </form>
                 </div>
             </div>
             <div className="relative hidden min-w-0 lg:block">

@@ -1,53 +1,46 @@
 import { create } from "zustand";
+import * as accountsApi from "./api";
+import type { AuthActions, AuthState, loginPayload, User } from "./types";
 
-export type User = {
-    id: number,
-    name: string,
-    email: string,
-    username: string,
-    role: "WAITER" | "CASHIER" | "CHEF" | "MANAGER",
-}
 
-interface AuthState {
-    status: "authenticated" | "unauthenticated" | "loading",
-    user: User | null,
-    accessToken: string | null,
-    isLocked: boolean
-}
-
-interface AuthActions {
-    login: (username: string, password: string) => Promise<void>,
-    setUser: (user: User) => void,
-    logout: () => Promise<void>,
-    unlock: () => Promise<void>,
-    restoreSession: () => Promise<void>,
-    setAccessToken: (token: string) => void,
-    clearSession: () => void
-
-}
-
-export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
+const initialState: AuthState = {
     status: "loading",
     user: null,
     accessToken: null,
     isLocked: false,
-    login: async (username: string, password: string) => {
-        set(state => ({
-            ...state,
+};
+
+export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
+    ...initialState,
+    login: async (payload: loginPayload) => {
+
+        const res = await accountsApi.login(payload);
+
+        console.log("authStore.ts login", res);
+        set(({
+            accessToken: res.accessToken,
             status: "authenticated",
             user: {
-                id: 0, name: "delulu", username: "delulu", role: "MANAGER"
+                id: res.id,
+                name: res.name, 
+                username: res.username, 
+                role: res.role, 
+                email: res.email
             }
         }));
+        
     },
     setUser: (user: User) => {
-        set(state => ({
-            ...state,
+        set(({
             user: user
         }));
     },
     logout: async () => {
-
+        try {
+            accountsApi.logout();
+        } finally {
+            get().clearSession();
+        }
     },
     unlock: async () => {
 
@@ -59,6 +52,6 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
 
     },
     clearSession: () => {
-
+        set({ ...initialState, status: "unauthenticated" })
     }
 }));
