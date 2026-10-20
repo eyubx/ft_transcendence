@@ -127,4 +127,6 @@ public class AuthService {
 
         return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
+
+    
 }

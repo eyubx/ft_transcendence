@@ -20,9 +20,9 @@ const Login = (): JSX.Element => {
         mutationKey: ["login"],
         mutationFn: login,
         onSuccess: (data: AuthResponse) => {
-            const navigate = useNavigate();
+            // const navigate = useNavigate();
             if (data.role == "MANAGER")
-                navigate("/accounts")
+                // navigate("/accounts")
         }
     });
 

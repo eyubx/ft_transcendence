@@ -24,6 +24,7 @@ import jakarta.validation.Valid;
 
 
 
+
 @Tag(name = "Authentication Controller", description = "operations related to authentication")
 @RestController
 @RequestMapping("/api/auth")
@@ -90,5 +91,15 @@ public class AuthController {
     public ResponseEntity<AuthenticatedResponse> me(Authentication authentication) {
         return ResponseEntity.ok(authService.me(authentication));
     }
+
+    @PostMapping("/unlock")
+    public ResponseEntity<?> postMethodName(Authentication authentication) {
+        //TODO: process POST request
+        
+        return ResponseEntity.ok("");
+    }
+
+
+    
 
 }

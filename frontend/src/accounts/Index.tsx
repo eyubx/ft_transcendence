@@ -1,6 +1,4 @@
 
-
-
 import { Outlet } from "react-router"
 
 const Index = () => {

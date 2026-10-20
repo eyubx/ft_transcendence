@@ -15,7 +15,10 @@ import accountsRoutes from "@/accounts/routes";
 // }
 
 const router = createBrowserRouter([
-	accountsRoutes,
+	...accountsRoutes,
+	{
+		path: "/errorpage", element: <>ERROR PAGE TEST</>
+	},
 	{
 	  path: "/menu",
 	  element: <Menu /> ,
