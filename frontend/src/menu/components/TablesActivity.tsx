@@ -34,7 +34,7 @@ function TableActivity() {
   });
   const couts = data?.reduce<Tabescount>((count, tables) => {
     tables.status ? count.occupied++ : count.available++;
-    tables.needAttention ? count.needAttention++ : count.needAttention
+    tables.needAttention ? count.needAttention++ : count.needAttention;
 
     return count;
   },
@@ -56,8 +56,17 @@ function TableActivity() {
         </div>
         <Utensils />
       </div>
-      <div>
-        <h1>hna kolchi </h1>
+      <div className='flex'>
+        <div>
+
+          <h1>{couts?.available}</h1>
+        </div>
+        <div>
+          <h1>{couts?.occupied}</h1>
+        </div>
+        <div>
+          <h1>{couts?.needAttention}</h1>
+        </div>
       </div>
       <div className='flex justify-between'>
         <h1>All tables</h1>
@@ -65,7 +74,7 @@ function TableActivity() {
       </div>
       <Bell />
       <div className='flex'>
-      {data?.map((c) => (
+        {data?.map((c) => (
 
           <div
             key={c.id}
@@ -73,11 +82,11 @@ function TableActivity() {
               rounded-lg p-4 text-white
               ${c.status ? "bg-red-500" : "bg-green-600"}
               `}
-              >
+          >
             <h1>{c.name}</h1>
             <h1>ara bara3</h1>
           </div>
-      ))}
+        ))}
       </div>
     </div>
   );
