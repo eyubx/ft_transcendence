@@ -29,17 +29,18 @@ export const useCount = create<countActions>((set) => ({
 type OrederActions = {
     total: number;
     items: orderitem[];
+    Tableid: number,
     addItem: (item: orderitem) => void;
     remouveItem: (wanted: orderitem) => void;
     hanleCartAdd: (item: orderitem) => void;
     hanleCartMin: (item: orderitem) => void;
     updateItem: (item: orderitem, num: number) => void;
-    print: (state) => void;
 }
 
 export const useOrderItem = create<OrederActions>((set) => ({
     items: [],
     total: 0,
+    Tableid: 0,
     addItem: (item) => (
         set((state) => ({
             total: state.total + item.total,
@@ -99,7 +100,6 @@ export const useOrderItem = create<OrederActions>((set) => ({
                 total: item.quantity > 1 ? state.total - item.mealPrice : state.total,
             };
         }),
-    print: (items) => items.forEach((p) => console.log(p)),
 }));
 
 export default useCount;
