@@ -1,5 +1,7 @@
+import StatCard from '@/app/components/ui/statcard';
 import { useQuery } from '@tanstack/react-query'
-import { Bell, Utensils } from 'lucide-react';
+import { Bell, CircleCheck, Table2, Users, Utensils } from 'lucide-react';
+import { useOrderItem } from './store/countstore';
 
 type ResponseTable = {
   id: number,
@@ -19,6 +21,7 @@ type Tabescount = {
 
 }
 function TableActivity() {
+  const { Tableid } = useOrderItem();
   const { data, isLoading, error } = useQuery<ResponseTable[]>({
     queryKey: ["restaurant-tables"],
 
@@ -32,7 +35,7 @@ function TableActivity() {
       return res.json();
     },
   });
-  const couts = data?.reduce<Tabescount>((count, tables) => {
+  const counts = data?.reduce<Tabescount>((count, tables) => {
     tables.status ? count.occupied++ : count.available++;
     tables.needAttention ? count.needAttention++ : count.needAttention
 
@@ -46,9 +49,10 @@ function TableActivity() {
   if (isLoading) return <p>Loading tables...</p>;
 
   if (error) return <p>"error message</p>;
-
+  const status = (c) =>  
+      c.status ? c.needAttention ? "Needs Attention" : "Occupied" : "Available";
   return (
-    <div className="m-6">
+    <div className="m-6 grid gap-3">
       <div className='flex justify-between '>
         <div>
           <h1 className='text-4xl'>Resturant Tabes</h1>
@@ -57,33 +61,32 @@ function TableActivity() {
         <Utensils />
       </div>
       <div className='flex justify-between gap-6'>
-        <div className='w-1/3 bg-orange-600 p-10'>
-          <h1>{couts?.available}</h1>
-        </div>
-        <div className='w-1/3 bg-orange-600 p-10'>
-          <h1>{couts?.occupied}</h1>
-        </div>
-        <div className='w-1/3 bg-orange-600 p-10'>
-          <h1>{couts?.needAttention}</h1>
-        </div>
+
+        <StatCard className="text-green-800 bg-green-200" icon={CircleCheck} count={counts?.available ?? 0}  title='avilable'/>
+        <StatCard className="text-red-500 bg-red-50" icon={Users} count={counts?.occupied ?? 0} title='occupied' />
+        <StatCard className="text-orange-600 bg-orange-200" icon={Bell} count={counts?.needAttention ?? 0} title='need atention'/>
+       
       </div>
       <div className='flex justify-between'>
         <h1 className=''>All tables</h1>
-        <h3 className='text-lg'>tanes number</h3>
+        <h3 className='text-lg'>{(counts?.available ?? 0) + (counts?.occupied ?? 0)}</h3>
       </div>
-      <Bell />
-      <div className='flex'>
+      <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4'>
         {data?.map((c) => (
 
           <div
             key={c.id}
+            onClick={() => Tableid === c.id}
             className={`
-              rounded-lg p-4 text-white
-              ${c.status ? "bg-red-500" : "bg-green-600"}
+              flex flex-col justify-center items-center gap-3  rounded-lg p-4 
+              ${c.status  ? c.needAttention ? "text-orange-600 bg-orange-200" : "text-red-500 bg-red-50" : "text-green-800 bg-green-200"}
               `}
           >
-            <h1>{c.name}</h1>
-            <h1>ara bara3</h1>
+
+            <Table2 />
+            <h1 className='text-black' text-xl>{c.name}</h1>
+           <h1>{status(c)}</h1> 
+
           </div>
         ))}
       </div>
