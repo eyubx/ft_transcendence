@@ -1,24 +1,37 @@
 import { useState, useEffect } from "react";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
-import { SidebarMenuButton } from "@/app/components/ui/sidebar";
+import {
+  Menubar,
+  MenubarMenu,
+  MenubarTrigger,
+} from "@/app/components/ui/menubar";
 
 type Category = {
-  image: string, title: string, id: number, avatar: string
-} 
-function Categories({ setSid, sid, setcategoryName }) {
+  id: number;
+  title: string;
+  avatar: string;
+};
+
+type CategoriesProps = {
+  sid: number;
+  setSid: (id: number) => void;
+};
+
+function Categories({ setSid, sid }: CategoriesProps) {
   const [data, setData] = useState<Category[]>([]);
+
   useEffect(() => {
     async function fetchCategories() {
       try {
-        const res = await fetch("http://localhost:8080/api/menu/categories");
+        const res = await fetch(
+          "http://localhost:8080/api/menu/categories"
+        );
 
         if (!res.ok) {
           throw new Error("Failed to fetch categories");
         }
 
-        const json = await res.json();
+        const json: Category[] = await res.json();
         setData(json);
-
       } catch (error) {
         console.error(error);
       }
@@ -28,35 +41,23 @@ function Categories({ setSid, sid, setcategoryName }) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-2 m-3 group-data-[collapsible=icon]:mx-0 group-data-[collapsible=icon]:items-center">
+    <Menubar className="flex flex-col gap-2 m-3 group-data-[collapsible=icon]:mx-0 group-data-[collapsible=icon]:items-center">
       {data.map((c) => (
-        <SidebarMenuButton
-          key={c.id}
-
-          isActive={sid === c.id }
-          tooltip={c.title}
-          onClick={() => {setSid(c.id); setcategoryName(c.title);}}
-          className="
-        h-12
-        transition-colors  duration-200
-
-        hover:bg-orange-600/20
-        hover:text-orange-500
-
-        data-[active=true]:bg-orange-600
-        data-[active=true]:text-white
-        data-[active=true]:hover:bg-orange-700
-
-        group-data-[collapsible=icon]:size-10!
-        group-data-[collapsible=icon]:justify-center
-        [&>svg]:size-7!
-      "
-        >
-          <DynamicIcon name={c.avatar as IconName} />
-          <span>{c.title}</span>
-        </SidebarMenuButton>
+        <MenubarMenu  key={c.id}>
+          <MenubarTrigger
+            onClick={() => setSid(c.id)}
+            className={`
+              w-full cursor-pointer rounded-lg p-3
+              transition-colors duration-200
+              hover:bg-orange-600/20 hover:text-orange-500
+              ${sid === c.id ? "bg-orange-600 text-white" : ""}
+            `}
+          >
+            {c.title}
+          </MenubarTrigger>
+        </MenubarMenu>
       ))}
-    </div>
+    </Menubar>
   );
 }
 
