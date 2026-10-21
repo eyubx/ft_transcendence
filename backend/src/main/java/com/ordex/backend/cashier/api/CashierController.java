@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/cashier")
 @RequiredArgsConstructor
+@Validated
 public class CashierController {
     private final CashierService cashierService;
     private final ShiftServiceImpl shiftServce;
@@ -47,7 +49,7 @@ public class CashierController {
 
     @GetMapping("/reports/shift-summary")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<ShiftSummaryResponse> shiftSummary(@Min() @Max() @AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") int page , @RequestParam(defaultValue = "10") int size)
+    public ResponseEntity<ShiftSummaryResponse> shiftSummary( @AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") Integer page , @RequestParam(defaultValue = "10") Integer size)
     {
         return ResponseEntity.ok(shiftServce.getshiftSummary(1, page , size));
     }
