@@ -7,8 +7,11 @@ type Category = {
   title: string;
   avatar: string;
 };
-function MenuBar() {
-const [data, setData] = useState<Category[]>([]);
+type CategoriesProps = {
+  setSid: (id: number) => void;
+};
+function MenuBar({ setSid }: CategoriesProps) {
+  const [data, setData] = useState<Category[]>([]);
 
   useEffect(() => {
     async function fetchCategories() {
@@ -30,18 +33,18 @@ const [data, setData] = useState<Category[]>([]);
 
     fetchCategories();
   }, []);
-    return (
-        <Menubar className="flex justify-between">
-            {
+  return (
+    <Menubar className="m-6 flex gap-5">
+      {
 
-                data.map(c => 
-                    <MenubarMenu >
-                <MenubarTrigger className="bg-orange-500">{c.title}</MenubarTrigger>
-            </MenubarMenu>
-            )
-        }
-        </Menubar>
-    );
+        data.map(c =>
+          <MenubarMenu >
+            <MenubarTrigger onClick={() => setSid(c.id)} className=" rounded-full w-25  p-2 text-lg">{c.title}</MenubarTrigger>
+          </MenubarMenu>
+        )
+      }
+    </Menubar>
+  );
 }
 
 export default MenuBar;

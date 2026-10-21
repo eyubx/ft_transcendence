@@ -32,9 +32,9 @@ export function Menu() {
           {/* <Categories sid={sid} setSid={setSid}  /> */}
 
           <Navbar  />
-          <MenuBar/>
+          <MenuBar  setSid={setSid} />
 
-          <Products
+          <Products 
             sid={sid}
             setSid={setSid}
             setOpen={setOpen}

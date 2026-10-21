@@ -12,7 +12,7 @@ import {
 } from "@/app/components/ui/dialog";
 
 type Choicespros = {
-  sid: (value: number) => void;
+  sid: number;
   setSid: (value: number) => void;
   setOpen: (value: number) => void;
   setFid: (value: number) => void;
@@ -26,7 +26,7 @@ function Products({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
-
+console.log(sid);
   useEffect(() => {
     async function fetchProduts() {
       try {
