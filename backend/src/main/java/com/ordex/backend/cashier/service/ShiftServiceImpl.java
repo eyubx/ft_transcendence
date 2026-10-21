@@ -24,7 +24,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class ShiftServceImpl implements ShiftService {
+public class ShiftServiceImpl implements ShiftService {
     private final CashierShiftReposiptory cashierShiftReposiptory;
     private  final OrderRepository orderRepository;
     private  final OrdersMapping ordersMapping;
@@ -32,7 +32,7 @@ public class ShiftServceImpl implements ShiftService {
     @Override
     public CashierShift getCashierShift(long cashierId) {
 
-        return cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.CONFLICT , "ACTIVE_SHIFT_NOT_FOUND"));
+        return cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND , "ACTIVE_SHIFT_NOT_FOUND"));
     }
 
     @Override
@@ -40,9 +40,9 @@ public class ShiftServceImpl implements ShiftService {
 
 
 
-        if (page < 0 || size < 1 || size > 20) {
+/*        if (page < 0 || size < 1 || size > 20) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
-        }
+        }*/
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
         CashierShift cashierShift = getCashierShift( cashierId );

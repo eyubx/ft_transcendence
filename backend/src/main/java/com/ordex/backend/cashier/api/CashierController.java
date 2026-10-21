@@ -2,7 +2,8 @@ package com.ordex.backend.cashier.api;
 
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.service.CashierService;
-import com.ordex.backend.cashier.service.ShiftServceImpl;
+import com.ordex.backend.cashier.service.ShiftServiceImpl;
+import jakarta.validation.constraints.Max;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,7 +17,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CashierController {
     private final CashierService cashierService;
-    private final ShiftServceImpl shiftServce;
+    private final ShiftServiceImpl shiftServce;
 
     @GetMapping("/tables")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
@@ -46,9 +47,9 @@ public class CashierController {
 
     @GetMapping("/reports/shift-summary")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<ShiftSummaryResponse> shiftSummary(@AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") int page ,  @RequestParam(defaultValue = "10") int size)
+    public ResponseEntity<ShiftSummaryResponse> shiftSummary(@Min() @Max() @AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") int page , @RequestParam(defaultValue = "10") int size)
     {
-        return ResponseEntity.ok(shiftServce.getshiftSummary(cashierId, page , size));
+        return ResponseEntity.ok(shiftServce.getshiftSummary(1, page , size));
     }
 
     @GetMapping("/orders")
