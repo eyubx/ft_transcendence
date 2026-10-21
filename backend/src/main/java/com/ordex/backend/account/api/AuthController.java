@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,6 +21,8 @@ import com.ordex.backend.account.service.CookieService;
 import com.ordex.backend.common.security.JwtProperties;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 
 
@@ -92,11 +95,16 @@ public class AuthController {
         return ResponseEntity.ok(authService.me(authentication));
     }
 
+    @PostMapping("/lock")
+    public ResponseEntity<Void> lock(Authentication authentication) {
+        authService.lock(authentication);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/unlock")
-    public ResponseEntity<?> postMethodName(Authentication authentication) {
-        //TODO: process POST request
-        
-        return ResponseEntity.ok("");
+    public ResponseEntity<Void> unlock(@Valid @RequestBody UnlockRequest request, Authentication authentication) {
+        authService.unlock(authentication, request.pin());
+        return ResponseEntity.noContent().build();
     }
 
 
