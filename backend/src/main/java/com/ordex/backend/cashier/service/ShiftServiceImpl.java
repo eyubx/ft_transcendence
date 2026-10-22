@@ -24,7 +24,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class ShiftServceImpl implements ShiftService {
+public class ShiftServiceImpl implements ShiftService {
     private final CashierShiftReposiptory cashierShiftReposiptory;
     private  final OrderRepository orderRepository;
     private  final OrdersMapping ordersMapping;
@@ -34,8 +34,6 @@ public class ShiftServceImpl implements ShiftService {
 
         return cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.CONFLICT , "ACTIVE_SHIFT_NOT_FOUND"));
     }
-
-
 
     @Override
     public ShiftSummaryResponse getshiftSummary(long  cashierId , int page , int size) {
@@ -47,8 +45,6 @@ public class ShiftServceImpl implements ShiftService {
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
-//        CashierShift cashierShift = cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.BAD_REQUEST, "ACTIVE_SHIFT_NOT_FOUND"));
-
         CashierShift cashierShift = getCashierShift( cashierId );
         Page<Order> orderPage  = orderRepository.findByCashierShift_IdAndStatus(cashierShift.getId(), OrderStatus.PAID, pageable);
         Map<Long, BigDecimal> orderTotals = ordersMapping.calculateOrderTotals(orderPage.getContent());
@@ -68,6 +64,4 @@ public class ShiftServceImpl implements ShiftService {
         ));
 
     }
-
-
 }

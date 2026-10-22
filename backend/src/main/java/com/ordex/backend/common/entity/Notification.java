@@ -1,5 +1,6 @@
 package com.ordex.backend.common.entity;
 
+import com.ordex.backend.common.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -24,6 +25,9 @@ public class Notification {
     private String type;
 
     private Boolean read;
+
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

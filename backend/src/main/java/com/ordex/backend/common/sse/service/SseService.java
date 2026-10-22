@@ -1,0 +1,82 @@
+package com.ordex.backend.common.sse.service;
+
+import com.ordex.backend.common.entity.User;
+import com.ordex.backend.common.enums.UserRole;
+import com.ordex.backend.common.exception.ApiException;
+import com.ordex.backend.common.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+@RequiredArgsConstructor
+public class SseService {
+
+    private record Client (String connectionId ,
+                           UserRole role ,
+                           SseEmitter emitter){}
+    private final Map<Long, Map<String, Client>> emitters = new ConcurrentHashMap<>();
+    private final UserRepository userRepository;
+    public SseEmitter connectService(long userId) {
+
+        User user = userRepository.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND , "USER_NOT_FOUND"));
+        String connectionId = UUID.randomUUID().toString();
+        SseEmitter emitter = new SseEmitter(0L);
+        Client client = new Client(connectionId, user.getRole(), emitter);
+
+        emitter.onCompletion(() -> removeConnection(userId, client));
+        emitter.onTimeout(() -> removeConnection(userId, client));
+        emitter.onError((e) -> {
+            removeConnection(userId, client);
+            emitter.complete();
+        });
+
+        emitters.compute(userId, (id, connectionMap) ->
+        {
+            if (connectionMap == null) {
+                connectionMap = new ConcurrentHashMap<>();
+            }
+            connectionMap.put(connectionId, client);
+            return connectionMap;
+        });
+        return emitter;
+    }
+
+    public void sendEvent(Long userId, List<UserRole> role , String eventName, Object dataEvent) {
+
+        emitters.forEach( (id, connectionMap) -> {
+                if (userId.equals(id))
+                    return;
+                connectionMap.forEach((connectionId, client) -> {
+                    if (!role.contains(client.role))
+                        return;
+                   try {
+                       client.emitter.send(
+                               SseEmitter.event().name(eventName).data(dataEvent, MediaType.APPLICATION_JSON)
+                       );
+                   }
+                   catch (IOException | IllegalStateException e) {
+                       removeConnection(id, client);
+                   }
+                });
+        });
+    }
+
+    private void removeConnection(long userId, Client client) {
+        emitters.computeIfPresent(userId , (id, connectionMap) -> {
+                connectionMap.remove(client.connectionId, client);
+                client.emitter.complete();
+                return connectionMap.isEmpty() ? null : connectionMap;
+
+        });
+    }
+
+}
