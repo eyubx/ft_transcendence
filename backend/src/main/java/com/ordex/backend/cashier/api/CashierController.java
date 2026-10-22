@@ -3,7 +3,6 @@ package com.ordex.backend.cashier.api;
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.service.CashierService;
 import com.ordex.backend.cashier.service.ShiftServiceImpl;
-import jakarta.validation.constraints.Max;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
