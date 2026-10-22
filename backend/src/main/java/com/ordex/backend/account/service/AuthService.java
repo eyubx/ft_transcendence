@@ -8,7 +8,6 @@ import org.springframework.security.core.Authentication;
 
 import jakarta.transaction.Transactional;
 
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -132,8 +131,14 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
         if (!user.isRequiresPin() || !user.isPinLocked())
             return ;
+        if (user.getFailedPinAttempts() == 3)
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
         boolean pinOk = encoder.matches(pin, user.getPin());
-        if (pinOk)
+        if (!pinOk) {
+            user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
+        }
+        user.setFailedPinAttempts(0);
         user.setPinLocked(false);
     }
 
