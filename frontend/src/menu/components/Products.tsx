@@ -10,7 +10,7 @@ import {
   DialogContent,
   DialogTrigger
 } from "@/app/components/ui/dialog";
-
+``
 type Choicespros = {
   sid: number;
   setSid: (value: number) => void;
@@ -26,7 +26,7 @@ function Products({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
   const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState([]);
-console.log(sid);
+console.log(selectedChoices);
   useEffect(() => {
     async function fetchProduts() {
       try {
@@ -49,20 +49,12 @@ console.log(sid);
 
   // const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (plat) => {
-    const optprice = selectedChoices.reduce((a, b) => a + b.price, 0)
     const newordr = {
       cartId: crypto.randomUUID(),
       foodId: plat.id,
-      image: plat.image,
-      name: plat.name,
       quantity: counter,
-      price: plat.price,
-      mealPrice: plat.price + optprice,
       note: note,
-
-      total: (plat.price + optprice) * counter,
       options: selectedChoices,
-      // i have to add a mini total for each object in case of increasse or decresse 
     }
 
     const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));

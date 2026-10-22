@@ -14,35 +14,18 @@ export function Menu() {
   const [order, setOrder] = useState([]);
   return (
 
-      <div className="">
-
-          {/* <SidebarHeader
-            // className=" bg-black text-white flex flex-row items-center justify-between p-3  group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:justify-center">
-            // <div className="group-data-[collapsible=icon]:hidden">
-            //   
-            //   <h4 className="text-sm text-gray-400">Menu</h4>
-            // </div>
-
-
-          </SidebarHeader> */}
-
-          {/* <SidebarContent className="bg-black text-white">
-          </SidebarContent> */}
-
-          {/* <Categories sid={sid} setSid={setSid}  /> */}
-
-          <Navbar  />
-          <MenuBar  setSid={setSid} />
-
-          <Products 
-            sid={sid}
-            setSid={setSid}
-            setOpen={setOpen}
-            setFid={setFid}
-            setOrder={setOrder}
-            />
-          <MiniChat />
-            </div>
+    <div className="text-black bg-gray-50 min-h-screen min-w-screen">
+      <Navbar />
+      <MenuBar setSid={setSid} />
+      <Products
+        sid={sid}
+        setSid={setSid}
+        setOpen={setOpen}
+        setFid={setFid}
+        setOrder={setOrder}
+      />
+      <MiniChat />
+    </div>
 
   );
 }

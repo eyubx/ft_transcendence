@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { MdSend } from "react-icons/md";
 
 
 function MiniChat() {

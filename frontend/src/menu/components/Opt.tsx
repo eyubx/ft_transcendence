@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+import { MdOutlineNoEncryptionGmailerrorred } from "react-icons/md";
 
 type SupplementProduct = {
   id: number;
@@ -12,15 +13,16 @@ type SupplementProduct = {
   };
 };
 
-type OptProps = {
-  fid: number;
-  setselectedChoices: Dispatch<SetStateAction<SupplementProduct[]>>;
-  selectedChoices: SupplementProduct[];
-};
+// type OptProps = {
+  // fid: number;
+  // setselectedChoices: Dispatch<SetStateAction<SupplementProduct[]>>;
+  // selectedChoices: SupplementProduct[];
+// };
 
 export function Opt({
-  fid
-}: OptProps) {
+  fid,
+  setselectedChoices
+}) {
   const [opt, setOpt] = useState<SupplementProduct[]>([]);
 
   useEffect(() => {
@@ -59,6 +61,7 @@ const groupedOpt = Object.groupBy(
                 className="h-4 w-4 accent-orange-500"
                 name={type}
                 value={option.id}
+                onClick={() => setselectedChoices(option.id)}
               />
 
               <span>{option.supplement.title}</span>

@@ -25,7 +25,7 @@ public class OrdersMapping {
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
 
-    public BigDecimal validatePrice(BigDecimal price) {
+    public BigDecimal valffidatePrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_ITEM_PRICE");
         }

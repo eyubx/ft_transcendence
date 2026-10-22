@@ -11,7 +11,10 @@ db:
 backend:
 	make db
 	backend/mvnw -f backend/ spring-boot:run
-	
+
+
+clean :
+	backend/mvnw -f backend/ spring-boot:run clean compile
 mock:
 	./seed.sh
 

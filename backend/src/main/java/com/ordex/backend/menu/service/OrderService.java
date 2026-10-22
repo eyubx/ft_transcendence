@@ -9,6 +9,8 @@ import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.menu.api.dto.*;
 
 import jakarta.transaction.Transactional;
+
+import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -22,18 +24,20 @@ public class OrderService {
     }
     @Transactional
     public void createOrder(OrderRequest order) {
-
         Order orderEntity = new Order();
         List<OrderItem> newOrderItem = new ArrayList<>();
         for (OrderItemRequest item : order.items()) {
+            BigDecimal totalPrice = BigDecimal.ZERO;
             OrderItem orderItem = new OrderItem();
 
             Product product = productRepository.findById(item.id())
                     .orElseThrow(() -> new IllegalArgumentException("item not found"));
+           
+            totalPrice.add(product.getPrice());
+
             orderItem.setProduct(product);
             orderItem.setNote(item.Note());
             orderItem.setOrder(orderEntity);
-
             List<OrderItemSupplement> supplemetsItem = new ArrayList<>();
 
             for (OrderItemSupplementRequest Supp : item.supplements()) {
@@ -42,13 +46,14 @@ public class OrderService {
                 SupplementProduct SP = supplementProductRepository
                         .findByProductIdAndSupplementId(product.getId(), Supp.id())
                         .orElseThrow(() -> new IllegalArgumentException("Supplement not available for this product"));
-
                 orderItemSupplement.setOrderItem(orderItem);
+                totalPrice.add(SP.getPrice());
                 orderItemSupplement.setSupplementProduct(SP);
 
                 supplemetsItem.add(orderItemSupplement);
             }
             orderItem.setSupplements(supplemetsItem);
+            orderItem.setPrice(totalPrice);
             newOrderItem.add(orderItem);
         }
         

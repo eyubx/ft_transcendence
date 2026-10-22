@@ -34,12 +34,12 @@ function MenuBar({ setSid }: CategoriesProps) {
     fetchCategories();
   }, []);
   return (
-    <Menubar className="m-6 flex gap-5">
+    <Menubar className="m-6 flex gap-5 ">
       {
 
         data.map(c =>
           <MenubarMenu >
-            <MenubarTrigger onClick={() => setSid(c.id)} className=" rounded-full w-25  p-2 text-lg">{c.title}</MenubarTrigger>
+            <MenubarTrigger onClick={() => setSid(c.id)} className="flex items-center justify-center border-black rounded-full w-30 hover:bg-orange-500 hover:text-white p-2 text-lg">{c.title}</MenubarTrigger>
           </MenubarMenu>
         )
       }

@@ -11,7 +11,7 @@ import Cart from "./Cart";
 function Navbar() {
 
   return (
-    <nav className="mt-0 sticky flex-1 top-0  flex items-center justify-between px-5 py-3 bg-white ">
+    <nav className="bg-inherit sticky flex-1 top-0  flex items-center justify-between px-5 py-3  ">
       <Dialog>
         < h1 className="text-3xl font-bold">
           Orde<span className="text-orange-600">x</span>
