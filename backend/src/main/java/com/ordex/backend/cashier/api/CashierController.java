@@ -51,7 +51,7 @@ public class CashierController {
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<ShiftSummaryResponse> shiftSummary( @AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") Integer page , @RequestParam(defaultValue = "10") Integer size)
     {
-        return ResponseEntity.ok(shiftServce.getshiftSummary(1, page , size));
+        return ResponseEntity.ok(shiftServce.getshiftSummary(cashierId, page , size));
     }
 
     @GetMapping("/orders")
