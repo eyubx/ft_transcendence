@@ -32,17 +32,18 @@ public class ShiftServiceImpl implements ShiftService {
     @Override
     public CashierShift getCashierShift(long cashierId) {
 
-        return cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.CONFLICT , "ACTIVE_SHIFT_NOT_FOUND"));
+        return cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND , "ACTIVE_SHIFT_NOT_FOUND"));
     }
 
     @Override
-    public ShiftSummaryResponse getshiftSummary(long  cashierId , int page , int size) {
+    public ShiftSummaryResponse getshiftSummary(long  cashierId , Integer page , Integer size) {
 
 
 
-        if (page < 0 || size < 1 || size > 20) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
-        }
+       if ( page >= (Integer.MAX_VALUE)|| page < 0 || size < 1 || size > 20) {
+           throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
+       }
+
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
         CashierShift cashierShift = getCashierShift( cashierId );

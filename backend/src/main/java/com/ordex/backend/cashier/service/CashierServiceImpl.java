@@ -11,6 +11,9 @@ import com.ordex.backend.common.repository.NotificationRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
+import com.ordex.backend.common.sse.dto.OrderStatusAndId;
+import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
+import com.ordex.backend.common.sse.dto.SseSessionClose;
 import com.ordex.backend.common.sse.event.SseEvent;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -31,9 +34,9 @@ public class CashierServiceImpl implements CashierService{
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
-    private final ShiftServceImpl shiftServce;
+    private final ShiftServiceImpl shiftService;
     private final NotificationRepository notificationRepository;
-    private final ApplicationEventPublisher eventPublishere;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public TablesResponse getAllRestaurantTable()
@@ -105,23 +108,14 @@ public class CashierServiceImpl implements CashierService{
             throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
         }
 
-        CashierShift shift = shiftServce.getCashierShift(cashierId);
+        CashierShift shift = shiftService.getCashierShift(cashierId);
         List<Order> order = orderRepository.findBySessionId(sessionId);
         if (order.isEmpty())
             throw new  ApiException(HttpStatus.NOT_FOUND , "NO_ORDER_FOUND PAY_REJECTED");
 
-//        for (Order o : order) {
-//            if (o.getStatus() != OrderStatus.SERVED
-//                    && o.getStatus() != OrderStatus.FAILED
-//                    && o.getStatus() != OrderStatus.PAID) {
-//                throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
-//            }
-//        } in case client went just leave and pay hes order
-
         List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
-        List<Long> orderIds = new ArrayList<>();
         BigDecimal total = shift.getTotalSales();
-
+        List<OrderStatusAndId> orderStatusAndIds = new ArrayList<>();
         for(Order o : order){
            if (o.getStatus() == OrderStatus.FAILED || o.getStatus() == OrderStatus.PAID )
                continue;
@@ -131,30 +125,39 @@ public class CashierServiceImpl implements CashierService{
            o.setPaidAt(LocalDateTime.now());
             o.setCashier(shift.getCashier());
             total = total.add(ordersMapping.validatePrice(ordersMapping.calculateOrderItems(o)));
-            orderIds.add(o.getId());
+            orderStatusAndIds.add(new OrderStatusAndId(o.getId(), OrderStatus.PAID));
         }
 
 
         shift.setTotalSales(total);
         session.setEndedAt(LocalDateTime.now());
 
+
         RestaurantTable table = session.getTable();
         table.setStatus(false);
         table.setNeedAttention(false);
 
-        eventPublishere.publishEvent(new SseEvent(cashierId,
+        eventPublisher.publishEvent(new SseEvent(cashierId,
                 roles,
                 "order status changed",
-                new SseOrderStatusChanged(orderIds,
+                new SseOrderStatusChanged(
                         sessionId,
-                        OrderStatus.PAID)
+                        orderStatusAndIds
+                        )
         ));
-        eventPublishere.publishEvent(new SseEvent(
+        eventPublisher.publishEvent(new SseEvent(
                 cashierId,
                 roles,
                 "table status changed",
                 new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())
         ));
+        eventPublisher.publishEvent(new SseEvent(
+                cashierId,
+                roles,
+                "session closed",
+                new SseSessionClose(sessionId, LocalDateTime.now())
+        ));
+
     }
 
     @Override
@@ -189,7 +192,7 @@ public class CashierServiceImpl implements CashierService{
             throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER");
         else {
             Session session = sessionRepository.findBySessionIdForUpdate(order.getSession().getId()).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND"));
-            CashierShift shift = shiftServce.getCashierShift(cashierId);
+            CashierShift shift = shiftService.getCashierShift(cashierId);
             if (session.getEndedAt() != null)
             {
                 throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
@@ -212,9 +215,19 @@ public class CashierServiceImpl implements CashierService{
 
             List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
 
-//            sseService.sendEvent(shift.getCashier().getId(), roles , "order.status.changed", new SseOrderStatusChanged(orderId, session.getId(), OrderStatus.PAID, amount));
+            eventPublisher.publishEvent( new SseEvent(shift.getCashier()
+                    .getId(),
+                    roles ,
+                    "order status changed",
+                    new SseOrderStatusChanged(order.getSession().getId(),
+                            List.of(new OrderStatusAndId(order.getId(), OrderStatus.PAID)))));
+            eventPublisher.publishEvent(new SseEvent(
+                    cashierId,
+                    roles,
+                    "session closed",
+                    new SseSessionClose(session.getId(), LocalDateTime.now())
+            ));
 
-            eventPublishere.publishEvent( new SseEvent(shift.getCashier().getId(), roles , "order status changed", new SseOrderStatusChanged(List.of(orderId), session.getId(), OrderStatus.PAID)));
         }
     }
 
@@ -230,7 +243,7 @@ public class CashierServiceImpl implements CashierService{
         roles.add(UserRole.MANAGER);
         roles.add(UserRole.WAITER);
         TableInfo tableInfo = new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention());
-        eventPublishere.publishEvent(new SseEvent(cashierId, roles, "table attention changed", tableInfo));
+        eventPublisher.publishEvent(new SseEvent(cashierId, roles, "table attention changed", tableInfo));
         return tableInfo;
     }
 
@@ -268,7 +281,11 @@ public class CashierServiceImpl implements CashierService{
         List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
         order.setStatus(OrderStatus.SERVED);
 
-        eventPublishere.publishEvent(new SseEvent(cashierId, roles, "order status changed", new SseOrderStatusChanged(List.of(orderId), order.getSession().getId(), OrderStatus.SERVED)));
+        eventPublisher.publishEvent(new SseEvent(cashierId,
+                roles,
+                "order status changed",
+                new SseOrderStatusChanged(order.getSession().getId(),
+                        List.of(new OrderStatusAndId(order.getId(),OrderStatus.SERVED)))));
 
     }
 
