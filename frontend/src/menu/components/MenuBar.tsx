@@ -38,7 +38,7 @@ function MenuBar({ setSid }: CategoriesProps) {
       {
 
         data.map(c =>
-          <MenubarMenu >
+          <MenubarMenu key={c.id}>
             <MenubarTrigger onClick={() => setSid(c.id)} className="flex items-center justify-center border-black rounded-full w-30 hover:bg-orange-500 hover:text-white p-2 text-lg">{c.title}</MenubarTrigger>
           </MenubarMenu>
         )

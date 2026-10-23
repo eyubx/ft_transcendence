@@ -1,20 +1,24 @@
-
 {
   "table": 5,
   "items": [
     {
-      "id": 1,
-      "Note": "Extra crispy",
+      "id": 3,
+      "note": "",
+      "quantity": 1,
       "supplements": [
-        { "id": 2 },
-        { "id": 2 }
+        { "id": 3 },
+        { "id": 12 }
       ]
     },
     {
-      "id": 3,
-      "Note": "No onions",
+      "id": 61,
+      "note": "",
+      "quantity": 1,
       "supplements": [
-        { "id": 3 }
+        { "id": 3 },
+        { "id": 12 },
+        { "id": 11 },
+        { "id": 2 }
       ]
     }
   ]

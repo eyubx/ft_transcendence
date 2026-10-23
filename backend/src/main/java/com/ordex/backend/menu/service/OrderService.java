@@ -2,12 +2,13 @@ package com.ordex.backend.menu.service;
 
 import org.springframework.stereotype.Service;
 
+import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.ProductRepository;
+import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.menu.api.dto.*;
-
 import jakarta.transaction.Transactional;
 
 import java.math.BigDecimal;
@@ -16,12 +17,19 @@ import java.util.*;
 @Service
 public class OrderService {
     private final ProductRepository productRepository;
-    public final SupplementProductRepository supplementProductRepository;
+    private final SupplementProductRepository supplementProductRepository;
+    private final OrderRepository orderRepository;
+    private final SessionRepository sessionRepository;
 
-    public OrderService(ProductRepository productRepository, SupplementProductRepository supplementProductRepository) {
+    public OrderService(SessionRepository sessionRepository, ProductRepository productRepository,
+            SupplementProductRepository supplementProductRepository,
+            OrderRepository orderRepository) {
         this.productRepository = productRepository;
-        this.supplementProductRepository  = supplementProductRepository;
+        this.orderRepository = orderRepository;
+        this.supplementProductRepository = supplementProductRepository;
+        this.sessionRepository = sessionRepository;
     }
+
     @Transactional
     public void createOrder(OrderRequest order) {
         Order orderEntity = new Order();
@@ -32,11 +40,11 @@ public class OrderService {
 
             Product product = productRepository.findById(item.id())
                     .orElseThrow(() -> new IllegalArgumentException("item not found"));
-           
+
             totalPrice.add(product.getPrice());
 
             orderItem.setProduct(product);
-            orderItem.setNote(item.Note());
+            orderItem.setNote(item.note());
             orderItem.setOrder(orderEntity);
             List<OrderItemSupplement> supplemetsItem = new ArrayList<>();
 
@@ -52,25 +60,20 @@ public class OrderService {
 
                 supplemetsItem.add(orderItemSupplement);
             }
+
             orderItem.setSupplements(supplemetsItem);
             orderItem.setPrice(totalPrice);
             newOrderItem.add(orderItem);
         }
-        
 
-        Session newsSession =   new Session();
-        
-        RestaurantTable table = new RestaurantTable();
-        table.setName(order.tableName());
+        Session session = sessionRepository.findById(3L)
+                .orElseThrow(() -> new RuntimeException("Session not found"));
 
-        newsSession.setTable(table);
-
-
-
-        orderEntity.setSession(newsSession);
+        orderEntity.setSession(session);
         orderEntity.setItems(newOrderItem);
         orderEntity.setType(OrderType.DINE_IN);
 
-
+        orderRepository.save(orderEntity);
     }
+
 }

@@ -19,6 +19,9 @@ public class OrderController {
     }
     @PostMapping("/orders")
     public  void createOrder(@RequestBody  OrderRequest order) {
+        System.out.println("\n\n\n\n\n");
+        System.out.println(order.items());
+        System.out.println("\n\n\n\n\n");
         orderService.createOrder(order);
     }
 

@@ -1,7 +1,7 @@
 import {Trash } from "lucide-react";
 import { useOrderItem } from "./store/countstore";
 function Cart() {
-  const { items, hanleCartAdd,remouveItem,total, hanleCartMin } = useOrderItem();
+  const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrderItem();
 
   const handlerAdd = (c) =>  hanleCartAdd(c) ;
   const handlerMin = (c) => hanleCartMin(c);
@@ -39,7 +39,7 @@ function Cart() {
           <h1>Total</h1>
           <p>{total}MAD</p>
         </div>
-        <button className="bg-orange-600 p-3 rounded-xl">submit my order</button>
+        <button onClick={submit} className="bg-orange-600 p-3 rounded-xl">submit my order</button>
       </div>
     </div>
   );

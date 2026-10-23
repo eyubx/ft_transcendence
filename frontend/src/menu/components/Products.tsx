@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { HiOutlineArrowNarrowLeft } from "react-icons/hi";
-import { MdAdd, MdSend } from "react-icons/md";
+import { MdAdd } from "react-icons/md";
 import { useCount, useOrderItem } from "./store/countstore";
 import { isEqual, omit } from "lodash";
 import { Button } from "@/app/components/ui/button";
@@ -18,15 +17,34 @@ type Choicespros = {
   setFid: (value: number) => void;
   setOrder: (value: string) => void;
 }
-
-
+type SupplementProduct = {
+  id: number;
+  price: number;
+  supplement: {
+    id: number;
+    title: string;
+    type: string;
+  };
+};
+type types = {
+  cartId: string;
+  foodId: number;
+  quantity: number;
+  image: string,
+  price: string,
+  note: string;
+  total: number;
+  options: SupplementProduct[];
+}
 function Products({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
-  const { counter, increment, reset, decrement } = useCount();
+  
+const { counter, increment, reset, decrement } = useCount();
+  const [suppprice, setPrice] = useState(0)
   const { items, addItem, updateItem } = useOrderItem();
   const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
   const [note, setNote] = useState('');
-  const [selectedChoices, setselectedChoices] = useState([]);
-console.log(selectedChoices);
+  const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
+  console.log(selectedChoices);
   useEffect(() => {
     async function fetchProduts() {
       try {
@@ -46,14 +64,17 @@ console.log(selectedChoices);
 
     fetchProduts();
   }, [sid]);
-
+  console.log(selectedChoices);
   // const selectedFoods = foods.filter((f) => f.cuisineId === sid);
-  const handleAdd = (plat) => {
-    const newordr = {
+  const handleAdd = (c) => {
+    const newordr: types = {
       cartId: crypto.randomUUID(),
-      foodId: plat.id,
+      foodId: c.id,
       quantity: counter,
       note: note,
+      image: c.image,
+      price: c.price + suppprice,
+      total: (suppprice + c.price) * counter,
       options: selectedChoices,
     }
 

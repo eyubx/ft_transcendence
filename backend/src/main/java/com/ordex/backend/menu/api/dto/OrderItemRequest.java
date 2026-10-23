@@ -3,6 +3,6 @@ import  java.util.*;
 
 public record OrderItemRequest(
     Long id,
-    String Note,
+    String note,
     List<OrderItemSupplementRequest> supplements
 ) {}

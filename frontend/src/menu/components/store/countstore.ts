@@ -7,14 +7,23 @@ type countActions = {
     decrement: () => void;
     reset: () => void;
 };
-
+type SupplementProduct = {
+    id: number;
+    price: number;
+    supplement: {
+        id: number;
+        title: string;
+        type: string;
+    };
+};
 type orderitem = {
-    cartId:number,
-    foodId:number,
+    cartId: number,
+    foodId: number,
     image: string,
-    name:string,
+    name: string,
     quantity: number,
     price: number,
+    options: SupplementProduct[],
     mealPrice: number,
     note: string,
     total: number,
@@ -35,51 +44,58 @@ type OrederActions = {
     hanleCartAdd: (item: orderitem) => void;
     hanleCartMin: (item: orderitem) => void;
     updateItem: (item: orderitem, num: number) => void;
+    submit: () => void;
 }
 
-export const useOrderItem = create<OrederActions>((set) => ({
+export const useOrderItem = create<OrederActions>((set, get) => ({
     items: [],
     total: 0,
     Tableid: 0,
+
     addItem: (item) => (
         set((state) => ({
             total: state.total + item.total,
             items: [...state.items, item]
         }))),
-    updateItem: (item, num) => (set((state) => ({
-        items: state.items.map((c) => (
-            c.cartId === item.cartId ? {
-                ...c,
-                quantity: (c.quantity + num <= 10 ? c.quantity + num : c.quantity),
-                total: (c.quantity + num <= 10 ? c.total + (c.mealPrice * num) : c.total)
-            } : c)),
-        total: state.total + item.total
-    }))),
+
+    updateItem: (item, num) => {
+        console.log("ewf"),
+            (set((state) => (
+                {
+                    items: state.items.map((c) => (
+                        c.cartId === item.cartId ? {
+                            ...c,
+                            quantity: c.quantity + num,
+                            total: c.total + item.price
+                        } : c)),
+                    total: state.total + item.price
+                })))
+
+    },
     remouveItem: (wanted) => (
         set((state) => ({
             items: state.items.filter((item) => wanted.cartId !== item.cartId),
             total: state.total - wanted.total,
         }))),
+
     hanleCartAdd: (item) =>
         set((state) => {
-            if (item.quantity >= 10)
-                return state;
-
             return {
                 items: state.items.map((c) =>
                     c.cartId === item.cartId
                         ? {
                             ...c,
-                            quantity: c.quantity < 10 ? c.quantity + 1 : c.quantity,
-                            total: c.quantity < 10 ? c.total + item.mealPrice : c.total
+                            quantity: c.quantity + 1,
+                            total: c.total + c.price,
                         }
 
                         : c
                 ),
 
-                total: item.quantity < 10 ? state.total + item.mealPrice : state.total,
+                total: state.total + item.price
             };
         }),
+
     hanleCartMin: (item) =>
         set((state) => {
             if (item.quantity >= 10)
@@ -91,15 +107,40 @@ export const useOrderItem = create<OrederActions>((set) => ({
                         ? {
                             ...c,
                             quantity: c.quantity > 1 ? c.quantity - 1 : c.quantity,
-                            total: c.quantity > 1 ? c.total - item.mealPrice : c.total
+                            total: c.quantity > 1 ? c.total - item.price : c.total
                         }
 
                         : c
                 ),
 
-                total: item.quantity > 1 ? state.total - item.mealPrice : state.total,
+                total: item.quantity > 1 ? state.total - item.price : state.total,
             };
         }),
+
+    print: () => { console.log(get().items) },
+    submit: async () => {
+        const order =
+        {
+            table:"T-05",
+            items: get().items.map(item => ({
+            id: item.foodId,
+            note: item.note,
+            // quantity: item.quantity,
+            supplements: item.options.map(option => ({
+                id: option.supplement.id
+            }))
+            
+        }))
+    }
+        console.log(order)
+        const request = await fetch("http://localhost:8080/api/menu/orders", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(order)
+        });
+        if (!request.ok)
+            throw new Error("faild to create the order");
+    },
 }));
 
 export default useCount;
