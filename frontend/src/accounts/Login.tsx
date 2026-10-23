@@ -8,10 +8,10 @@ import { useState, type JSX, type SubmitEvent } from 'react'
 import { useMutation } from "@tanstack/react-query"
 import { login } from "./api";
 import type { AuthResponse, loginPayload } from "./types";
-import { Navigate, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 const Login = (): JSX.Element => {
-
+    const navigate = useNavigate();
     const [loginState, setLoginState] = useState<loginPayload>({
         username: "", password: "", rememberMe: false
     })
@@ -20,9 +20,8 @@ const Login = (): JSX.Element => {
         mutationKey: ["login"],
         mutationFn: login,
         onSuccess: (data: AuthResponse) => {
-            // const navigate = useNavigate();
             if (data.role == "MANAGER")
-                // navigate("/accounts")
+                navigate("/accounts")
         }
     });
 
@@ -46,14 +45,14 @@ const Login = (): JSX.Element => {
                         <FieldGroup className="flex flex-col gap-6 p-6">
                             <Field>
                                 <FieldLabel htmlFor="fieldgroup-username">Username</FieldLabel>
-                                <Input name="username" id="fieldgroup-username" placeholder="Enter your username or email" value={loginState.username} onChange={(e) => setLoginState(prev => ({...prev, username: e.target.value}))}/>
+                                <Input name="username" id="fieldgroup-username" placeholder="Enter your username or email" value={loginState.username} onChange={(e) => setLoginState(prev => ({ ...prev, username: e.target.value }))} />
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
-                                <PasswordInput name="password" id="fieldgroup-name" placeholder="Enter your password" value={loginState.password} onChange={(e) => setLoginState(prev => ({...prev, password: e.target.value}))}/>
+                                <PasswordInput name="password" id="fieldgroup-name" placeholder="Enter your password" value={loginState.password} onChange={(e) => setLoginState(prev => ({ ...prev, password: e.target.value }))} />
                             </Field>
                             <Field orientation="horizontal">
-                                <Checkbox id="login-remember" name="remember" checked={loginState.rememberMe} onCheckedChange={() => setLoginState(prev => ({...prev, rememberMe: !prev.rememberMe}))} />
+                                <Checkbox id="login-remember" name="remember" checked={loginState.rememberMe} onCheckedChange={() => setLoginState(prev => ({ ...prev, rememberMe: !prev.rememberMe }))} />
                                 <FieldLabel htmlFor="login-remember" className="font-normal">
                                     Remember me
                                 </FieldLabel>

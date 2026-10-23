@@ -1,5 +1,6 @@
 import axios, { type CreateAxiosDefaults } from "axios"
 import { useAuthStore } from "@/accounts/authStore";
+import type { User } from "@/accounts/types";
 
 
 
@@ -29,28 +30,28 @@ api.interceptors.response.use(response => response, async error => {
         error.response.data?.error === 'TOKEN_EXPIRED' &&
         error.configs) {
         const originalRequest = error.config;
-            if (originalRequest._retry)
-                return Promise.reject(error)
+        if (originalRequest._retry)
+            return Promise.reject(error)
 
-            originalRequest._retry = true
-            try {
-                const res = await publicApi.post("/auth/refresh", {}, {
-                    withCredentials: true
-                });
-                const data = res.data;
-                const user: User = {
-                    id: data.id,
-                    username: data.username,
-                    name: data.name,
-                    email: data.email,
-                    role: data.role
-                }
-                useAuthStore.getState().setAccessToken(data.accessToken);
-                useAuthStore.getState().setUser(user);
-
-            } catch (e) {
-                return Promise.reject(e)
+        originalRequest._retry = true
+        try {
+            const res = await publicApi.post("/auth/refresh", {}, {
+                withCredentials: true
+            });
+            const data = res.data;
+            const user: User = {
+                id: data.id,
+                username: data.username,
+                name: data.name,
+                email: data.email,
+                role: data.role
             }
+            useAuthStore.getState().setAccessToken(data.accessToken);
+            useAuthStore.getState().setUser(user);
+
+        } catch (e) {
+            return Promise.reject(e)
+        }
 
         return api(originalRequest);
     }
