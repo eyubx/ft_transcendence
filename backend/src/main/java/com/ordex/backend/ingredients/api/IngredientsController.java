@@ -8,11 +8,15 @@ import com.ordex.backend.ingredients.service.ingredientsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/stock")
@@ -22,18 +26,56 @@ public class IngredientsController {
     private final ingredientsService stockService;
 
     @GetMapping("/ingredients")
-    public ResponseEntity<List<IngredientResponse>> getIngredients() {
+    public ResponseEntity<Page<IngredientResponse>> getIngredients(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
+
+        Sort.Direction sortDirection =
+                direction.equalsIgnoreCase("desc")
+                        ? Sort.Direction.DESC
+                        : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy)
+        );
 
         return ResponseEntity.ok(
-                stockService.getIngredients()
+                stockService.getIngredients(
+                        pageable,
+                        search
+                )
         );
     }
 
     @GetMapping("/ingredients/archived")
-    public ResponseEntity<List<IngredientResponse>> getArchivedIngredients() {
+    public ResponseEntity<Page<IngredientResponse>> getArchivedIngredients(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
+
+        Sort.Direction sortDirection =
+                direction.equalsIgnoreCase("desc")
+                        ? Sort.Direction.DESC
+                        : Sort.Direction.ASC;
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy)
+        );
 
         return ResponseEntity.ok(
-                stockService.getArchivedIngredients()
+                stockService.getArchivedIngredients(
+                        pageable,
+                        search
+                )
         );
     }
 
@@ -64,7 +106,10 @@ public class IngredientsController {
             @Valid @RequestBody UpdateIngredientRequest request) {
 
         return ResponseEntity.ok(
-                stockService.updateIngredient(id, request)
+                stockService.updateIngredient(
+                        id,
+                        request
+                )
         );
     }
 
