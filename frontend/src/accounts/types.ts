@@ -23,7 +23,7 @@ export interface AuthState {
 }
 
 export interface AuthActions {
-    login: (payload: loginPayload) => Promise<void>,
+    login: (payload: LoginPayload) => Promise<void>,
     setUser: (user: User) => void,
     logout: () => Promise<void>,
     unlock: () => Promise<void>,
@@ -33,4 +33,10 @@ export interface AuthActions {
 
 }
 
-export type loginPayload = z.infer<typeof loginSchema>
+export interface OnboardingForm {
+
+}
+
+export type LoginPayload = z.infer<typeof loginSchema>
+
+export type 

@@ -28,12 +28,12 @@ api.interceptors.response.use(response => response, async error => {
     if (error.response &&
         error.response.status === 401 &&
         error.response.data?.error === 'TOKEN_EXPIRED' &&
-        error.configs) {
+        error.config) {
         const originalRequest = error.config;
-        if (originalRequest._retry)
+        if (originalRequest._retried)
             return Promise.reject(error)
 
-        originalRequest._retry = true
+        originalRequest._retried = true
         try {
             const res = await publicApi.post("/auth/refresh", {}, {
                 withCredentials: true

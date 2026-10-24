@@ -7,12 +7,12 @@ import PasswordInput from "@/app/components/ui/PasswordInput";
 import { useState, type JSX, type SubmitEvent } from 'react'
 import { useMutation } from "@tanstack/react-query"
 import { login } from "./api";
-import type { AuthResponse, loginPayload } from "./types";
+import type { AuthResponse, LoginPayload } from "./types";
 import { useNavigate } from "react-router";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();
-    const [loginState, setLoginState] = useState<loginPayload>({
+    const [loginState, setLoginState] = useState<LoginPayload>({
         username: "", password: "", rememberMe: false
     })
 

@@ -1,7 +1,7 @@
 import { api, publicApi } from "@/app/lib/http"
 import type { AuthResponse } from "./types";
-import type { loginPayload } from "./types";
-const login = async (payload: loginPayload) => {
+import type { LoginPayload } from "./types";
+const login = async (payload: LoginPayload) => {
     const res = await publicApi.post<AuthResponse>(
         "/auth/login", {
         ...payload
@@ -16,5 +16,12 @@ const logout = async () => {
     });
 }
 
+const validateOnboarding = async (token: string) => {
+    const res = await publicApi.post("/auth/onboarding/verify", {
+        token: token,
+    })
+    console.log("api.ts validateOnboarding", res);
+    return res.data;
+}
 
-export { login, logout };
+export { login, logout, validateOnboarding };

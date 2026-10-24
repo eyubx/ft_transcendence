@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import * as accountsApi from "./api";
-import type { AuthActions, AuthState, loginPayload, User } from "./types";
+import type { AuthActions, AuthState, LoginPayload, User } from "./types";
 
 
 const initialState: AuthState = {
@@ -12,7 +12,7 @@ const initialState: AuthState = {
 
 export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
     ...initialState,
-    login: async (payload: loginPayload) => {
+    login: async (payload: LoginPayload) => {
 
         const res = await accountsApi.login(payload);
 
@@ -22,13 +22,13 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
             status: "authenticated",
             user: {
                 id: res.id,
-                name: res.name, 
-                username: res.username, 
-                role: res.role, 
+                name: res.name,
+                username: res.username,
+                role: res.role,
                 email: res.email
             }
         }));
-        
+
     },
     setUser: (user: User) => {
         set(({
