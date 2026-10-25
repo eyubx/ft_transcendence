@@ -1,8 +1,5 @@
 
-import { OptionIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
-import { MdOutlineNoEncryptionGmailerrorred } from "react-icons/md";
 
 type SupplementProduct = {
   id: number;
@@ -42,10 +39,12 @@ const toggleId = (option : SupplementProduct) => {
       : [...prev, option]
   );
 };
-  const groupedOpt = Object.groupBy(
-    opt,
-    (option) => option.supplement.type
-  );
+  const groupedOpt = opt.reduce<Record<string, SupplementProduct[]>>((groups, option) => {
+    const type = option.supplement.type;
+    groups[type] ??= [];
+    groups[type].push(option);
+    return groups;
+  }, {});
   return (
     <div className="flex flex-col gap-5">
       {Object.entries(groupedOpt).map(([type, options]) => (
@@ -70,7 +69,7 @@ const toggleId = (option : SupplementProduct) => {
                   onChange={() => toggleId(option)}
               />
 
-                <span>{option.supplement.id}</span>
+                <span>{option.supplement.title}</span>
               </div>
 
               <span className="font-medium text-orange-500">

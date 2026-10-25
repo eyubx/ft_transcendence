@@ -9,13 +9,9 @@ import {
   DialogContent,
   DialogTrigger
 } from "@/app/components/ui/dialog";
-``
 type Choicespros = {
   sid: number;
-  setSid: (value: number) => void;
-  setOpen: (value: number) => void;
   setFid: (value: number) => void;
-  setOrder: (value: string) => void;
 }
 type SupplementProduct = {
   id: number;
@@ -31,15 +27,15 @@ type types = {
   foodId: number;
   quantity: number;
   image: string,
-  price: string,
+  price: number,
   note: string;
   total: number;
   options: SupplementProduct[];
 }
-function Products({ sid, setSid, setOpen, setFid, setOrder }: Choicespros) {
+function Products({ sid, setFid }: Choicespros) {
   
-const { counter, increment, reset, decrement } = useCount();
-  const [suppprice, setPrice] = useState(0)
+const { counter, increment, decrement } = useCount();
+  const [suppprice] = useState(0)
   const { items, addItem, updateItem } = useOrderItem();
   const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
   const [note, setNote] = useState('');
@@ -80,18 +76,18 @@ const { counter, increment, reset, decrement } = useCount();
 
     const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
     isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
-    reset();
+    setNote('');
   }
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 p-4">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-5">
       {product.map((c) => (
         <div
           key={c.id}
           onClick={() => console.log(c.image)}
           className="
         flex min-w-0 flex-col overflow-hidden
-        rounded-xl border border-gray-200
-        bg-white shadow-sm
+        rounded-2xl border border-[#eadfd4]
+        bg-white shadow-[0_8px_24px_rgba(68,42,25,0.05)]
         transition-all duration-200
       "
         >
@@ -99,22 +95,22 @@ const { counter, increment, reset, decrement } = useCount();
             <img
               src={c.image}
               alt={c.title}
-              className="aspect-4/3 w-full object-cover transition-transform duration-300 hover:scale-105"
+              className="aspect-[4/3] w-full object-cover transition-transform duration-300 hover:scale-105"
             />
           </div>
 
           <div className="flex flex-1 flex-col gap-3 p-4">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="min-w-0 text-lg font-bold leading-tight text-gray-900">
+              <h2 className="min-w-0 text-lg font-bold leading-tight text-[#241b16]">
                 {c.title}
               </h2>
 
-              <span className="shrink-0 whitespace-nowrap text-sm font-bold text-orange-600">
+              <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#e85d2a]">
                 {c.price} MAD
               </span>
             </div>
 
-            <p className="line-clamp-2 text-sm leading-relaxed text-gray-500">
+            <p className="line-clamp-2 text-sm leading-relaxed text-[#806e62]">
               {c.description}
             </p>
 
@@ -125,8 +121,8 @@ const { counter, increment, reset, decrement } = useCount();
                     onClick={() => setFid(c.id)}
                     className="
                   mt-auto h-11 w-full rounded-lg
-                  bg-orange-600 font-semibold text-white
-                  hover:bg-orange-700
+                  bg-[#e85d2a] font-semibold text-white
+                  hover:bg-[#c94e20]
                 "
                   >
                     <MdAdd className="size-5" />
@@ -149,7 +145,7 @@ const { counter, increment, reset, decrement } = useCount();
                       <h2 className="text-xl font-bold">
                         {c.title}
                       </h2>
-                      <p className="font-semibold text-orange-600">
+                      <p className="font-semibold text-[#e85d2a]">
                         {c.price} MAD
                       </p>
                     </div>
@@ -214,8 +210,8 @@ const { counter, increment, reset, decrement } = useCount();
                     onClick={() => handleAdd(c)}
                     className="
                   h-12 w-full rounded-lg
-                  bg-orange-600 text-base font-bold text-white
-                  hover:bg-orange-700
+                    bg-[#e85d2a] text-base font-bold text-white
+                    hover:bg-[#c94e20]
                 "
                   >
                     Add to Order

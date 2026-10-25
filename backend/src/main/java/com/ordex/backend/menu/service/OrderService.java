@@ -45,27 +45,30 @@ public class OrderService {
 
             orderItem.setProduct(product);
             orderItem.setNote(item.note());
+            System.out.println("quantity : " + item.quantity());
+            orderItem.setQuantity(BigDecimal.valueOf(item.quantity()));
             orderItem.setOrder(orderEntity);
             List<OrderItemSupplement> supplemetsItem = new ArrayList<>();
+            // if (item.supplements() != null) {
+                for (OrderItemSupplementRequest Supp : item.supplements()) {
+                    OrderItemSupplement orderItemSupplement = new OrderItemSupplement();
 
-            for (OrderItemSupplementRequest Supp : item.supplements()) {
-                OrderItemSupplement orderItemSupplement = new OrderItemSupplement();
+                    SupplementProduct SP = supplementProductRepository
+                            .findByProductIdAndSupplementId(product.getId(), Supp.id())
+                            .orElseThrow(
+                                    () -> new IllegalArgumentException("Supplement not available for this product"));
+                    orderItemSupplement.setOrderItem(orderItem);
+                    totalPrice.add(SP.getPrice());
+                    orderItemSupplement.setSupplementProduct(SP);
 
-                SupplementProduct SP = supplementProductRepository
-                        .findByProductIdAndSupplementId(product.getId(), Supp.id())
-                        .orElseThrow(() -> new IllegalArgumentException("Supplement not available for this product"));
-                orderItemSupplement.setOrderItem(orderItem);
-                totalPrice.add(SP.getPrice());
-                orderItemSupplement.setSupplementProduct(SP);
+                    supplemetsItem.add(orderItemSupplement);
+                }
 
-                supplemetsItem.add(orderItemSupplement);
+                orderItem.setSupplements(supplemetsItem);
+                orderItem.setPrice(totalPrice);
+                newOrderItem.add(orderItem);
             }
-
-            orderItem.setSupplements(supplemetsItem);
-            orderItem.setPrice(totalPrice);
-            newOrderItem.add(orderItem);
-        }
-
+        // }
         Session session = sessionRepository.findById(3L)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 

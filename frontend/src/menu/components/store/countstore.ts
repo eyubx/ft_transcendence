@@ -45,6 +45,7 @@ type OrederActions = {
     hanleCartMin: (item: orderitem) => void;
     updateItem: (item: orderitem, num: number) => void;
     submit: () => void;
+    clearCart: () => void;
 }
 
 export const useOrderItem = create<OrederActions>((set, get) => ({
@@ -116,23 +117,20 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
                 total: item.quantity > 1 ? state.total - item.price : state.total,
             };
         }),
-
-    print: () => { console.log(get().items) },
     submit: async () => {
         const order =
         {
-            table:"T-05",
+            table: "T-05",
             items: get().items.map(item => ({
-            id: item.foodId,
-            note: item.note,
-            // quantity: item.quantity,
-            supplements: item.options.map(option => ({
-                id: option.supplement.id
+                id: item.foodId,
+                note: item.note,
+                quantity: item.quantity,
+                supplements: item.options.map(option => ({
+                    id: option.supplement.id
+                }))
+
             }))
-            
-        }))
-    }
-        console.log(order)
+        }
         const request = await fetch("http://localhost:8080/api/menu/orders", {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -140,7 +138,10 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
         });
         if (!request.ok)
             throw new Error("faild to create the order");
+        set({items: [], total: 0})
+
     },
+    clearCart: () => set({ items: [] }),
 }));
 
 export default useCount;

@@ -34,12 +34,12 @@ function MenuBar({ setSid }: CategoriesProps) {
     fetchCategories();
   }, []);
   return (
-    <Menubar className="m-6 flex gap-5 ">
+    <Menubar className="mb-6 flex w-full gap-2 overflow-x-auto border-0 bg-transparent p-0 pb-1">
       {
 
         data.map(c =>
           <MenubarMenu key={c.id}>
-            <MenubarTrigger onClick={() => setSid(c.id)} className="flex items-center justify-center border-black rounded-full w-30 hover:bg-orange-500 hover:text-white p-2 text-lg">{c.title}</MenubarTrigger>
+            <MenubarTrigger onClick={() => setSid(c.id)} className="min-h-11 whitespace-nowrap rounded-full border border-[#ddcfc4] bg-white px-4 py-2.5 text-sm font-semibold text-[#6f5b4e] transition active:scale-95 active:border-[#e85d2a] active:bg-[#e85d2a] active:text-white sm:hover:border-[#e85d2a] sm:hover:bg-[#e85d2a] sm:hover:text-white">{c.title}</MenubarTrigger>
           </MenubarMenu>
         )
       }

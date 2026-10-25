@@ -32,8 +32,8 @@ function MiniChat() {
   return (
     <>
       {open &&
-        <div className="fixed bg-orange-100 bottom-0  rounded-2xl flex  flex-col right-0 m-6  w-110 h-1/2 bg-cover bg-center">
-          <div className="rounded-t-2xl font-mono text-xl text-white  bg-orange-600 flex justify-between p-3">
+        <div className="fixed bottom-4 right-4 z-40 flex h-[min(520px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-2xl border border-[#eadfd4] bg-[#fffaf4] shadow-[0_18px_45px_rgba(36,27,22,0.2)] sm:bottom-6 sm:right-6">
+          <div className="flex justify-between rounded-t-2xl bg-[#241b16] p-4 text-lg font-semibold text-white">
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
@@ -51,14 +51,14 @@ function MiniChat() {
             }
 
           </div>
-          <div className="flex   rounded-b-2xl justify-between gap-3  items-center m-2 bottom-0  ">
-            <input type="text" value={val} onChange={(event) => (setVal(event.target.value))} onKeyDown={(e) => e.key === 'Enter' ? addmessage() : null} className="p-2 w-full  outline-2 outline-orange-600 rounded-2xl  " placeholder="chat with ai" />
-            <MdSend className="w-10   p-1 text-white h-10 bg-orange-600 rounded-full " onClick={addmessage} />
+          <div className="m-3 flex items-center justify-between gap-2 rounded-xl border border-[#eadfd4] bg-white p-1.5">
+            <input type="text" value={val} onChange={(event) => (setVal(event.target.value))} onKeyDown={(e) => e.key === 'Enter' ? addmessage() : null} className="min-w-0 flex-1 rounded-lg px-2 py-2 outline-none" placeholder="Ask about the menu" />
+            <MdSend className="size-9 shrink-0 cursor-pointer rounded-lg bg-[#e85d2a] p-2 text-white" onClick={addmessage} />
           </div>
         </div>
       }
       {!open &&
-        <div onClick={() => setOpen(true)} className="fixed  flex flex-col items-center justify-center bottom-0 w-20 h-20 rounded-full p-4  bg-orange-600 right-0 m-6">
+        <div onClick={() => setOpen(true)} className="fixed bottom-4 right-4 z-40 flex size-16 cursor-pointer flex-col items-center justify-center rounded-2xl bg-[#e85d2a] p-2 text-white shadow-lg transition hover:bg-[#c94e20] sm:bottom-6 sm:right-6">
           <img src="/robo.png" className="w-10  h-10" alt="robo" />
           <h1 className="font-normal text-sm ">Ask Ai</h1>
         </div>

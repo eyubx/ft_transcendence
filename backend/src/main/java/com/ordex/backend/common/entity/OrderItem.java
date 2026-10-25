@@ -39,6 +39,10 @@ public class OrderItem {
     BigDecimal price = BigDecimal.ZERO;
 
     @Builder.Default
+    @JoinColumn(name = "quantity")
+    BigDecimal quantity = BigDecimal.ZERO;
+
+    @Builder.Default
     @OneToMany(mappedBy = "orderItem", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
