@@ -32,9 +32,9 @@ const router = createBrowserRouter([
 	
 		{
 			path: "cashier",
+			errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
 			element: < TerminalLayout />,
 			// loader: usersLoader,
-			errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
 			children: [
 				{ index: true, element: <>Cashier Home</> },
 				{ path: "notification", element: <NotificationPage /> },
