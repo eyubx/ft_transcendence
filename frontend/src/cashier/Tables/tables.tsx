@@ -22,7 +22,7 @@ type TablesProps = {
 
 const tables: TablesProps[] = Array.from({ length: 15 }, (_, index) => ({
   id: (index + 1).toString(),
-  numberOrder: index % 2 === 0 ? (index % 11) + 1 : 4000 + index,
+  numberOrder: index % 2 === 0 ? (index % 898) + 1 : 4000 + index,
   status:
     index % 3 === 0
       ? "Available"
@@ -67,7 +67,6 @@ export function TableBox(table: TablesProps) {
       </div>
       <div className="flex items-center justify-between text-sm">
         <span className="flex items-center gap-1.5">
-          {/* <UserRound size={16} /> */}
           Order #{table.numberOrder}
         </span>
         <span className="flex items-center gap-1.5">

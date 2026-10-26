@@ -203,11 +203,32 @@ export function BoxOrdersStatus(props: Status) {
   );
 }
 
+export function BoxOrdersStatusFiltering(props: Status) {
+
+  return (
+    <div className="grid xl:grid-cols-5 w-full bg-[#F8F4EE] gap-2 p-3 rounded-xl lg:grid-cols-4 md:grid-cols-2">
+
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+    </div>
+  )
+}
+
 
 export default function Orders() {
   const [selectedStatus, setSelectedStatus] = useState<Status["status"]>("All");
   // const [allOrders , setOrders] = useState([]);
-
 
   const handleStatusCount = (orderType: string) => {
     switch (orderType) {
@@ -240,7 +261,7 @@ export default function Orders() {
         </div>
 
         <div className="flex flex-row gap-2 p-3">
-          <div className="bg-[#FFCB3D] rounded-lg flex items-center justify-center p-3 gap-1 ">
+          <div className="bg-[#B9D175] rounded-lg flex items-center justify-center p-3 gap-1 ">
             <Utensils className="w-4 h-4 text-white font-medium" />
             <p className="font-geist text-white text-sm font-medium">Dine-in ({handleStatusCount("DINE_IN")})</p>
           </div>
@@ -250,11 +271,7 @@ export default function Orders() {
           </div>
         </div>
       </div>
-      {/* <div className="flex flex-row gap-5 p-3 h-full mr-4 ml-4  overflow-y-hidden">
-          {status.map((item) =>(
-            <BoxOrdersStatus key={item.status} {...item} />
-          ))}
-      </div> */}
+
       <div className="grid w-full grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4 ">
         {fillterstatus.map((item) => (
           <button
@@ -263,7 +280,7 @@ export default function Orders() {
             onClick={() => setSelectedStatus(item.status)}
             aria-pressed={selectedStatus === item.status}
             className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
-              ? "border-[#C43E18] bg-[#DD461B] text-white shadow-sm"
+              ? "border-[#C43E18] bg-[#98441fc9] text-white shadow-sm"
               : item.status === "Ready"
                 ? "border-[#C8DED3] bg-[#F8F4EE] text-[#3C715B] "
                 : "border-[#E2E8EE] bg-[white] text-[#29465C] "
@@ -286,17 +303,28 @@ export default function Orders() {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-7 ml-7">
-        {statusOrder
-          .filter(
-            (item) =>
-              selectedStatus === "All" ||
-              item.status === selectedStatus
-          )
-          .map((item) => (
-            <BoxOrdersStatus key={item.status} {...item} />
-          ))}
-      </div>
+      {
+        selectedStatus === "All" ?
+        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
+          {
+            // selectedStatus === "All" ?
+            statusOrder
+              .filter(
+                () =>
+                  selectedStatus === "All"
+              )
+              .map((item) => (
+                <BoxOrdersStatus key={item.status} {...item} />
+              ))
+          }
+
+        </div> : 
+        <div className=" p-3 mr-4 ml-4">
+          {
+            statusOrder.filter((item) => item.status === selectedStatus).map((item) => <BoxOrdersStatusFiltering key={item.status} {...item} />)
+          }
+        </div>
+      }
     </div>
   );
 }
