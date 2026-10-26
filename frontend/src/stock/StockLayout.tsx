@@ -1,24 +1,24 @@
 import { Outlet } from "react-router";
 
-import { cn } from "@/app/lib/utils";
-import { useStockUiStore } from "@/stock/store/stockSidebarStore";
-import { StockSidebar } from "../stock/components/stockSidebar/StockSidebar";
+import { SidebarInset, SidebarProvider } from "@/app/components/ui/sidebar";
+import { StockSidebar } from "@/stock/components/stockSidebar/StockSidebar";
 
-export function StockLayout() {
-  const { sidebarCollapsed } = useStockUiStore();
-
+export default function StockLayout() {
   return (
-    <div className="min-h-screen w-full bg-background">
-      <StockSidebar />
+    <SidebarProvider>
+      <StockSidebar
+        user={{
+          name: "Msaq Amine",
+          email: "msaq40@ordex.ma",
+        }}
+        onLogout={null}
+      />
 
-      <main
-        className={cn(
-          "min-h-screen transition-[margin] duration-300",
-          sidebarCollapsed ? "lg:ml-[72px]" : "lg:ml-[280px]",
-        )}
-      >
-        <Outlet />
-      </main>
-    </div>
+      <SidebarInset className="h-svh overflow-hidden bg-background">
+        <main className="flex min-h-0 flex-1 flex-col overflow-auto p-6">
+          <Outlet />
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

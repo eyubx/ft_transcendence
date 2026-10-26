@@ -8,11 +8,12 @@ import NotificationPage from "@/cashier/components/notificationPage.tsx";
 import Tables from "@/cashier/Tables/tables";
 import Orders from "@/cashier/orders/orders";
 // import { usersLoader } from "@/cashier/components/cashierName";
-import { StockLayout } from "@/stock/StockLayout";
 import StockDashboard from "@/stock/pages/StockDashboard";
 import StockInventory from "@/stock/pages/StockInventory";
 import StockMovements from "@/stock/pages/StockMovements";
 import StockAnalytics from "@/stock/pages/StockAnalytics";
+import StockLayout from "../stock/StockLayout";
+import StockSettings from "@/stock/pages/StockSettings";
 
 // export function TableIndex () {
 
@@ -61,37 +62,30 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <div className="p-6">Stock Dashboard</div>,
+        element: <Navigate to="dashboard" replace />,
+      },
+      {
+        path: "dashboard",
+        element: <StockDashboard />,
+      },
+      {
+        path: "inventory",
+        element: <StockInventory />,
+      },
+      {
+        path: "movements",
+        element: <StockMovements />,
+      },
+      {
+        path: "analytics",
+        element: <StockAnalytics />,
+      },
+      {
+        path: "settings",
+        element: <StockSettings />,
       },
     ],
   },
-  // {
-  //   path: "stock",
-  //   element: <StockLayout />,
-  //   errorElement: <ErrorRouter />,
-  //   children: [
-  //     {
-  //       index: true,
-  //       element: <Navigate to="dashboard" replace />,
-  //     },
-  //     {
-  //       path: "dashboard",
-  //       element: <StockDashboard />,
-  //     },
-  //     {
-  //       path: "inventory",
-  //       element: <StockInventory />,
-  //     },
-  //     {
-  //       path: "movements",
-  //       element: <StockMovements />,
-  //     },
-  //     {
-  //       path: "analytics",
-  //       element: <StockAnalytics />,
-  //     },
-  //   ],
-  // },
 ]);
 
 export default router;
