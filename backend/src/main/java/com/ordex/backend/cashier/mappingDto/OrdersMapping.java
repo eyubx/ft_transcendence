@@ -92,16 +92,21 @@ public class OrdersMapping {
 
     private BigDecimal calculateSupplementPrice(OrderItem orderItem) {
         List<OrderItemSupplement> supplements = orderItem.getSupplements();
+
         BigDecimal totalSupplements = BigDecimal.ZERO;
+
         for (OrderItemSupplement orderItemSupplement : supplements) {
             totalSupplements = totalSupplements.add(validatePrice(orderItemSupplement.getPrice()));
         }
+
         return totalSupplements;
     }
    public BigDecimal calculateOrderItems(Order order) {
 
        List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+
        BigDecimal total = BigDecimal.ZERO;
+       
        for (OrderItem orderItem : orderItems) {
            total = total.add(calculateOrderItemTotal(orderItem));
        }
@@ -116,14 +121,17 @@ public class OrdersMapping {
         }
 
         List<Long> orderIds = orders.stream().map(Order::getId).toList();
-        // Fetch only this page's items and supplements, after orders have been paginated.
+
         List<OrderItem> items = orderItemRepository.findWithSupplementsByOrderIds(orderIds);
+
         for (OrderItem item : items) {
             totals.merge(item.getOrder().getId(), calculateOrderItemTotal(item), BigDecimal::add);
         }
+
         return totals;
     }
     
+
     public List<LiveOrder> getLiveOrders() {
 
         List<OrderStatus> orderStatuses = new ArrayList<>();
@@ -141,6 +149,7 @@ public class OrdersMapping {
                     order.getStatus(),
                     order.getCreatedAt(),
                     order.getTable() == null ? null : order.getTable().getName(),
+                    calculateOrderItems(order),
                     getOrderItemList(order));
             liveOrders.add(liveOrderTemp);
         }

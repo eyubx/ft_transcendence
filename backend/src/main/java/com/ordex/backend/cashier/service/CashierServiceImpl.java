@@ -166,16 +166,40 @@ public class CashierServiceImpl implements CashierService{
         List<LiveOrder> liveOrders =  ordersMapping.getLiveOrders();
         int dinIn = 0;
         int takeAway = 0;
+        int countNew = 0;
+        int countPreparing = 0;
+        int countReady = 0;
+        BigDecimal totalPrice = BigDecimal.ZERO;
+
         for (LiveOrder order : liveOrders)
         {
             if (order.orderType() == OrderType.TAKEAWAY)
                 takeAway++;
             else
                 dinIn++;
+
+            totalPrice = totalPrice.add(order.totalPrice());
+
+            switch (order.status()) {
+                case IDLE:
+                    countNew++;
+                    break;
+                case PREPARING:
+                    countPreparing++;
+                    break;
+                case PREPARED:
+                    countReady++;
+                    break;
+            }
         }
-        return new LiveOrdersResponse(
+        return new LiveOrdersResponse( 
                 takeAway,
                 dinIn,
+                (takeAway + dinIn),
+                countNew,
+                countPreparing,
+                countReady,
+                totalPrice,
                 liveOrders
         );
     }
