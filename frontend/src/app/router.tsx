@@ -1,6 +1,4 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
-import Test from "@/accounts/Test";
-import { Profile } from "@/accounts/Profile";
 import { Menu } from "@/menu/components/menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
