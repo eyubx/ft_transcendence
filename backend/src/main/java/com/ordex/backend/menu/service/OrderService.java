@@ -8,8 +8,10 @@ import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.OrderType;
+import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.menu.api.dto.*;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -42,7 +44,7 @@ public class OrderService {
             OrderItem orderItem = new OrderItem();
 
             Product product = productRepository.findById(item.id())
-                    .orElseThrow(() -> new IllegalArgumentException("item not found"));
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND," not found"));
 
             totalPrice.add(product.getPrice());
 
@@ -75,7 +77,7 @@ public class OrderService {
         orderEntity.setSession(session);
         orderEntity.setItems(newOrderItem);
         orderEntity.setType(OrderType.DINE_IN);
-
+        // orderEntity.setTable();   i have to set the table 
         orderRepository.save(orderEntity);
         sseService.sendOrder(orderEntity.getId());
     }

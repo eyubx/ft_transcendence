@@ -1,4 +1,6 @@
 
+import { Table } from "lucide-react";
+import { nullable, number } from "zod";
 import { create } from "zustand"
 
 type countActions = {
@@ -38,21 +40,27 @@ export const useCount = create<countActions>((set) => ({
 type OrederActions = {
     total: number;
     items: orderitem[];
-    Tableid: number,
+    tableId: number;
     addItem: (item: orderitem) => void;
     remouveItem: (wanted: orderitem) => void;
     hanleCartAdd: (item: orderitem) => void;
     hanleCartMin: (item: orderitem) => void;
     updateItem: (item: orderitem, num: number) => void;
     submit: () => void;
+    setTable: (id: number) => void;
     clearCart: () => void;
 }
 
 export const useOrderItem = create<OrederActions>((set, get) => ({
     items: [],
     total: 0,
-    Tableid: 0,
+    tableId: 0,
 
+    setTable: (id: number) => (
+       set((state) =>({
+        tableId: state.tableId = id,
+       }))
+    ),
     addItem: (item) => (
         set((state) => ({
             total: state.total + item.total,
@@ -60,16 +68,16 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
         }))),
 
     updateItem: (item, num) => {
-            (set((state) => (
-                {
-                    items: state.items.map((c) => (
-                        c.cartId === item.cartId ? {
-                            ...c,
-                            quantity: c.quantity + num,
-                            total: c.total + item.price
-                        } : c)),
-                    total: state.total + item.price
-                })))
+        (set((state) => (
+            {
+                items: state.items.map((c) => (
+                    c.cartId === item.cartId ? {
+                        ...c,
+                        quantity: c.quantity + num,
+                        total: c.total + item.price
+                    } : c)),
+                total: state.total + item.price
+            })))
 
     },
     remouveItem: (wanted) => (
@@ -119,7 +127,7 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
     submit: async () => {
         const order =
         {
-            table: "T-05",
+            table: get().tableId,
             items: get().items.map(item => ({
                 id: item.foodId,
                 note: item.note,
@@ -127,7 +135,6 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
                 supplements: item.options.map(option => ({
                     id: option.supplement.id
                 }))
-
             }))
         }
         const request = await fetch("http://localhost:8080/api/menu/orders", {
@@ -137,7 +144,7 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
         });
         if (!request.ok)
             throw new Error("faild to create the order");
-        set({items: [], total: 0})
+        set({ items: [], total: 0 })
 
     },
     clearCart: () => set({ items: [] }),

@@ -30,14 +30,23 @@ public class SecurityConfig {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/api/auth/onboarding/*").permitAll()
-                    .anyRequest().permitAll()
-                ).exceptionHandling(e -> e
-                    .authenticationEntryPoint((req, res, ex) -> writeError(res, 401, "UNAUTHORIZED"))
-                    .accessDeniedHandler((req, res, ex) -> writeError(res, 403, "FORBIDDEN"))
-                ).addFilterBefore(new JwtAuthenticationFilter(jwtService),
-                UsernamePasswordAuthenticationFilter.class
-                ).build();
+                        .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/logout",
+                                "/api/auth/onboarding/*")
+                        .permitAll()
+                        .anyRequest().permitAll()
+                // .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
+                // .requestMatchers("/api/accounts/**").hasAnyAuthority("MANAGER")
+                // .anyRequest().authenticated()
+                )
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((req, res, ex) -> {
+                            boolean expiredToken = req.getAttribute(JwtAuthenticationFilter.TOKEN_EXPIRED) != null;
+                            writeError(res, 401, expiredToken ? "TOKEN_EXPIRED" : "UNAUTHORIZED");
+                        })
+                        .accessDeniedHandler((req, res, ex) -> writeError(res, 403, "FORBIDDEN")))
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService),
+                        UsernamePasswordAuthenticationFilter.class)
+                .build();
 
     }
 

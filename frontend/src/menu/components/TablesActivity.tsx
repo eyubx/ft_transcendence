@@ -49,7 +49,7 @@ function TableActivity() {
   const status = (c) =>  
       c.status ? c.needAttention ? "Needs Attention" : "Occupied" : "Available";
   return (
-    <div className="p-10 bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
+    <div className="p-10   bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
       <div className='flex justify-between '>
         <div>
           <h1 className='text-4xl'>Resturant Tabes</h1>
@@ -57,16 +57,16 @@ function TableActivity() {
         </div>
         <Utensils />
       </div>
-      <div className='flex justify-between gap-6'>
+      <div className='flex text-xl justify-between gap-6'>
 
-        <StatCard className="h-30 text-green-800 bg-green-200" icon={CircleCheck} count={counts?.available ?? 0}  title='avilable'/>
-        <StatCard className="h-30 text-red-500 bg-red-50" icon={Users} count={counts?.occupied ?? 0} title='occupied' />
-        <StatCard className="h-30 text-orange-600 bg-orange-200" icon={Bell} count={counts?.needAttention ?? 0} title='need atention'/>
+        <StatCard className="h-30  bg-green-500" icon={CircleCheck} count={counts?.available ?? 0}  title='avilable'/>
+        <StatCard className="h-30 bg-red-500" icon={Users} count={counts?.occupied ?? 0} title='occupied' />
+        <StatCard className="h-30  bg-orange-500" icon={Bell} count={counts?.needAttention ?? 0} title='need atention'/>
        
       </div>
-      <div className='flex justify-between'>
-        <h1 className=''>All tables</h1>
-        <h3 className='text-lg'>{(counts?.available ?? 0) + (counts?.occupied ?? 0)}</h3>
+      <div className='flex text-2xl justify-between'>
+        <h1 >All tables</h1>
+        <h3 >{(counts?.available ?? 0) + (counts?.occupied ?? 0)}</h3>
       </div>
       <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4'>
         {data?.map((c) => (
@@ -76,12 +76,12 @@ function TableActivity() {
             onClick={() => Tableid === c.id}
             className={`
               flex flex-col justify-center items-center gap-3  rounded-lg p-4 
-              ${c.status  ? c.needAttention ? "text-orange-600 bg-orange-200" : "text-red-500 bg-red-50" : "text-green-800 bg-green-200"}
+              ${c.status  ? c.needAttention ? "bg-orange-600" : " bg-red-500" : " bg-green-500"}
               `}
           >
 
             <Table2 />
-            <h1 className='text-black' text-xl>{c.name}</h1>
+            <h1 className='text-black text-xl'>{c.name}</h1>
            <h1>{status(c)}</h1> 
 
           </div>

@@ -31,5 +31,3 @@ nukedb:
 	docker compose down -v
 
 .PHONY: frontend backend
-
-

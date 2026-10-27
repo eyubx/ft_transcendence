@@ -8,7 +8,6 @@ import org.springframework.security.core.Authentication;
 
 import jakarta.transaction.Transactional;
 
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,7 +23,8 @@ public class AuthService {
     private final String dummyHash;
     private final SecureTokenService secureTokenService;
 
-    public AuthService(UserRepository userRepo, RefreshTokenService refreshTokenService, PasswordEncoder encoder, JwtService jwtService, SecureTokenService secureTokenService) {
+    public AuthService(UserRepository userRepo, RefreshTokenService refreshTokenService, PasswordEncoder encoder,
+            JwtService jwtService, SecureTokenService secureTokenService) {
         this.userRepo = userRepo;
         this.refreshTokenService = refreshTokenService;
         this.encoder = encoder;
@@ -49,9 +49,8 @@ public class AuthService {
         String refreshToken = refreshTokenService.create(user);
 
         return new TokenResponse(
-            new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
-            refreshToken
-        );
+                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
+                refreshToken);
     }
 
     @Transactional
@@ -59,12 +58,11 @@ public class AuthService {
         User user = refreshTokenService.validateAndGetUser(refreshToken);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         return new LoginResponse(
-            user.getId(),
-            user.getUsername(),
-            user.getEmail(),
-            user.getRole(),
-            jwtToken
-        );
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getRole(),
+                jwtToken);
     }
 
     public void logout(String refreshToken) {
@@ -74,9 +72,7 @@ public class AuthService {
     public VerifyOnboardingResponse verifyOnboarding(String onboardingToken) {
         String hashedToken = secureTokenService.hash(onboardingToken);
         User user = userRepo.findBySetupToken(hashedToken)
-                .orElseThrow(() ->
-                        new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS")
-                );
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
 
         if (user.isOnboarded())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
@@ -86,22 +82,18 @@ public class AuthService {
 
         return new VerifyOnboardingResponse(
                 user.isRequiresPin(),
-                onboardingToken
-        );
+                onboardingToken);
     }
-
 
     @Transactional
     public TokenResponse completeOnboarding(CompleteOnboardingRequest request) {
         String hashedToken = secureTokenService.hash(request.token());
         User user = userRepo.findBySetupToken(hashedToken)
-                .orElseThrow(() ->
-                        new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS")
-                );
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
         if (!user.isEnabled())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
         user.setPassword(encoder.encode(request.password()));
-        if (user.isRequiresPin()){
+        if (user.isRequiresPin()) {
             if (request.pin() == null)
                 throw new ApiException(HttpStatus.BAD_REQUEST, "PIN_REQUIRED");
             user.setPin(encoder.encode(request.pin()));
@@ -116,15 +108,38 @@ public class AuthService {
 
         return new TokenResponse(
                 new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
-                refreshToken
-        );
+                refreshToken);
     }
 
     public AuthenticatedResponse me(Authentication authentication) {
-        User user = userRepo.findById(Long.parseLong(authentication.getName())).orElseThrow(() -> 
-                        new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED")
-                    );
+        User user = userRepo.findById(Long.parseLong(authentication.getName()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
         return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
+
+    public void lock(Authentication authentication) {
+        User user = userRepo.findById(Long.parseLong(authentication.getName()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        if (!user.isRequiresPin() || user.isPinLocked())
+            return ;
+        user.setPinLocked(true);
+    }
+
+    public void unlock(Authentication authentication, String pin) {
+        User user = userRepo.findById(Long.parseLong(authentication.getName()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        if (!user.isRequiresPin() || !user.isPinLocked())
+            return ;
+        if (user.getFailedPinAttempts() == 3)
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
+        boolean pinOk = encoder.matches(pin, user.getPin());
+        if (!pinOk) {
+            user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
+        }
+        user.setFailedPinAttempts(0);
+        user.setPinLocked(false);
+    }
+
 }
