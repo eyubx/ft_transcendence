@@ -1,0 +1,42 @@
+import type z from "zod";
+import type { loginSchema, onboardingSchema } from "./schemas";
+
+export type Role = "WAITER" | "CASHIER" | "CHEF" | "MANAGER";
+
+export type User = {
+    id: number,
+    name: string,
+    email: string,
+    username: string,
+    role: Role,
+}
+
+export interface AuthResponse extends User {
+    accessToken: string;
+}
+
+export interface AuthState {
+    status: "authenticated" | "unauthenticated" | "loading",
+    user: User | null,
+    accessToken: string | null,
+    isLocked: boolean
+}
+
+export interface AuthActions {
+    login: (payload: LoginPayload) => Promise<void>,
+    setUser: (user: User) => void,
+    logout: () => Promise<void>,
+    unlock: () => Promise<void>,
+    restoreSession: () => Promise<void>,
+    setAccessToken: (token: string) => void,
+    clearSession: () => void
+
+}
+
+// export interface OnboardingForm {
+
+// }
+
+export type LoginPayload = z.infer<typeof loginSchema>
+
+export type OnboardingPayload = z.infer<typeof onboardingSchema>

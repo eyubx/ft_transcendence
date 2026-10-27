@@ -112,8 +112,10 @@ const statusOrder: Status[] = [
   {
     status: "New",
     title: "New Orders",
+
     path: "/images/icons-cashier/newOrders.svg",
     count: 3
+
 
   },
 
@@ -158,6 +160,7 @@ const fillterstatus: Status[] = [
     title: "Ready & served",
     path: "/images/icons-cashier/check.svg",
     count: 7
+
   }
 ]
 
@@ -196,6 +199,14 @@ export function BoxOrdersStatus(props: Status) {
         </span>
       </div>
       <hr className="border-b-emerald-200 border-b-2" />
+
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+
       <BoxOrder />
       <BoxOrder />
       <BoxOrder />
@@ -301,29 +312,30 @@ export default function Orders() {
               {handleStatusCount(item.status)}
             </span>
           </button>
+
         ))}
       </div>
       {
         selectedStatus === "All" ?
-        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
-          {
-            // selectedStatus === "All" ?
-            statusOrder
-              .filter(
-                () =>
-                  selectedStatus === "All"
-              )
-              .map((item) => (
-                <BoxOrdersStatus key={item.status} {...item} />
-              ))
-          }
+          <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
+            {
+              // selectedStatus === "All" ?
+              statusOrder
+                .filter(
+                  () =>
+                    selectedStatus === "All"
+                )
+                .map((item) => (
+                  <BoxOrdersStatus key={item.status} {...item} />
+                ))
+            }
 
-        </div> : 
-        <div className=" p-3 mr-4 ml-4">
-          {
-            statusOrder.filter((item) => item.status === selectedStatus).map((item) => <BoxOrdersStatusFiltering key={item.status} {...item} />)
-          }
-        </div>
+          </div> :
+          <div className=" p-3 mr-4 ml-4">
+            {
+              statusOrder.filter((item) => item.status === selectedStatus).map((item) => <BoxOrdersStatusFiltering key={item.status} {...item} />)
+            }
+          </div>
       }
     </div>
   );

@@ -1,12 +1,11 @@
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
-import Test from "@/accounts/Test";
-import { Profile } from "@/accounts/Profile";
 import { Menu } from "@/menu/components/menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
 import NotificationPage from "@/cashier/components/notificationPage.tsx";
 import Tables from "@/cashier/Tables/tables";
 import Orders from "@/cashier/orders/orders";
+import accountsRoutes from "@/accounts/routes";
 // import { usersLoader } from "@/cashier/components/cashierName";
 import StockDashboard from "@/stock/pages/StockDashboard";
 import StockInventory from "@/stock/pages/StockInventory";
@@ -22,19 +21,15 @@ import StockSettings from "@/stock/pages/StockSettings";
 // }
 
 const router = createBrowserRouter([
+  ...accountsRoutes,
   {
-    path: "/accounts",
-    element: <Test />,
-    children: [
-      { index: true, element: <>ksjsjsdj</> },
-      { path: "profile", element: <Profile /> },
-    ],
+    path: "/errorpage", element: <>ERROR PAGE TEST</>
   },
   {
     path: "/menu",
     element: <Menu />,
-  },
 
+  },
   {
     path: "cashier",
     element: <TerminalLayout />,
@@ -86,6 +81,7 @@ const router = createBrowserRouter([
       },
     ],
   },
+
 ]);
 
 export default router;
