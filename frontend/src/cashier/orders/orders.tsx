@@ -13,19 +13,19 @@ type Status = {
 const status: Status[] = [
   {
     status: "New",
-    title : "New Orders",
+    title: "New Orders",
     path: "/images/icons-cashier/newOrders.svg"
 
   },
-  
+
   {
     status: "Preparing",
-    title : "In Progress",
-       path: "/images/icons-cashier/preparing.svg"
+    title: "In Progress",
+    path: "/images/icons-cashier/preparing.svg"
   },
   {
     status: "Ready",
-    title : "Ready",
+    title: "Ready",
     path: "/images/icons-cashier/ready.svg"
   }
 ]
@@ -62,16 +62,16 @@ export function BoxOrdersStatus(props: Status) {
           3
         </span>
       </div>
-      
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
-      <BoxOrder/>
+
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
+      <BoxOrder />
     </div>
   );
 }
@@ -105,9 +105,9 @@ export default function Orders() {
         </div>
       </div>
       <div className="flex flex-row gap-5 p-3 h-full mr-4 ml-4  overflow-y-hidden">
-          {status.map((item) =>(
-            <BoxOrdersStatus key={item.status} {...item} />
-          ))}
+        {status.map((item) => (
+          <BoxOrdersStatus key={item.status} {...item} />
+        ))}
       </div>
     </div>
   );

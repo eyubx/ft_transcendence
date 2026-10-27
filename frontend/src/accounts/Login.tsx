@@ -45,11 +45,11 @@ const Login = (): JSX.Element => {
                         <FieldGroup className="flex flex-col gap-6 p-6">
                             <Field>
                                 <FieldLabel htmlFor="fieldgroup-username">Username</FieldLabel>
-                                <Input name="username" id="fieldgroup-username" placeholder="Enter your username or email" value={loginState.username} onChange={(e) => setLoginState(prev => ({ ...prev, username: e.target.value }))} />
+                                <Input name="username" id="fieldgroup-username" placeholder="Enter your username or email" className="bg-white py-6 px-4" value={loginState.username} onChange={(e) => setLoginState(prev => ({ ...prev, username: e.target.value }))} />
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
-                                <PasswordInput name="password" id="fieldgroup-name" placeholder="Enter your password" value={loginState.password} onChange={(e) => setLoginState(prev => ({ ...prev, password: e.target.value }))} />
+                                <PasswordInput name="password" id="fieldgroup-name" placeholder="Enter your password" className="bg-white py-6 px-4" value={loginState.password} onChange={(e) => setLoginState(prev => ({ ...prev, password: e.target.value }))} />
                             </Field>
                             <Field orientation="horizontal">
                                 <Checkbox id="login-remember" name="remember" checked={loginState.rememberMe} onCheckedChange={() => setLoginState(prev => ({ ...prev, rememberMe: !prev.rememberMe }))} />

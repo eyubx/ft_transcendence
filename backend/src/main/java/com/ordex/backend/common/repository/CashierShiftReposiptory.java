@@ -2,14 +2,24 @@ package com.ordex.backend.common.repository;
 
 
 import com.ordex.backend.common.entity.CashierShift;
-import com.ordex.backend.common.entity.Order;
-import org.springframework.data.jpa.repository.JpaRepository;
+import jakarta.persistence.LockModeType;
 
-import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import java.util.Optional;
 
 public interface CashierShiftReposiptory extends JpaRepository<CashierShift, Long> {
 
-    Optional<CashierShift> findByCashier_IdAndEndedAtIsNull(long Cashier_Id);
-    Optional<CashierShift> findByCashier_Id(long cashier);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+    select s from CashierShift s
+    where s.cashier.id = :cashierId
+      and s.endedAt is null
+    """)
+    Optional<CashierShift> findByCashier_IdAndEndedAtIsNull(
+            @Param("cashierId") long cashierId
+    );
 }
