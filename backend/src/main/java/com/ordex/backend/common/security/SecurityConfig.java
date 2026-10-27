@@ -33,10 +33,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/logout",
                                 "/api/auth/onboarding/*")
                         .permitAll()
-                        // .anyRequest().permitAll()
-                        .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
-                        .requestMatchers("/api/accounts/**").hasAnyAuthority("MANAGER")
-                        .anyRequest().authenticated())
+                        .anyRequest().permitAll()
+                // .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
+                // .requestMatchers("/api/accounts/**").hasAnyAuthority("MANAGER")
+                // .anyRequest().authenticated()
+                )
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> {
                             boolean expiredToken = req.getAttribute(JwtAuthenticationFilter.TOKEN_EXPIRED) != null;
