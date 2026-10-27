@@ -123,7 +123,7 @@ export function ChaierName() {
       <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center  gap-1">
           <div className="size-2 shrink-0 rounded-full border-2 border-[#f54d1e4c] bg-[#f54d1e4c] "></div>
-          <h2 className="wrap-break-word font-geist text-[1.2375rem] font-medium tracking-wide text-[#561B0B] lg:text-[1.375rem]">
+          <h2 className="wrap-break-word font-geist text-[1.2375rem] font-semibold tracking-wide text-[#561B0B] lg:text-[1.375rem]">
             <Clock />
           </h2>
         </div>
