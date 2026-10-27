@@ -272,7 +272,7 @@ function SidebarUser({ user, collapsed, onLogout }: SidebarUserProps) {
   );
 }
 
-export function StockSidebar({ user, onLogout }: StockSidebarProps) {
+export function Sidebar({ user, onLogout }: StockSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
 
   const sidebarWidth = collapsed

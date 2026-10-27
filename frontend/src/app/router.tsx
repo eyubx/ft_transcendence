@@ -8,12 +8,13 @@ import NotificationPage from "@/cashier/components/notificationPage.tsx";
 import Tables from "@/cashier/Tables/tables";
 import Orders from "@/cashier/orders/orders";
 // import { usersLoader } from "@/cashier/components/cashierName";
-import StockDashboard from "@/stock/pages/StockDashboard";
-import StockInventory from "@/stock/pages/StockInventory";
-import StockMovements from "@/stock/pages/StockMovements";
-import StockAnalytics from "@/stock/pages/StockAnalytics";
+
 import StockLayout from "../stock/StockLayout";
-import StockSettings from "@/stock/pages/StockSettings";
+//import StockSettings from "@/stock/pages/Settings";
+import Dashboard from "@/stock/pages/Dashboard";
+import Inventory from "@/stock/pages/Inventory";
+import Movements from "@/stock/pages/Movements";
+import Analytics from "@/stock/pages/Analytics";
 
 // export function TableIndex () {
 
@@ -66,24 +67,24 @@ const router = createBrowserRouter([
       },
       {
         path: "dashboard",
-        element: <StockDashboard />,
+        element: <Dashboard />,
       },
       {
         path: "inventory",
-        element: <StockInventory />,
+        element: <Inventory />,
       },
       {
         path: "movements",
-        element: <StockMovements />,
+        element: <Movements />,
       },
       {
         path: "analytics",
-        element: <StockAnalytics />,
+        element: <Analytics />,
       },
-      {
-        path: "settings",
-        element: <StockSettings />,
-      },
+      // {
+      //   path: "settings",
+      //   element: <Settings />,
+      // },
     ],
   },
 ]);
