@@ -1,5 +1,5 @@
 import type z from "zod";
-import type { loginSchema } from "./schemas";
+import type { loginSchema, onboardingSchema } from "./schemas";
 
 export type Role = "WAITER" | "CASHIER" | "CHEF" | "MANAGER";
 
@@ -33,10 +33,10 @@ export interface AuthActions {
 
 }
 
-export interface OnboardingForm {
+// export interface OnboardingForm {
 
-}
+// }
 
 export type LoginPayload = z.infer<typeof loginSchema>
 
-export type 
+export type OnboardingPayload = z.infer<typeof onboardingSchema>
