@@ -40,7 +40,6 @@ const { counter, increment, decrement } = useCount();
   const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
-  console.log(selectedChoices);
   useEffect(() => {
     async function fetchProduts() {
       try {
@@ -60,7 +59,6 @@ const { counter, increment, decrement } = useCount();
 
     fetchProduts();
   }, [sid]);
-  console.log(selectedChoices);
   // const selectedFoods = foods.filter((f) => f.cuisineId === sid);
   const handleAdd = (c) => {
     const newordr: types = {
@@ -83,7 +81,6 @@ const { counter, increment, decrement } = useCount();
       {product.map((c) => (
         <div
           key={c.id}
-          onClick={() => console.log(c.image)}
           className="
         flex min-w-0 flex-col overflow-hidden
         rounded-2xl border border-[#eadfd4]
@@ -95,7 +92,7 @@ const { counter, increment, decrement } = useCount();
             <img
               src={c.image}
               alt={c.title}
-              className="aspect-[4/3] w-full object-cover transition-transform duration-300 hover:scale-105"
+              className="aspect-4/3 w-full object-cover transition-transform duration-300 hover:scale-105"
             />
           </div>
 

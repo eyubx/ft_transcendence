@@ -11,6 +11,7 @@ import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.menu.api.dto.*;
 import jakarta.transaction.Transactional;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -20,14 +21,16 @@ public class OrderService {
     private final SupplementProductRepository supplementProductRepository;
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
+    private final SSEService sseService;
 
     public OrderService(SessionRepository sessionRepository, ProductRepository productRepository,
             SupplementProductRepository supplementProductRepository,
-            OrderRepository orderRepository) {
+            OrderRepository orderRepository, SSEService sseService) {
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
         this.supplementProductRepository = supplementProductRepository;
         this.sessionRepository = sessionRepository;
+        this.sseService = sseService;
     }
 
     @Transactional
@@ -45,11 +48,9 @@ public class OrderService {
 
             orderItem.setProduct(product);
             orderItem.setNote(item.note());
-            System.out.println("quantity : " + item.quantity());
             orderItem.setQuantity(BigDecimal.valueOf(item.quantity()));
             orderItem.setOrder(orderEntity);
             List<OrderItemSupplement> supplemetsItem = new ArrayList<>();
-            // if (item.supplements() != null) {
                 for (OrderItemSupplementRequest Supp : item.supplements()) {
                     OrderItemSupplement orderItemSupplement = new OrderItemSupplement();
 
@@ -68,7 +69,6 @@ public class OrderService {
                 orderItem.setPrice(totalPrice);
                 newOrderItem.add(orderItem);
             }
-        // }
         Session session = sessionRepository.findById(3L)
                 .orElseThrow(() -> new RuntimeException("Session not found"));
 
@@ -77,6 +77,7 @@ public class OrderService {
         orderEntity.setType(OrderType.DINE_IN);
 
         orderRepository.save(orderEntity);
+        sseService.sendOrder(orderEntity.getId());
     }
 
 }

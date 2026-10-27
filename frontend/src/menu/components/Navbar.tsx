@@ -1,6 +1,5 @@
 import { ShoppingCart } from "lucide-react";
 import { useState } from "react";
-but 
 import { Bell } from 'lucide-react';
 import {
   Dialog,

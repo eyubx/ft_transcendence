@@ -5,16 +5,18 @@ import Navbar from "./Navbar";
 import Products from "./Products";
 import MenuBar from "./MenuBar";
 import { Clock3, CircleCheck, ChefHat, Utensils } from "lucide-react";
+import Orders from "./Order";
 
-// import OrderType from "./OrderType"
-// import TableActivity from "./TablesActivity";
 export function Menu() {
   const [sid, setSid] = useState(1);
-  const [, setFid] = useState(1);
+  const [open, setOpen] = useState(0);
+  const [fid, setFid] = useState(1);
+  const [order, setOrder] = useState([]);
   return (
 
     <div className="min-h-screen overflow-x-hidden bg-[#f7f3ed] text-[#241b16]">
       <Navbar />
+
       <main className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
         <section className="mb-8 rounded-[2rem] bg-[#241b16] px-5 py-8 text-[#fffaf4] sm:px-8 sm:py-10 lg:flex lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -34,9 +36,10 @@ export function Menu() {
           </div>
         </section>
         <MenuBar setSid={setSid} />
-        <Products sid={sid} setFid={setFid} />
+        <Products sid={sid} setSid={setSid} setOpen={setOpen} setFid={setFid} setOrder={setOrder} />
       </main>
       <MiniChat />
+      <Orders />
     </div>
 
   );

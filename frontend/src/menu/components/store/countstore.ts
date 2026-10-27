@@ -60,7 +60,6 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
         }))),
 
     updateItem: (item, num) => {
-        console.log("ewf"),
             (set((state) => (
                 {
                     items: state.items.map((c) => (

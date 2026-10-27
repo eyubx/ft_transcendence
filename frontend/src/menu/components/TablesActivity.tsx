@@ -8,9 +8,6 @@ type ResponseTable = {
   name: string,
   status: boolean,
   needAttention: boolean,
-
-
-
 }
 
 type Tabescount = {
@@ -52,7 +49,7 @@ function TableActivity() {
   const status = (c) =>  
       c.status ? c.needAttention ? "Needs Attention" : "Occupied" : "Available";
   return (
-    <div className="m-6 grid gap-3">
+    <div className="p-10 bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
       <div className='flex justify-between '>
         <div>
           <h1 className='text-4xl'>Resturant Tabes</h1>
@@ -62,9 +59,9 @@ function TableActivity() {
       </div>
       <div className='flex justify-between gap-6'>
 
-        <StatCard className="text-green-800 bg-green-200" icon={CircleCheck} count={counts?.available ?? 0}  title='avilable'/>
-        <StatCard className="text-red-500 bg-red-50" icon={Users} count={counts?.occupied ?? 0} title='occupied' />
-        <StatCard className="text-orange-600 bg-orange-200" icon={Bell} count={counts?.needAttention ?? 0} title='need atention'/>
+        <StatCard className="h-30 text-green-800 bg-green-200" icon={CircleCheck} count={counts?.available ?? 0}  title='avilable'/>
+        <StatCard className="h-30 text-red-500 bg-red-50" icon={Users} count={counts?.occupied ?? 0} title='occupied' />
+        <StatCard className="h-30 text-orange-600 bg-orange-200" icon={Bell} count={counts?.needAttention ?? 0} title='need atention'/>
        
       </div>
       <div className='flex justify-between'>
