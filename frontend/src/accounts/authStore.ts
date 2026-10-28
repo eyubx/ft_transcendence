@@ -17,6 +17,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
         const res = await accountsApi.login(payload);
 
         console.log("authStore.ts login", res);
+
         set(({
             accessToken: res.accessToken,
             status: "authenticated",
@@ -49,7 +50,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
 
     },
     setAccessToken: (token: string) => {
-
+        set(({accessToken: token}))
     },
     clearSession: () => {
         set({ ...initialState, status: "unauthenticated" })

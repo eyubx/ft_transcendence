@@ -14,7 +14,7 @@ const onboardingSchema = z.object({
         .regex(/[0-9]/, { message: 'Password must contain at least one number' })
         .regex(/[^A-Za-z0-9]/, { message: 'Password must contain at least one special character' }),
     confirmPassword: z.string(),
-    pin: z.regex(/d{4}/, { message: 'Pin code must be 4 digits' })
+    pin: z.string().regex(/d{4}/, { message: 'Pin code must be 4 digits' }).optional()
 }).refine((data) => data.password === data.confirmPassword, {
     error: "Passwords do not match",
     path: ["confirmPassword"]

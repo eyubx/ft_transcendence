@@ -89,7 +89,6 @@ const LockScreen = (): JSX.Element => {
 
                 </div>
             </div>
-
         </div>
     )
 }

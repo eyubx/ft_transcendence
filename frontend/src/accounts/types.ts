@@ -33,9 +33,11 @@ export interface AuthActions {
 
 }
 
-// export interface OnboardingForm {
+export interface OnboardingVerification {
+    requiresPin: boolean,
+    onboardingToken: string
 
-// }
+}
 
 export type LoginPayload = z.infer<typeof loginSchema>
 
