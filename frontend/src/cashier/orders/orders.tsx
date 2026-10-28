@@ -115,8 +115,6 @@ const statusOrder: Status[] = [
 
     path: "/images/icons-cashier/newOrders.svg",
     count: 3
-
-
   },
 
   {
