@@ -42,3 +42,5 @@ export interface OnboardingVerification {
 export type LoginPayload = z.infer<typeof loginSchema>
 
 export type OnboardingPayload = z.infer<typeof onboardingSchema>
+
+export type ApiErrorBody = { message?: string; detail?: string };

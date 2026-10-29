@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 const loginSchema = z.object({
-    username: z.string().nonempty(),
-    password: z.string().nonempty(),
-    rememberMe: z.boolean().optional().default(false)
+    username: z.string().nonempty("Username is required"),
+    password: z.string().nonempty("Password is required"),
+    rememberMe: z.boolean()
 });
 
 const onboardingSchema = z.object({

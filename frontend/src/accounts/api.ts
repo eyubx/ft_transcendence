@@ -1,6 +1,7 @@
 import { api, publicApi } from "@/app/lib/http"
 import type { AuthResponse, OnboardingPayload, OnboardingVerification } from "./types";
 import type { LoginPayload } from "./types";
+
 const login = async (payload: LoginPayload) => {
     const res = await publicApi.post<AuthResponse>(
         "/auth/login", payload);
@@ -32,4 +33,4 @@ const unlockPin = async (pin: string) => {
     // const res = 
 }
 
-export { login, logout, validateOnboarding, completeOnboarding, unlockPin};
+export { login, logout, validateOnboarding, completeOnboarding, unlockPin };

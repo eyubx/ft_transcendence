@@ -1,20 +1,28 @@
 
 import { Button } from "@/app/components/ui/button";
 import { Checkbox } from "@/app/components/ui/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@/app/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/app/components/ui/field";
 import { Input } from "@/app/components/ui/input";
 import PasswordInput from "@/app/components/ui/PasswordInput";
-import { useState, type JSX, type SubmitEvent } from 'react'
+import { type JSX } from 'react'
 import { useMutation } from "@tanstack/react-query"
 import { login } from "./api";
-import type { AuthResponse, LoginPayload } from "./types";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { isAxiosError } from "axios";
+import type { ApiErrorBody, AuthResponse, LoginPayload } from "./types";
 import { useNavigate } from "react-router";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { loginSchema } from "./schemas";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();
-    const [loginState, setLoginState] = useState<LoginPayload>({
-        username: "", password: "", rememberMe: false
-    })
+
+    const { register, handleSubmit, setError, formState: { errors } } = useForm<LoginPayload>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+            rememberMe: false
+        }
+    });
 
     const { mutate, isPending, error, isError } = useMutation({
         mutationKey: ["login"],
@@ -22,13 +30,32 @@ const Login = (): JSX.Element => {
         onSuccess: (data: AuthResponse) => {
             if (data.role == "MANAGER")
                 navigate("/accounts")
-        }
+        },
     });
 
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        mutate(loginState);
+    const onSubmit: SubmitHandler<LoginPayload> = async (data) => {
+        try {
+            console.log(data)
+            mutate(data);
+        } catch (error) {
+            console.error(error)
+        }
     }
+
+    
+
+    // const getErrorMessage = (error: unknown): string => {
+    //     if (isAxiosError<ApiErrorBody>(error)) {
+    //         const status = error.response?.status;
+    //         if (status === 401) return "Invalid username or password.";
+    //         if (status === 403) return "Your account is suspended or not onboarded yet.";
+    //         return error.response?.data?.message
+    //             ?? error.response?.data?.detail
+    //             ?? "Something went wrong. Please try again.";
+    //     }
+    //     if (error instanceof Error) return error.message;
+    //     return "Something went wrong. Please try again.";
+    // };
 
     // mutate()
     return (
@@ -41,24 +68,28 @@ const Login = (): JSX.Element => {
                             Enter your email and password to access your account
                         </p>
                     </div>
-                    <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit(onSubmit)}>
                         <FieldGroup className="flex flex-col gap-6 p-6">
-                            <Field>
+                            <Field data-invalid={!!errors.username}>
                                 <FieldLabel htmlFor="fieldgroup-username">Username</FieldLabel>
-                                <Input name="username" id="fieldgroup-username" placeholder="Enter your username or email" className="bg-white py-6 px-4" value={loginState.username} onChange={(e) => setLoginState(prev => ({ ...prev, username: e.target.value }))} />
+                                <Input {...register('username')} aria-invalid={!!errors.username} name="username" id="fieldgroup-username" placeholder="Enter your username or email" className="bg-white py-6 px-4" />
+                                {errors.username && <FieldError errors={[errors.username]} />}
                             </Field>
-                            <Field>
+                            <Field data-invalid={!!errors.password}>
                                 <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
-                                <PasswordInput name="password" id="fieldgroup-name" placeholder="Enter your password" className="bg-white py-6 px-4" value={loginState.password} onChange={(e) => setLoginState(prev => ({ ...prev, password: e.target.value }))} />
+                                <PasswordInput {...register('password')} aria-invalid={!!errors.password}  name="password" id="fieldgroup-name" placeholder="Enter your password" className="bg-white py-6 px-4" />
+                                {errors.password && <FieldError errors={[errors.password]} />}
                             </Field>
                             <Field orientation="horizontal">
-                                <Checkbox id="login-remember" name="remember" checked={loginState.rememberMe} onCheckedChange={() => setLoginState(prev => ({ ...prev, rememberMe: !prev.rememberMe }))} />
+                                <Checkbox id="login-remember" {...register("rememberMe")} name="remember" />
                                 <FieldLabel htmlFor="login-remember" className="font-normal">
                                     Remember me
                                 </FieldLabel>
                             </Field>
                             <Field>
-                                <Button className="p-6 text-lg rounded-md uppercase" type="submit">Login</Button>
+                                <Button className="p-6 text-lg rounded-md uppercase" type="submit" disabled={isPending}>
+                                    {isPending ? "Signing in..." : "Login"}
+                                </Button>
                             </Field>
                         </FieldGroup>
                     </form>
