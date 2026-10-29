@@ -1,4 +1,5 @@
 
+import { api } from "@/app/lib/http";
 import { useEffect, useState } from "react";
 
 type SupplementProduct = {
@@ -23,22 +24,15 @@ export function Opt({
 }) {
   const [opt, setOpt] = useState<SupplementProduct[]>([]);
   useEffect(() => {
-    fetch(`http://localhost:8080/api/menu/products/${fid}/supplementproduct`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch supplements");
-        return res.json();
-      })
-      .then((json) => setOpt(json))
-      .catch(console.error);
-  }, [fid]);
-
-const toggleId = (option : SupplementProduct) => {
-  setselectedChoices(prev =>
-    prev.includes(option)
-      ? prev.filter(item  => item !== option)
-      : [...prev, option]
-  );
-};
+    api.get(`/menu/products/${fid}/supplementproduct`).then(r => setOpt(r.data));
+  }, []);
+  const toggleId = (option: SupplementProduct) => {
+    setselectedChoices(prev =>
+      prev.includes(option)
+        ? prev.filter(item => item !== option)
+        : [...prev, option]
+    );
+  };
   const groupedOpt = opt.reduce<Record<string, SupplementProduct[]>>((groups, option) => {
     const type = option.supplement.type;
     groups[type] ??= [];
@@ -67,7 +61,7 @@ const toggleId = (option : SupplementProduct) => {
                   name={type}
                   value={option.id}
                   onChange={() => toggleId(option)}
-              />
+                />
 
                 <span>{option.supplement.title}</span>
               </div>

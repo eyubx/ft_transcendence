@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MdAdd } from "react-icons/md";
 import { useCount, useOrderItem } from "./store/countstore";
 import { isEqual, omit } from "lodash";
@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogTrigger
 } from "@/app/components/ui/dialog";
+import { api } from "@/app/lib/http";
 type Choicespros = {
   sid: number;
   setFid: (value: number) => void;
@@ -32,34 +33,18 @@ type types = {
   total: number;
   options: SupplementProduct[];
 }
+type Product = { id: number, image: string, price: number, description: string, title: string }
 function Products({ sid, setFid }: Choicespros) {
-  
-const { counter, increment, decrement } = useCount();
+
+  const { counter, increment, decrement } = useCount();
   const [suppprice] = useState(0)
   const { items, addItem, updateItem } = useOrderItem();
-  const [product, setProduct] = useState<{ id: number, image: string, price: number, description: string, title: string }[]>([]);
+  const [product, setProduct] = useState<Product[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
   useEffect(() => {
-    async function fetchProduts() {
-      try {
-        const res = await fetch(`http://localhost:8080/api/menu/${sid}/products`);
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch Produts");
-        }
-
-        const json = await res.json();
-        setProduct(json);
-
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-    fetchProduts();
-  }, [sid]);
-  // const selectedFoods = foods.filter((f) => f.cuisineId === sid);
+    api.get(`/menu/${sid}/products`).then((res) => setProduct(res.data)).catch;
+  }, []);
   const handleAdd = (c) => {
     const newordr: types = {
       cartId: crypto.randomUUID(),

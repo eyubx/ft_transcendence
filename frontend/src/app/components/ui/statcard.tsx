@@ -1,17 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-
 type StatCardProps = {
-  icon: LucideIcon;
   count: number;
   title: string;
   className: string,
 };
 
-function StatCard({ icon: Icon, count, title, className}: StatCardProps) {
+function StatCard({count, title, className}: StatCardProps) {
   return (
-    <div className={`w-1/3 gap-2 flex flex-col p-3  rounded-2xl ${className}`}>
-      <Icon />
-      <h1 className="text-black">{count}</h1>
+    <div className={`w-1/3 flex border-2  gap-2 h-10 rounded-2xl p-4 justify-center items-center ${className}`}>
+      <h1>{count}</h1>
       <h4>{title}</h4>
     </div>
   );

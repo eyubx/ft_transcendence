@@ -1,4 +1,5 @@
 import { MenubarMenu, MenubarTrigger } from "@/app/components/ui/menubar";
+import { api } from "@/app/lib/http";
 import { Menubar } from "@base-ui/react";
 import { useState, useEffect } from "react";
 
@@ -12,27 +13,10 @@ type CategoriesProps = {
 };
 function MenuBar({ setSid }: CategoriesProps) {
   const [data, setData] = useState<Category[]>([]);
-
   useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const res = await fetch(
-          "http://localhost:8080/api/menu/categories"
-        );
 
-        if (!res.ok) {
-          throw new Error("Failed to fetch categories");
-        }
-
-        const json: Category[] = await res.json();
-        setData(json);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-    fetchCategories();
-  }, []);
+    api.get("/menu/categories").then((rs) => setData(rs.data));
+  }, [])
   return (
     <Menubar className="mb-6 flex w-full gap-2 overflow-x-auto border-0 bg-transparent p-0 pb-1">
       {

@@ -36,7 +36,7 @@ const router = createBrowserRouter([
 	{
 		path: "/menu",
 		children: [
-			{ index: true, Component: OrderType },
+			{ index: true,Component: OrderType },
 			{ path: "tables", Component: TableActivity },
 			{ path: "products", Component: Menu }
 		]

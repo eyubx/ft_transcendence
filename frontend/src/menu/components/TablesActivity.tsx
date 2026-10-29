@@ -1,7 +1,8 @@
 import StatCard from '@/app/components/ui/statcard';
-import { useQuery } from '@tanstack/react-query'
-import { Bell, CircleCheck, Table2, Users, Utensils } from 'lucide-react';
 import { useOrderItem } from './store/countstore';
+import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { api } from '@/app/lib/http';
 
 type ResponseTable = {
   id: number,
@@ -18,21 +19,14 @@ type Tabescount = {
 
 }
 function TableActivity() {
-  const { Tableid } = useOrderItem();
-  const { data, isLoading, error } = useQuery<ResponseTable[]>({
-    queryKey: ["restaurant-tables"],
+  const navigate = useNavigate();
+  const { setTable } = useOrderItem();
+  const [data, setData] = useState();
+  useEffect(() => {
 
-    queryFn: async () => {
-      const res = await fetch("http://localhost:8080/api/menu/tables");
-
-      if (!res.ok) {
-        throw new Error("Failed to fetch tables");
-      }
-
-      return res.json();
-    },
-  });
-  const counts = data?.reduce<Tabescount>((count, tables) => {
+    api.get("/menu/tables").then((res) => setData(res.data));
+  }, []);
+  const counts = data?.reduce<Tabescount>((count: Tabescount, tables: ResponseTable) => {
     tables.status ? count.occupied++ : count.available++;
     tables.needAttention ? count.needAttention++ : count.needAttention
 
@@ -43,50 +37,55 @@ function TableActivity() {
       needAttention: 0,
       available: 0
     })
-  if (isLoading) return <p>Loading tables...</p>;
-
-  if (error) return <p>"error message</p>;
-  const status = (c) =>  
-      c.status ? c.needAttention ? "Needs Attention" : "Occupied" : "Available";
+  const status = (c) =>
+    c.status ? c.needAttention ? "NEEDS ATTENTION" : "OCCUPIED" : "AVAILABLE";
   return (
-    <div className="p-10   bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
-      <div className='flex justify-between '>
+    <div className=" bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
+
+      <div className='flex  p-6 shadow justify-between'>
         <div>
-          <h1 className='text-4xl'>Resturant Tabes</h1>
-          <p className='text-lg'>Manage your dining area</p>
+          <h1 className='text-4xl font-semibold'>Resturant Tabes</h1>
+          <p className='text-lg text-gray-500'>Manage your dining area</p>
         </div>
-        <Utensils />
+        <div className='flex font-semibold text-xl gap-6'>
+          <StatCard className="bg-white text-emerald-700  border-emerald-700" count={counts?.available ?? 0} title='avilable' />
+          <StatCard className="bg-white text-orange-700 border-orange-700" count={counts?.occupied ?? 0} title='occupied' />
+          <StatCard className="bg-white text-rose-700 border-rose-700" count={counts?.needAttention ?? 0} title='needAtention' />
+        </div>
       </div>
-      <div className='flex text-xl justify-between gap-6'>
 
-        <StatCard className="h-30  bg-green-500" icon={CircleCheck} count={counts?.available ?? 0}  title='avilable'/>
-        <StatCard className="h-30 bg-red-500" icon={Users} count={counts?.occupied ?? 0} title='occupied' />
-        <StatCard className="h-30  bg-orange-500" icon={Bell} count={counts?.needAttention ?? 0} title='need atention'/>
-       
-      </div>
-      <div className='flex text-2xl justify-between'>
-        <h1 >All tables</h1>
-        <h3 >{(counts?.available ?? 0) + (counts?.occupied ?? 0)}</h3>
-      </div>
-      <div className='grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4'>
-        {data?.map((c) => (
-
-          <div
-            key={c.id}
-            onClick={() => Tableid === c.id}
-            className={`
-              flex flex-col justify-center items-center gap-3  rounded-lg p-4 
-              ${c.status  ? c.needAttention ? "bg-orange-600" : " bg-red-500" : " bg-green-500"}
-              `}
-          >
-
-            <Table2 />
-            <h1 className='text-black text-xl'>{c.name}</h1>
-           <h1>{status(c)}</h1> 
-
+      <main className='p-4 flex flex-col gap-4'>
+        <div >
+          <div className='flex font-semibold justify-between'>
+            <h1 className=' text-4xl'>All tables</h1>
+            <h3 className='text-gray-500 mt-auto text-2xl'>{(counts?.available ?? 0) + (counts?.occupied ?? 0)}</h3>
           </div>
-        ))}
-      </div>
+          <hr className="border-2 border-black" />
+        </div>
+        <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4'>
+          {data?.map((c) => (
+
+            <div
+              key={c.id}
+              onClick={() => !c.status ? (setTable(c.id) ,navigate("/menu/products")) : null } 
+              className={`
+              flex flex-col text-white gap-4 border rounded-lg p-4 px-6 
+              ${c.status ? c.needAttention ? "border-3 border-rose-500 bg-rose-50" : " border-3 border-orange-500 bg-orange-50" : " border-3 border-emerald-500 bg-green-50"}
+              `}
+            >
+              <div>
+                <h4 className='text-gray-500 font-medium'>TABLE</h4>
+                <h1 className=' text-3xl text-black font-bold'>{c.name}</h1>
+              </div>
+              <div className={`flex items-center gap-1 font-semibold ${c.status ? c.needAttention ? "text-rose-700 " : " text-orange-700" : " text-emerald-700"}`}>
+                <span className={`w-2 h-2 rounded-full ${c.status ? c.needAttention ? "bg-rose-700" : " bg-orange-700" : " bg-emerald-700"}`}></span>
+                <h1>{status(c)}</h1>
+              </div>
+
+            </div>
+          ))}
+        </div>
+      </main>
     </div>
   );
 }

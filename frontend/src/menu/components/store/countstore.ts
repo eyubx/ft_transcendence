@@ -1,8 +1,6 @@
-
-import { Table } from "lucide-react";
-import { nullable, number } from "zod";
+import { api } from "@/app/lib/http";
+import { json } from "zod";
 import { create } from "zustand"
-
 type countActions = {
     counter: number;
     increment: () => void;
@@ -37,6 +35,10 @@ export const useCount = create<countActions>((set) => ({
     reset: () => set((state) => ({ counter: state.counter = 1 })),
 }));
 
+enum ordertype {
+    DIN_IN,
+    TAKE_AWAY,
+}
 type OrederActions = {
     total: number;
     items: orderitem[];
@@ -49,13 +51,25 @@ type OrederActions = {
     submit: () => void;
     setTable: (id: number) => void;
     clearCart: () => void;
+    dinIn: () => void;
+    takeAway: () => void;
+    type: ordertype;
 }
-
 export const useOrderItem = create<OrederActions>((set, get) => ({
     items: [],
     total: 0,
+    type: 0,
     tableId: 0,
-
+    dinIn: () => (
+       set((state) =>({
+        type: state.type = ordertype.DIN_IN,
+       }))
+    ),
+    takeAway: () => (
+       set((state) =>({
+        type: state.type = ordertype.TAKE_AWAY,
+       }))
+    ),
     setTable: (id: number) => (
        set((state) =>({
         tableId: state.tableId = id,
@@ -125,9 +139,11 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
             };
         }),
     submit: async () => {
+        console.log("tabeleid : " + get().tableId);
         const order =
         {
             table: get().tableId,
+            type: get().type,
             items: get().items.map(item => ({
                 id: item.foodId,
                 note: item.note,
@@ -135,16 +151,15 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
                 supplements: item.options.map(option => ({
                     id: option.supplement.id
                 }))
+         
             }))
         }
-        const request = await fetch("http://localhost:8080/api/menu/orders", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(order)
-        });
-        if (!request.ok)
-            throw new Error("faild to create the order");
+        api.post("/menu/orders",order).then(() => console.log("the request whas ned ")).catch(() => console.log("the request was faild"));
+
+       
         set({ items: [], total: 0 })
+        
+        console.log("after submit the order : " + get().tableId);
 
     },
     clearCart: () => set({ items: [] }),

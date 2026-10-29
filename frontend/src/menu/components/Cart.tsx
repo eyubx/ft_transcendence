@@ -11,8 +11,9 @@ function Cart({setOpen}) {
  const hanlesubmit = async () => {
   try {
     await submit();
-    setOpen(false)
-  }
+    setOpen(false);
+    
+  } 
   catch {
     console.error(Error);
   }

@@ -37,7 +37,7 @@ function MiniChat() {
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
-          <div className="flex  gap-3 flex-col flex-1  p-3 overflow-y-scroll">
+          <div  className="flex  gap-3 flex-col flex-1  p-3 overflow-y-scroll">
             {
               data.map((chat) => (
                 <div className={chat.role === "user" ? "rounded-lg w-3/4 bg-amber-600 text-white self-end" : "rounded-lg w-4/5  bg-gray-500 text-white "}>

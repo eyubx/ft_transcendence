@@ -4,6 +4,7 @@ import {
   MenubarMenu,
   MenubarTrigger,
 } from "@/app/components/ui/menubar";
+import { api } from "@/app/lib/http";
 
 type Category = {
   id: number;
@@ -18,28 +19,9 @@ type CategoriesProps = {
 
 function Categories({ setSid, sid }: CategoriesProps) {
   const [data, setData] = useState<Category[]>([]);
-
   useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const res = await fetch(
-          "http://localhost:8080/api/menu/categories"
-        );
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch categories");
-        }
-
-        const json: Category[] = await res.json();
-        setData(json);
-      } catch (error) {
-        console.error(error);
-      }
-    }
-
-    fetchCategories();
-  }, []);
-
+    api.get("/menu/categories").then((res) => setData(res.data)) },
+  []); 
   return (
     <Menubar className="flex flex-col gap-2 m-3 group-data-[collapsible=icon]:mx-0 group-data-[collapsible=icon]:items-center">
       {data.map((c) => (
