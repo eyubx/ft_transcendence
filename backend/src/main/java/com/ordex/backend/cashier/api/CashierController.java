@@ -58,7 +58,7 @@ public class CashierController {
 
     //Order part
     @GetMapping("/orders")
-    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
+    // @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<LiveOrdersResponse> liveOrders()
     {
         return ResponseEntity.ok(cashierService.getOrders());

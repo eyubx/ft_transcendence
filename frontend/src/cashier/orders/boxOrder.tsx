@@ -1,6 +1,7 @@
 import { Utensils, ClipboardClock } from "lucide-react";
 
 type OrderItem = {
+    id?: number;
     quantity: number;
     title: string;
 };
@@ -14,52 +15,44 @@ type BoxOrderProps = {
     totalPrice?: number;
 };
 
-const defaultItems: OrderItem[] = [
-    { quantity: 2, title: "Chicken tagine" },
-    { quantity: 2, title: "Fresh orange juice" }
-];
+// const defaultItems: OrderItem[] = [
+//     { quantity: 2, title: "Chicken tagine" },
+//     { quantity: 2, title: "Fresh orange juice" }
+// ];
 
-export default function BoxOrder({
-    orderId = 4088,
-    tableName = "T-01",
-    elapsedTime = "3 min",
-    itemCount = 4,
-    items = defaultItems,
-    totalPrice = 250,
-}: BoxOrderProps) {
+export default function BoxOrder(props: BoxOrderProps) {
     return (
     <article className="flex w-full flex-col gap-2 rounded-lg border border-[#E4EAF0] bg-white p-4 ">
         <div className="flex items-start justify-between ">
             <div className="flex items-center gap-1 rounded-lg bg-[#B9D175] px-1 py-1 text-[#46657E]">
                 <Utensils className="h-3 w-3 shrink-0 text-white" strokeWidth={2.2} />
                 <span className="font-geist text-[0.90rem] text-white font-semibold">
-                    {tableName}
+                    {props.tableName}
                 </span>
             </div>
             <div className="flex items-center gap-1 pt-2 text-[#526D82]">
                 <ClipboardClock className="h-3 w-3 shrink-0" strokeWidth={1} />
                 <span className="font-geist text-[0.90rem] font-normal">
-                    {elapsedTime}
+                    {props.elapsedTime}
                 </span>
             </div>
         </div>
 
         <div className="flex items-center justify-between gap-3">
             <h3 className="font-geist text-[2rem] font-bold tracking-tight text-[#162B3A]">
-                #{orderId}
+                #{props.orderId}
             </h3>
             <span className="font-geist text-base font-normal text-[#526D82]">
-                {itemCount} items
+                {props.itemCount} items
             </span>
         </div>
 
         <div className="flex flex-col ">
-            {items.map((item) => (
+            {props.items?.map((item) => (
                 <div
-                    key={`${item.quantity}-${item.title}`}
-                    className="flex items-center  font-geist text-[1.15rem] text-[#29465C]"
-                >
-                    <span className="w-11 shrink-0 text-[#526D82]">
+                    key={item.id ?? `${item.quantity}-${item.title}`}
+                    className="flex items-center  font-geist text-[1.15rem] f text-[#29465C]">
+                    <span className="w-11 shrink-0  text-[#526D82]">
                         {item.quantity}×
                     </span>
                     <span>{item.title}</span>
@@ -72,7 +65,7 @@ export default function BoxOrder({
                 Total
             </span>
             <span className="font-geist text-[1.2rem] font-bold text-[#1C405A]">
-                MAD {totalPrice.toFixed(2)}
+                MAD {props.totalPrice?.toFixed(2)}
             </span>
         </div>
     </article>

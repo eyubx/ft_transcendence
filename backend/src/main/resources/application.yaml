@@ -11,13 +11,16 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    # database-platform: org.hibernate.dialect.PostgreSQLDialect
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
     show-sql: true
     properties:
       hibernate:
-      # dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
   config:
-    import: "optional:file:../.env[.properties]"
+    # Support launches from either the repository root or the backend directory.
+    import:
+      - "optional:file:../.env[.properties]"
+      - "optional:file:./.env[.properties]"
 server:
   port: 8080
 

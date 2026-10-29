@@ -2,132 +2,32 @@
 import BoxOrder from "@/cashier/orders/boxOrder";
 import { Utensils, PaperBag } from "lucide-react";
 import { useState } from "react";
+import type { LiveOrder } from "../interface/liveOrders";
+import { useOrders } from "../api/useOrders";
+
 type Status = {
   status: "All" | "New" | "Preparing" | "Ready";
   title: string;
   path: string;
-  count: number;
 }
 
-const LiveOrder = {
-  "countTakeaway": 2,
-  "countDineIn": 12,
-  "countAll": 4,
-  "countNew": 1,
-  "countPreparing": 2,
-  "countReady": 1,
-  "liveOrders": [
-    {
-      "orderId": 4088,
-      "orderType": "DINE_IN",
-      "status": "IDLE",
-      "createAt": "2026-10-23T12:30:00",
-      "tableName": "T-01",
-      "totalPrice": 105.00,
-      "items": [
-        {
-          "orderItemId": 101,
-          "productId": 10,
-          "title": "Chicken tagine",
-          "price": 95.00,
-          "orderNote": "Less spicy, please",
-          "supplements": [
-            {
-              "supplementId": 1,
-              "title": "Extra olives",
-              "price": 10.00
-            },
-            {
-              "supplementId": 2,
-              "title": "Bread",
-              "price": 0.00
-            }
-          ],
-          "supplementationPrice": 10.00
-        }
-      ]
-    },
-    {
-      "orderId": 4083,
-      "orderType": "DINE_IN",
-      "status": "PREPARING",
-      "createAt": "2026-10-23T12:15:00",
-      "tableName": "T-03",
-      "totalPrice": 105.00,
-      "items": [
-        {
-          "orderItemId": 102,
-          "productId": 11,
-          "title": "Grilled seabass",
-          "price": 145.00,
-          "orderNote": "Sauce on the side",
-          "supplements": [],
-          "supplementationPrice": 0.00
-        }
-      ]
-    },
-    {
-      "orderId": 4085,
-      "orderType": "TAKEAWAY",
-      "status": "PREPARED",
-      "createAt": "2026-10-23T12:20:00",
-      "tableName": null,
-      "totalPrice": 105.00,
-
-      "items": [
-        {
-          "orderItemId": 103,
-          "productId": 12,
-          "title": "Chicken sandwich",
-          "price": 65.00,
-          "orderNote": null,
-          "supplements": [],
-          "supplementationPrice": 0.00
-        }
-      ]
-    },
-    {
-      "orderId": 4079,
-      "orderType": "TAKEAWAY",
-      "totalPrice": 105.00,
-
-      "status": "SERVED",
-      "createAt": "2026-10-23T12:05:00",
-      "tableName": null,
-      "items": [
-        {
-          "orderItemId": 104,
-          "productId": 13,
-          "title": "Margherita pizza",
-          "price": 75.00,
-          "orderNote": null,
-          "supplements": [],
-          "supplementationPrice": 0.00
-        }
-      ]
-    }
-  ]
-}
 const statusOrder: Status[] = [
   {
     status: "New",
     title: "New Orders",
 
-    path: "/images/icons-cashier/newOrders.svg",
-    count: 3
+    path: "/images/icons-cashier/newOrders.svg"
   },
 
   {
     status: "Preparing",
     title: "Preparing",
-    path: "/images/icons-cashier/preparing.svg",
-    count: 3
+    path: "/images/icons-cashier/preparing.svg"
   },
   {
     status: "Ready",
     title: "Ready & served",
-    path: "/images/icons-cashier/check.svg",
-    count: 7
+    path: "/images/icons-cashier/check.svg"
   }
 
 ]
@@ -136,53 +36,49 @@ const fillterstatus: Status[] = [
   {
     status: "All",
     title: "All stages",
-    path: "/images/icons-cashier/allOrders.svg",
-    count: 13
+    path: "/images/icons-cashier/allOrders.svg"
   },
   {
     status: "New",
     title: "New Orders",
-    path: "/images/icons-cashier/newOrders.svg",
-    count: 3
+    path: "/images/icons-cashier/newOrders.svg"
 
   },
 
   {
     status: "Preparing",
     title: "Preparing",
-    path: "/images/icons-cashier/preparing.svg",
-    count: 3
+    path: "/images/icons-cashier/preparing.svg"
   },
   {
     status: "Ready",
     title: "Ready & served",
-    path: "/images/icons-cashier/check.svg",
-    count: 7
+    path: "/images/icons-cashier/check.svg"
 
   }
 ]
 
-const handleStatusCount = (orderType: string) => {
-  switch (orderType) {
-    case "All":
-      return LiveOrder.countAll;
-    case "New":
-      return LiveOrder.countNew;
-    case "Preparing":
-      return LiveOrder.countPreparing;
-    case "Ready":
-      return LiveOrder.countReady;
-    case "DINE_IN":
-      return LiveOrder.countDineIn;
-    case "TAKEAWAY":
-      return LiveOrder.countTakeaway;
-    default:
-      return 0;
+function matchesStatus(order: LiveOrder, status: Status["status"]) {
+  switch (status) {
+    case "All": return true;
+    case "New": return order.status === "IDLE";
+    case "Preparing": return order.status === "PREPARING";
+    case "Ready": return order.status === "PREPARED" || order.status === "SERVED";
   }
 }
 
+function OrderCard({ order }: { order: LiveOrder }) {
+  return <BoxOrder
+    orderId={order.orderId}
+    tableName={order.orderType === "TAKEAWAY" ? "Takeaway" : order.tableName ?? "Dine-in"}
+    elapsedTime={new Date(order.createAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+    itemCount={order.items.length}
+    items={order.items.map((item) => ({ id: item.orderItemId, quantity: 1, title: item.title }))}
+    totalPrice={order.totalPrice}
+  />;
+}
 
-export function BoxOrdersStatus(props: Status) {
+function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
   return (
     <div className="flex flex-col gap-3 p-2 bg-[#F8F4EE] rounded-xl ">
       <div className="flex flex-row items-center justify-between gap-3 mr-2 ml-2">
@@ -193,70 +89,43 @@ export function BoxOrdersStatus(props: Status) {
           </p>
         </div>
         <span className={`flex bg-[#FCC8B9] h-6 min-w-6 shrink-0 items-center justify-center rounded-lg text-sm font-bold font-geist text-[#6E230D]`}>
-          {handleStatusCount(props.status)}
+          {props.orders.length}
         </span>
       </div>
       <hr className="border-b-emerald-200 border-b-2" />
 
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
+      {props.orders.length === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
+        props.orders.map((order) => <OrderCard key={order.orderId} order={order} />)}
     </div>
   );
 }
 
-export function BoxOrdersStatusFiltering(props: Status) {
-
-  return (
-    <div className="grid xl:grid-cols-5 w-full bg-[#F8F4EE] gap-2 p-3 rounded-xl lg:grid-cols-4 md:grid-cols-2">
-
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-    </div>
-  )
-}
-
-
 export default function Orders() {
   const [selectedStatus, setSelectedStatus] = useState<Status["status"]>("All");
-  // const [allOrders , setOrders] = useState([]);
+  const query = useOrders();
 
-  const handleStatusCount = (orderType: string) => {
-    switch (orderType) {
-      case "All":
-        return LiveOrder.countAll;
-      case "New":
-        return LiveOrder.countNew;
-      case "Preparing":
-        return LiveOrder.countPreparing;
-      case "Ready":
-        return LiveOrder.countReady;
-      case "DINE_IN":
-        return LiveOrder.countDineIn;
-      case "TAKEAWAY":
-        return LiveOrder.countTakeaway;
-      default:
-        return 0;
-    }
+  if (query.isLoading){
+    return (<div className="flex items-center justify-center h-full">
+      <p className="font-geist text-lg text-[#1E293B]">Loading...</p>
+    </div>)
+  
   }
+  if (query.isError){
+      return (<div className="flex items-center justify-center h-full">
+        <p className="font-geist text-lg text-[#1E293B]">Error fetching orders: {query.error.message}</p>
+      </div>)
+  }
+  const liveOrders = query.data;
+  if (!liveOrders) {
+    return <p className="p-4">No order data available.</p>;
+  }
+
+  const handleStatusCount = (status: Status["status"] | "DINE_IN" | "TAKEAWAY") => {
+    if (status === "DINE_IN") return liveOrders.countDineIn;
+    if (status === "TAKEAWAY") return liveOrders.countTakeaway;
+    return liveOrders.liveOrders.filter((order) => matchesStatus(order, status)).length;
+  };
+
   return (
     <div className="flex w-full min-h-full flex-col">
       <div className="flex w-full flex-row justify-between items-center">
@@ -313,28 +182,26 @@ export default function Orders() {
 
         ))}
       </div>
-      {
-        selectedStatus === "All" ?
-          <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
-            {
-              // selectedStatus === "All" ?
-              statusOrder
-                .filter(
-                  () =>
-                    selectedStatus === "All"
-                )
-                .map((item) => (
-                  <BoxOrdersStatus key={item.status} {...item} />
-                ))
-            }
-
-          </div> :
-          <div className=" p-3 mr-4 ml-4">
-            {
-              statusOrder.filter((item) => item.status === selectedStatus).map((item) => <BoxOrdersStatusFiltering key={item.status} {...item} />)
-            }
+      {selectedStatus === "All" ? (
+        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
+          {statusOrder.map((item) => (
+            <BoxOrdersStatus
+              key={item.status}
+              {...item}
+              orders={liveOrders.liveOrders.filter((order) => matchesStatus(order, item.status))}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="p-3 mr-4 ml-4">
+          <div className="grid xl:grid-cols-5 w-full bg-[#F8F4EE] gap-2 p-3 rounded-xl lg:grid-cols-4 md:grid-cols-2">
+            {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
+              liveOrders.liveOrders
+                .filter((order) => matchesStatus(order, selectedStatus))
+                .map((order) => <OrderCard key={order.orderId} order={order} />)}
           </div>
-      }
+        </div>
+      )}
     </div>
   );
 }
