@@ -7,7 +7,8 @@ public record LoginResponse(
     String username,
     String email,
     UserRole role,
-    String accessToken
+    String accessToken,
+    boolean isLocked
 ) {
 
 }

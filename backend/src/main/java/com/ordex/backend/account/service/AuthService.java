@@ -49,7 +49,7 @@ public class AuthService {
         String refreshToken = refreshTokenService.create(user);
 
         return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
+                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken, user.isPinLocked()),
                 refreshToken);
     }
 
@@ -62,7 +62,9 @@ public class AuthService {
                 user.getUsername(),
                 user.getEmail(),
                 user.getRole(),
-                jwtToken);
+                jwtToken,
+                user.isPinLocked()
+            );
     }
 
     public void logout(String refreshToken) {

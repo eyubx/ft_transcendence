@@ -9,6 +9,7 @@ export type User = {
     email: string,
     username: string,
     role: Role,
+    isPinLocked: boolean
 }
 
 export interface AuthResponse extends User {
@@ -18,8 +19,7 @@ export interface AuthResponse extends User {
 export interface AuthState {
     status: "authenticated" | "unauthenticated" | "loading",
     user: User | null,
-    accessToken: string | null,
-    isLocked: boolean
+    accessToken: string | null
 }
 
 export interface AuthActions {

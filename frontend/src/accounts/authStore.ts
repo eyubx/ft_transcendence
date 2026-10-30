@@ -7,8 +7,7 @@ import { api, publicApi } from "@/app/lib/http";
 const initialState: AuthState = {
     status: "loading",
     user: null,
-    accessToken: null,
-    isLocked: false,
+    accessToken: null
 };
 
 let refreshing: Promise<string> | null = null;
@@ -19,7 +18,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
 
         const res = await accountsApi.login(payload);
 
-        console.log("authStore.ts login", res);
+        // console.log("authStore.ts login", res);
 
         set(({
             accessToken: res.accessToken,
@@ -29,7 +28,8 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
                 name: res.name,
                 username: res.username,
                 role: res.role,
-                email: res.email
+                email: res.email,
+                isPinLocked: res.isPinLocked
             }
         }));
         return res;
@@ -46,6 +46,9 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
             get().clearSession();
         }
     },
+    lock: async () => {
+
+    },
     unlock: async () => {
 
     },
@@ -61,7 +64,8 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
                         name: data.name ,
                         username: data.username ,
                         role:data.role,
-                        email: data.email
+                        email: data.email,
+                        isPinLocked: data.isPinLocked
                     }
                 });
                 return data.accessToken;
