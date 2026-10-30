@@ -11,7 +11,7 @@ const accountsRoutes: RouteObject[] = [
         path: "/accounts",
         element: <Index />,
         children: [
-            { index: true },
+            { index: true, element: <>Account HOME PAGE</> },
             { path: "login", element: <Login /> },
             { path: "switch", element: <AccountSwitcher /> },
             { path: ":id/unlock", element: <LockScreen /> },

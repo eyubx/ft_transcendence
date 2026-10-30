@@ -15,7 +15,6 @@ export function apiValidationErrors<TFieldValues extends FieldValues>(
                 message: message,
             });
         });
-
         return true;
     }
     return false;

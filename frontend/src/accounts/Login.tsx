@@ -13,6 +13,7 @@ import type { ApiErrorBody, AuthResponse, LoginPayload } from "./types";
 import { useNavigate } from "react-router";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { loginSchema } from "./schemas";
+import { apiValidationErrors } from "@/app/errors/apiValidationErrors.ts";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();
@@ -24,40 +25,30 @@ const Login = (): JSX.Element => {
         }
     });
 
-    const { mutate, isPending, error, isError } = useMutation({
+    const { mutate, isPending, isError } = useMutation({
         mutationKey: ["login"],
         mutationFn: login,
         onSuccess: (data: AuthResponse) => {
             if (data.role == "MANAGER")
-                navigate("/accounts")
+                navigate("/permissions/manager")
+            else if(data.role == "CHEF")
+                navigate("/permissions/chef")
+            else if(data.role == "CASHIER")
+                navigate("/permissions/cashier")
+            else if(data.role == "WAITER")
+                navigate("/permissions/waiter")
         },
+        onError: (error) => {
+            const handled = apiValidationErrors(error, setError);
+            if (!handled) {
+                console.error("error", error?.response?.data?.error)
+                setError("root", {
+                    message: error?.response?.data?.error || error?.message || "Unknown error"
+                })
+            }
+        }
     });
 
-    const onSubmit: SubmitHandler<LoginPayload> = async (data) => {
-        try {
-            console.log(data)
-            mutate(data);
-        } catch (error) {
-            console.error(error)
-        }
-    }
-
-    
-
-    // const getErrorMessage = (error: unknown): string => {
-    //     if (isAxiosError<ApiErrorBody>(error)) {
-    //         const status = error.response?.status;
-    //         if (status === 401) return "Invalid username or password.";
-    //         if (status === 403) return "Your account is suspended or not onboarded yet.";
-    //         return error.response?.data?.message
-    //             ?? error.response?.data?.detail
-    //             ?? "Something went wrong. Please try again.";
-    //     }
-    //     if (error instanceof Error) return error.message;
-    //     return "Something went wrong. Please try again.";
-    // };
-
-    // mutate()
     return (
         <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2">
             <div className="flex items-center justify-center p-6 md:p-12 ring-1">
@@ -68,16 +59,17 @@ const Login = (): JSX.Element => {
                             Enter your email and password to access your account
                         </p>
                     </div>
-                    <form onSubmit={handleSubmit(onSubmit)}>
+                    {errors.root && <div className="mb-4 text-red-600">{errors.root.message}</div>}
+                    <form onSubmit={handleSubmit((data) => mutate(data))}>
                         <FieldGroup className="flex flex-col gap-6 p-6">
                             <Field data-invalid={!!errors.username}>
                                 <FieldLabel htmlFor="fieldgroup-username">Username</FieldLabel>
-                                <Input {...register('username')} aria-invalid={!!errors.username} name="username" id="fieldgroup-username" placeholder="Enter your username or email" className="bg-white py-6 px-4" />
+                                <Input {...register('username')} aria-invalid={!!errors.username} id="fieldgroup-username" placeholder="Enter your username or email" className="bg-white py-6 px-4" />
                                 {errors.username && <FieldError errors={[errors.username]} />}
                             </Field>
                             <Field data-invalid={!!errors.password}>
                                 <FieldLabel htmlFor="fieldgroup-name">Password</FieldLabel>
-                                <PasswordInput {...register('password')} aria-invalid={!!errors.password}  name="password" id="fieldgroup-name" placeholder="Enter your password" className="bg-white py-6 px-4" />
+                                <PasswordInput {...register('password')} aria-invalid={!!errors.password} id="fieldgroup-name" placeholder="Enter your password" className="bg-white py-6 px-4" />
                                 {errors.password && <FieldError errors={[errors.password]} />}
                             </Field>
                             <Field orientation="horizontal">
