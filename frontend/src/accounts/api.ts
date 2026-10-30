@@ -28,7 +28,9 @@ const completeOnboarding = async (payload: OnboardingPayload) => {
     console.log("api.ts completeOnboarding", res);
     return res.data;
 }
-
+const lockScreen = async () => {
+    const res = await api.post("/api/auth/lock");
+}
 const unlockPin = async (pin: string) => {
     // const res = 
 }

@@ -8,12 +8,13 @@ import { type JSX } from 'react'
 import { useMutation } from "@tanstack/react-query"
 import { login } from "./api";
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isAxiosError } from "axios";
-import type { ApiErrorBody, AuthResponse, LoginPayload } from "./types";
+import { AxiosError } from "axios";
+import type { ApiError, AuthResponse, LoginPayload } from "./types";
 import { useNavigate } from "react-router";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { loginSchema } from "./schemas";
 import { apiValidationErrors } from "@/app/errors/apiValidationErrors.ts";
+import { useAuthStore } from "./authStore";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();
@@ -25,18 +26,15 @@ const Login = (): JSX.Element => {
         }
     });
 
-    const { mutate, isPending, isError } = useMutation({
+    const { mutate, isPending } = useMutation<AuthResponse, AxiosError<ApiError>, LoginPayload>({
         mutationKey: ["login"],
-        mutationFn: login,
+        mutationFn: useAuthStore.getState().login,
         onSuccess: (data: AuthResponse) => {
-            if (data.role == "MANAGER")
-                navigate("/permissions/manager")
-            else if(data.role == "CHEF")
-                navigate("/permissions/chef")
-            else if(data.role == "CASHIER")
-                navigate("/permissions/cashier")
-            else if(data.role == "WAITER")
-                navigate("/permissions/waiter")
+            if (data.role === "MANAGER") navigate("/permissions/manager")
+            else if(data.role === "CHEF") navigate("/permissions/chef")
+            else if(data.role === "CASHIER") navigate("/permissions/cashier")
+            else navigate("/permissions/waiter")
+            console.log("ola")
         },
         onError: (error) => {
             const handled = apiValidationErrors(error, setError);

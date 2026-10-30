@@ -1,10 +1,11 @@
-import type { RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 import AccountSwitcher from "./AccountSwitcher";
 import Index from "./Index";
 import Login from "./Login";
 import LockScreen from "./LockScreen";
 import { CashierPage, ChefPage, ManagerPage, WaiterPage } from "./ExampleProtectedRoutes";
 import Onboarding from "./Onboarding";
+import { requireRole } from "@/guards/requireRole";
 
 const accountsRoutes: RouteObject[] = [
     {
@@ -22,10 +23,11 @@ const accountsRoutes: RouteObject[] = [
     {
         path: "/permissions",
         children: [
-            { index: true, element: <WaiterPage /> },
-            { path: "manager", element: <ManagerPage /> },
-            { path: "chef", element: <ChefPage /> },
-            { path: "cashier", element: <CashierPage /> }
+            { index: true, element: <Navigate to={'waiter'} /> },
+            { path: "waiter", element: <WaiterPage />, loader: requireRole(["MANAGER", "WAITER"]) },
+            { path: "manager", element: <ManagerPage />, loader: requireRole(["MANAGER"]) },
+            { path: "chef", element: <ChefPage />, loader: requireRole(["MANAGER", "CHEF"]) },
+            { path: "cashier", element: <CashierPage />, loader: requireRole(["MANAGER", "CHEF"]) }
         ]
     }
 ];

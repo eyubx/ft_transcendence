@@ -21,67 +21,72 @@ import Analytics from "@/stock/pages/Analytics";
 // }
 
 const router = createBrowserRouter([
-  ...accountsRoutes,
   {
-    path: "/errorpage", element: <>ERROR PAGE TEST</>
+    path: "/errorpage", element: <ErrorRouter />
   },
   {
-    path: "/menu",
-    element: <Menu />,
-
+    path: "/forbidden", element: <ErrorRouter status={403} message="Forbidden" />,
   },
   {
-    path: "cashier",
-    element: <TerminalLayout />,
-    // loader: usersLoader,
-    errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
-    children: [
-      { index: true, element: <>Cashier Home</> },
-      { path: "notification", element: <NotificationPage /> },
-      { path: "orders", element: <Orders /> },
+    errorElement: <Navigate to={"/errorpage"} />, children: [
+      ...accountsRoutes,
       {
-        path: "tables",
-        element: <Outlet />,
+        path: "/menu",
+        element: <Menu />,
+
+      },
+      {
+        path: "cashier",
+        element: <TerminalLayout />,
+        // loader: usersLoader,
+        errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
-          { index: true, element: <Tables /> },
-          { path: ":tableId", element: <>Daynamic</> },
+          { index: true, element: <>Cashier Home</> },
+          { path: "notification", element: <NotificationPage /> },
+          { path: "orders", element: <Orders /> },
+          {
+            path: "tables",
+            element: <Outlet />,
+            children: [
+              { index: true, element: <Tables /> },
+              { path: ":tableId", element: <>Daynamic</> },
+            ],
+          },
+          { path: "reports", element: <>Reports</> },
         ],
       },
-      { path: "reports", element: <>Reports</> },
-    ],
-  },
-  {
-    path: "stock",
-    element: <StockLayout />,
-    errorElement: <ErrorRouter />,
-    children: [
       {
-        index: true,
-        element: <Navigate to="dashboard" replace />,
+        path: "stock",
+        element: <StockLayout />,
+        errorElement: <ErrorRouter />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="dashboard" replace />,
+          },
+          {
+            path: "dashboard",
+            element: <Dashboard />,
+          },
+          {
+            path: "inventory",
+            element: <Inventory />,
+          },
+          {
+            path: "movements",
+            element: <Movements />,
+          },
+          {
+            path: "analytics",
+            element: <Analytics />,
+          },
+          // {
+          //   path: "settings",
+          //   element: <Settings />,
+          // },
+        ],
       },
-      {
-        path: "dashboard",
-        element: <Dashboard />,
-      },
-      {
-        path: "inventory",
-        element: <Inventory />,
-      },
-      {
-        path: "movements",
-        element: <Movements />,
-      },
-      {
-        path: "analytics",
-        element: <Analytics />,
-      },
-      // {
-      //   path: "settings",
-      //   element: <Settings />,
-      // },
-    ],
-  },
-
-]);
+    ]
+  }]);
 
 export default router;

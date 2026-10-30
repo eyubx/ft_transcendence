@@ -23,11 +23,12 @@ export interface AuthState {
 }
 
 export interface AuthActions {
-    login: (payload: LoginPayload) => Promise<void>,
+    login: (payload: LoginPayload) => Promise<AuthResponse>,
     setUser: (user: User) => void,
     logout: () => Promise<void>,
+    lock: () => Promise<void>,
     unlock: () => Promise<void>,
-    restoreSession: () => Promise<void>,
+    restoreSession: () => Promise<string>,
     setAccessToken: (token: string) => void,
     clearSession: () => void
 
@@ -43,4 +44,8 @@ export type LoginPayload = z.infer<typeof loginSchema>
 
 export type OnboardingPayload = z.infer<typeof onboardingSchema>
 
-export type ApiErrorBody = { message?: string; detail?: string };
+export type ApiError = {
+    error?: string;
+    message?: string;
+    errors?: Record<string, string[]>;
+};

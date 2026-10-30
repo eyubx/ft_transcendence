@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import * as accountsApi from "./api";
-import type { AuthActions, AuthState, LoginPayload, User } from "./types";
+import type { AuthActions, AuthResponse, AuthState, LoginPayload, User } from "./types";
+import { api, publicApi } from "@/app/lib/http";
 
 
 const initialState: AuthState = {
@@ -9,6 +10,8 @@ const initialState: AuthState = {
     accessToken: null,
     isLocked: false,
 };
+
+let refreshing: Promise<string> | null = null;
 
 export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
     ...initialState,
@@ -29,7 +32,7 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
                 email: res.email
             }
         }));
-
+        return res;
     },
     setUser: (user: User) => {
         set(({
@@ -46,8 +49,30 @@ export const useAuthStore = create<AuthState & AuthActions>((set, get) => ({
     unlock: async () => {
 
     },
-    restoreSession: async () => {
-
+    restoreSession: () => {
+        refreshing ??= publicApi.post<AuthResponse>("/auth/refresh", {}, {
+                withCredentials: true
+            }).then(({data}) => {
+                set({
+                    accessToken: data.accessToken,
+                    status: "authenticated",
+                    user: {
+                        id: data.id,
+                        name: data.name ,
+                        username: data.username ,
+                        role:data.role,
+                        email: data.email
+                    }
+                });
+                return data.accessToken;
+            }
+        )
+        .catch((e) => {
+            set({...initialState, status: "unauthenticated"});
+            throw e
+        })
+        .finally(() => { refreshing = null; });
+        return refreshing;
     },
     setAccessToken: (token: string) => {
         set(({accessToken: token}))
