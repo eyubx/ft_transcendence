@@ -41,7 +41,7 @@ public class AuthService {
         String hash = (user != null && user.getPassword() != null) ? user.getPassword() : dummyHash;
         boolean passwordOk = encoder.matches(req.password(), hash);
         if (user == null || !passwordOk || !user.isEnabled() || !user.isOnboarded()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         user.setFailedPinAttempts(0);
         user.setPinLocked(false);
