@@ -6,9 +6,13 @@ public record LoginResponse(
     Long id, 
     String username,
     String email,
+    String avatarPath,
     UserRole role,
     String accessToken,
     boolean isLocked
 ) {
-
+    public LoginResponse {
+        if (avatarPath == null)
+            avatarPath = "https://ui-avatars.com/api/?name="+username;
+    }
 }

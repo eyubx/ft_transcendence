@@ -4,6 +4,7 @@ import com.ordex.backend.account.dto.auth.*;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.UserRepository;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
 
 import jakarta.transaction.Transactional;
@@ -57,13 +58,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         user.setFailedPinAttempts(0);
-        user.setPinLocked(false);
-        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
-        String refreshToken = refreshTokenService.create(user);
-
-        return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken, user.isPinLocked()),
-                refreshToken);
+        return getTokenResponse(user);
     }
 
     @Transactional
@@ -74,6 +69,7 @@ public class AuthService {
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getAvatarPath(),
                 user.getRole(),
                 jwtToken,
                 user.isPinLocked()
@@ -116,15 +112,20 @@ public class AuthService {
             user.setPin(encoder.encode(request.pin()));
         }
         user.setFailedPinAttempts(0);
-        user.setPinLocked(false);
         user.setSetupToken(null);
         user.setSetupTokenExpiresAt(null);
 
+        return getTokenResponse(user);
+    }
+
+    @NonNull
+    private TokenResponse getTokenResponse(User user) {
+        user.setPinLocked(false);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         String refreshToken = refreshTokenService.create(user);
 
         return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken, user.isPinLocked()),
+                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getAvatarPath(), user.getRole(), jwtToken, user.isPinLocked()),
                 refreshToken);
     }
 
@@ -152,17 +153,9 @@ public class AuthService {
 
     public TokenResponse switchAccount(String rawToken, Long userId, String pin) {
         User user = refreshTokenService.validateAndGetUser(rawToken, userId);
-        if(user.isRequiresPin()) {
-            verifyPin(user, pin); 
-        }
+        verifyPin(user, pin);
         refreshTokenService.invalidateToken(rawToken);
-        user.setPinLocked(false);
-        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
-        String refreshToken = refreshTokenService.create(user);
-
-        return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken, user.isPinLocked()),
-                refreshToken);
+        return getTokenResponse(user);
     }
 
 

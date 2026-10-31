@@ -26,6 +26,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         id: res.id,
                         name: res.name,
                         username: res.username,
+                        avatar: res.avatar,
                         role: res.role,
                         email: res.email,
                         isPinLocked: res.isPinLocked
@@ -73,18 +74,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     refreshing ??= publicApi.post<AuthResponse>("/auth/refresh", {}, {
                         withCredentials: true
                     }).then(({ data }) => {
-                        set({
-                            accessToken: data.accessToken,
-                            status: "authenticated",
-                            user: {
-                                id: data.id,
-                                name: data.name,
-                                username: data.username,
-                                role: data.role,
-                                email: data.email,
-                                isPinLocked: data.isPinLocked
-                            }
-                        });
+                        applySession(data);
                         return data.accessToken;
                     }
                     )

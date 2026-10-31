@@ -36,6 +36,11 @@ public class User {
 
     @Setter
     @Getter
+    @Column(name = "avatar_path")
+    private String avatarPath;
+
+    @Setter
+    @Getter
     @Column(name = "password")
     private String password;
 
