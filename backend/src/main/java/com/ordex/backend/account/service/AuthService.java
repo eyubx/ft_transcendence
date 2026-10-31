@@ -109,7 +109,7 @@ public class AuthService {
         String refreshToken = refreshTokenService.create(user);
 
         return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
+                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken, user.isPinLocked()),
                 refreshToken);
     }
 
