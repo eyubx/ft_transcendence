@@ -20,7 +20,7 @@ public class OpenApiConfig {
             new Info()
                 .title("Ordex Backend")
                 .version("1.0.0")
-                .description("A{I documentation with JWT authentication"))
+                .description("API documentation with JWT authentication"))
             .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
             .components(
                 new Components().

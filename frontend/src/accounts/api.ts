@@ -29,10 +29,18 @@ const completeOnboarding = async (payload: OnboardingPayload) => {
     return res.data;
 }
 const lockScreen = async () => {
-    const res = await api.post("/api/auth/lock");
+    try {
+        const res = await api.post("/auth/lock");
+        console.log("rest lockScreen api.ts ", res);
+        return res.data;
+    } catch (e) {
+        console.log("api.ts:lockScreen ", e)
+        throw e
+    }
+    
 }
 const unlockPin = async (pin: string) => {
     // const res = 
 }
 
-export { login, logout, validateOnboarding, completeOnboarding, unlockPin };
+export { login, logout, validateOnboarding, completeOnboarding, lockScreen, unlockPin };

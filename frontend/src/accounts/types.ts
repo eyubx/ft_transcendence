@@ -16,22 +16,27 @@ export interface AuthResponse extends User {
     accessToken: string;
 }
 
+export type Account = Pick<User, "id" | "name" | "username" | "role">;
+
 export interface AuthState {
-    status: "authenticated" | "unauthenticated" | "loading",
-    user: User | null,
-    accessToken: string | null
+    status: "authenticated" | "unauthenticated" | "loading";
+    user: User | null;
+    accessToken: string | null;
+    accounts: Account[];
+    activeUserId: number | null;
 }
 
 export interface AuthActions {
-    login: (payload: LoginPayload) => Promise<AuthResponse>,
-    setUser: (user: User) => void,
-    logout: () => Promise<void>,
-    lock: () => Promise<void>,
-    unlock: () => Promise<void>,
-    restoreSession: () => Promise<string>,
-    setAccessToken: (token: string) => void,
-    clearSession: () => void
-
+    login: (payload: LoginPayload) => Promise<AuthResponse>;
+    setUser: (user: User) => void;
+    logout: () => Promise<void>;
+    lock: () => Promise<void>;
+    unlock: (pin: string) => Promise<void>;
+    restoreSession: () => Promise<string>;
+    setAccessToken: (token: string) => void;
+    clearSession: () => void;
+    switchAccount: (userId: number, pin?: string) => Promise<AuthResponse>;
+    removeAccount: (userId: number) => void;
 }
 
 export interface OnboardingVerification {

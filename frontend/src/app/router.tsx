@@ -28,7 +28,8 @@ const router = createBrowserRouter([
     path: "/forbidden", element: <ErrorRouter status={403} message="Forbidden" />,
   },
   {
-    errorElement: <Navigate to={"/errorpage"} />, children: [
+    errorElement: <Navigate to={"/errorpage"} />, 
+    children: [
       ...accountsRoutes,
       {
         path: "/menu",

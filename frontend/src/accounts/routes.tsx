@@ -22,6 +22,7 @@ const accountsRoutes: RouteObject[] = [
     },
     {
         path: "/permissions",
+        element: <Index />,
         children: [
             { index: true, element: <Navigate to={'waiter'} /> },
             { path: "waiter", element: <WaiterPage />, loader: requireRole(["MANAGER", "WAITER"]) },
