@@ -6,10 +6,11 @@ export type Role = "WAITER" | "CASHIER" | "CHEF" | "MANAGER";
 export type User = {
     id: number,
     name: string,
-    avatar: string,
+    avatarPath: string,
     email: string,
     username: string,
     role: Role,
+    requiresPin: boolean,
     isPinLocked: boolean
 }
 
@@ -17,7 +18,7 @@ export interface AuthResponse extends User {
     accessToken: string;
 }
 
-export type Account = Pick<User, "id" | "name" | "username" | "role">;
+export type Account = Pick<User, "id" | "name" | "username" | "role" | "avatarPath" | "requiresPin">;
 
 export interface AuthState {
     status: "authenticated" | "unauthenticated" | "loading";

@@ -3,43 +3,34 @@ import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
 import { Plus } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Navigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
+import type { Account } from "./types";
 
-type Account = {
-    id: number,
-    username: string,
-    avatar: string
-}
 
-type AccountCardProps = ComponentProps<"div"> & { account: Account; className?: string };
+type AccountCardProps = ComponentProps<"div"> & { account: Account, className?: string };
 
 
 const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
+    console.log(account.avatarPath);
+    
     return (
         <div {...props} className={cn("w-32 h-32 rounded-full ring-1 ring-gray-400 hover:ring-gray-600", className)}>
             <Avatar className="w-32 h-32">
-                <AvatarImage src={account.avatar} />
+                <AvatarImage src={account.avatarPath} />
             </Avatar>
         </div>
     )
 }
 
+
+
 const AccountSwitcher = (): JSX.Element => {
     const navigate = useNavigate();
     const { accounts } = useAuthStore();
-    // const accounts = [
-    //     { id: 1, username: "ayoubx", avatar: "https://ui-avatars.com/api/?name=A+1" },
-    //     { id: 2, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+2" },
-    //     { id: 3, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+3" },
-    //     { id: 4, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+4" },
-    //     { id: 5, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+5" },
-    //     { id: 6, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+6" },
-    //     { id: 7, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+7" },
-    //     { id: 8, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+8" },
-    //     { id: 9, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+9" },
-    //     { id: 10, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+0" },
-    // ];
+    if (accounts.length === 0) {
+        return <Navigate to={"/accounts/login"} />
+    }
     return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-6xl flex flex-col items-center gap-12">
@@ -59,6 +50,7 @@ const AccountSwitcher = (): JSX.Element => {
                         <Button
                             className="size-32 text-gray-700 bg-gray-300 hover:bg-gray-400 rounded-full ring-1 ring-gray-400 hover:ring-gray-600"
                             onClick={() => navigate("/accounts/login")}
+                            
                         >
                             <Plus strokeWidth={3} className="size-16 font-bold" />
                         </Button>

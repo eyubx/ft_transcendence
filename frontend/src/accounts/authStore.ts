@@ -3,9 +3,7 @@ import { persist } from "zustand/middleware"
 import * as accountsApi from "./api";
 import type { AuthActions, AuthResponse, AuthState, LoginPayload, User } from "./types";
 import { api, publicApi } from "@/app/lib/http";
-import { isAxiosError } from "axios"
-import {lock} from "./api";
-
+import { AxiosError, isAxiosError } from "axios";
 
 const initialState: AuthState = {
     status: "loading",
@@ -20,6 +18,7 @@ let refreshing: Promise<string> | null = null;
 export const useAuthStore = create<AuthState & AuthActions>()(
     persist(
         (set, get) => {
+
             const applySession = (res: AuthResponse) => {
                 set((s) => ({
                     accessToken: res.accessToken,
@@ -28,14 +27,20 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         id: res.id,
                         name: res.name,
                         username: res.username,
-                        avatar: res.avatar,
+                        avatarPath: res.avatarPath,
                         role: res.role,
                         email: res.email,
+                        requiresPin: res.requiresPin,
                         isPinLocked: res.isPinLocked
                     },
                     activeUserId: res.id,
                     accounts: [...s.accounts.filter((acc) => acc.id !== res.id), {
-                        id: res.id, name: res.name, username: res.username, role: res.role
+                        id: res.id, 
+                        name: res.name, 
+                        username: res.username, 
+                        role: res.role, 
+                        avatarPath: res.avatarPath, 
+                        requiresPin: res.requiresPin
                     }
                     ]
                 }));
@@ -55,7 +60,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                 logout: async () => {
                     const id = get().activeUserId;
                     if (id == null)
-                        return ;
+                        return;
                     try {
                         accountsApi.logout(id);
                     } finally {
@@ -63,32 +68,35 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     }
                 },
                 lock: async () => {
-                    await accountsApi.lock();
-                    set((state) => ({
-                        ...state,
-                        user: state.user ? {
-                            ...state.user,
-                            isPinLocked: true
-                        } : null
-                    }));
+                    try {
+                        await accountsApi.lock();
+                        set((state) => ({
+                            ...state,
+                            user: state.user ? {
+                                ...state.user,
+                                isPinLocked: true
+                            } : null
+                        }));
+                    } catch { /** */ }
+                    
                 },
                 unlock: async (pin: string) => {
                     await accountsApi.unlock(pin);
-                    set((s) => ({ user: s.user ? {...s.user, isPinLocked: false} : null}));
+                    set((s) => ({ user: s.user ? { ...s.user, isPinLocked: false } : null }));
                 },
                 restoreSession: () => {
                     const id = get().activeUserId;
                     if (id == null) {
-                        set({...signedOut});
+                        set({ ...signedOut });
                         return Promise.reject(new Error("NO_ACTIVE_ACCOUNT"));
                     }
                     refreshing ??= publicApi
                         .post<AuthResponse>("/auth/refresh", { userId: id }, { withCredentials: true })
                         .then(({ data }) => { applySession(data); return data.accessToken; })
                         .catch((e) => {
-                            set({...signedOut});
+                            set({ ...signedOut });
                             if (isAxiosError(e) && e.response?.status === 401) {
-                                get.removeAccount(id);
+                                get().removeAccount(id);
                             }
                             throw e
                         }).finally(() => { refreshing = null; });
@@ -105,17 +113,26 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         const res = await accountsApi.switchAccount(userId, pin);
                         applySession(res);
                         return res;
+                    } catch (e) {
+                        if (isAxiosError(e) && e.response?.data?.message !== "PIN_ERROR"
+                            && e.response?.status === 401) {
+                            get().removeAccount(userId);
+                        }
+                        throw e
                     }
                 },
-                removeAccount: (userId: number) => {
+                removeAccount: (userId: number) =>
                     set((s) => ({
-                        accounts: s.accounts.filter((a) => a.id !== userId,
-                            ...(s.activeUserId === userId ? { ...signedOut, activeUserId: null} : {}))
+                        accounts: s.accounts.filter((a) => a.id !== userId),
+                        ...(s.activeUserId === userId ? { ...signedOut, activeUserId: null } : {})
                     }))
-                }
+
             };
         }
         ,
-        { name: "ordex-auth" }
+        { 
+            name: "ordex-auth",
+            partialize: (s) => ({ accounts: s.accounts, activeUserId: s.activeUserId, status: s.status })
+        }
     )
 );

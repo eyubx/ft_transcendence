@@ -13,12 +13,8 @@ import Dashboard from "@/stock/pages/Dashboard";
 import Inventory from "@/stock/pages/Inventory";
 import Movements from "@/stock/pages/Movements";
 import Analytics from "@/stock/pages/Analytics";
-
-// export function TableIndex () {
-
-// 	let params = useParams();
-//   return <div>Table Index {params.tableId}</div>;
-// }
+import { requireRole } from "@/guards/requireRole";
+import { useAuthStore } from "@/accounts/authStore";
 
 const router = createBrowserRouter([
   {
@@ -33,13 +29,14 @@ const router = createBrowserRouter([
       ...accountsRoutes,
       {
         path: "/menu",
+        loader: requireRole(),
         element: <Menu />,
 
       },
       {
         path: "cashier",
         element: <TerminalLayout />,
-        // loader: usersLoader,
+        loader: requireRole(["MANAGER", "CASHIER"]),
         errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
           { index: true, element: <>Cashier Home</> },
@@ -58,6 +55,7 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
+        loader: requireRole(["MANAGER"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
@@ -89,5 +87,15 @@ const router = createBrowserRouter([
       },
     ]
   }]);
+
+
+useAuthStore.subscribe((s, prev) => {
+  if (prev.status === "authenticated" && s.status === "unauthenticated") {
+    router.navigate("/accounts/switch", { replace: true });
+  }
+  if (!prev.user?.isPinLocked && s.user?.isPinLocked) {
+    router.navigate(`/accounts/${s.user.id}/unlock`, { replace: true });
+  }
+});
 
 export default router;

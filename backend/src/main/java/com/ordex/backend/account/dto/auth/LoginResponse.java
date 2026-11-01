@@ -9,7 +9,8 @@ public record LoginResponse(
     String avatarPath,
     UserRole role,
     String accessToken,
-    boolean isLocked
+    boolean requiresPin, 
+    boolean isPinLocked
 ) {
     public LoginResponse {
         if (avatarPath == null)

@@ -1,9 +1,11 @@
-import { useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { useEffect, useState, type JSX } from "react";
 import { Circle, Delete, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
 import { api } from "@/app/lib/http";
+import { useAuthStore } from "./authStore";
+import { defaultRoute } from "@/guards/requireRole";
 
 const PinDot = ({ filled = false }) => {
     return (
@@ -27,6 +29,10 @@ const NumDigit = ({ digit, onPress }: { digit: string, onPress: ((digit: string)
 
 const LockScreen = (): JSX.Element => {
     const { id } = useParams();
+    const navigate = useNavigate();
+    const { status, user } = useAuthStore();
+
+    console.log(useAuthStore.getState())
 
     const [pinCode, setPinCode] = useState("");
 
@@ -37,6 +43,8 @@ const LockScreen = (): JSX.Element => {
     const pressDelete = () => {
         setPinCode(prev => prev.slice(0, -1));
     }
+
+
 
     useEffect(() => {
         const handlePinPress = (event: KeyboardEvent) => {
@@ -66,6 +74,15 @@ const LockScreen = (): JSX.Element => {
         }
         handlePinSubmit()
     }, [pinCode]);
+
+    if (status === "unauthenticated" || (user && user.id !== Number(id)))
+        return <Navigate to="/accounts/switch" replace />;
+    if (user && !user.isPinLocked) {
+        console.log("looooooooooooooooooooooooooooooooooooooooock");
+        
+        return <Navigate to={`/accounts/switch`} replace />;
+    }
+
     return (
         <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-sm flex flex-col items-center gap-6">

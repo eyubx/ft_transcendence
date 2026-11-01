@@ -6,7 +6,6 @@ import { Input } from "@/app/components/ui/input";
 import PasswordInput from "@/app/components/ui/PasswordInput";
 import { type JSX } from 'react'
 import { useMutation } from "@tanstack/react-query"
-import { login } from "./api";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AxiosError } from "axios";
 import type { ApiError, AuthResponse, LoginPayload } from "./types";
@@ -15,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { loginSchema } from "./schemas";
 import { apiValidationErrors } from "@/app/errors/apiValidationErrors.ts";
 import { useAuthStore } from "./authStore";
+import { defaultRoute } from "@/guards/requireRole";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();
@@ -30,10 +30,7 @@ const Login = (): JSX.Element => {
         mutationKey: ["login"],
         mutationFn: useAuthStore.getState().login,
         onSuccess: (data: AuthResponse) => {
-            if (data.role === "MANAGER") navigate("/permissions/manager")
-            else if(data.role === "CHEF") navigate("/permissions/chef")
-            else if(data.role === "CASHIER") navigate("/permissions/cashier")
-            else navigate("/permissions/waiter")
+            navigate(defaultRoute(data.role), {replace: true});
             console.log("ola")
         },
         onError: (error) => {

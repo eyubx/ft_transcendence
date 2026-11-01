@@ -72,6 +72,7 @@ public class AuthService {
                 user.getAvatarPath(),
                 user.getRole(),
                 jwtToken,
+                user.isRequiresPin(),
                 user.isPinLocked()
             );
     }
@@ -125,8 +126,18 @@ public class AuthService {
         String refreshToken = refreshTokenService.create(user);
 
         return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getAvatarPath(), user.getRole(), jwtToken, user.isPinLocked()),
-                refreshToken);
+                new LoginResponse(
+                    user.getId(), 
+                    user.getUsername(), 
+                    user.getEmail(), 
+                    user.getAvatarPath(), 
+                    user.getRole(), 
+                    jwtToken,
+                    user.isRequiresPin(), 
+                    user.isPinLocked()
+                ),
+                refreshToken
+            );
     }
 
     public AuthenticatedResponse me(Authentication authentication) {
