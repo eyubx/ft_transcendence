@@ -5,12 +5,12 @@ import {
   SidebarProvider,
 } from "@/app/components/ui/sidebar";
 
-import { Sidebar } from "@/stock/components/common/Sidebar";
+import { StockSidebar } from "@/stock/components/sidebar/sidebar";
 
 export default function StockLayout() {
   return (
     <SidebarProvider className="min-h-svh bg-[#F8FAFC]">
-      <Sidebar
+      <StockSidebar
         user={{
           name: "Msaq Amine",
           email: "msaq40@ordex.ma",

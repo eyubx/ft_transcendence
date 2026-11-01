@@ -23,26 +23,58 @@ export function StockSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r border-white/[0.07] bg-black"
+      className="
+        border-r
+        border-white/[0.07]
+        bg-black
+        text-white
+      "
     >
-      <SidebarHeader className="h-[100px] bg-black px-5">
-        <div className="flex h-full items-center justify-between">
-          <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+      <SidebarHeader
+        className="
+          h-[100px]
+          shrink-0
+          border-b
+          border-white/[0.07]
+          bg-black
+          px-5
+          group-data-[collapsible=icon]:px-3
+        "
+      >
+        <div className="flex h-full items-center">
+          <div
+            className="
+              mt-5
+              flex
+              min-w-0
+              flex-col
+              group-data-[collapsible=icon]:hidden
+            "
+          >
             <span
               className="
-                text-[40px] font-bold
+                whitespace-nowrap
+                text-[40px]
+                font-bold
                 leading-[18px]
                 tracking-[-0.025em]
                 text-white
               "
             >
-              Orde<span className="font-extralight">x</span>
+              Orde
+              <span className="font-extralight">
+                x
+              </span>
             </span>
 
             <span
               className="
                 mt-2
+                whitespace-nowrap
                 text-[14px]
+                font-normal
+                leading-[18px]
+                tracking-[-0.025em]
                 text-[#F54E1E]/90
               "
             >
@@ -52,13 +84,29 @@ export function StockSidebar({
 
           <SidebarTrigger
             className="
-              ml-auto size-8
+              ml-auto
+              flex
+              size-8
+              shrink-0
+              items-center
+              justify-center
               rounded-[8px]
-              border border-white/[0.08]
+              border
+              border-white/[0.08]
               bg-[#111111]
               text-[#6E6E73]
+              transition-all
+              duration-200
+              hover:border-white/[0.14]
               hover:bg-[#1C1C1C]
               hover:text-white
+              active:scale-95
+              focus:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-[#F54E1E]/70
+              group-data-[collapsible=icon]:ml-0
+              group-data-[collapsible=icon]:size-10
+              group-data-[collapsible=icon]:rounded-[10px]
             "
           />
         </div>
@@ -68,7 +116,16 @@ export function StockSidebar({
         <SidebarNavigation />
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-white/[0.07] bg-black p-3">
+      <SidebarFooter
+        className="
+          shrink-0
+          border-t
+          border-white/[0.07]
+          bg-black
+          p-3
+          group-data-[collapsible=icon]:p-2
+        "
+      >
         <SidebarUserComponent
           user={user}
           onLogout={onLogout}

@@ -1,21 +1,10 @@
 import { InventoryHeader } from "../components/inventory/inventory-header";
 
 export default function Inventory() {
-  const handleExport = () => {
-    console.log("Export inventory");
-  };
-
-  const handleAddProduct = () => {
-    console.log("Open add product");
-  };
-
   return (
-    <main className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F]">
-      <div className="mx-auto w-full max-w-[1600px] px-8 py-8">
-        <InventoryHeader
-          onExport={handleExport}
-          onAddProduct={handleAddProduct}
-        />
+    <main className="min-h-full bg-[#F8FAFC] text-[#0F172A]">
+      <div className="mx-auto w-full max-w-[1600px] px-5 py-6 sm:px-6 md:px-8 md:py-8">
+        <InventoryHeader />
       </div>
     </main>
   );

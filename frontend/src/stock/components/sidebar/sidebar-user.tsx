@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
 
+import { cn } from "cn";
 import type { SidebarUser as SidebarUserType } from "@/stock/types/sidebar";
 
 type Props = {
@@ -21,26 +22,72 @@ export function SidebarUser({
   onLogout,
 }: Props) {
   return (
-    <div className="flex min-h-[58px] items-center gap-3 rounded-[10px] px-2 py-2 hover:bg-[#111111]">
+    <div
+      className="
+        flex
+        min-h-[58px]
+        items-center
+        gap-3
+        rounded-[10px]
+        px-2
+        py-2
+        transition-colors
+        duration-150
+        hover:bg-[#111111]
+        group-data-[collapsible=icon]:min-h-0
+        group-data-[collapsible=icon]:justify-center
+        group-data-[collapsible=icon]:gap-0
+        group-data-[collapsible=icon]:px-0
+      "
+    >
       <div
+        aria-hidden="true"
         className="
-          flex size-[34px] shrink-0
-          items-center justify-center
+          flex
+          size-[34px]
+          shrink-0
+          items-center
+          justify-center
           rounded-full
           bg-[#F54E1E]
-          text-[10px] font-bold
+          text-[10px]
+          font-bold
+          tracking-[0.02em]
           text-white
+          group-data-[collapsible=icon]:size-[40px]
+          group-data-[collapsible=icon]:rounded-[11px]
         "
       >
         {getInitials(user.name)}
       </div>
 
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[12px] font-medium text-white">
+      <div
+        className="
+          min-w-0
+          flex-1
+          group-data-[collapsible=icon]:hidden
+        "
+      >
+        <p
+          className="
+            truncate
+            text-[12px]
+            font-medium
+            leading-[17px]
+            text-white
+          "
+        >
           {user.name}
         </p>
 
-        <p className="truncate text-[10px] text-[#6E6E73]">
+        <p
+          className="
+            truncate
+            text-[10px]
+            leading-[15px]
+            text-[#6E6E73]
+          "
+        >
           {user.email}
         </p>
       </div>
@@ -49,20 +96,25 @@ export function SidebarUser({
         type="button"
         onClick={onLogout}
         aria-label="Log out"
-        className="
-          flex size-8 shrink-0
-          items-center justify-center
-          rounded-[8px]
-          text-[#6E6E73]
-          transition-colors
-          hover:bg-[#1C1C1E]
-          hover:text-white
-          focus:outline-none
-          focus-visible:ring-2
-          focus-visible:ring-[#F54E1E]/70
-        "
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center",
+          "rounded-[8px]",
+          "text-[#6E6E73]",
+          "transition-all duration-150",
+          "hover:bg-[#1C1C1E] hover:text-white",
+          "active:scale-95",
+          "focus:outline-none",
+          "focus-visible:ring-2",
+          "focus-visible:ring-[#F54E1E]/70",
+          "focus-visible:ring-offset-1",
+          "focus-visible:ring-offset-black",
+          "group-data-[collapsible=icon]:hidden",
+        )}
       >
-        <LogOut className="size-[15px] stroke-[1.8]" />
+        <LogOut
+          aria-hidden="true"
+          className="size-[15px] stroke-[1.8]"
+        />
       </button>
     </div>
   );
