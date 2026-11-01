@@ -1,4 +1,4 @@
--- DESTRUCTIVE TEST RESET: replace ALL data in the 18 entity tables with 19 rows each.
+-- DESTRUCTIVE TEST RESET: 19 rows per entity table except 95 items and 95 ordered supplements.
 -- Run in a test database AFTER Hibernate creates the schema.
 -- Deletes existing users (including admin), tokens, orders, inventory, and all other listed rows.
 -- Keeps table structures. Resets identity sequences. Safe to rerun ONLY on disposable test data.
@@ -46,7 +46,7 @@ DECLARE
     shift_ids bigint[] := ARRAY[]::bigint[];
     session_ids bigint[] := ARRAY[]::bigint[];
     order_ids bigint[] := ARRAY[]::bigint[];
-    item_ids bigint[] := ARRAY[]::bigint[];
+    item_id_value bigint;
     inserted_ids jsonb := '{}'::jsonb;
     new_id bigint;
     table_id_value bigint;
@@ -60,6 +60,9 @@ DECLARE
     extra_price numeric;
     has_legacy_token boolean;
     i integer;
+    j integer;
+    product_index integer;
+    expected_count integer;
     table_name_value text;
     recorded_ids bigint[];
     persisted_count bigint;
@@ -141,7 +144,7 @@ BEGIN
     END LOOP;
 
     -- 8 live dine-in sessions, 4 live takeaway sessions, 7 closed sessions.
-    -- One order/item/ordered supplement per session keeps all table sizes equal.
+    -- One order per session, with five distinct products and five ordered supplements.
     FOR i IN 1..19 LOOP
         table_id_value := CASE WHEN i<=8 OR i BETWEEN 13 AND 16 THEN table_ids[i] ELSE NULL END;
         status_value := CASE
@@ -160,15 +163,21 @@ BEGIN
         VALUES (status_value,CASE WHEN table_id_value IS NULL THEN 'TAKEAWAY' ELSE 'DINE_IN' END,'Seed19 order '||i,session_ids[i],table_id_value,users_ids[2],CASE WHEN status_value='PAID' THEN users_ids[1] ELSE NULL END,shift_id_value,NULL,CASE WHEN status_value='FAILED' THEN 'Customer cancelled' ELSE NULL END,CASE WHEN status_value='PAID' THEN end_time ELSE NULL END,start_time+interval '1 minute',coalesce(end_time,ts)) RETURNING id INTO new_id;
         order_ids := array_append(order_ids,new_id);
         inserted_ids := jsonb_set(inserted_ids, ARRAY['orders'], coalesce(inserted_ids->'orders','[]'::jsonb) || to_jsonb(new_id));
-        snapshot_price := 10+i;
-        extra_price := CASE WHEN i%3=0 THEN 0 ELSE i END;
-        INSERT INTO order_items (order_id,product_id,note,price,created_at,updated_at)
-        VALUES (order_ids[i],product_ids[i],CASE WHEN i%2=0 THEN 'Less spicy' ELSE NULL END,snapshot_price,start_time+interval '1 minute',ts) RETURNING id INTO new_id;
-        item_ids := array_append(item_ids,new_id);
-        inserted_ids := jsonb_set(inserted_ids, ARRAY['order_items'], coalesce(inserted_ids->'order_items','[]'::jsonb) || to_jsonb(new_id));
-        INSERT INTO order_item_supplements (order_item_id,supplement_product_id,price,created_at,updated_at)
-        VALUES (item_ids[i],supplement_product_ids[i],extra_price,start_time+interval '1 minute',ts) RETURNING id INTO new_id;
-        inserted_ids := jsonb_set(inserted_ids, ARRAY['order_item_supplements'], coalesce(inserted_ids->'order_item_supplements','[]'::jsonb) || to_jsonb(new_id));
+        FOR j IN 1..5 LOOP
+            product_index := ((i+j-2)%19)+1;
+            snapshot_price := 10+product_index;
+            extra_price := CASE WHEN product_index%3=0 THEN 0 ELSE product_index END;
+            INSERT INTO order_items (order_id,product_id,note,price,created_at,updated_at)
+            VALUES (order_ids[i],product_ids[product_index],CASE WHEN j%2=0 THEN 'Less spicy' ELSE NULL END,
+                snapshot_price,start_time+interval '1 minute',ts) RETURNING id INTO item_id_value;
+            inserted_ids := jsonb_set(inserted_ids, ARRAY['order_items'],
+                coalesce(inserted_ids->'order_items','[]'::jsonb) || to_jsonb(item_id_value));
+            INSERT INTO order_item_supplements (order_item_id,supplement_product_id,price,created_at,updated_at)
+            VALUES (item_id_value,supplement_product_ids[product_index],extra_price,
+                start_time+interval '1 minute',ts) RETURNING id INTO new_id;
+            inserted_ids := jsonb_set(inserted_ids, ARRAY['order_item_supplements'],
+                coalesce(inserted_ids->'order_item_supplements','[]'::jsonb) || to_jsonb(new_id));
+        END LOOP;
         INSERT INTO notifications (title,type,"read",role,created_at,updated_at)
         VALUES (CASE WHEN i=1 THEN 'SEED19-T-02 is calling a waiter' WHEN i=2 THEN 'SEED19-T-05 is calling a waiter' ELSE 'Seed19 order notification '||i END,CASE WHEN i<=2 THEN 'WAITER_CALL' ELSE 'NEW_ORDER' END,false,CASE WHEN i<=12 THEN 'CASHIER' ELSE 'CHEF' END,CASE WHEN i=12 THEN ts-interval '1 day' ELSE ts END,ts) RETURNING id INTO new_id;
         inserted_ids := jsonb_set(inserted_ids, ARRAY['notifications'], coalesce(inserted_ids->'notifications','[]'::jsonb) || to_jsonb(new_id));
@@ -186,24 +195,31 @@ BEGIN
     FOR entry IN SELECT key,value FROM jsonb_each(inserted_ids) LOOP
         SELECT array_agg(value::bigint) INTO recorded_ids FROM jsonb_array_elements_text(entry.value);
         table_name_value := entry.key;
+        expected_count := CASE WHEN table_name_value IN ('order_items','order_item_supplements') THEN 95 ELSE 19 END;
         EXECUTE format('SELECT count(*) FROM %I WHERE id=ANY($1)',table_name_value)
             INTO persisted_count USING recorded_ids;
-        IF persisted_count<>19 THEN
-            RAISE EXCEPTION '% has % seed rows instead of 19',table_name_value,persisted_count;
+        IF persisted_count<>expected_count THEN
+            RAISE EXCEPTION '% has % seed rows instead of %',table_name_value,persisted_count,expected_count;
         END IF;
         EXECUTE format('SELECT count(*) FROM %I',table_name_value) INTO persisted_count;
-        IF persisted_count<>19 THEN
-            RAISE EXCEPTION '% has % total rows instead of 19',table_name_value,persisted_count;
+        IF persisted_count<>expected_count THEN
+            RAISE EXCEPTION '% has % total rows instead of %',table_name_value,persisted_count,expected_count;
         END IF;
         RAISE NOTICE '%: % new rows',table_name_value,persisted_count;
     END LOOP;
     IF (SELECT count(*) FROM jsonb_object_keys(inserted_ids))<>18 THEN
         RAISE EXCEPTION 'Expected to seed exactly 18 entity tables';
     END IF;
-    IF (SELECT total_sales FROM cashier_shift WHERE id=shift_ids[19])<>74 THEN
-        RAISE EXCEPTION 'Current shift expected total is 74 MAD; all inserts cancelled';
+    IF EXISTS (
+        SELECT o.id FROM orders o LEFT JOIN order_items oi ON oi.order_id=o.id
+        GROUP BY o.id HAVING count(oi.id)<>5 OR count(DISTINCT oi.product_id)<>5
+    ) THEN
+        RAISE EXCEPTION 'Each order must have exactly five items with distinct products';
     END IF;
-    RAISE NOTICE '342 rows inserted: 19 in each of 18 tables. Fake cashier %, active shift %, total 74 MAD.',users_ids[1],shift_ids[19];
+    IF (SELECT total_sales FROM cashier_shift WHERE id=shift_ids[19])<>362 THEN
+        RAISE EXCEPTION 'Current shift expected total is 362 MAD; all inserts cancelled';
+    END IF;
+    RAISE NOTICE '494 rows inserted: 19 in 16 tables, 95 items and 95 ordered supplements. Fake cashier %, active shift %, total 362 MAD.',users_ids[1],shift_ids[19];
 END
 $seed$;
 

@@ -22,9 +22,9 @@ public class CashierController {
 
     //Table part
     @GetMapping("/tables")
-    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
+    // @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
 
-    public ResponseEntity<TablesResponse> getTables() {
+    public ResponseEntity<RestaurantTableResponse> getTables() {
         return ResponseEntity.ok(cashierService.getAllRestaurantTable());
     }
 
@@ -36,7 +36,7 @@ public class CashierController {
 
     @PatchMapping("/tables/{tableId}/attention")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<TableInfo> setTablesAttention(@PathVariable("tableId") long tableId , @AuthenticationPrincipal Long cashierId) {
+    public ResponseEntity<RestaurantTableInfo> setTablesAttention(@PathVariable("tableId") long tableId , @AuthenticationPrincipal Long cashierId) {
         return ResponseEntity.ok( cashierService.setTablesAttentionService(cashierId, tableId));
     }
 

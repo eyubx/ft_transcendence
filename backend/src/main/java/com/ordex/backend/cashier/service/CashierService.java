@@ -7,12 +7,12 @@ import java.util.List;
 
 public interface CashierService {
 
-     TablesResponse getAllRestaurantTable();
+     RestaurantTableResponse getAllRestaurantTable();
      SessionBillResponse getBill(long tableId);
      void setPayService(long sessionId, long  cashierId);
      void setServedOrderService(long orderId, long cashierId);
      LiveOrdersResponse getOrders();
      void setOrderTakeAwayPayedService(long orderId, Long cashierId);
      List<NotificationResponse> getNotification();
-     TableInfo setTablesAttentionService(Long cashier, long  tableId);
+     RestaurantTableInfo setTablesAttentionService(Long cashier, long  tableId);
 }

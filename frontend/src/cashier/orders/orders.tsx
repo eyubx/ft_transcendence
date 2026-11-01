@@ -68,16 +68,10 @@ function matchesStatus(order: LiveOrder, status: Status["status"]) {
 }
 
 function OrderCard({ order }: { order: LiveOrder }) {
-  return <BoxOrder
-    orderId={order.orderId}
-    tableName={order.orderType === "TAKEAWAY" ? "Takeaway" : order.tableName ?? "Dine-in"}
-    elapsedTime={new Date(order.createAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-    itemCount={order.items.length}
-    items={order.items.map((item) => ({ id: item.orderItemId, quantity: 1, title: item.title }))}
-    totalPrice={order.totalPrice}
-  />;
+  return <BoxOrder 
+    {...order}
+  />
 }
-
 function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
   return (
     <div className="flex flex-col gap-3 p-2 bg-[#F8F4EE] rounded-xl ">
@@ -119,7 +113,7 @@ export default function Orders() {
   if (!liveOrders) {
     return <p className="p-4">No order data available.</p>;
   }
-
+  
   const handleStatusCount = (status: Status["status"] | "DINE_IN" | "TAKEAWAY") => {
     if (status === "DINE_IN") return liveOrders.countDineIn;
     if (status === "TAKEAWAY") return liveOrders.countTakeaway;
@@ -158,7 +152,7 @@ export default function Orders() {
             onClick={() => setSelectedStatus(item.status)}
             aria-pressed={selectedStatus === item.status}
             className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
-              ? "border-[#C43E18] bg-[#98441fc9] text-white shadow-sm"
+              ? "border-[#C43E18] bg-[#98431f] text-white shadow-sm"
               : item.status === "Ready"
                 ? "border-[#C8DED3] bg-[#F8F4EE] text-[#3C715B] "
                 : "border-[#E2E8EE] bg-[white] text-[#29465C] "
@@ -192,7 +186,8 @@ export default function Orders() {
             />
           ))}
         </div>
-      ) : (
+      ) : 
+      (
         <div className="p-3 mr-4 ml-4">
           <div className="grid xl:grid-cols-5 w-full bg-[#F8F4EE] gap-2 p-3 rounded-xl lg:grid-cols-4 md:grid-cols-2">
             {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
@@ -201,7 +196,8 @@ export default function Orders() {
                 .map((order) => <OrderCard key={order.orderId} order={order} />)}
           </div>
         </div>
-      )}
+      )
+      }
     </div>
   );
 }

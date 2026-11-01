@@ -39,18 +39,18 @@ public class CashierServiceImpl implements CashierService{
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
-    public TablesResponse getAllRestaurantTable()
+    public RestaurantTableResponse getAllRestaurantTable()
     {
         List<RestaurantTable> entityList = restaurantTableRepository.findAll();
 
-        List<TableInfo> tablesInfo = entityList.stream()
-                .map(table -> new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention()))
+        List<RestaurantTableInfo> tablesInfo = entityList.stream()
+                .map(table -> new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention()))
                 .toList();
         int availableCount = 0;
         int occupiedCount = 0;
         int needsAttentionCount = 0;
 
-        for (TableInfo table : tablesInfo) {
+        for (RestaurantTableInfo table : tablesInfo) {
             if (Boolean.FALSE.equals(table.status())) {
                 availableCount++;
             }
@@ -62,7 +62,7 @@ public class CashierServiceImpl implements CashierService{
             }
         }
 
-        return new TablesResponse(tablesInfo, availableCount, occupiedCount, needsAttentionCount);
+        return new RestaurantTableResponse(tablesInfo, availableCount, occupiedCount, needsAttentionCount);
     }
 
     @Override
@@ -71,7 +71,7 @@ public class CashierServiceImpl implements CashierService{
         Session session = sessionRepository.findByTable_IdAndEndedAtIsNull(tableId).orElseThrow(() -> new ApiException(
                 HttpStatus.NOT_FOUND, "ACTIVE_SESSION_NOT_FOUND"));
 
-        TableInfo tableInfo = new TableInfo(session.getTable().getId(), session.getTable().getName(), session.getTable().getStatus(), session.getTable().getNeedAttention());
+        RestaurantTableInfo restaurantTableInfo = new RestaurantTableInfo(session.getTable().getId(), session.getTable().getName(), session.getTable().getStatus(), session.getTable().getNeedAttention());
 
         List<OrdersInfoResponse> orders = ordersMapping.getOrdersInfoResponseDto(session.getId());
 
@@ -83,7 +83,7 @@ public class CashierServiceImpl implements CashierService{
 
         return new SessionBillResponse(
                 session.getId(),
-                tableInfo,
+                restaurantTableInfo,
                 session.getStartedAt(),
                 session.getWaiter().getUsername(),
                 orders,
@@ -149,7 +149,7 @@ public class CashierServiceImpl implements CashierService{
                 cashierId,
                 roles,
                 "table status changed",
-                new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())
+                new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())
         ));
         eventPublisher.publishEvent(new SseEvent(
                 cashierId,
@@ -256,7 +256,7 @@ public class CashierServiceImpl implements CashierService{
     }
 
     @Override
-    public TableInfo setTablesAttentionService(Long cashierId , long tableId)
+    public RestaurantTableInfo setTablesAttentionService(Long cashierId , long tableId)
     {
         RestaurantTable table = restaurantTableRepository.findByIdForUpdate(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
         table.setNeedAttention(false);
@@ -266,9 +266,9 @@ public class CashierServiceImpl implements CashierService{
         roles.add(UserRole.CASHIER);
         roles.add(UserRole.MANAGER);
         roles.add(UserRole.WAITER);
-        TableInfo tableInfo = new TableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention());
-        eventPublisher.publishEvent(new SseEvent(cashierId, roles, "table attention changed", tableInfo));
-        return tableInfo;
+        RestaurantTableInfo restaurantTableInfo = new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention());
+        eventPublisher.publishEvent(new SseEvent(cashierId, roles, "table attention changed", restaurantTableInfo));
+        return restaurantTableInfo;
     }
 
     @Override
