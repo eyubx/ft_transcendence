@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 import { MdAdd } from "react-icons/md";
 import { useCount, useOrderItem } from "./store/countstore";
 import { isEqual, omit } from "lodash";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query'
 import { Button } from "@/app/components/ui/button";
 import Opt from "./Opt";
 import {
@@ -42,9 +47,22 @@ function Products({ sid, setFid }: Choicespros) {
   const [product, setProduct] = useState<Product[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
-  useEffect(() => {
-    api.get(`/menu/${sid}/products`).then((res) => setProduct(res.data)).catch;
-  }, []);
+  console.log(`/menu/${sid}/products`);
+
+  const {error ,data} = useQuery({
+    queryKey: ["product"],
+    queryFn: async () => {
+      const res = await api.get(`/menu/${sid}/products`)
+      return res;
+    }
+  });
+  if (error) console.log("error");
+  // if (loading) console.log("loading");
+  
+  console.log("\n\n\n\n");
+  console.log(data);
+console.log("\n\n\n\n");
+
   const handleAdd = (c) => {
     const newordr: types = {
       cartId: crypto.randomUUID(),
@@ -61,9 +79,10 @@ function Products({ sid, setFid }: Choicespros) {
     isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
     setNote('');
   }
+
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-5">
-      {product.map((c) => (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-5">
+      {data?.data.map((c) => (
         <div
           key={c.id}
           className="
@@ -92,7 +111,7 @@ function Products({ sid, setFid }: Choicespros) {
               </span>
             </div>
 
-            <p className="line-clamp-2 text-sm leading-relaxed text-[#806e62]">
+            <p className="line-clamp-2 text-sm leading-relaxed text-gray-500">
               {c.description}
             </p>
 
@@ -103,8 +122,8 @@ function Products({ sid, setFid }: Choicespros) {
                     onClick={() => setFid(c.id)}
                     className="
                   mt-auto h-11 w-full rounded-lg
-                  bg-[#e85d2a] font-semibold text-white
-                  hover:bg-[#c94e20]
+                  bg-orange-600 font-semibold text-white
+                  hover:bg-orange-700
                 "
                   >
                     <MdAdd className="size-5" />

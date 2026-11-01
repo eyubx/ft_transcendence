@@ -5,27 +5,27 @@ import { useEffect, useState } from "react";
 type SupplementProduct = {
   id: number;
   price: number;
-  supplement: {
+  type: string
+  supp: {
     id: number;
     title: string;
     type: string;
   };
 };
 
-// type OptProps = {
-// fid: number;
-// setselectedChoices: Dispatch<SetStateAction<SupplementProduct[]>>;
-// selectedChoices: SupplementProduct[];
-// };
-
 export function Opt({
   fid,
   setselectedChoices,
 }) {
   const [opt, setOpt] = useState<SupplementProduct[]>([]);
+  
   useEffect(() => {
     api.get(`/menu/products/${fid}/supplementproduct`).then(r => setOpt(r.data));
   }, []);
+  console.log("opt : \n\n\n\n");
+  console.log(opt);
+  console.log("\n\n\n\n");
+
   const toggleId = (option: SupplementProduct) => {
     setselectedChoices(prev =>
       prev.includes(option)
@@ -33,21 +33,16 @@ export function Opt({
         : [...prev, option]
     );
   };
-  const groupedOpt = opt.reduce<Record<string, SupplementProduct[]>>((groups, option) => {
-    const type = option.supplement.type;
-    groups[type] ??= [];
-    groups[type].push(option);
-    return groups;
-  }, {});
+
   return (
     <div className="flex flex-col gap-5">
-      {Object.entries(groupedOpt).map(([type, options]) => (
+      {Object.entries(opt).map(([type, supp]) => (
         <div key={type} className="flex flex-col gap-2">
           <h3 className="text-lg font-semibold">
             {type}
           </h3>
 
-          {options?.map((option) => (
+          {supp.map((option) => (
             <label
               key={option.id}
               className="flex cursor-pointer items-center
@@ -63,7 +58,7 @@ export function Opt({
                   onChange={() => toggleId(option)}
                 />
 
-                <span>{option.supplement.title}</span>
+                <span >{option.supplement.title}</span>
               </div>
 
               <span className="font-medium text-orange-500">

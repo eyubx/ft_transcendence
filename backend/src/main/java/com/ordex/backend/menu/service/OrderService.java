@@ -10,11 +10,14 @@ import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.menu.api.dto.*;
 import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import java.math.BigDecimal;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor 
 public class OrderService {
     private final ProductRepository productRepository;
     private final SupplementProductRepository supplementProductRepository;
@@ -22,18 +25,6 @@ public class OrderService {
     private final SessionRepository sessionRepository;
     private final SSEService sseService;
     private final RestaurantTableRepository restaurantTableRepository;
-
-    public OrderService(RestaurantTableRepository restaurantTableRepository, SessionRepository sessionRepository,
-            ProductRepository productRepository,
-            SupplementProductRepository supplementProductRepository,
-            OrderRepository orderRepository, SSEService sseService) {
-        this.productRepository = productRepository;
-        this.orderRepository = orderRepository;
-        this.supplementProductRepository = supplementProductRepository;
-        this.sessionRepository = sessionRepository;
-        this.sseService = sseService;
-        this.restaurantTableRepository = restaurantTableRepository;
-    }
 
     @Transactional
     public void createOrder(OrderRequest order) {

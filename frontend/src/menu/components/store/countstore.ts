@@ -1,5 +1,4 @@
 import { api } from "@/app/lib/http";
-import { json } from "zod";
 import { create } from "zustand"
 type countActions = {
     counter: number;
@@ -48,9 +47,8 @@ type OrederActions = {
     hanleCartAdd: (item: orderitem) => void;
     hanleCartMin: (item: orderitem) => void;
     updateItem: (item: orderitem, num: number) => void;
-    submit: () => void;
+    submit: (setOpen) =>  void;
     setTable: (id: number) => void;
-    clearCart: () => void;
     dinIn: () => void;
     takeAway: () => void;
     type: ordertype;
@@ -61,19 +59,19 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
     type: 0,
     tableId: 0,
     dinIn: () => (
-       set((state) =>({
-        type: state.type = ordertype.DIN_IN,
-       }))
+        set((state) => ({
+            type: state.type = ordertype.DIN_IN,
+        }))
     ),
     takeAway: () => (
-       set((state) =>({
-        type: state.type = ordertype.TAKE_AWAY,
-       }))
+        set((state) => ({
+            type: state.type = ordertype.TAKE_AWAY,
+        }))
     ),
     setTable: (id: number) => (
-       set((state) =>({
-        tableId: state.tableId = id,
-       }))
+        set((state) => ({
+            tableId: state.tableId = id,
+        }))
     ),
     addItem: (item) => (
         set((state) => ({
@@ -138,7 +136,9 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
                 total: item.quantity > 1 ? state.total - item.price : state.total,
             };
         }),
-    submit: async () => {
+    submit: async (setOpen) => {
+        if  (get().items.length === 0)
+            return ;
         console.log("tabeleid : " + get().tableId);
         const order =
         {
@@ -151,18 +151,15 @@ export const useOrderItem = create<OrederActions>((set, get) => ({
                 supplements: item.options.map(option => ({
                     id: option.supplement.id
                 }))
-         
+
             }))
         }
-        api.post("/menu/orders",order).then(() => console.log("the request whas ned ")).catch(() => console.log("the request was faild"));
-
-       
-        set({ items: [], total: 0 })
-        
-        console.log("after submit the order : " + get().tableId);
-
+        if (order.items.length !== 0) {
+            api.post("/menu/orders", order).then(() => console.log("the request whas ned ")).catch(() => console.log("the request was faild"));
+            setOpen(false);
+            set({ items: [], total: 0 })
+        }
     },
-    clearCart: () => set({ items: [] }),
 }));
 
 export default useCount;

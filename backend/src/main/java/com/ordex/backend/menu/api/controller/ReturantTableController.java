@@ -1,4 +1,4 @@
-package com.ordex.backend.menu.api;
+package com.ordex.backend.menu.api.controller;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { useOrderItem } from "./store/countstore";
-import { DialogTrigger } from "@/app/components/ui/dialog";
+import { Button } from "@base-ui/react";
 
 function Cart({setOpen}) {
   const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrderItem();
@@ -10,9 +10,7 @@ function Cart({setOpen}) {
   const handlerDelete = (c) => remouveItem(c);
  const hanlesubmit = async () => {
   try {
-    await submit();
-    setOpen(false);
-    
+    await submit(setOpen);
   } 
   catch {
     console.error(Error);
@@ -58,7 +56,7 @@ function Cart({setOpen}) {
           <h1>Total</h1>
           <p>{total}MAD</p>
         </div>
-        <DialogTrigger onClick={hanlesubmit} className="min-h-11 rounded-xl bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</DialogTrigger>
+        <Button onClick={hanlesubmit} className="min-h-11 rounded-xl bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</Button>
       </div>
     </div>
   );

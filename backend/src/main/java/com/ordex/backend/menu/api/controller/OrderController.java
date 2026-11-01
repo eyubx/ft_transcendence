@@ -1,4 +1,4 @@
-package com.ordex.backend.menu.api;
+package com.ordex.backend.menu.api.controller;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
