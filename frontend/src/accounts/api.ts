@@ -9,8 +9,8 @@ const login = async (payload: LoginPayload) => {
     return res.data;
 }
 
-const logout = async () => {
-    await api.post("/auth/logout", {}, {
+const logout = async (userId: number) => {
+    await api.post("/auth/logout", { userId }, {
         withCredentials: true
     });
 }
@@ -24,11 +24,11 @@ const validateOnboarding = async (token: string) => {
 }
 
 const completeOnboarding = async (payload: OnboardingPayload) => {
-    const res = await publicApi.post<AuthResponse>("", payload);
+    const res = await publicApi.post<AuthResponse>("/auth/onboarding/completed", payload);
     console.log("api.ts completeOnboarding", res);
     return res.data;
 }
-const lockScreen = async () => {
+const lock = async () => {
     try {
         const res = await api.post("/auth/lock");
         console.log("rest lockScreen api.ts ", res);
@@ -39,8 +39,13 @@ const lockScreen = async () => {
     }
     
 }
-const unlockPin = async (pin: string) => {
-    // const res = 
+const unlock = async (pin: string) => {
+    const res = await api.post("/auth/unlock", {pin});
 }
 
-export { login, logout, validateOnboarding, completeOnboarding, lockScreen, unlockPin };
+const switchAccount = async (userId: number, pin?: string) => {
+    const res = await publicApi.post<AuthResponse>("/auth/switch", {userId, pin}, {withCredentials: true});
+    return res.data;
+}
+
+export { login, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount};

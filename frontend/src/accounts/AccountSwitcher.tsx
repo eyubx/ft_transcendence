@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { Plus } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
 import { useNavigate } from "react-router";
+import {useAuthStore} from "@/accounts/authStore.ts";
 
 type Account = {
     id: number,
@@ -26,18 +27,19 @@ const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
 
 const AccountSwitcher = (): JSX.Element => {
     const navigate = useNavigate();
-    const accounts = [
-        { id: 1, username: "ayoubx", avatar: "https://ui-avatars.com/api/?name=A+1" },
-        { id: 2, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+2" },
-        { id: 3, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+3" },
-        { id: 4, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+4" },
-        { id: 5, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+5" },
-        { id: 6, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+6" },
-        { id: 7, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+7" },
-        { id: 8, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+8" },
-        { id: 9, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+9" },
-        { id: 10, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+0" },
-    ];
+    const { accounts } = useAuthStore();
+    // const accounts = [
+    //     { id: 1, username: "ayoubx", avatar: "https://ui-avatars.com/api/?name=A+1" },
+    //     { id: 2, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+2" },
+    //     { id: 3, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+3" },
+    //     { id: 4, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+4" },
+    //     { id: 5, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+5" },
+    //     { id: 6, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+6" },
+    //     { id: 7, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+7" },
+    //     { id: 8, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+8" },
+    //     { id: 9, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+9" },
+    //     { id: 10, username: "ayouby", avatar: "https://ui-avatars.com/api/?name=A+0" },
+    // ];
     return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-6xl flex flex-col items-center gap-12">

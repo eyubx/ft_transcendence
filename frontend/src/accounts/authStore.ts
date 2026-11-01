@@ -3,6 +3,8 @@ import { persist } from "zustand/middleware"
 import * as accountsApi from "./api";
 import type { AuthActions, AuthResponse, AuthState, LoginPayload, User } from "./types";
 import { api, publicApi } from "@/app/lib/http";
+import { isAxiosError } from "axios"
+import {lock} from "./api";
 
 
 const initialState: AuthState = {
@@ -12,7 +14,7 @@ const initialState: AuthState = {
     accounts: [],
     activeUserId: null
 };
-
+const signedOut = { status: "unauthenticated", user: null, accessToken: null } as const;
 let refreshing: Promise<string> | null = null;
 
 export const useAuthStore = create<AuthState & AuthActions>()(
@@ -51,14 +53,17 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     }));
                 },
                 logout: async () => {
+                    const id = get().activeUserId;
+                    if (id == null)
+                        return ;
                     try {
-                        accountsApi.logout();
+                        accountsApi.logout(id);
                     } finally {
-                        get().clearSession();
+                        get().removeAccount(id);
                     }
                 },
                 lock: async () => {
-                    await accountsApi.lockScreen();
+                    await accountsApi.lock();
                     set((state) => ({
                         ...state,
                         user: state.user ? {
@@ -68,34 +73,45 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     }));
                 },
                 unlock: async (pin: string) => {
-
+                    await accountsApi.unlock(pin);
+                    set((s) => ({ user: s.user ? {...s.user, isPinLocked: false} : null}));
                 },
                 restoreSession: () => {
-                    refreshing ??= publicApi.post<AuthResponse>("/auth/refresh", {}, {
-                        withCredentials: true
-                    }).then(({ data }) => {
-                        applySession(data);
-                        return data.accessToken;
+                    const id = get().activeUserId;
+                    if (id == null) {
+                        set({...signedOut});
+                        return Promise.reject(new Error("NO_ACTIVE_ACCOUNT"));
                     }
-                    )
+                    refreshing ??= publicApi
+                        .post<AuthResponse>("/auth/refresh", { userId: id }, { withCredentials: true })
+                        .then(({ data }) => { applySession(data); return data.accessToken; })
                         .catch((e) => {
-                            set({ ...initialState, status: "unauthenticated" });
+                            set({...signedOut});
+                            if (isAxiosError(e) && e.response?.status === 401) {
+                                get.removeAccount(id);
+                            }
                             throw e
-                        })
-                        .finally(() => { refreshing = null; });
+                        }).finally(() => { refreshing = null; });
                     return refreshing;
                 },
                 setAccessToken: (token: string) => {
                     set(({ accessToken: token }))
                 },
                 clearSession: () => {
-                    set({ ...initialState, status: "unauthenticated" })
+                    set({ ...signedOut })
                 },
-                switchAccount: (userId: number, pin?: string | undefined) => {
-
+                switchAccount: async (userId: number, pin?: string | undefined) => {
+                    try {
+                        const res = await accountsApi.switchAccount(userId, pin);
+                        applySession(res);
+                        return res;
+                    }
                 },
                 removeAccount: (userId: number) => {
-
+                    set((s) => ({
+                        accounts: s.accounts.filter((a) => a.id !== userId,
+                            ...(s.activeUserId === userId ? { ...signedOut, activeUserId: null} : {}))
+                    }))
                 }
             };
         }
