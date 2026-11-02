@@ -84,8 +84,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     await accountsApi.unlock(pin);
                     set((s) => ({ user: s.user ? { ...s.user, isPinLocked: false } : null }));
                 },
-                restoreSession: () => {
-                    const id = get().activeUserId;
+                restoreSession: (userId?: number) => {
+                    const id = userId ?? get().activeUserId;
                     if (id == null) {
                         set({ ...signedOut });
                         return Promise.reject(new Error("NO_ACTIVE_ACCOUNT"));
@@ -111,9 +111,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                 switchAccount: async (userId: number, pin?: string | undefined) => {
                     try {
                         const res = await accountsApi.switchAccount(userId, pin);
+                        console.log("switchAccount res...........", res)
                         applySession(res);
                         return res;
                     } catch (e) {
+                        console.log("switchAccount error...........", e)
                         if (isAxiosError(e) && e.response?.data?.message !== "PIN_ERROR"
                             && e.response?.status === 401) {
                             get().removeAccount(userId);

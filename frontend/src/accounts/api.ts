@@ -44,7 +44,7 @@ const unlock = async (pin: string) => {
 }
 
 const switchAccount = async (userId: number, pin?: string) => {
-    const res = await publicApi.post<AuthResponse>("/auth/switch", {userId, pin}, {withCredentials: true});
+    const res = await publicApi.post<AuthResponse>("/auth/switch", {userId, pin}, { withCredentials: true });
     return res.data;
 }
 

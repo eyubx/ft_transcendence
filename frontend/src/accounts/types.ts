@@ -34,7 +34,7 @@ export interface AuthActions {
     logout: () => Promise<void>;
     lock: () => Promise<void>;
     unlock: (pin: string) => Promise<void>;
-    restoreSession: () => Promise<string>;
+    restoreSession: (userId?: number) => Promise<string>;
     setAccessToken: (token: string) => void;
     clearSession: () => void;
     switchAccount: (userId: number, pin?: string) => Promise<AuthResponse>;

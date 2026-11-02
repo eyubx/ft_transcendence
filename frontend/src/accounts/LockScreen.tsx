@@ -30,7 +30,7 @@ const NumDigit = ({ digit, onPress }: { digit: string, onPress: ((digit: string)
 const LockScreen = (): JSX.Element => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { status, user } = useAuthStore();
+    const { accounts, status, user, restoreSession } = useAuthStore();
 
     console.log(useAuthStore.getState())
 
@@ -75,12 +75,12 @@ const LockScreen = (): JSX.Element => {
         handlePinSubmit()
     }, [pinCode]);
 
-    if (status === "unauthenticated" || (user && user.id !== Number(id)))
+
+    if (!user || user.id !== Number(id)) {
         return <Navigate to="/accounts/switch" replace />;
-    if (user && !user.isPinLocked) {
-        console.log("looooooooooooooooooooooooooooooooooooooooock");
-        
-        return <Navigate to={`/accounts/switch`} replace />;
+    }
+    if (!user.isPinLocked) {
+        return <Navigate to={defaultRoute(user.role)} replace/>;
     }
 
     return (

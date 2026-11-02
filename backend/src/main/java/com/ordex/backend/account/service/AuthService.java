@@ -40,7 +40,8 @@ public class AuthService {
             return ;
         if (user.getFailedPinAttempts() == MAX_PIN_ATTEMPTS)
             throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
-        if (pin == null || !encoder.matches(pin, user.getPin())) {
+        if (pin == null || !encoder.matches(pin, user.getPin()
+        )) {
             user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
         }
@@ -168,6 +169,5 @@ public class AuthService {
         refreshTokenService.invalidateToken(rawToken);
         return getTokenResponse(user);
     }
-
 
 }
