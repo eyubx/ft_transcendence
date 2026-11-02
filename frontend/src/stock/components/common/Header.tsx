@@ -25,13 +25,31 @@ export function Header({
   actions = [],
   children,
 }: HeaderProps) {
+  const hasActions = actions.length > 0 || children;
+
   return (
-    <header className="flex items-start justify-between gap-6">
-      <div className="min-w-0">
+    <header
+      className="
+        flex
+        w-full
+        flex-col
+        gap-4
+        sm:gap-5
+        lg:flex-row
+        lg:items-start
+        lg:justify-between
+        lg:gap-6
+      "
+    >
+      {/* Content */}
+      <div className="min-w-0 flex-1">
         {eyebrow && (
           <p
             className="
-              text-[10px] font-medium uppercase
+              text-[10px]
+              font-medium
+              uppercase
+              leading-4
               tracking-[0.09em]
               text-[#6E6E73]
             "
@@ -42,11 +60,19 @@ export function Header({
 
         <h1
           className="
-            mt-1.5
-            text-[28px] font-semibold
-            leading-[34px]
+            mt-1
+            text-[24px]
+            font-semibold
+            leading-[30px]
             tracking-[-0.035em]
             text-[#1D1D1F]
+
+            sm:text-[26px]
+            sm:leading-[32px]
+
+            lg:mt-1.5
+            lg:text-[28px]
+            lg:leading-[34px]
           "
         >
           {title}
@@ -56,9 +82,13 @@ export function Header({
           <p
             className="
               mt-1.5
-              text-[13px]
-              leading-5
+              max-w-2xl
+              text-[12px]
+              leading-[18px]
               text-[#6E6E73]
+
+              sm:text-[13px]
+              sm:leading-5
             "
           >
             {description}
@@ -66,8 +96,22 @@ export function Header({
         )}
       </div>
 
-      {(actions.length > 0 || children) && (
-        <div className="flex shrink-0 items-center gap-2">
+      {/* Actions */}
+      {hasActions && (
+        <div
+          className="
+            flex
+            w-full
+            shrink-0
+            flex-wrap
+            items-center
+            gap-2
+
+            sm:w-auto
+
+            lg:justify-end
+          "
+        >
           {actions.map((action) => (
             <Button
               key={action.label}
@@ -83,16 +127,33 @@ export function Header({
                   text-[12px]
                   font-medium
                   shadow-none
+                  transition-all
+                  duration-150
+                  active:scale-[0.98]
+
                   ${
                     action.variant === "outline"
                       ? "border-[#E5E5E7] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]"
-                      : "bg-[#F54E1E] text-white hover:bg-[#E74619]"
+                      : action.variant === "ghost"
+                        ? "bg-transparent text-[#6E6E73] hover:bg-[#F5F5F7] hover:text-[#1D1D1F]"
+                        : "bg-[#F54E1E] text-white hover:bg-[#E74619]"
                   }
+
+                  max-sm:flex-1
+                  max-sm:justify-center
+                  sm:flex-none
                 `
               }
             >
-              {action.icon}
-              {action.label}
+              {action.icon && (
+                <span className="shrink-0">
+                  {action.icon}
+                </span>
+              )}
+
+              <span className="truncate">
+                {action.label}
+              </span>
             </Button>
           ))}
 

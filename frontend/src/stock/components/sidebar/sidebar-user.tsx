@@ -28,7 +28,7 @@ export function SidebarUser({
         min-h-[58px]
         items-center
         gap-3
-        rounded-[10px]
+        rounded-full
         px-2
         py-2
         transition-colors
@@ -55,7 +55,9 @@ export function SidebarUser({
           tracking-[0.02em]
           text-white
           group-data-[collapsible=icon]:size-[40px]
-          group-data-[collapsible=icon]:rounded-[11px]
+          group-data-[collapsible=icon]:rounded-full
+          transition-all
+          duration-100
         "
       >
         {getInitials(user.name)}

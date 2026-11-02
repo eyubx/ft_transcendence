@@ -24,7 +24,6 @@ export function StockSidebar({
     <Sidebar
       collapsible="icon"
       className="
-        border-r
         border-white/[0.07]
         bg-black
         text-white
@@ -34,8 +33,6 @@ export function StockSidebar({
         className="
           h-[100px]
           shrink-0
-          border-b
-          border-white/[0.07]
           bg-black
           px-5
           group-data-[collapsible=icon]:px-3
@@ -95,8 +92,6 @@ export function StockSidebar({
               border-white/[0.08]
               bg-[#111111]
               text-[#6E6E73]
-              transition-all
-              duration-200
               hover:border-white/[0.14]
               hover:bg-[#1C1C1C]
               hover:text-white
