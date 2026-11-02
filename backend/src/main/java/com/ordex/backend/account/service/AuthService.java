@@ -64,6 +64,7 @@ public class AuthService {
 
     @Transactional
     public LoginResponse refresh(String refreshToken, Long userId) {
+        System.out.println("Refreshing token for user: " + userId + " rt is " + refreshToken);
         User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         return new LoginResponse(
@@ -89,11 +90,13 @@ public class AuthService {
         User user = userRepo.findBySetupToken(hashedToken)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
 
+        System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now());
         if (user.isOnboarded())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
 
-        if (user.getSetupTokenExpiresAt().isAfter(Instant.now()))
-            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
+        if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN_");
+        }
 
         return new VerifyOnboardingResponse(
                 user.isRequiresPin(),
@@ -107,6 +110,10 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
         if (!user.isEnabled())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
+//        System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now() + "isBefore" + user.getSetupTokenExpiresAt().isBefore(Instant.now()));
+        if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
+        }
         user.setPassword(encoder.encode(request.password()));
         if (user.isRequiresPin()) {
             if (request.pin() == null)

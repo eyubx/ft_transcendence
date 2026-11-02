@@ -74,7 +74,8 @@ public class AuthController {
     @PostMapping("/onboarding/complete")
     public ResponseEntity<?> completeOnboarding(@Valid @RequestBody CompleteOnboardingRequest request) {
         TokenResponse tokenResponse = authService.completeOnboarding(request);
-        ResponseCookie cookie = cookieService.returnCookie(
+        ResponseCookie cookie = cookieService.create(
+                tokenResponse.res().id(),
                 tokenResponse.refreshToken(),
                 jwtProps.refreshTokenTtl());
         return ResponseEntity.ok()

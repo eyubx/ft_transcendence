@@ -12,13 +12,6 @@ public class CookieService {
 
     public CookieService() { }
 
-    public ResponseCookie returnCookie(String refreshToken, Duration ttl) {
-        return ResponseCookie.from("refreshToken", refreshToken)
-            .httpOnly(true).secure(true).maxAge(ttl)
-            .sameSite("Lax")
-            .build();
-    }
-
     public ResponseCookie create(long userId, String refreshToken, Duration ttl) {
         return ResponseCookie.from(name(userId), refreshToken)
             .httpOnly(true).secure(true).sameSite("Lax")

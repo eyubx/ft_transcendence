@@ -82,7 +82,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                 },
                 unlock: async (pin: string) => {
                     await accountsApi.unlock(pin);
-                    set((s) => ({ user: s.user ? { ...s.user, isPinLocked: false } : null }));
+                    set((s) => ({ status: "authenticated", user: s.user ? { ...s.user, isPinLocked: false } : null }));
                 },
                 restoreSession: (userId?: number) => {
                     const id = userId ?? get().activeUserId;
@@ -94,6 +94,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         .post<AuthResponse>("/auth/refresh", { userId: id }, { withCredentials: true })
                         .then(({ data }) => { applySession(data); return data.accessToken; })
                         .catch((e) => {
+                            console.log("catched from auth refresh", e)
                             set({ ...signedOut });
                             if (isAxiosError(e) && e.response?.status === 401) {
                                 get().removeAccount(id);

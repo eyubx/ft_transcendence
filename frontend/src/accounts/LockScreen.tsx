@@ -7,6 +7,7 @@ import { api } from "@/app/lib/http";
 import { useAuthStore } from "./authStore";
 import { defaultRoute } from "@/guards/requireRole";
 
+
 const PinDot = ({ filled = false }) => {
     return (
         <Circle fill={filled ? "orange" : "none"} size={32} />
@@ -30,7 +31,7 @@ const NumDigit = ({ digit, onPress }: { digit: string, onPress: ((digit: string)
 const LockScreen = (): JSX.Element => {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { accounts, status, user, restoreSession } = useAuthStore();
+    const { accounts, status, user, restoreSession, unlock } = useAuthStore.getState();
 
     console.log(useAuthStore.getState())
 
@@ -66,20 +67,21 @@ const LockScreen = (): JSX.Element => {
     }, []);
 
     useEffect(() => {
-        const handlePinSubmit = () => {
+        const handlePinSubmit = async () => {
             if (pinCode.length === 4) {
-                console.log("submit pin to backend")
-                api.get("accounts");
+                await unlock(pinCode);
             }
         }
         handlePinSubmit()
     }, [pinCode]);
 
 
-    if (!user || user.id !== Number(id)) {
+
+    if (accounts.filter((a) => a.id === Number(id)).length === 0) {
+        console.log("redirected when no user selected ", id)
         return <Navigate to="/accounts/switch" replace />;
     }
-    if (!user.isPinLocked) {
+    if (user && !user.isPinLocked) {
         return <Navigate to={defaultRoute(user.role)} replace/>;
     }
 
