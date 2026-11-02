@@ -2,6 +2,7 @@ package com.ordex.backend.ingredients.api;
 
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
+import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
 import com.ordex.backend.ingredients.service.ingredientsService;
 
@@ -23,80 +24,95 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class IngredientsController {
 
-        private final ingredientsService stockService;
+    private final ingredientsService stockService;
 
-        @GetMapping("/ingredients")
-        public ResponseEntity<Page<IngredientResponse>> getIngredients(
-                        @RequestParam(defaultValue = "0") int page,
-                        @RequestParam(defaultValue = "10") int size,
-                        @RequestParam(defaultValue = "name") String sortBy,
-                        @RequestParam(defaultValue = "asc") String direction,
-                        @RequestParam(required = false) String search) {
+    // Get ingredients
+    @GetMapping("/ingredients")
+    public ResponseEntity<Page<IngredientResponse>> getIngredients(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
 
-                Sort.Direction sortDirection = direction.equalsIgnoreCase("desc")
-                                ? Sort.Direction.DESC
-                                : Sort.Direction.ASC;
+        Sort.Direction sortDirection = direction.equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
 
-                Pageable pageable = PageRequest.of(
-                                page,
-                                size,
-                                Sort.by(sortDirection, sortBy));
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy));
 
-                return ResponseEntity.ok(
-                                stockService.getIngredients(
-                                                pageable,
-                                                search));
-        }
+        return ResponseEntity.ok(
+                stockService.getIngredients(
+                        pageable,
+                        search));
+    }
 
-        @GetMapping("/ingredients/{id}")
-        public ResponseEntity<IngredientResponse> getIngredient(
-                        @PathVariable Long id) {
+    // Get ingredient
+    @GetMapping("/ingredients/{id}")
+    public ResponseEntity<IngredientResponse> getIngredient(
+            @PathVariable Long id) {
 
-                return ResponseEntity.ok(
-                                stockService.getIngredient(id));
-        }
+        return ResponseEntity.ok(
+                stockService.getIngredient(id));
+    }
 
-        @PostMapping("/ingredients")
-        public ResponseEntity<IngredientResponse> createIngredient(
-                        @Valid @RequestBody CreateIngredientRequest request) {
+    // Get statistics
+    @GetMapping("/ingredients/stats")
+    public ResponseEntity<InventoryStatsResponse> getInventoryStats() {
 
-                IngredientResponse ingredient = stockService.createIngredient(request);
+        return ResponseEntity.ok(
+                stockService.getInventoryStats());
+    }
 
-                return ResponseEntity
-                                .status(HttpStatus.CREATED)
-                                .body(ingredient);
-        }
+    // Create ingredient
+    @PostMapping("/ingredients")
+    public ResponseEntity<IngredientResponse> createIngredient(
+            @Valid @RequestBody CreateIngredientRequest request) {
 
-        @PutMapping("/ingredients/{id}")
-        public ResponseEntity<IngredientResponse> updateIngredient(
-                        @PathVariable Long id,
-                        @Valid @RequestBody UpdateIngredientRequest request) {
+        IngredientResponse ingredient =
+                stockService.createIngredient(request);
 
-                return ResponseEntity.ok(
-                                stockService.updateIngredient(
-                                                id,
-                                                request));
-        }
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ingredient);
+    }
 
-        @DeleteMapping("/ingredients/{id}")
-        public ResponseEntity<Void> deleteIngredient(
-                        @PathVariable Long id) {
+    // Update ingredient
+    @PutMapping("/ingredients/{id}")
+    public ResponseEntity<IngredientResponse> updateIngredient(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateIngredientRequest request) {
 
-                stockService.deleteIngredient(id);
+        return ResponseEntity.ok(
+                stockService.updateIngredient(
+                        id,
+                        request));
+    }
 
-                return ResponseEntity
-                                .noContent()
-                                .build();
-        }
+    // Delete ingredient
+    @DeleteMapping("/ingredients/{id}")
+    public ResponseEntity<Void> deleteIngredient(
+            @PathVariable Long id) {
 
-        @PatchMapping("/ingredients/{id}/restore")
-        public ResponseEntity<Void> restoreIngredient(
-                        @PathVariable Long id) {
+        stockService.deleteIngredient(id);
 
-                stockService.restoreIngredient(id);
+        return ResponseEntity
+                .noContent()
+                .build();
+    }
 
-                return ResponseEntity
-                                .noContent()
-                                .build();
-        }
+    // Restore ingredient
+    @PatchMapping("/ingredients/{id}/restore")
+    public ResponseEntity<Void> restoreIngredient(
+            @PathVariable Long id) {
+
+        stockService.restoreIngredient(id);
+
+        return ResponseEntity
+                .noContent()
+                .build();
+    }
 }

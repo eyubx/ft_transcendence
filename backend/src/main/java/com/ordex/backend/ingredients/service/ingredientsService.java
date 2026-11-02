@@ -5,24 +5,27 @@ import org.springframework.data.domain.Pageable;
 
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
+import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
 
 public interface ingredientsService {
 
-        Page<IngredientResponse> getIngredients(
-                        Pageable pageable,
-                        String search);
+    Page<IngredientResponse> getIngredients(
+            Pageable pageable,
+            String search);
 
-        IngredientResponse getIngredient(Long id);
+    IngredientResponse getIngredient(Long id);
 
-        IngredientResponse createIngredient(
-                        CreateIngredientRequest request);
+    InventoryStatsResponse getInventoryStats();
 
-        IngredientResponse updateIngredient(
-                        Long id,
-                        UpdateIngredientRequest request);
+    IngredientResponse createIngredient(
+            CreateIngredientRequest request);
 
-        void deleteIngredient(Long id);
+    IngredientResponse updateIngredient(
+            Long id,
+            UpdateIngredientRequest request);
 
-        void restoreIngredient(Long id);
+    void deleteIngredient(Long id);
+
+    void restoreIngredient(Long id);
 }

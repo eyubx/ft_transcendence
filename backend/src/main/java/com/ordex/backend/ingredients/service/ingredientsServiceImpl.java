@@ -15,6 +15,7 @@ import com.ordex.backend.common.repository.IngredientRepository;
 import com.ordex.backend.common.repository.SupplierRepository;
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
+import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
 
 import jakarta.transaction.Transactional;
@@ -28,277 +29,258 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ingredientsServiceImpl implements ingredientsService {
 
-        private final IngredientRepository ingredientRepository;
-        private final SupplierRepository supplierRepository;
-        private final IngredientCategoryRepository ingredientCategoryRepository;
-        private final IngredientMovementRepository ingredientMovementRepository;
+    private final IngredientRepository ingredientRepository;
+    private final SupplierRepository supplierRepository;
+    private final IngredientCategoryRepository ingredientCategoryRepository;
+    private final IngredientMovementRepository ingredientMovementRepository;
 
-        // =========================
-        // GET ACTIVE INGREDIENTS
-        // =========================
-        @Override
-        public Page<IngredientResponse> getIngredients(
-                        Pageable pageable,
-                        String search) {
+    // Get active ingredients
+    @Override
+    public Page<IngredientResponse> getIngredients(
+            Pageable pageable,
+            String search) {
 
-                if (search == null || search.isBlank()) {
-                        return ingredientRepository
-                                        .findByActiveTrue(pageable)
-                                        .map(this::toResponse);
-                }
-
-                return ingredientRepository
-                                .findByActiveTrueAndNameContainingIgnoreCase(
-                                                search.trim(),
-                                                pageable)
-                                .map(this::toResponse);
+        if (search == null || search.isBlank()) {
+            return ingredientRepository
+                    .findByActiveTrue(pageable)
+                    .map(this::toResponse);
         }
 
-        // =========================
-        // GET BY ID
-        // =========================
-        @Override
-        public IngredientResponse getIngredient(Long id) {
+        return ingredientRepository
+                .findByActiveTrueAndNameContainingIgnoreCase(
+                        search.trim(),
+                        pageable)
+                .map(this::toResponse);
+    }
 
-                Ingredient ingredient = ingredientRepository
-                                .findById(id)
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Ingredient not found: " + id));
+    // Get ingredient
+    @Override
+    public IngredientResponse getIngredient(Long id) {
 
-                return toResponse(ingredient);
+        Ingredient ingredient = ingredientRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ingredient not found: " + id));
+
+        return toResponse(ingredient);
+    }
+
+    // Create ingredient
+    @Override
+    @Transactional
+    public IngredientResponse createIngredient(
+            CreateIngredientRequest request) {
+
+        IngredientCategory category = ingredientCategoryRepository
+                .findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Category not found: "
+                                + request.getCategoryId()));
+
+        Supplier supplier = supplierRepository
+                .findById(request.getSupplierId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Supplier not found: "
+                                + request.getSupplierId()));
+
+        Ingredient ingredient = Ingredient.builder()
+                .name(request.getName())
+                .category(category)
+                .supplier(supplier)
+                .availableQuantity(request.getQuantity())
+                .minimumStock(request.getMinimumStock())
+                .price(request.getPrice())
+                .unit(request.getUnit())
+                .expirationDate(request.getExpirationDate())
+                .active(true)
+                .build();
+
+        Ingredient savedIngredient =
+                ingredientRepository.save(ingredient);
+
+        if (request.getQuantity() != null
+                && request.getQuantity() > 0) {
+
+            IngredientMovement movement =
+                    IngredientMovement.builder()
+                            .movementType(MovementType.PURCHASE)
+                            .quantityChange(request.getQuantity())
+                            .price(request.getPrice())
+                            .reason("Initial stock")
+                            .ingredient(savedIngredient)
+                            .build();
+
+            ingredientMovementRepository.save(movement);
         }
 
-        // =========================
-        // CREATE
-        // =========================
-        @Override
-        @Transactional
-        public IngredientResponse createIngredient(
-                        CreateIngredientRequest request) {
+        return toResponse(savedIngredient);
+    }
 
-                IngredientCategory category = ingredientCategoryRepository
-                                .findById(request.getCategoryId())
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Category not found: "
-                                                                + request.getCategoryId()));
+    // Update ingredient
+    @Override
+    @Transactional
+    public IngredientResponse updateIngredient(
+            Long id,
+            UpdateIngredientRequest request) {
 
-                Supplier supplier = supplierRepository
-                                .findById(request.getSupplierId())
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Supplier not found: "
-                                                                + request.getSupplierId()));
+        Ingredient ingredient = ingredientRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ingredient not found: " + id));
 
-                Ingredient ingredient = Ingredient.builder()
-                                .name(request.getName())
-                                .category(category)
-                                .supplier(supplier)
-                                .availableQuantity(request.getQuantity())
-                                .minimumStock(request.getMinimumStock())
-                                .price(request.getPrice())
-                                .unit(request.getUnit())
-                                .expirationDate(request.getExpirationDate())
-                                .active(true)
+        IngredientCategory category = ingredientCategoryRepository
+                .findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Category not found: "
+                                + request.getCategoryId()));
+
+        Supplier supplier = supplierRepository
+                .findById(request.getSupplierId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Supplier not found: "
+                                + request.getSupplierId()));
+
+        Double oldQuantity = ingredient.getAvailableQuantity();
+
+        ingredient.setName(request.getName());
+        ingredient.setCategory(category);
+        ingredient.setSupplier(supplier);
+        ingredient.setMinimumStock(request.getMinimumStock());
+        ingredient.setPrice(request.getPrice());
+        ingredient.setUnit(request.getUnit());
+
+        if (request.getQuantity() != null) {
+
+            Double newQuantity = request.getQuantity();
+
+            double quantityDifference =
+                    newQuantity - oldQuantity;
+
+            ingredient.setAvailableQuantity(newQuantity);
+
+            if (quantityDifference != 0) {
+
+                IngredientMovement movement =
+                        IngredientMovement.builder()
+                                .movementType(MovementType.ADJUSTMENT)
+                                .quantityChange(quantityDifference)
+                                .price(ingredient.getPrice())
+                                .reason("Stock adjustment")
+                                .ingredient(ingredient)
                                 .build();
 
-                Ingredient savedIngredient = ingredientRepository.save(ingredient);
-
-                /*
-                 * Create initial PURCHASE movement
-                 * when initial quantity is greater than zero.
-                 */
-                if (request.getQuantity() != null
-                                && request.getQuantity() > 0) {
-
-                        IngredientMovement movement = IngredientMovement.builder()
-                                        .movementType(MovementType.PURCHASE)
-                                        .quantityChange(
-                                                        request.getQuantity())
-                                        .price(request.getPrice())
-                                        .reason("Initial stock")
-                                        .ingredient(savedIngredient)
-                                        .build();
-
-                        ingredientMovementRepository.save(movement);
-                }
-
-                return toResponse(savedIngredient);
+                ingredientMovementRepository.save(movement);
+            }
         }
 
-        // =========================
-        // UPDATE
-        // =========================
-        @Override
-        @Transactional
-        public IngredientResponse updateIngredient(
-                        Long id,
-                        UpdateIngredientRequest request) {
-
-                Ingredient ingredient = ingredientRepository
-                                .findById(id)
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Ingredient not found: " + id));
-
-                IngredientCategory category = ingredientCategoryRepository
-                                .findById(request.getCategoryId())
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Category not found: "
-                                                                + request.getCategoryId()));
-
-                Supplier supplier = supplierRepository
-                                .findById(request.getSupplierId())
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Supplier not found: "
-                                                                + request.getSupplierId()));
-
-                Double oldQuantity = ingredient.getAvailableQuantity();
-
-                ingredient.setName(request.getName());
-                ingredient.setCategory(category);
-                ingredient.setSupplier(supplier);
-                ingredient.setMinimumStock(
-                                request.getMinimumStock());
-                ingredient.setPrice(request.getPrice());
-                ingredient.setUnit(request.getUnit());
-
-                /*
-                 * Update quantity and create an
-                 * adjustment movement when needed.
-                 */
-                if (request.getQuantity() != null) {
-
-                        Double newQuantity = request.getQuantity();
-
-                        double quantityDifference = newQuantity - oldQuantity;
-
-                        ingredient.setAvailableQuantity(
-                                        newQuantity);
-
-                        if (quantityDifference != 0) {
-
-                                IngredientMovement movement = IngredientMovement.builder()
-                                                .movementType(
-                                                                MovementType.ADJUSTMENT)
-                                                .quantityChange(
-                                                                quantityDifference)
-                                                .price(
-                                                                ingredient.getPrice())
-                                                .reason(
-                                                                "Stock adjustment")
-                                                .ingredient(ingredient)
-                                                .build();
-
-                                ingredientMovementRepository.save(
-                                                movement);
-                        }
-                }
-
-                Ingredient savedIngredient = ingredientRepository.save(ingredient);
-
-                return toResponse(savedIngredient);
-        }
-
-        // =========================
-        // DELETE / ARCHIVE
-        // =========================
-        @Override
-        @Transactional
-        public void deleteIngredient(Long id) {
-
-                Ingredient ingredient = ingredientRepository
-                                .findById(id)
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Ingredient not found: " + id));
-
-                ingredient.setActive(false);
-
+        Ingredient savedIngredient =
                 ingredientRepository.save(ingredient);
+
+        return toResponse(savedIngredient);
+    }
+
+    // Delete / archive
+    @Override
+    @Transactional
+    public void deleteIngredient(Long id) {
+
+        Ingredient ingredient = ingredientRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ingredient not found: " + id));
+
+        ingredient.setActive(false);
+
+        ingredientRepository.save(ingredient);
+    }
+
+    // Restore
+    @Override
+    @Transactional
+    public void restoreIngredient(Long id) {
+
+        Ingredient ingredient = ingredientRepository
+                .findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ingredient not found: " + id));
+
+        ingredient.setActive(true);
+
+        ingredientRepository.save(ingredient);
+    }
+
+    // Stock status
+    private StockStatus calculateStockStatus(
+            Ingredient ingredient) {
+
+        LocalDate expirationDate =
+                ingredient.getExpirationDate();
+
+        Double quantity =
+                ingredient.getAvailableQuantity();
+
+        Double minimumStock =
+                ingredient.getMinimumStock();
+
+        if (expirationDate != null
+                && expirationDate.isBefore(LocalDate.now())) {
+
+            return StockStatus.EXPIRED;
         }
 
-        // =========================
-        // RESTORE
-        // =========================
-        @Override
-        @Transactional
-        public void restoreIngredient(Long id) {
-
-                Ingredient ingredient = ingredientRepository
-                                .findById(id)
-                                .orElseThrow(() -> new ResourceNotFoundException(
-                                                "Ingredient not found: " + id));
-
-                ingredient.setActive(true);
-
-                ingredientRepository.save(ingredient);
+        if (quantity == null || quantity <= 0) {
+            return StockStatus.OUT_OF_STOCK;
         }
 
-        // =========================
-        // STOCK STATUS
-        // =========================
-        private StockStatus calculateStockStatus(
-                        Ingredient ingredient) {
+        if (minimumStock != null
+                && quantity <= minimumStock) {
 
-                LocalDate expirationDate = ingredient.getExpirationDate();
-
-                Double quantity = ingredient.getAvailableQuantity();
-
-                Double minimumStock = ingredient.getMinimumStock();
-
-                /*
-                 * Expired has highest priority.
-                 */
-                if (expirationDate != null
-                                && expirationDate.isBefore(
-                                                LocalDate.now())) {
-
-                        return StockStatus.EXPIRED;
-                }
-
-                /*
-                 * No stock.
-                 */
-                if (quantity == null
-                                || quantity <= 0) {
-
-                        return StockStatus.OUT_OF_STOCK;
-                }
-
-                /*
-                 * Low stock.
-                 */
-                if (minimumStock != null
-                                && quantity <= minimumStock) {
-
-                        return StockStatus.LOW_STOCK;
-                }
-
-                return StockStatus.IN_STOCK;
+            return StockStatus.LOW_STOCK;
         }
 
-        // =========================
-        // RESPONSE MAPPING
-        // =========================
-        private IngredientResponse toResponse(
-                        Ingredient ingredient) {
+        return StockStatus.IN_STOCK;
+    }
 
-                return IngredientResponse.builder()
-                                .id(ingredient.getId())
-                                .name(ingredient.getName())
-                                .category(
-                                                ingredient.getCategory().getTitle())
-                                .quantity(
-                                                ingredient.getAvailableQuantity())
-                                .price(
-                                                ingredient.getPrice())
-                                .minimumStock(
-                                                ingredient.getMinimumStock())
-                                .unit(
-                                                ingredient.getUnit())
-                                .expirationDate(
-                                                ingredient.getExpirationDate())
-                                .stockStatus(
-                                                calculateStockStatus(ingredient))
-                                .supplier(
-                                                ingredient.getSupplier().getName())
-                                .build();
-        }
+    // Response mapping
+    private IngredientResponse toResponse(
+            Ingredient ingredient) {
+
+        return IngredientResponse.builder()
+                .id(ingredient.getId())
+                .name(ingredient.getName())
+                .category(ingredient.getCategory().getTitle())
+                .quantity(ingredient.getAvailableQuantity())
+                .price(ingredient.getPrice())
+                .minimumStock(ingredient.getMinimumStock())
+                .unit(ingredient.getUnit())
+                .expirationDate(ingredient.getExpirationDate())
+                .stockStatus(calculateStockStatus(ingredient))
+                .supplier(ingredient.getSupplier().getName())
+                .build();
+    }
+
+    // Inventory statistics
+    @Override
+    @Transactional
+    public InventoryStatsResponse getInventoryStats() {
+
+        long totalIngredients =
+                ingredientRepository.countByActiveTrue();
+
+        long lowStock =
+                ingredientRepository.countActiveLowStock();
+
+        long outOfStock =
+                ingredientRepository.countActiveOutOfStock();
+
+        long expired =
+                ingredientRepository.countActiveExpired();
+
+        return InventoryStatsResponse.builder()
+                .totalIngredients(totalIngredients)
+                .lowStock(lowStock)
+                .outOfStock(outOfStock)
+                .expired(expired)
+                .build();
+    }
 }
