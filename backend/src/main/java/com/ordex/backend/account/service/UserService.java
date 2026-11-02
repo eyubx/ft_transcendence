@@ -24,6 +24,7 @@ public class UserService {
         user.setEmail(dtoUser.email());
         user.setUsername(dtoUser.username());
         user.setRole(dtoUser.role());
+        user.setRequiresPin(true);
         String onboardingToken = secureTokenService.generate();
         user.setSetupToken(secureTokenService.hash(onboardingToken));
         user.setSetupTokenExpiresAt(

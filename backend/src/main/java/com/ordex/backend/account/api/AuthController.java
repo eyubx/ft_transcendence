@@ -20,8 +20,6 @@ import com.ordex.backend.common.security.JwtProperties;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 @Tag(name = "Authentication Controller", description = "operations related to authentication")
@@ -46,7 +44,7 @@ public class AuthController {
                 tokenResponse.res().id(),
                 tokenResponse.refreshToken(),
                 jwtProps.refreshTokenTtl());
-
+            System.out.println("string cookie" + cookie.toString());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(tokenResponse.res());
