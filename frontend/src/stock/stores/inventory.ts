@@ -1,31 +1,45 @@
 import { create } from "zustand";
 
+import type { StockStatus } from "@/stock/types/inventory";
+
 type InventoryStore = {
-  isAddProductOpen: boolean;
-  isCategoriesOpen: boolean;
-  isSuppliersOpen: boolean;
+  search: string;
+  status: StockStatus | null;
+  page: number;
+  pageSize: number;
 
-  openAddProduct: () => void;
-  closeAddProduct: () => void;
-
-  openCategories: () => void;
-  closeCategories: () => void;
-
-  openSuppliers: () => void;
-  closeSuppliers: () => void;
+  setSearch: (search: string) => void;
+  setStatus: (status: StockStatus | null) => void;
+  setPage: (page: number) => void;
+  setPageSize: (pageSize: number) => void;
 };
 
 export const useInventoryStore = create<InventoryStore>((set) => ({
-  isAddProductOpen: false,
-  isCategoriesOpen: false,
-  isSuppliersOpen: false,
+  search: "",
+  status: null,
+  page: 0,
+  pageSize: 10,
 
-  openAddProduct: () => set({ isAddProductOpen: true }),
-  closeAddProduct: () => set({ isAddProductOpen: false }),
+  setSearch: (search) =>
+    set({
+      search,
+      page: 0,
+    }),
 
-  openCategories: () => set({ isCategoriesOpen: true }),
-  closeCategories: () => set({ isCategoriesOpen: false }),
+  setStatus: (status) =>
+    set({
+      status,
+      page: 0,
+    }),
 
-  openSuppliers: () => set({ isSuppliersOpen: true }),
-  closeSuppliers: () => set({ isSuppliersOpen: false }),
+  setPage: (page) =>
+    set({
+      page,
+    }),
+
+  setPageSize: (pageSize) =>
+    set({
+      pageSize,
+      page: 0,
+    }),
 }));

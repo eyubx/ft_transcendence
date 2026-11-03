@@ -1,9 +1,23 @@
-import { AlertTriangle, CircleAlert, Package, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  CircleAlert,
+  Package,
+  XCircle,
+} from "lucide-react";
 
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Skeleton } from "@/app/components/ui/skeleton";
 
 import { useInventoryStats } from "@/stock/hooks/useInventoryStats";
+
+const cardClass = `
+  h-[128px]
+  rounded-lg
+  border
+  border-[#E5E7EB]
+  !ring-0
+  shadow-[0_1px_3px_rgba(15,23,42,0.04)]
+`;
 
 export default function InventoryStats() {
   const { data, isLoading } = useInventoryStats();
@@ -63,7 +77,7 @@ export default function InventoryStats() {
   ];
 
   return (
-    <section className="mt-6 w-full">
+    <section className="w-full">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -72,26 +86,17 @@ export default function InventoryStats() {
             <Card
               key={stat.label}
               className={`
-                h-[128px]
-                rounded-md
-                !border-0
-                !ring-0
-                shadow-[0_1px_3px_rgba(15,23,42,0.06)]
-                ${stat.featured ? "bg-[#F54E1E]" : "bg-white hover:bg-slate-50"}
+                ${cardClass}
+                ${stat.featured ? "bg-[#F54E1E]" : "bg-white"}
               `}
             >
               <CardContent className="relative h-full px-4 py-1">
                 {/* Icon */}
                 <div
                   className={`
-                    absolute
-                    right-4
-                    top-1
-                    flex
-                    size-9
-                    items-center
-                    justify-center
-                    rounded-[9px]
+                    absolute right-4 top-1
+                    flex size-9 items-center justify-center
+                    rounded-lg
                     ${stat.iconClass}
                   `}
                 >
@@ -101,41 +106,43 @@ export default function InventoryStats() {
                   />
                 </div>
 
-                {/* Content */}
                 <div className="flex h-full flex-col justify-between pr-12">
+                  {/* Value */}
                   <div>
-                    {/* Label */}
                     <p
                       className={`
-                        text-[11px]
-                        font-medium
-                        leading-4
-                        ${stat.featured ? "text-white/75" : "text-slate-500"}
+                        text-[11px] font-medium leading-4
+                        ${
+                          stat.featured
+                            ? "text-white/75"
+                            : "text-slate-500"
+                        }
                       `}
                     >
                       {stat.label}
                     </p>
 
-                    {/* Number */}
                     {isLoading ? (
                       <Skeleton
                         className={`
-                          mt-1.5
-                          h-9
-                          w-16
-                          rounded-md
-                          ${stat.featured ? "bg-white/20" : "bg-slate-100"}
+                          mt-1.5 h-9 w-16 rounded-md
+                          ${
+                            stat.featured
+                              ? "bg-white/20"
+                              : "bg-slate-100"
+                          }
                         `}
                       />
                     ) : (
                       <p
                         className={`
-                          mt-0.5
-                          text-[32px]
-                          font-semibold
-                          leading-9
+                          mt-0.5 text-[32px] font-semibold leading-9
                           tracking-[-0.055em]
-                          ${stat.featured ? "text-white" : "text-[#0F172A]"}
+                          ${
+                            stat.featured
+                              ? "text-white"
+                              : "text-[#0F172A]"
+                          }
                         `}
                       >
                         {stat.value.toLocaleString()}
@@ -144,40 +151,30 @@ export default function InventoryStats() {
                   </div>
 
                   {/* Status */}
-                  {!isLoading && (
+                  {isLoading ? (
+                    <Skeleton
+                      className={`
+                        mt-1 h-4 min-h-4 w-36 shrink-0 rounded-md
+                        ${
+                          stat.featured
+                            ? "bg-white/15"
+                            : "bg-slate-100"
+                        }
+                      `}
+                    />
+                  ) : (
                     <div
                       className={`
-                        mt-1
-                        inline-flex
-                        w-fit
-                        max-w-full
-                        rounded-[6px]
-                        px-2
-                        py-1
-                        text-[9px]
-                        font-medium
-                        leading-3
+                        mt-1 inline-flex w-fit max-w-full
+                        rounded-md px-2 py-1
+                        text-[9px] font-medium leading-3
                         ${stat.statusClass}
                       `}
                     >
-                      <span className="truncate">{stat.description}</span>
+                      <span className="truncate">
+                        {stat.description}
+                      </span>
                     </div>
-                  )}
-
-                  {/* Loading status */}
-                  {/* Loading status */}
-                  {isLoading && (
-                    <Skeleton
-                      className={`
-      mt-1
-      h-4
-      min-h-4
-      w-36
-      shrink-0
-      rounded-[6px]
-      ${stat.featured ? "bg-white/15" : "bg-slate-100"}
-    `}
-                    />
                   )}
                 </div>
               </CardContent>

@@ -29,8 +29,35 @@ export default function StockLayout() {
             scroll-smooth
           "
         >
-          <div className="min-h-full">
-            <Outlet />
+          <div
+            className="
+              min-h-full
+              w-full
+              px-4
+              py-6
+
+              sm:px-6
+              sm:py-7
+
+              lg:px-8
+              lg:py-8
+
+              xl:px-10
+              xl:py-9
+
+              2xl:px-12
+              2xl:py-10
+            "
+          >
+            <div
+              className="
+                mx-auto
+                w-full
+                max-w-[1600px]
+              "
+            >
+              <Outlet />
+            </div>
           </div>
         </main>
       </SidebarInset>

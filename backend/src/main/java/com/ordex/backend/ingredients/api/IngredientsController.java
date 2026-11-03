@@ -1,5 +1,6 @@
 package com.ordex.backend.ingredients.api;
 
+import com.ordex.backend.common.enums.StockStatus;
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
 import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
@@ -26,18 +27,24 @@ public class IngredientsController {
 
     private final ingredientsService stockService;
 
-    // Get ingredients
+    // ============================================================
+    // GET INGREDIENTS
+    // Search + Status + Pagination + Sorting
+    // ============================================================
+
     @GetMapping("/ingredients")
     public ResponseEntity<Page<IngredientResponse>> getIngredients(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String direction,
-            @RequestParam(required = false) String search) {
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) StockStatus status) {
 
-        Sort.Direction sortDirection = direction.equalsIgnoreCase("desc")
-                ? Sort.Direction.DESC
-                : Sort.Direction.ASC;
+        Sort.Direction sortDirection =
+                direction.equalsIgnoreCase("desc")
+                        ? Sort.Direction.DESC
+                        : Sort.Direction.ASC;
 
         Pageable pageable = PageRequest.of(
                 page,
@@ -47,10 +54,14 @@ public class IngredientsController {
         return ResponseEntity.ok(
                 stockService.getIngredients(
                         pageable,
-                        search));
+                        search,
+                        status));
     }
 
-    // Get ingredient
+    // ============================================================
+    // GET INGREDIENT
+    // ============================================================
+
     @GetMapping("/ingredients/{id}")
     public ResponseEntity<IngredientResponse> getIngredient(
             @PathVariable Long id) {
@@ -59,7 +70,10 @@ public class IngredientsController {
                 stockService.getIngredient(id));
     }
 
-    // Get statistics
+    // ============================================================
+    // GET INVENTORY STATISTICS
+    // ============================================================
+
     @GetMapping("/ingredients/stats")
     public ResponseEntity<InventoryStatsResponse> getInventoryStats() {
 
@@ -67,7 +81,10 @@ public class IngredientsController {
                 stockService.getInventoryStats());
     }
 
-    // Create ingredient
+    // ============================================================
+    // CREATE INGREDIENT
+    // ============================================================
+
     @PostMapping("/ingredients")
     public ResponseEntity<IngredientResponse> createIngredient(
             @Valid @RequestBody CreateIngredientRequest request) {
@@ -80,7 +97,10 @@ public class IngredientsController {
                 .body(ingredient);
     }
 
-    // Update ingredient
+    // ============================================================
+    // UPDATE INGREDIENT
+    // ============================================================
+
     @PutMapping("/ingredients/{id}")
     public ResponseEntity<IngredientResponse> updateIngredient(
             @PathVariable Long id,
@@ -92,7 +112,10 @@ public class IngredientsController {
                         request));
     }
 
-    // Delete ingredient
+    // ============================================================
+    // DELETE / ARCHIVE INGREDIENT
+    // ============================================================
+
     @DeleteMapping("/ingredients/{id}")
     public ResponseEntity<Void> deleteIngredient(
             @PathVariable Long id) {
@@ -104,7 +127,10 @@ public class IngredientsController {
                 .build();
     }
 
-    // Restore ingredient
+    // ============================================================
+    // RESTORE INGREDIENT
+    // ============================================================
+
     @PatchMapping("/ingredients/{id}/restore")
     public ResponseEntity<Void> restoreIngredient(
             @PathVariable Long id) {

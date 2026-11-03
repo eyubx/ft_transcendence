@@ -34,26 +34,39 @@ public class ingredientsServiceImpl implements ingredientsService {
     private final IngredientCategoryRepository ingredientCategoryRepository;
     private final IngredientMovementRepository ingredientMovementRepository;
 
-    // Get active ingredients
-    @Override
-    public Page<IngredientResponse> getIngredients(
-            Pageable pageable,
-            String search) {
+    // ============================================================
+    // GET ACTIVE INGREDIENTS
+    // Search + Status + Pagination
+    // ============================================================
 
-        if (search == null || search.isBlank()) {
-            return ingredientRepository
-                    .findByActiveTrue(pageable)
-                    .map(this::toResponse);
-        }
+@Override
+public Page<IngredientResponse> getIngredients(
+        Pageable pageable,
+        String search,
+        StockStatus status) {
 
-        return ingredientRepository
-                .findByActiveTrueAndNameContainingIgnoreCase(
-                        search.trim(),
-                        pageable)
-                .map(this::toResponse);
-    }
+    String normalizedSearch =
+            search == null
+                    ? ""
+                    : search.trim();
 
-    // Get ingredient
+    String normalizedStatus =
+            status == null
+                    ? ""
+                    : status.name();
+
+    return ingredientRepository
+            .findActiveIngredients(
+                    normalizedSearch,
+                    normalizedStatus,
+                    pageable)
+            .map(this::toResponse);
+}
+
+    // ============================================================
+    // GET INGREDIENT
+    // ============================================================
+
     @Override
     public IngredientResponse getIngredient(Long id) {
 
@@ -65,23 +78,28 @@ public class ingredientsServiceImpl implements ingredientsService {
         return toResponse(ingredient);
     }
 
-    // Create ingredient
+    // ============================================================
+    // CREATE INGREDIENT
+    // ============================================================
+
     @Override
     @Transactional
     public IngredientResponse createIngredient(
             CreateIngredientRequest request) {
 
-        IngredientCategory category = ingredientCategoryRepository
-                .findById(request.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Category not found: "
-                                + request.getCategoryId()));
+        IngredientCategory category =
+                ingredientCategoryRepository
+                        .findById(request.getCategoryId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Category not found: "
+                                        + request.getCategoryId()));
 
-        Supplier supplier = supplierRepository
-                .findById(request.getSupplierId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Supplier not found: "
-                                + request.getSupplierId()));
+        Supplier supplier =
+                supplierRepository
+                        .findById(request.getSupplierId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Supplier not found: "
+                                        + request.getSupplierId()));
 
         Ingredient ingredient = Ingredient.builder()
                 .name(request.getName())
@@ -98,6 +116,7 @@ public class ingredientsServiceImpl implements ingredientsService {
         Ingredient savedIngredient =
                 ingredientRepository.save(ingredient);
 
+        // Create initial stock movement
         if (request.getQuantity() != null
                 && request.getQuantity() > 0) {
 
@@ -116,7 +135,10 @@ public class ingredientsServiceImpl implements ingredientsService {
         return toResponse(savedIngredient);
     }
 
-    // Update ingredient
+    // ============================================================
+    // UPDATE INGREDIENT
+    // ============================================================
+
     @Override
     @Transactional
     public IngredientResponse updateIngredient(
@@ -128,19 +150,22 @@ public class ingredientsServiceImpl implements ingredientsService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Ingredient not found: " + id));
 
-        IngredientCategory category = ingredientCategoryRepository
-                .findById(request.getCategoryId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Category not found: "
-                                + request.getCategoryId()));
+        IngredientCategory category =
+                ingredientCategoryRepository
+                        .findById(request.getCategoryId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Category not found: "
+                                        + request.getCategoryId()));
 
-        Supplier supplier = supplierRepository
-                .findById(request.getSupplierId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Supplier not found: "
-                                + request.getSupplierId()));
+        Supplier supplier =
+                supplierRepository
+                        .findById(request.getSupplierId())
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Supplier not found: "
+                                        + request.getSupplierId()));
 
-        Double oldQuantity = ingredient.getAvailableQuantity();
+        Double oldQuantity =
+                ingredient.getAvailableQuantity();
 
         ingredient.setName(request.getName());
         ingredient.setCategory(category);
@@ -149,12 +174,22 @@ public class ingredientsServiceImpl implements ingredientsService {
         ingredient.setPrice(request.getPrice());
         ingredient.setUnit(request.getUnit());
 
+        // ========================================================
+        // STOCK ADJUSTMENT
+        // ========================================================
+
         if (request.getQuantity() != null) {
 
-            Double newQuantity = request.getQuantity();
+            Double newQuantity =
+                    request.getQuantity();
+
+            double oldQuantityValue =
+                    oldQuantity != null
+                            ? oldQuantity
+                            : 0.0;
 
             double quantityDifference =
-                    newQuantity - oldQuantity;
+                    newQuantity - oldQuantityValue;
 
             ingredient.setAvailableQuantity(newQuantity);
 
@@ -179,7 +214,10 @@ public class ingredientsServiceImpl implements ingredientsService {
         return toResponse(savedIngredient);
     }
 
-    // Delete / archive
+    // ============================================================
+    // DELETE / ARCHIVE
+    // ============================================================
+
     @Override
     @Transactional
     public void deleteIngredient(Long id) {
@@ -194,7 +232,10 @@ public class ingredientsServiceImpl implements ingredientsService {
         ingredientRepository.save(ingredient);
     }
 
-    // Restore
+    // ============================================================
+    // RESTORE
+    // ============================================================
+
     @Override
     @Transactional
     public void restoreIngredient(Long id) {
@@ -209,7 +250,10 @@ public class ingredientsServiceImpl implements ingredientsService {
         ingredientRepository.save(ingredient);
     }
 
-    // Stock status
+    // ============================================================
+    // STOCK STATUS
+    // ============================================================
+
     private StockStatus calculateStockStatus(
             Ingredient ingredient) {
 
@@ -222,26 +266,34 @@ public class ingredientsServiceImpl implements ingredientsService {
         Double minimumStock =
                 ingredient.getMinimumStock();
 
+        // Expired has the highest priority
         if (expirationDate != null
                 && expirationDate.isBefore(LocalDate.now())) {
 
             return StockStatus.EXPIRED;
         }
 
+        // No stock
         if (quantity == null || quantity <= 0) {
+
             return StockStatus.OUT_OF_STOCK;
         }
 
+        // Low stock
         if (minimumStock != null
                 && quantity <= minimumStock) {
 
             return StockStatus.LOW_STOCK;
         }
 
+        // Normal stock
         return StockStatus.IN_STOCK;
     }
 
-    // Response mapping
+    // ============================================================
+    // RESPONSE MAPPING
+    // ============================================================
+
     private IngredientResponse toResponse(
             Ingredient ingredient) {
 
@@ -259,9 +311,11 @@ public class ingredientsServiceImpl implements ingredientsService {
                 .build();
     }
 
-    // Inventory statistics
+    // ============================================================
+    // INVENTORY STATISTICS
+    // ============================================================
+
     @Override
-    @Transactional
     public InventoryStatsResponse getInventoryStats() {
 
         long totalIngredients =
