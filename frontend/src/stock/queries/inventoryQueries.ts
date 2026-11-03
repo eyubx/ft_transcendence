@@ -7,9 +7,7 @@ import {
 
 import type { GetIngredientsParams } from "@/stock/types/inventory";
 
-export const inventoryQuery = (
-  params: GetIngredientsParams,
-) =>
+export const inventoryQuery = (params: GetIngredientsParams) =>
   queryOptions({
     queryKey: ["inventory", "ingredients", params],
     queryFn: () => getIngredients(params),

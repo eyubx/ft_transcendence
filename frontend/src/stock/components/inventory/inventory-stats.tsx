@@ -10,15 +10,6 @@ import { Skeleton } from "@/app/components/ui/skeleton";
 
 import { useInventoryStats } from "@/stock/hooks/useInventoryStats";
 
-const cardClass = `
-  h-[128px]
-  rounded-lg
-  border
-  border-[#E5E7EB]
-  !ring-0
-  shadow-[0_1px_3px_rgba(15,23,42,0.04)]
-`;
-
 export default function InventoryStats() {
   const { data, isLoading } = useInventoryStats();
 
@@ -37,7 +28,9 @@ export default function InventoryStats() {
       value: data?.lowStock ?? 0,
       description: data?.lowStock
         ? `${data.lowStock} ${
-            data.lowStock === 1 ? "item needs" : "items need"
+            data.lowStock === 1
+              ? "item needs"
+              : "items need"
           } attention`
         : "Stock levels look good",
       icon: AlertTriangle,
@@ -51,7 +44,9 @@ export default function InventoryStats() {
       value: data?.outOfStock ?? 0,
       description: data?.outOfStock
         ? `${data.outOfStock} ${
-            data.outOfStock === 1 ? "item is" : "items are"
+            data.outOfStock === 1
+              ? "item is"
+              : "items are"
           } unavailable`
         : "Everything is available",
       icon: XCircle,
@@ -65,7 +60,9 @@ export default function InventoryStats() {
       value: data?.expired ?? 0,
       description: data?.expired
         ? `${data.expired} ${
-            data.expired === 1 ? "item needs" : "items need"
+            data.expired === 1
+              ? "item needs"
+              : "items need"
           } review`
         : "Nothing needs review",
       icon: CircleAlert,
@@ -78,7 +75,13 @@ export default function InventoryStats() {
 
   return (
     <section className="w-full">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div
+        className="
+          grid grid-cols-1 gap-3
+          sm:grid-cols-2
+          xl:grid-cols-4
+        "
+      >
         {stats.map((stat) => {
           const Icon = stat.icon;
 
@@ -86,8 +89,16 @@ export default function InventoryStats() {
             <Card
               key={stat.label}
               className={`
-                ${cardClass}
-                ${stat.featured ? "bg-[#F54E1E]" : "bg-white"}
+                h-[128px]
+                rounded-lg
+                border border-[#E5E7EB]
+                !ring-0
+
+                ${
+                  stat.featured
+                    ? "bg-[#F54E1E]"
+                    : "bg-white"
+                }
               `}
             >
               <CardContent className="relative h-full px-4 py-1">
@@ -95,7 +106,8 @@ export default function InventoryStats() {
                 <div
                   className={`
                     absolute right-4 top-1
-                    flex size-9 items-center justify-center
+                    flex size-9
+                    items-center justify-center
                     rounded-lg
                     ${stat.iconClass}
                   `}
@@ -106,12 +118,20 @@ export default function InventoryStats() {
                   />
                 </div>
 
-                <div className="flex h-full flex-col justify-between pr-12">
-                  {/* Value */}
+                <div
+                  className="
+                    flex h-full flex-col
+                    justify-between
+                    pr-12
+                  "
+                >
+                  {/* Label + Value */}
                   <div>
                     <p
                       className={`
-                        text-[11px] font-medium leading-4
+                        text-[11px]
+                        font-medium
+                        leading-4
                         ${
                           stat.featured
                             ? "text-white/75"
@@ -136,7 +156,10 @@ export default function InventoryStats() {
                     ) : (
                       <p
                         className={`
-                          mt-0.5 text-[32px] font-semibold leading-9
+                          mt-0.5
+                          text-[32px]
+                          font-semibold
+                          leading-9
                           tracking-[-0.055em]
                           ${
                             stat.featured
@@ -150,11 +173,13 @@ export default function InventoryStats() {
                     )}
                   </div>
 
-                  {/* Status */}
+                  {/* Description */}
                   {isLoading ? (
                     <Skeleton
                       className={`
-                        mt-1 h-4 min-h-4 w-36 shrink-0 rounded-md
+                        mt-1
+                        h-4 min-h-4 w-36
+                        shrink-0 rounded-md
                         ${
                           stat.featured
                             ? "bg-white/15"
@@ -165,9 +190,14 @@ export default function InventoryStats() {
                   ) : (
                     <div
                       className={`
-                        mt-1 inline-flex w-fit max-w-full
-                        rounded-md px-2 py-1
-                        text-[9px] font-medium leading-3
+                        mt-1
+                        inline-flex
+                        w-fit max-w-full
+                        rounded-md
+                        px-2 py-1
+                        text-[9px]
+                        font-medium
+                        leading-3
                         ${stat.statusClass}
                       `}
                     >

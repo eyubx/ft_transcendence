@@ -19,7 +19,6 @@ export type Ingredient = {
 
 export type IngredientPageResponse = {
   content: Ingredient[];
-
   page: {
     size: number;
     number: number;
@@ -33,8 +32,6 @@ export type GetIngredientsParams = {
   size: number;
   search?: string;
   status?: StockStatus;
-  sortBy: string;
-  direction: "asc" | "desc";
 };
 
 export type InventoryStats = {
@@ -42,4 +39,15 @@ export type InventoryStats = {
   lowStock: number;
   outOfStock: number;
   expired: number;
+};
+
+export type UpdateIngredientRequest = {
+  name: string;
+  categoryId: number;
+  supplierId: number;
+  quantity: number | null;
+  minimumStock: number | null;
+  price: number;
+  unit: string;
+  expirationDate: string | null;
 };
