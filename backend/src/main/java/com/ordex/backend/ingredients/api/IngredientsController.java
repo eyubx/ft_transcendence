@@ -1,3 +1,4 @@
+
 package com.ordex.backend.ingredients.api;
 
 import com.ordex.backend.common.enums.StockStatus;
@@ -8,6 +9,11 @@ import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
 import com.ordex.backend.ingredients.service.ingredientsService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -18,44 +24,53 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Validated
 @RequestMapping("/api/stock")
 @RequiredArgsConstructor
 public class IngredientsController {
+
+    private static final int MAX_PAGE_SIZE = 100;
 
     private final ingredientsService stockService;
 
     // ============================================================
     // GET INGREDIENTS
-    // Search + Status + Pagination + Sorting
+    // Search + Status + Pagination
+    // Always sorted by name ASC
     // ============================================================
 
     @GetMapping("/ingredients")
     public ResponseEntity<Page<IngredientResponse>> getIngredients(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "name") String sortBy,
-            @RequestParam(defaultValue = "asc") String direction,
-            @RequestParam(required = false) String search,
-            @RequestParam(required = false) StockStatus status) {
 
-        Sort.Direction sortDirection =
-                direction.equalsIgnoreCase("desc")
-                        ? Sort.Direction.DESC
-                        : Sort.Direction.ASC;
+            @RequestParam(defaultValue = "0")
+            @Min(value = 0, message = "Page cannot be negative")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            @Min(value = 1, message = "Page size must be at least 1")
+            @Max(value = MAX_PAGE_SIZE, message = "Page size cannot exceed 100")
+            int size,
+
+            @RequestParam(required = false)
+            @Size(max = 100, message = "Search cannot exceed 100 characters")
+            String search,
+
+            @RequestParam(required = false)
+            StockStatus status) {
 
         Pageable pageable = PageRequest.of(
                 page,
                 size,
-                Sort.by(sortDirection, sortBy));
+                Sort.by(Sort.Direction.ASC, "name")
+        );
 
         return ResponseEntity.ok(
-                stockService.getIngredients(
-                        pageable,
-                        search,
-                        status));
+                stockService.getIngredients(pageable, search, status)
+        );
     }
 
     // ============================================================
@@ -64,10 +79,11 @@ public class IngredientsController {
 
     @GetMapping("/ingredients/{id}")
     public ResponseEntity<IngredientResponse> getIngredient(
-            @PathVariable Long id) {
+            @PathVariable
+            @Positive(message = "Ingredient ID must be positive")
+            Long id) {
 
-        return ResponseEntity.ok(
-                stockService.getIngredient(id));
+        return ResponseEntity.ok(stockService.getIngredient(id));
     }
 
     // ============================================================
@@ -77,8 +93,7 @@ public class IngredientsController {
     @GetMapping("/ingredients/stats")
     public ResponseEntity<InventoryStatsResponse> getInventoryStats() {
 
-        return ResponseEntity.ok(
-                stockService.getInventoryStats());
+        return ResponseEntity.ok(stockService.getInventoryStats());
     }
 
     // ============================================================
@@ -103,28 +118,30 @@ public class IngredientsController {
 
     @PutMapping("/ingredients/{id}")
     public ResponseEntity<IngredientResponse> updateIngredient(
-            @PathVariable Long id,
+            @PathVariable
+            @Positive(message = "Ingredient ID must be positive")
+            Long id,
+
             @Valid @RequestBody UpdateIngredientRequest request) {
 
         return ResponseEntity.ok(
-                stockService.updateIngredient(
-                        id,
-                        request));
+                stockService.updateIngredient(id, request)
+        );
     }
 
     // ============================================================
-    // DELETE / ARCHIVE INGREDIENT
+    // ARCHIVE INGREDIENT
     // ============================================================
 
     @DeleteMapping("/ingredients/{id}")
     public ResponseEntity<Void> deleteIngredient(
-            @PathVariable Long id) {
+            @PathVariable
+            @Positive(message = "Ingredient ID must be positive")
+            Long id) {
 
         stockService.deleteIngredient(id);
 
-        return ResponseEntity
-                .noContent()
-                .build();
+        return ResponseEntity.noContent().build();
     }
 
     // ============================================================
@@ -133,12 +150,12 @@ public class IngredientsController {
 
     @PatchMapping("/ingredients/{id}/restore")
     public ResponseEntity<Void> restoreIngredient(
-            @PathVariable Long id) {
+            @PathVariable
+            @Positive(message = "Ingredient ID must be positive")
+            Long id) {
 
         stockService.restoreIngredient(id);
 
-        return ResponseEntity
-                .noContent()
-                .build();
+        return ResponseEntity.noContent().build();
     }
 }

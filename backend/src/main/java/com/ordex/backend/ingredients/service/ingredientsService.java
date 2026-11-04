@@ -1,3 +1,4 @@
+
 package com.ordex.backend.ingredients.service;
 
 import org.springframework.data.domain.Page;
@@ -14,16 +15,19 @@ public interface ingredientsService {
     Page<IngredientResponse> getIngredients(
             Pageable pageable,
             String search,
-            StockStatus status);
+            StockStatus status
+    );
 
     IngredientResponse getIngredient(Long id);
 
     IngredientResponse createIngredient(
-            CreateIngredientRequest request);
+            CreateIngredientRequest request
+    );
 
     IngredientResponse updateIngredient(
             Long id,
-            UpdateIngredientRequest request);
+            UpdateIngredientRequest request
+    );
 
     void deleteIngredient(Long id);
 
