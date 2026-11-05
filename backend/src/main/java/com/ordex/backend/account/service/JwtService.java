@@ -2,11 +2,9 @@ package com.ordex.backend.account.service;
 
 import java.time.Instant;
 import java.util.Date;
-import java.util.List;
 
 import javax.crypto.SecretKey;
 
-import org.springframework.data.convert.Jsr310Converters.InstantToDateConverter;
 import org.springframework.stereotype.Service;
 
 import com.ordex.backend.common.enums.UserRole;

@@ -1,9 +1,9 @@
-import { Avatar, AvatarImage } from "@/app/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
 import { Plus } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
-import { useNavigate, Navigate } from "react-router";
+import { useNavigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
 import type { Account } from "./types";
 import { defaultRoute } from "@/guards/requireRole";
