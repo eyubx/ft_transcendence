@@ -8,21 +8,12 @@ const Index = () => {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#F4EDE3]">
-      <Button className="right-0 z-10 text-9xl size-28 w-full absolute" onClick={() => { 
-        try {
-          if (!useAuthStore.getState().user?.requiresPin) navigate("/accounts/switch")
-          console.log("current zustand store", useAuthStore.getState());
-        useAuthStore.getState().lock();
-        } catch (e) {
-          if (isAxiosError(e)){
-            console.log("axios Error", (e as AxiosError).response?.data)
-          } else 
-          {
-            console.log("not axios Error", e)
-
-          }
-        }
-       } }>Lock</Button>
+      <Button className="right-0 z-10 text-9xl size-28 w-full absolute" onClick={async () => {
+        const user = useAuthStore.getState().user;
+        if (!user?.requiresPin) return navigate("/accounts/switch");
+        try { await useAuthStore.getState().lock(); }   // subscriber navigates to /unlock
+        catch (e) { console.log(e); }
+      }}>Lock</Button>
       <Outlet />
     </div>
   )

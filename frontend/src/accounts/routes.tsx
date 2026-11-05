@@ -17,12 +17,12 @@ const accountsRoutes: RouteObject[] = [
             { path: "login", element: <Login /> },
             { path: "switch", element: <AccountSwitcher /> },
             {
-                path: ":id/unlock", element: <LockScreen />, loader: async ({ params }) => {
+                path: ":id/unlock", element: <LockScreen />, loader: async () => {
                     console.log("running loader...")
                     const { status, user, restoreSession } = useAuthStore.getState();
                     if (status === "loading" || !user) {
                         console.log("Restoring session...")
-                        try { await restoreSession(Number(params.id)); } catch {  /* now "unauthenticated" */ }
+                        try { await restoreSession(); } catch {  /* now "unauthenticated" */ }
                     }
                     return null;
                 }
@@ -39,7 +39,7 @@ const accountsRoutes: RouteObject[] = [
             { path: "waiter", element: <WaiterPage />, loader: requireRole() },
             { path: "manager", element: <ManagerPage />, loader: requireRole(["MANAGER"]) },
             { path: "chef", element: <ChefPage />, loader: requireRole(["MANAGER", "CHEF"]) },
-            { path: "cashier", element: <CashierPage />, loader: requireRole(["MANAGER", "CHEF"]) }
+            { path: "cashier", element: <CashierPage />, loader: requireRole(["MANAGER", "CASHIER"]) }
         ]
     }
 ];

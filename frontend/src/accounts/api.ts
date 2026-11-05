@@ -4,7 +4,9 @@ import type { LoginPayload } from "./types";
 
 const login = async (payload: LoginPayload) => {
     const res = await publicApi.post<AuthResponse>(
-        "/auth/login", payload);
+        "/auth/login", payload, {
+            withCredentials: true
+        });
     console.log("api.ts login", res);
     return res.data;
 }
@@ -44,7 +46,10 @@ const unlock = async (pin: string) => {
 }
 
 const switchAccount = async (userId: number, pin?: string) => {
-    const res = await publicApi.post<AuthResponse>("/auth/switch", {userId, pin}, { withCredentials: true });
+    const res = await publicApi.post<AuthResponse>(
+        "/auth/switch", {userId, pin}, {
+        withCredentials: true
+    });
     return res.data;
 }
 

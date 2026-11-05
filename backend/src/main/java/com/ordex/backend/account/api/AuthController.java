@@ -96,7 +96,8 @@ public class AuthController {
 
     @PostMapping("/unlock")
     public ResponseEntity<Void> unlock(@Valid @RequestBody UnlockRequest request, Authentication authentication) {
-        authService.unlock(authentication, request.pin());
+        authService.
+                unlock(authentication, request.pin());
         return ResponseEntity.noContent().build();
     }
 

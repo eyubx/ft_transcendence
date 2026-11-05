@@ -6,6 +6,7 @@ import type { ComponentProps, JSX } from "react";
 import { useNavigate, Navigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
 import type { Account } from "./types";
+import { defaultRoute } from "@/guards/requireRole";
 
 
 type AccountCardProps = ComponentProps<"div"> & { account: Account, className?: string };
@@ -18,6 +19,7 @@ const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
         <div {...props} className={cn("w-32 h-32 rounded-full ring-1 ring-gray-400 cursor-pointer hover:ring-gray-600 hover:animate-pulse", className)}>
             <Avatar className="w-32 h-32">
                 <AvatarImage src={account.avatarPath} />
+                <AvatarFallback>{account.username.charAt(0)}</AvatarFallback>
             </Avatar>
         </div>
     )
@@ -27,11 +29,29 @@ const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
 
 const AccountSwitcher = (): JSX.Element => {
     const navigate = useNavigate();
-    const { accounts, switchAccount } = useAuthStore();
-    if (accounts.length === 0) {
-        return <Navigate to={"/accounts/login"} />
-    }
+    const accounts = useAuthStore((s) => s.accounts);
 
+    const onSelect = async (acc: Account) => {
+        const {user, switchAccount} = useAuthStore.getState();
+        console.log("user in account switcher is", user);
+        if (user?.id === acc.id && !user.isPinLocked) {
+            return navigate(defaultRoute(user.role), { replace: true});
+        }
+
+        if (acc.requiresPin) {
+            return navigate(`/accounts/${acc.id}/unlock`);
+        }
+
+        try {
+            const res = await switchAccount(acc.id);
+            navigate(defaultRoute(res.role), { replace: true });
+        } catch {
+            // already handled by switchAccount.
+        }
+
+
+    }
+    // console.log("accessToken", useAuthStore.getState().accessToken);
     return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-6xl flex flex-col items-center gap-12">
@@ -42,20 +62,7 @@ const AccountSwitcher = (): JSX.Element => {
                             (account) => <AccountCard
                                 key={account.id}
                                 account={account}
-                                onClick={async () => {
-                                    if (account.requiresPin) {
-                                        navigate(`/accounts/${account.id}/unlock`);
-                                        return ;
-                                    }
-                                    try {
-                                        await switchAccount(account.id);
-                                        queryClient.clear();
-                                        navigate(defaultRoute(res.role), { replace: true });
-                                    } catch (error) {
-                                        // to change later...
-                                        console.error("Error switching account:", error);
-                                    }
-                                }}
+                                onClick={() => onSelect(account)}
                             />
                         )
 

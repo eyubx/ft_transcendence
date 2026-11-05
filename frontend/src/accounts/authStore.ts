@@ -68,7 +68,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     }
                 },
                 lock: async () => {
+                    if (get().user?.isPinLocked) return;
                     try {
+                        console.log("locking user", get().user);
                         await accountsApi.lock();
                         set((state) => ({
                             ...state,
@@ -87,6 +89,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                 restoreSession: (userId?: number) => {
                     const id = userId ?? get().activeUserId;
                     if (id == null) {
+                        console.log("no user found existing, logging out.");
                         set({ ...signedOut });
                         return Promise.reject(new Error("NO_ACTIVE_ACCOUNT"));
                     }
@@ -94,7 +97,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         .post<AuthResponse>("/auth/refresh", { userId: id }, { withCredentials: true })
                         .then(({ data }) => { applySession(data); return data.accessToken; })
                         .catch((e) => {
-                            console.log("catched from auth refresh", e)
+                            console.log("caught from auth refresh", e);
                             set({ ...signedOut });
                             if (isAxiosError(e) && e.response?.status === 401) {
                                 get().removeAccount(id);
@@ -117,9 +120,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         return res;
                     } catch (e) {
                         console.log("switchAccount error...........", e)
-                        if (isAxiosError(e) && e.response?.data?.message !== "PIN_ERROR"
-                            && e.response?.status === 401) {
-                            get().removeAccount(userId);
+                        if (isAxiosError(e)) {
+                            const msg = e.response?.data?.error;
+                            if (e.response?.status === 401 && msg !== "PIN_ERROR" && msg !== "ACCOUNT_LOCKED") {
+                                get().removeAccount(userId);
+                            }
                         }
                         throw e
                     }
@@ -135,7 +140,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         ,
         { 
             name: "ordex-auth",
-            partialize: (s) => ({ accounts: s.accounts, activeUserId: s.activeUserId, status: s.status })
+            partialize: (s) => ({ accounts: s.accounts, activeUserId: s.activeUserId })
         }
     )
 );

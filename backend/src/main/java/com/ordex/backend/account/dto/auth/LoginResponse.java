@@ -12,8 +12,4 @@ public record LoginResponse(
     boolean requiresPin, 
     boolean isPinLocked
 ) {
-    public LoginResponse {
-        if (avatarPath == null)
-            avatarPath = "https://ui-avatars.com/api/?name="+username;
-    }
 }

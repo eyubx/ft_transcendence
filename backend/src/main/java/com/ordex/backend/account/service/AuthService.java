@@ -36,10 +36,13 @@ public class AuthService {
     }
 
     private void verifyPin(User user, String pin) {
-        if (!user.isRequiresPin() || !user.isPinLocked())
+        if (!user.isRequiresPin()){
+            System.out.println("User does not require a PIN or is not locked");
             return ;
-        if (user.getFailedPinAttempts() == MAX_PIN_ATTEMPTS)
+        }
+        if (user.getFailedPinAttempts() >= MAX_PIN_ATTEMPTS) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
+        }
         if (pin == null || !encoder.matches(pin, user.getPin()
         )) {
             user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
@@ -136,7 +139,7 @@ public class AuthService {
         return new TokenResponse(
                 new LoginResponse(
                     user.getId(), 
-                    user.getUsername(), 
+                    user.getUsername(),
                     user.getEmail(), 
                     user.getAvatarPath(), 
                     user.getRole(), 
@@ -155,6 +158,7 @@ public class AuthService {
         return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
+    @Transactional
     public void lock(Authentication authentication) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -163,6 +167,7 @@ public class AuthService {
         user.setPinLocked(true);
     }
 
+    @Transactional(dontRollbackOn = ApiException.class)
     public void unlock(Authentication authentication, String pin) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -170,6 +175,7 @@ public class AuthService {
         user.setPinLocked(false);
     }
 
+    @Transactional(dontRollbackOn = ApiException.class)
     public TokenResponse switchAccount(String rawToken, Long userId, String pin) {
         User user = refreshTokenService.validateAndGetUser(rawToken, userId);
         verifyPin(user, pin);

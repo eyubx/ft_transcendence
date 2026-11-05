@@ -17,6 +17,7 @@ import { requireRole } from "@/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
 
 const router = createBrowserRouter([
+  { index: true, element: <Navigate to={"/accounts/switch"} /> },
   {
     path: "/errorpage", element: <ErrorRouter />
   },
@@ -90,11 +91,19 @@ const router = createBrowserRouter([
 
 
 useAuthStore.subscribe((s, prev) => {
+
+  const path = router.state.location.pathname;
+
+  console.log("running useAuthStore.subscribe", path, s, prev);
   if (prev.status === "authenticated" && s.status === "unauthenticated") {
-    router.navigate("/accounts/switch", { replace: true });
+    if (path !== "/accounts/switch") router.navigate("/accounts/switch", { replace: true });
+    return ;
   }
-  if (!prev.user?.isPinLocked && s.user?.isPinLocked) {
-    router.navigate(`/accounts/${s.user.id}/unlock`, { replace: true });
+  if (s.user?.isPinLocked && !prev.user?.isPinLocked ) {
+    const target = `/accounts/${s.user.id}/unlock`;
+    if (path !== target) {
+      router.navigate(target, { replace: true });
+    }
   }
 });
 

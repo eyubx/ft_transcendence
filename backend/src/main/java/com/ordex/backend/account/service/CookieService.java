@@ -14,9 +14,9 @@ public class CookieService {
 
     public ResponseCookie create(long userId, String refreshToken, Duration ttl) {
         return ResponseCookie.from(name(userId), refreshToken)
-            .httpOnly(true).secure(true).sameSite("Lax")
+            .httpOnly(true).secure(false).sameSite("Lax")
             .maxAge(ttl)
+            .path("/api/auth")
             .build();
     }
-
 }

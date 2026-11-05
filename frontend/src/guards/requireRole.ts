@@ -3,19 +3,19 @@ import type { Role } from "@/accounts/types";
 import { redirect } from "react-router";
 
 export const requireRole = (allowed?: Role[]) => async () => {
-    const authStore = useAuthStore.getState();
-    if (authStore.status === "loading") {
+    let { status, user } = useAuthStore.getState();
+    if (!user || status === "loading") {
         try {
-            await authStore.restoreSession();
+            await useAuthStore.getState().restoreSession();
         } catch { /*  */}
+        ({ status, user } = useAuthStore.getState());
     }
-        
-    const {status, user} = useAuthStore.getState();
+
     if (status !== "authenticated" || !user) {
         throw redirect('/accounts/switch');
     }
 
-    if (user?.isPinLocked) {
+    if (user.isPinLocked) {
         throw redirect(`/accounts/${user.id}/unlock`);
     }
 

@@ -30,10 +30,12 @@ const NumDigit = ({ digit, onPress }: { digit: string, onPress: ((digit: string)
 
 const LockScreen = (): JSX.Element => {
     const { id } = useParams();
+    const targetId = Number(id);
     const navigate = useNavigate();
-    const { accounts, status, user, restoreSession, unlock } = useAuthStore.getState();
+    const accounts = useAuthStore((s) => s.accounts);
+    // const { accounts, status, user, restoreSession, unlock } = useAuthStore.getState();
 
-    console.log(useAuthStore.getState())
+    // console.log(useAuthStore.getState())
 
     const [pinCode, setPinCode] = useState("");
 
@@ -57,8 +59,6 @@ const LockScreen = (): JSX.Element => {
                 pressDelete();
             }
         }
-
-
         window.addEventListener('keydown', handlePinPress);
 
         return () => {
@@ -67,21 +67,25 @@ const LockScreen = (): JSX.Element => {
     }, []);
 
     useEffect(() => {
-        const handlePinSubmit = async () => {
-            if (pinCode.length === 4) {
-                await unlock(pinCode);
-            }
-        }
-        handlePinSubmit()
+        if (pinCode.length !== 4) return;
+        const {switchAccount, unlock } = useAuthStore.getState();
+        const user = useAuthStore.getState().user;
+        const action = user?.id === targetId ?
+            unlock(pinCode) : switchAccount(targetId, pinCode);
+        action.then(() => {
+            const u = useAuthStore.getState().user;
+            if (u) navigate(defaultRoute(u.role), {replace: true})
+        }).catch(() => setPinCode(""));
     }, [pinCode]);
 
 
 
-    if (accounts.filter((a) => a.id === Number(id)).length === 0) {
-        console.log("redirected when no user selected ", id)
+    if (!accounts.some((a) => a.id === targetId)) {
         return <Navigate to="/accounts/switch" replace />;
     }
-    if (user && !user.isPinLocked) {
+    const user = useAuthStore((s) => s.user)
+    if (user && user?.id === targetId && !user.isPinLocked) {
+        console.log("user in lockscreen is", user);
         return <Navigate to={defaultRoute(user.role)} replace/>;
     }
 
