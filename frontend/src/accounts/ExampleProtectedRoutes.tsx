@@ -1,3 +1,7 @@
+const LockButton = () => {
+    return (<></>)
+}
+
 const ManagerPage = () => {
     return (<>Manager page only</>)
 }

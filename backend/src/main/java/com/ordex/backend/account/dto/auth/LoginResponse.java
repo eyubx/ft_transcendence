@@ -6,8 +6,10 @@ public record LoginResponse(
     Long id, 
     String username,
     String email,
+    String avatarPath,
     UserRole role,
-    String accessToken
+    String accessToken,
+    boolean requiresPin, 
+    boolean isPinLocked
 ) {
-
 }

@@ -1,128 +1,116 @@
 
-import { Profile } from "@/accounts/Profile";
-import { Menu } from "@/menu/components/Menu";
 import { createBrowserRouter, Navigate, Outlet } from "react-router";
+import { Menu } from "@/menu/components/Menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
 import NotificationPage from "@/cashier/components/notificationPage.tsx";
 import Tables from "@/cashier/Tables/tables";
 import Orders from "@/cashier/orders/orders";
+import accountsRoutes from "@/accounts/routes";
 import OrderType from "@/menu/components/OrderType";
 import TableActivity from "@/menu/components/TablesActivity";
-import accountsRoutes from "@/accounts/routes";
 // import { usersLoader } from "@/cashier/components/cashierName";
-import StockDashboard from "@/stock/pages/StockDashboard";
-import StockInventory from "@/stock/pages/StockInventory";
-import StockMovements from "@/stock/pages/StockMovements";
-import StockAnalytics from "@/stock/pages/StockAnalytics";
 import StockLayout from "../stock/StockLayout";
-import StockSettings from "@/stock/pages/StockSettings";
-
-// export function TableIndex () {
-
-// 	let params = useParams();
-//   return <div>Table Index {params.tableId}</div>;
-// }
+//import StockSettings from "@/stock/pages/Settings";
+import Dashboard from "@/stock/pages/Dashboard";
+import Inventory from "@/stock/pages/Inventory";
+import Movements from "@/stock/pages/Movements";
+import Analytics from "@/stock/pages/Analytics";
+import { requireRole } from "@/guards/requireRole";
+import { useAuthStore } from "@/accounts/authStore";
 
 const router = createBrowserRouter([
-	{
-		path: "/accounts",
-		// element: <Test />,
-		children: [
-			{ index: true, element: <>ksjsjsdj</> },
-			{ path: "profile", element: <Profile /> }
-		]
-	},
-	{
-		path: "/menu",
-		children: [
-			{ index: true,Component: OrderType },
-			{ path: "tables", Component: TableActivity },
-			{ path: "products", Component: Menu }
-		]
-
-	},
-
-	{
-		path: "cashier",
-		element: < TerminalLayout />,
-		// loader: usersLoader,
-		errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
-		children: [
-			{ index: true, element: <>Cashier Home</> },
-			{ path: "notification", element: <NotificationPage /> },
-			{ path: "orders", element: <Orders /> },
-			{
-				path: "tables", element: <Outlet />,
-				children: [
-					{ index: true, element: <Tables /> },
-					{ path: ":tableId", element: <>Daynamic</> },
-				]
-			},
-			{ path: "reports", element: <>Reports</> }
-		]
-	},
-  ...accountsRoutes,
+  { index: true, element: <Navigate to={"/accounts/switch"} /> },
   {
-    path: "/errorpage", element: <>ERROR PAGE TEST</>
+    path: "/errorpage", element: <ErrorRouter />
   },
   {
-    path: "/menu",
-    element: <Menu />,
-
+    path: "/forbidden", element: <ErrorRouter status={403} message="Forbidden" />,
   },
   {
-    path: "cashier",
-    element: <TerminalLayout />,
-    // loader: usersLoader,
-    errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
+    errorElement: <Navigate to={"/errorpage"} />,
     children: [
-      { index: true, element: <>Cashier Home</> },
-      { path: "notification", element: <NotificationPage /> },
-      { path: "orders", element: <Orders /> },
+      ...accountsRoutes,
       {
-        path: "tables",
-        element: <Outlet />,
+        path: "/menu",
+        loader: requireRole(),
         children: [
-          { index: true, element: <Tables /> },
-          { path: ":tableId", element: <>Daynamic</> },
+          { index: true, Component: OrderType },
+          { path: "tables", Component: TableActivity },
+          { path: "products", Component: Menu }
+        ]
+      },
+      {
+        path: "cashier",
+        element: <TerminalLayout />,
+        loader: requireRole(["MANAGER", "CASHIER"]),
+        errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
+        children: [
+          { index: true, element: <>Cashier Home</> },
+          { path: "notification", element: <NotificationPage /> },
+          { path: "orders", element: <Orders /> },
+          {
+            path: "tables",
+            element: <Outlet />,
+            children: [
+              { index: true, element: <Tables /> },
+              { path: ":tableId", element: <>Daynamic</> },
+            ],
+          },
+          { path: "reports", element: <>Reports</> },
         ],
       },
-      { path: "reports", element: <>Reports</> },
-    ],
-  },
-  {
-    path: "stock",
-    element: <StockLayout />,
-    errorElement: <ErrorRouter />,
-    children: [
       {
-        index: true,
-        element: <Navigate to="dashboard" replace />,
+        path: "stock",
+        loader: requireRole(["MANAGER"]),
+        element: <StockLayout />,
+        errorElement: <ErrorRouter />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="dashboard" replace />,
+          },
+          {
+            path: "dashboard",
+            element: <Dashboard />,
+          },
+          {
+            path: "inventory",
+            element: <Inventory />,
+          },
+          {
+            path: "movements",
+            element: <Movements />,
+          },
+          {
+            path: "analytics",
+            element: <Analytics />,
+          },
+          // {
+          //   path: "settings",
+          //   element: <Settings />,
+          // },
+        ],
       },
-      {
-        path: "dashboard",
-        element: <StockDashboard />,
-      },
-      {
-        path: "inventory",
-        element: <StockInventory />,
-      },
-      {
-        path: "movements",
-        element: <StockMovements />,
-      },
-      {
-        path: "analytics",
-        element: <StockAnalytics />,
-      },
-      {
-        path: "settings",
-        element: <StockSettings />,
-      },
-    ],
-  },
+    ]
+  }]);
 
-]);
+
+useAuthStore.subscribe((s, prev) => {
+
+  const path = router.state.location.pathname;
+
+  console.log("running useAuthStore.subscribe", path, s, prev);
+  if (prev.status === "authenticated" && s.status === "unauthenticated") {
+    if (path !== "/accounts/switch") router.navigate("/accounts/switch", { replace: true });
+    return;
+  }
+  if (s.user?.isPinLocked && !prev.user?.isPinLocked) {
+    const target = `/accounts/${s.user.id}/unlock`;
+    if (path !== target) {
+      router.navigate(target, { replace: true });
+    }
+  }
+});
 
 export default router;
