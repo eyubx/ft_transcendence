@@ -11,7 +11,5 @@ public record LiveOrdersResponse(
         int countNew,
         int countPreparing,
         int countReady,
-
-        BigDecimal totalPrice,
         List<LiveOrder> liveOrders
 ){}

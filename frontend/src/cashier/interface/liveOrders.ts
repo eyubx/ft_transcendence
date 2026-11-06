@@ -7,6 +7,8 @@ export interface LiveOrder {
     createAt: string,
     tableName: string | null,
     totalPrice: number,
+    paymentTaxes: number,
+    paymentSubtotal: number,
     items: OrderItem[]
 }
 
@@ -17,6 +19,7 @@ export interface LiveOrders{
     countNew: number,
     countPreparing: number
     countReady: number,
-    totalPrice: number,
+    // paymentTaxes: number,
+    // paymentSubtotal: number,
     liveOrders: LiveOrder[]
 }

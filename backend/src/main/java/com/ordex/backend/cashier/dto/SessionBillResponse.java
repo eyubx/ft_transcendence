@@ -11,6 +11,8 @@ public record SessionBillResponse(
         String waiterName,
 //        String cashierName,
         List<OrdersInfoResponse> orders,
-        BigDecimal total
+        BigDecimal paymentSubtotal,
+        BigDecimal paymentTaxes
 ) {
 }
+ 

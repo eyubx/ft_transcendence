@@ -3,7 +3,7 @@ import BoxOrder from "@/cashier/orders/boxOrder";
 import { Utensils, PaperBag } from "lucide-react";
 import { useState } from "react";
 import type { LiveOrder } from "../interface/liveOrders";
-import { useOrders } from "../api/useOrders";
+import { useOrders } from "../hooks/useOrders";
 
 type Status = {
   status: "All" | "New" | "Preparing" | "Ready";
@@ -13,6 +13,7 @@ type Status = {
 
 const statusOrder: Status[] = [
   {
+  
     status: "New",
     title: "New Orders",
 
@@ -109,15 +110,15 @@ export default function Orders() {
         <p className="font-geist text-lg text-[#1E293B]">Error fetching orders: {query.error.message}</p>
       </div>)
   }
-  const liveOrders = query.data;
-  if (!liveOrders) {
+  const data = query.data;
+  if (!data) {
     return <p className="p-4">No order data available.</p>;
   }
   
   const handleStatusCount = (status: Status["status"] | "DINE_IN" | "TAKEAWAY") => {
-    if (status === "DINE_IN") return liveOrders.countDineIn;
-    if (status === "TAKEAWAY") return liveOrders.countTakeaway;
-    return liveOrders.liveOrders.filter((order) => matchesStatus(order, status)).length;
+    if (status === "DINE_IN") return data.countDineIn;
+    if (status === "TAKEAWAY") return data.countTakeaway;
+    return data.liveOrders.filter((order) => matchesStatus(order, status)).length;
   };
 
   return (
@@ -151,7 +152,7 @@ export default function Orders() {
             type="button"
             onClick={() => setSelectedStatus(item.status)}
             aria-pressed={selectedStatus === item.status}
-            className={`flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
+            className={`cursor-pointer flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
               ? "border-[#C43E18] bg-[#98431f] text-white shadow-sm"
               : item.status === "Ready"
                 ? "border-[#C8DED3] bg-[#F8F4EE] text-[#3C715B] "
@@ -182,7 +183,7 @@ export default function Orders() {
             <BoxOrdersStatus
               key={item.status}
               {...item}
-              orders={liveOrders.liveOrders.filter((order) => matchesStatus(order, item.status))}
+              orders={data.liveOrders.filter((order) => matchesStatus(order, item.status))}
             />
           ))}
         </div>
@@ -191,7 +192,7 @@ export default function Orders() {
         <div className="p-3 mr-4 ml-4">
           <div className="grid xl:grid-cols-5 w-full bg-[#F8F4EE] gap-2 p-3 rounded-xl lg:grid-cols-4 md:grid-cols-2">
             {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
-              liveOrders.liveOrders
+              data.liveOrders
                 .filter((order) => matchesStatus(order, selectedStatus))
                 .map((order) => <OrderCard key={order.orderId} order={order} />)}
           </div>

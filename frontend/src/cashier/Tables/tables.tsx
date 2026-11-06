@@ -1,59 +1,47 @@
+import { useState } from "react";
 import type { RestaurantTables } from "@/cashier/interface/RestaurantTable";
-import { useRestaurentTables } from "../api/useRestaurentTables";
-import { useOrders } from "../api/useOrders";
-import type { LiveOrder } from "../interface/liveOrders";
+import { useRestaurentTables } from "../hooks/useRestaurentTables";
 import { handelColor } from "@/cashier/utils/handelColor";
 import DrawerTableBoxOrder from "./drawerDataTable";
-import type { TablesProps } from "@/cashier/type/TablesProps";
+import type { RestaurantTablesInfo } from "@/cashier/interface/RestaurantTable";
+type TableFilter = "all" | "available" | "occupied" | "attention";
 
 const handelStatusIcon = (status: boolean, needAttention: boolean): string => {
-  if (needAttention == true)
+  if (needAttention)
     return "/images/icons-cashier/needAttantion.svg"
-  else if (status == true)
+  else if (status)
     return "/images/icons-cashier/occupied.svg"
   else
     return "/images/icons-cashier/available.svg"
 }
 
-const countTotalPrice = (orders: LiveOrder[]): number => {
 
-  let totalPrice = 0;
-  orders.forEach((order) => {
-    totalPrice += order.totalPrice;
-  });
-  return totalPrice;
-};
-
-export function TableBox(props: TablesProps) {
-  const colorStyle = handelColor(props.table.status, props.table.needAttention);
+export function TableBox(table : RestaurantTablesInfo) {
+  const colorStyle = handelColor(table.status, table.needAttention);
   return (
     <div
-      key={props.table.id}
-      className={`flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
+      key={table.id}
+      className={`cursor-pointer flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-2xl font-bold">{props.table.name}</h3>
+        <h3 className="text-2xl font-bold">{table.name}</h3>
         <span className="text-xs font-semibold uppercase opacity-80 font-giest">
-          {props.table.needAttention == true
+          {table.needAttention
             ? "Need Attention"
-            : props.table.status == false
+            : !table.status
               ? "Available"
               : "Occupied"}
         </span>
       </div >
       <div className="flex items-center justify-center gap-2">
         <img
-          src={handelStatusIcon(props.table.status, props.table.needAttention)}
+          src={handelStatusIcon(table.status, table.needAttention)}
           alt="Table Status"
-          className={` ${props.table.status == false ? "w-30" : "w-23 h-23"} ${props.table.status || props.table.needAttention ? "invert" : ""}`}
+          className={`size-25 shrink-0 object-contain ${table.status || table.needAttention ? "invert" : ""}`}
         />
       </div>
       <div className="flex items-center justify-between text-sm">
-        <span className="flex items-center justify-centergap-1 text-base font-semibold ">
-          {/* <DollarSign size={16} /> */}
-          <span className="text-base font-semibold mr-0.5">MAD</span>
-          {countTotalPrice(props.orders ?? []).toFixed(2)}
-        </span>
+        
       </div>
     </div>
   );
@@ -61,18 +49,17 @@ export function TableBox(props: TablesProps) {
 
 export default function Tables() {
 
+  const [activeFilter, setActiveFilter] = useState<TableFilter>("all");
   const tablesQuery = useRestaurentTables();
-  const ordersQuery = useOrders();
 
-  if (tablesQuery.isLoading || ordersQuery.isLoading) {
+  if (tablesQuery.isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="font-geist text-lg text-[#1E293B]">Loading...</p>
       </div>
     )
   }
-  if (tablesQuery.isError || ordersQuery.isError) {
-    console.error("Error loading tables or orders:", tablesQuery.error, ordersQuery.error);
+  if (tablesQuery.isError) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="font-geist text-lg text-[#1E293B]">Error loading tables.</p>
@@ -80,7 +67,7 @@ export default function Tables() {
     )
   }
 
-  if ((!tablesQuery.isSuccess && !tablesQuery.data) || (!ordersQuery.isSuccess && !ordersQuery.data)) {
+  if ((!tablesQuery.isSuccess && !tablesQuery.data) ) {
     return (
       <div className="flex items-center justify-center h-full">
         <p className="font-geist text-lg text-[#1E293B]">No tables available.</p>
@@ -88,11 +75,30 @@ export default function Tables() {
     )
   }
 
-  const ordersData = ordersQuery.data;
   const tablesData: RestaurantTables = tablesQuery.data;
+  const filters: { value: TableFilter; label: string; count: number }[] = [
+    { value: "all", label: "All tables", count: tablesData.tables.length },
+    { value: "available", label: "Available", count: tablesData.availableCount },
+    { value: "occupied", label: "Occupied", count: tablesData.occupiedCount },
+    { value: "attention", label: "Needs attention", count: tablesData.needAttentionCount },
+  ];
+  
+  const filteredTables = tablesData.tables.filter((table) => {
+    switch (activeFilter) {
+      case "available":
+        return !table.status;
+      case "occupied":
+        return table.status;
+      case "attention":
+        return table.needAttention;
+      default:
+        return true;
+    }
+  });
+
   return (
     <div className="flex h-full flex-col  p-4 gap-4">
-      <div className="w-full h-16 flex flex-row items-center justify-between ">
+      <div className="flex w-full flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col shrink-0 items-start justify-start ">
           <h2 className="font-geist font-bold  text-3xl text-[#1e293b] ">
             Table Management
@@ -101,34 +107,45 @@ export default function Tables() {
             Main Dining Room floor plan and statuses.
           </p>
         </div>
-        <div className="flex h-full flex-row gap-4  justify-center items-center ">
-          <div className=" flex h-11 w-36   justify-center items-center  bg-(--color-avilable) rounded-xl">
-            <p className="font-geist font-semibold text-base text-white">
-              Available ({tablesData.availableCount})
-            </p>
-          </div>
-          <div className=" flex h-11 w-36 justify-center items-center  bg-(--color-occupied) rounded-xl">
-            <p className="font-geist font-semibold text-base text-white">
-              Occupied ({tablesData.occupiedCount})
-            </p>
-          </div>
-          <div className=" flex h-11 w-44 justify-center items-center bg-(--color-needsAttention) rounded-xl">
-            <p className="font-geist font-semibold text-base text-white">
-              Needs Attention ({tablesData.needAttentionCount})
-            </p>
-          </div>
+        <div  className="flex flex-wrap items-center justify-end gap-2">
+          {filters.map((filter) => {
+            const isActive = activeFilter === filter.value;
+            return (
+              <button
+                key={filter.value}
+                type="button"
+                onClick={() => setActiveFilter(filter.value)}
+                className={`flex min-h-15.75 cursor-pointer items-center justify-center gap-[10.8px] rounded-[10.8px] border  px-4.5 font-geist text-[16.2px]  transition-colors  ${isActive
+                  ? "border-[#C43E18] bg-[#98431f] font-semibold text-white"
+                  : filter.value === "attention"
+                    ? "border-[#edae91] bg-[#FFFAF6] text-[#BC4215] "
+                    : "border-[#DAE3EB] bg-white text-[#64748B] "
+                  }`}
+              >
+                {filter.label}
+                <span className={`flex h-[30.6px] min-w-[30.6px] items-center justify-center rounded-lg  px-[7.2px] ${isActive ? "bg-white/10 text-white" : "bg-[#EFF4F7] text-[#526D82]"}`}>
+                  {filter.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
       <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        {tablesData.tables.map((table) => (
+        {filteredTables.map((table) => (
 
           <DrawerTableBoxOrder
             key={table.id}
+            children={<TableBox {...table} />}
             table={table}
-            orders={ordersData?.liveOrders.filter((o) => o.tableName === table.name)}
           />
         ))}
       </div>
+      {filteredTables.length === 0 && (
+        <p className="py-8 text-center font-geist text-base text-[#64748B]">
+          No tables match this filter.
+        </p>
+      )}
     </div>
   );
 }

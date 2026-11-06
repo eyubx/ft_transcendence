@@ -22,13 +22,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Page<Order> findByCashierShift_IdAndStatus(
             long shiftId,
             OrderStatus status,
-            Pageable pageable);
-    
+            Pageable pageable
+    );
+
+
+
     @Query("""
         select o from Order o
         left join fetch o.table
-        where o.status in :statuses
-        and o.cashierShift is null 
+        where o.cashierShift is null 
+        and o.status in :statuses
         order by o.createdAt asc , o.id asc
 """)
     List<Order> findByStatus(@Param("statuses") List<OrderStatus> statuses);
@@ -36,9 +39,20 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
         select o from Order o 
-        where o.id in :orderId
+        where o.id = :orderId
     """)
     Optional<Order> findByOrderIdForUpdate(@Param("orderId") long orderId);
+
+
+    @Query("""
+        select o.id 
+        from Order o
+        where o.session.id = :sessionId 
+        and o.status not in :statuses
+    """)
+    List<Long> findAllIdsBySessionId(@Param("sessionId") Long sessionId , @Param("statuses") List<OrderStatus> statuses);
+
+    long countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(long id , List<OrderStatus> statuses);
 
 
 }

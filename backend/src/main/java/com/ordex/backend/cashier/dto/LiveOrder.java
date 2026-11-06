@@ -13,7 +13,8 @@ public record LiveOrder(
         OrderStatus status,
         LocalDateTime createAt,
         String tableName,
-        BigDecimal totalPrice,
+        BigDecimal paymentSubtotal,
+        BigDecimal paymentTaxes,
         List<OrderItemResponse> items
 ) {
 }

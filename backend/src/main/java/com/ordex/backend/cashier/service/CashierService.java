@@ -9,10 +9,11 @@ public interface CashierService {
 
      RestaurantTableResponse getAllRestaurantTable();
      SessionBillResponse getBill(long tableId);
-     void setPayService(long sessionId, long  cashierId);
-     void setServedOrderService(long orderId, long cashierId);
+     void setTablePayService(long sessionId, long  cashierId);
+     void setServedOrderService(long orderId, Long cashierId);
      LiveOrdersResponse getOrders();
      void setOrderTakeAwayPayedService(long orderId, Long cashierId);
      List<NotificationResponse> getNotification();
      RestaurantTableInfo setTablesAttentionService(Long cashier, long  tableId);
+     void setTableOrderPayed(Long orderId, Long cashierId);
 }

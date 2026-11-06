@@ -5,6 +5,7 @@ import com.ordex.backend.cashier.dto.OrderItemResponse;
 import com.ordex.backend.cashier.dto.OrdersInfoResponse;
 import com.ordex.backend.cashier.dto.SupplementResponse;
 import com.ordex.backend.cashier.dto.LiveOrder;
+import com.ordex.backend.cashier.interfaces.OrderAmount;
 import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.exception.ApiException;
@@ -26,14 +27,14 @@ import java.util.Map;
 public class OrdersMapping {
 
     private final OrderRepository orderRepository;
-    private final OrderItemRepository orderItemRepository;
-
     public BigDecimal validatePrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_ITEM_PRICE");
         }
         return price;
     }
+
+    private final OrderItemRepository orderItemRepository;
 
     private List<SupplementResponse> getSupplementResponse(OrderItem orderItem) {
         return orderItem.getSupplements().stream()
@@ -86,51 +87,50 @@ public class OrdersMapping {
         )).toList();
     }
 
-    private BigDecimal calculateOrderItemTotal(OrderItem item) {
-        return validatePrice(item.getPrice()).add(calculateSupplementPrice(item));
+
+    public BigDecimal calculateAllOrderTotals(List<Long> orderIds) {
+
+        HashMap<Long, BigDecimal> orderTotals = calculateOrderTotal(orderIds);
+
+        BigDecimal total = BigDecimal.ZERO;
+        for (Long orderId : orderIds) {
+
+            total = total.add(orderTotals.get(orderId));
+        }
+        return total;
+
     }
-
-    private BigDecimal calculateSupplementPrice(OrderItem orderItem) {
-        List<OrderItemSupplement> supplements = orderItem.getSupplements();
-
-        BigDecimal totalSupplements = BigDecimal.ZERO;
-
-        for (OrderItemSupplement orderItemSupplement : supplements) {
-            totalSupplements = totalSupplements.add(validatePrice(orderItemSupplement.getPrice()));
+    public HashMap<Long, BigDecimal> calculateOrderTotal(List<Long> orderIds) {
+        HashMap<Long, BigDecimal> totals = new HashMap<>();
+        HashMap<Long, BigDecimal> amount =  calculateSubTotalItem(orderIds);
+        HashMap<Long, BigDecimal> amountSupplement = calculateSubTotalSupplement(orderIds);
+        for (Long orderId : orderIds) {
+            totals.put(orderId , amount.get(orderId).add(amountSupplement.get(orderId)));
         }
-
-        return totalSupplements;
-    }
-   public BigDecimal calculateOrderItems(Order order) {
-
-       List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
-
-       BigDecimal total = BigDecimal.ZERO;
-       
-       for (OrderItem orderItem : orderItems) {
-           total = total.add(calculateOrderItemTotal(orderItem));
-       }
-       return total;
-   }
-
-    public Map<Long, BigDecimal> calculateOrderTotals(List<Order> orders) {
-        Map<Long, BigDecimal> totals = new HashMap<>();
-
-        if (orders.isEmpty()) {
-            return totals;
-        }
-
-        List<Long> orderIds = orders.stream().map(Order::getId).toList();
-
-        List<OrderItem> items = orderItemRepository.findWithSupplementsByOrderIds(orderIds);
-
-        for (OrderItem item : items) {
-            totals.merge(item.getOrder().getId(), calculateOrderItemTotal(item), BigDecimal::add);
-        }
-
         return totals;
     }
-    
+
+
+    public HashMap<Long, BigDecimal> calculateSubTotalItem(List<Long> orderIds) {
+
+        List<OrderAmount> amount = orderItemRepository.sumOrderItem(orderIds);
+        HashMap<Long, BigDecimal> subTotalsItem = new HashMap<>();
+        for (OrderAmount orderAmount : amount) {
+            subTotalsItem.put(orderAmount.getOrderId(), orderAmount.getAmount());
+        }
+        return subTotalsItem;
+    }
+
+    public HashMap<Long, BigDecimal> calculateSubTotalSupplement(List<Long> orderIds)
+    {
+        List<OrderAmount> amountSupplement = orderItemRepository.sumSupplementItem(orderIds);
+        HashMap<Long, BigDecimal> subTotalsSupplement = new HashMap<>();
+
+        for (OrderAmount orderAmount : amountSupplement) {
+            subTotalsSupplement.put(orderAmount.getOrderId(), orderAmount.getAmount());
+        }
+        return subTotalsSupplement;
+    }
 
     public List<LiveOrder> getLiveOrders() {
 
@@ -140,16 +140,25 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.PREPARING);
         orderStatuses.add(OrderStatus.SERVED);
         
-        List<Order> orders = orderRepository.findByStatus(orderStatuses);
-        
+        List<Order> orders = orderRepository.findByStatus(orderStatuses); //data db
+        List<Long>  orderIds = orders.stream().map(Order::getId).toList();
+        HashMap<Long, BigDecimal> subTotalsSupplement = calculateSubTotalSupplement(orderIds);
+        HashMap<Long, BigDecimal> subTotalsItem =  calculateSubTotalItem(orderIds);
+
         List<LiveOrder> liveOrders = new ArrayList<>();
         for (Order order : orders) {
-            LiveOrder liveOrderTemp = new LiveOrder(order.getId(),
+            BigDecimal subTotalSupp = subTotalsSupplement.get(order.getId());
+            BigDecimal subTotalItem = subTotalsItem.get(order.getId());
+            if (subTotalItem == null || subTotalSupp == null) { throw  new ApiException(HttpStatus.CONFLICT, "ORDER_PRICE_IS_NULL");}
+
+            LiveOrder liveOrderTemp = new LiveOrder(
+                    order.getId(),
                     order.getType() ,
                     order.getStatus(),
                     order.getCreatedAt(),
                     order.getTable() == null ? null : order.getTable().getName(),
-                    calculateOrderItems(order),
+                    subTotalItem.add(subTotalSupp),
+                    subTotalItem.add(subTotalSupp).multiply(BigDecimal.valueOf(0.10)),
                     getOrderItemList(order));
             liveOrders.add(liveOrderTemp);
         }

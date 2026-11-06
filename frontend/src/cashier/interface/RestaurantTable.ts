@@ -5,7 +5,6 @@ export interface RestaurantTablesInfo{
     name: string,
     status: boolean,
     needAttention: boolean,
-    
 }
 
 export interface RestaurantTables

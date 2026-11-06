@@ -1,13 +1,14 @@
 import { Utensils, ClipboardClock, Check, ArrowUpRight } from "lucide-react";
 import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import RecordPaymentDrawer from "@/cashier/orders/recordPaymentDrawer";
-import DrawerTableBoxOrder from "../Tables/drawerDataTable";
 import { formatTimeAgo } from "../utils/timeAgo";
 import { groupItemsByTitle } from "../utils/OrderUtils";
+import {useMarkServed} from "@/cashier/hooks/useMarkServed"
+import { ReceiptText,} from "lucide-react";
 
 export function ButtonTriggerOfOrder() {
     return (
-        <button className="flex flex-row gap-2 bg-white  rounded-lg w-full text-[#450C3F] border border-[#450C3F] font-giest font-normal text-base px-3 py-3 justify-center items-center ">
+        <button className="flex flex-row gap-2 bg-white   rounded-lg border border-[#C43E18] w-full text-[#450C3F] font-giest font-normal text-base px-3 py-3 justify-center items-center cursor-pointer">
             <p className="font-giest font-medium text-lg">View bill</p>
             <ArrowUpRight strokeWidth={2} className="w-5 h-5 mb-1" />
         </button>
@@ -15,13 +16,17 @@ export function ButtonTriggerOfOrder() {
 }
 
 export default function BoxOrder(order: LiveOrder) {
+    const isTakeaway = order.orderType === "TAKEAWAY";
+    const locationName = isTakeaway ? "Takeaway" : order.tableName ?? "Unknown";
+    const mutation = useMarkServed();
+    
     return (
         <article className="flex w-full flex-col gap-2 rounded-lg border border-[#E4EAF0] bg-white p-4 ">
             <div className="flex items-start justify-between ">
-                <div className={`flex items-center gap-1 rounded-lg px-2 py-2 ${order.tableName === "Takeaway" ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
+                <div className={`flex items-center gap-1 rounded-lg px-2 py-2 ${isTakeaway ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
                     <Utensils className="h-3 w-3 shrink-0 text-white" strokeWidth={2.2} />
                     <span className="font-geist text-[0.90rem] text-white font-semibold">
-                        {order.tableName}
+                        {locationName}
                     </span>
                 </div>
                 <div className="flex items-center gap-1 pt-2 text-[#526D82]">
@@ -59,29 +64,44 @@ export default function BoxOrder(order: LiveOrder) {
                     Total
                 </span>
                 <span className="font-geist text-[1.2rem] font-bold text-[#1C405A]">
-                    MAD {order.totalPrice?.toFixed(2)}
+                    {(order.paymentSubtotal + order.paymentTaxes).toFixed(2)}MAD
                 </span>
             </div>
-            {order.status === "PREPARED" || (order.status === "SERVED" && order.tableName === "Takeaway") ?
-                <div className="flex flex-col justify-center items-center  ">
-                    {order.tableName === "Takeaway" ?
+            {order.status === "PREPARED" || (order.status === "SERVED" && isTakeaway) ?
+                <div className="flex flex-col justify-center items-center">
+                    {isTakeaway ?
                         <RecordPaymentDrawer
                             orderId={order.orderId}
-                            tableName={order.tableName}
+                            tableName={locationName}
                             items={order.items}
-                            totalPrice={order.totalPrice}
+                            children={<>
+                                <ReceiptText />
+                                <span className="font-geist text-[1.1rem] font-medium">Record payment</span>
+                            </>}
+                            paymentSubtotal={order.paymentSubtotal}
+                            paymentTaxes={order.paymentTaxes}
                         />
                         :
                         <div className="flex w-full flex-col items-center justify-center gap-2" >
-                            <button className="flex flex-row gap-2 bg-[#561B0B]  rounded-lg w-full text-white font-giest font-normal text-base px-3 py-4 justify-center items-center ">
+                            <button className="flex flex-row gap-2 bg-[#561B0B]  rounded-lg w-full text-white font-giest font-normal text-base px-3 py-4 justify-center items-center cursor-pointer "
+                                disabled={mutation.isPending}
+                                onClick={() => (
+                                    mutation.mutate(order.orderId)
+                                )
+                                }
+                            >
                                 <Check />
                                 <p className="font-giest font-medium text-base" >Mark as served</p>
                             </button>
-                            <DrawerTableBoxOrder
-                                children={<ButtonTriggerOfOrder />}
-                                table={{ id: 0, name: order.tableName ?? "Unknown", status: true, needAttention: false }}
-                                orders={[order]}
-                            />
+
+                            <RecordPaymentDrawer
+                            orderId={order.orderId}
+                            tableName={locationName}
+                            items={order.items}
+                            paymentSubtotal={order.paymentSubtotal}
+                            paymentTaxes={order.paymentTaxes}
+                            triggerClassName="w-full"
+                            children={<ButtonTriggerOfOrder />} />
                         </div>
                     }
                 </div> :
@@ -89,15 +109,19 @@ export default function BoxOrder(order: LiveOrder) {
                     <>
 
                         <div className="flex flex-row gap-1 items-center justify-baseline  font-giest font-medium  text-[1rem] text-green-900">
+                        
                             <Check className="text-green-900 text-[1rem]" />
                             <p>Served</p>
                         </div>
                         {/* <DrawerTriggerOfOrder/> */}
-                        <DrawerTableBoxOrder
-                            children={<ButtonTriggerOfOrder />}
-                            table={{ id: 0, name: order.tableName ?? "Unknown", status: true, needAttention: false }}
-                            orders={[order]}
-                        />
+                          <RecordPaymentDrawer
+                            orderId={order.orderId}
+                            tableName={locationName}
+                            items={order.items}
+                            paymentSubtotal={order.paymentSubtotal}
+                            paymentTaxes={order.paymentTaxes}
+                            triggerClassName="w-full"
+                            children={<ButtonTriggerOfOrder />} />
                     </> : null
             }
         </article>
