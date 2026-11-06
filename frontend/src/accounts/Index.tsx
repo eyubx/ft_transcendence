@@ -13,10 +13,10 @@ const Index = () => {
         if (!user?.requiresPin) return navigate("/accounts/switch");
         try { await useAuthStore.getState().lock(); }   // subscriber navigates to /unlock
         catch (e) { console.log(e); }
-      }}>Lock</Button>
+      }}>Test Lock</Button>
       <Button className="right-0 z-10 text-9xl size-28 w-full left" onClick={() => {
         navigate("/accounts/switch")
-      }}>Switch</Button>
+      }}>Test Switch</Button>
       <Outlet />
     </div>
   )

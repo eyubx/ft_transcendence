@@ -14,7 +14,7 @@ type AccountCardProps = ComponentProps<"div"> & { account: Account, className?: 
 
 const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
     console.log(account.avatarPath);
-    
+
     return (
         <div {...props} className={cn("w-32 h-32 rounded-full ring-1 ring-gray-400 cursor-pointer hover:ring-gray-600 hover:animate-pulse", className)}>
             <Avatar className="w-32 h-32">
@@ -71,7 +71,7 @@ const AccountSwitcher = (): JSX.Element => {
                         <Button
                             className="size-32 text-gray-700 bg-gray-300 hover:bg-gray-400 rounded-full ring-1 ring-gray-400 hover:ring-gray-600"
                             onClick={() => navigate("/accounts/login")}
-                            
+
                         >
                             <Plus strokeWidth={3} className="size-16 font-bold" />
                         </Button>
