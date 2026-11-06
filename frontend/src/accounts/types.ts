@@ -6,37 +6,53 @@ export type Role = "WAITER" | "CASHIER" | "CHEF" | "MANAGER";
 export type User = {
     id: number,
     name: string,
+    avatarPath: string,
     email: string,
     username: string,
     role: Role,
+    requiresPin: boolean,
+    isPinLocked: boolean
 }
 
 export interface AuthResponse extends User {
     accessToken: string;
 }
 
+export type Account = Pick<User, "id" | "name" | "username" | "role" | "avatarPath" | "requiresPin">;
+
 export interface AuthState {
-    status: "authenticated" | "unauthenticated" | "loading",
-    user: User | null,
-    accessToken: string | null,
-    isLocked: boolean
+    status: "authenticated" | "unauthenticated" | "loading";
+    user: User | null;
+    accessToken: string | null;
+    accounts: Account[];
+    activeUserId: number | null;
 }
 
 export interface AuthActions {
-    login: (payload: LoginPayload) => Promise<void>,
-    setUser: (user: User) => void,
-    logout: () => Promise<void>,
-    unlock: () => Promise<void>,
-    restoreSession: () => Promise<void>,
-    setAccessToken: (token: string) => void,
-    clearSession: () => void
-
+    login: (payload: LoginPayload) => Promise<AuthResponse>;
+    setUser: (user: User) => void;
+    logout: () => Promise<void>;
+    lock: () => Promise<void>;
+    unlock: (pin: string) => Promise<void>;
+    restoreSession: (userId?: number) => Promise<string>;
+    setAccessToken: (token: string) => void;
+    clearSession: () => void;
+    switchAccount: (userId: number, pin?: string) => Promise<AuthResponse>;
+    removeAccount: (userId: number) => void;
 }
 
-// export interface OnboardingForm {
+export interface OnboardingVerification {
+    requiresPin: boolean,
+    onboardingToken: string
 
-// }
+}
 
 export type LoginPayload = z.infer<typeof loginSchema>
 
 export type OnboardingPayload = z.infer<typeof onboardingSchema>
+
+export type ApiError = {
+    error?: string;
+    message?: string;
+    errors?: Record<string, string[]>;
+};

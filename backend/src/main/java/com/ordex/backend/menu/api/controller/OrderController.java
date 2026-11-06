@@ -1,0 +1,27 @@
+package com.ordex.backend.menu.api.controller;
+
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ordex.backend.menu.api.dto.OrderRequest;
+import com.ordex.backend.menu.service.OrderService;
+
+import org.springframework.web.bind.annotation.RequestBody;
+
+@RestController 
+@RequestMapping("/api/menu")
+public class OrderController {
+    private  final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+            this.orderService = orderService;
+    }
+    @PostMapping("/orders")
+    public  void createOrder(@RequestBody  OrderRequest order) {
+        orderService.createOrder(order);
+    }
+
+}
+
+    

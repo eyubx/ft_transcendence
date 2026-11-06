@@ -13,6 +13,7 @@ import java.util.List;
 @Repository
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<OrderItem> findByOrderId(Long orderId);
+
     @Query("""
             select distinct item from OrderItem item
             left join fetch item.supplements
@@ -35,4 +36,3 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     List<Long> order(Order order);
 }
-

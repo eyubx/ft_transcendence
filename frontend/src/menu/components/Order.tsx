@@ -1,10 +1,46 @@
-import { Button } from "@base-ui/react";
-export function Order() {
-    return (
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-        <div className="w-screen h-screen bg-orange-50 flex items-center justify-center  gap-10">
-            <Button className="border bg-orange-600 p-8 w-1/4 font-semibold text-2xl rounded-2xl">rataklo hna</Button>
-            <Button className="border bg-orange-600 p-8 w-1/4 font-semibold text-2xl rounded-2xl">dih m3ak</Button>
-        </div>
+export default function Orders() {
+  const queryClient = useQueryClient();
+
+  const { data: orders = [] } = useQuery<number[]>({
+    queryKey: ["orders"],
+    queryFn: async () => [],
+    staleTime: Infinity,
+  });
+
+  useEffect(() => {
+    const source = new EventSource(
+      "http://localhost:8080/api/menu/subscribe"
     );
+
+    source.addEventListener("new-order", (event) => {
+      const orderId: number = JSON.parse(event.data);
+
+      console.log("New order received:", orderId);
+
+      queryClient.setQueryData<number[]>(
+        ["orders"],
+        (old = []) =>
+          old.includes(orderId)
+            ? old
+            : [orderId, ...old]
+      );
+    });
+
+    return () => source.close();
+  }, [queryClient]);
+
+  return (
+    <div>
+      <h1>Orders</h1>
+
+      {orders.map((orderId) => (
+        <div key={orderId}>
+          <h2>Order #{orderId}</h2>
+        </div>
+      ))}
+    </div>
+  );
 }

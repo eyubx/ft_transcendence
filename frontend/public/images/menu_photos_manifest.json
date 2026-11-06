@@ -1,0 +1,602 @@
+[
+  {
+    "id": 1,
+    "title": "Hot Dog",
+    "image": "/images/products/hot-dog.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 2,
+    "title": "Chebakia",
+    "image": "/images/products/chebakia.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 3,
+    "title": "Fish Tagine",
+    "image": "/images/products/fish-tagine.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 4,
+    "title": "Chicken Pastilla",
+    "image": "/images/products/chicken-pastilla.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 5,
+    "title": "Vegetarian Pizza",
+    "image": "/images/products/vegetarian-pizza.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 6,
+    "title": "Seafood Pasta",
+    "image": "/images/products/seafood-pasta.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 7,
+    "title": "Latte",
+    "image": "/images/products/latte.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 8,
+    "title": "Cheesecake",
+    "image": "/images/products/cheesecake.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 9,
+    "title": "Chicken Couscous",
+    "image": "/images/products/chicken-couscous.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 10,
+    "title": "Veggie Burger",
+    "image": "/images/products/veggie-burger.png",
+    "archive": "menu_part_1.zip"
+  },
+  {
+    "id": 11,
+    "title": "Basbousa",
+    "image": "/images/products/basbousa.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 12,
+    "title": "Coffee",
+    "image": "/images/products/coffee.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 13,
+    "title": "Mint Tea",
+    "image": "/images/products/mint-tea.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 14,
+    "title": "Pepperoni Pizza",
+    "image": "/images/products/pepperoni-pizza.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 15,
+    "title": "Moroccan Meatballs",
+    "image": "/images/products/moroccan-meatballs.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 16,
+    "title": "Seafood Pastilla",
+    "image": "/images/products/seafood-pastilla.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 17,
+    "title": "Muffin",
+    "image": "/images/products/muffin.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 18,
+    "title": "Chocolate Cake",
+    "image": "/images/products/chocolate-cake.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 19,
+    "title": "Vegetable Couscous",
+    "image": "/images/products/vegetable-couscous.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 20,
+    "title": "Apple Pie",
+    "image": "/images/products/apple-pie.png",
+    "archive": "menu_part_2.zip"
+  },
+  {
+    "id": 21,
+    "title": "Four Cheese Pizza",
+    "image": "/images/products/four-cheese-pizza.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 22,
+    "title": "Chicken Nuggets",
+    "image": "/images/products/chicken-nuggets.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 23,
+    "title": "Couscous Royale",
+    "image": "/images/products/couscous-royale.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 24,
+    "title": "Strawberry Ice Cream",
+    "image": "/images/products/strawberry-ice-cream.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 25,
+    "title": "Strawberry Smoothie",
+    "image": "/images/products/strawberry-smoothie.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 26,
+    "title": "Onion Rings",
+    "image": "/images/products/onion-rings.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 27,
+    "title": "Gnocchi",
+    "image": "/images/products/gnocchi.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 28,
+    "title": "Carrot Cake",
+    "image": "/images/products/carrot-cake.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 29,
+    "title": "Minestrone Soup",
+    "image": "/images/products/minestrone-soup.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 30,
+    "title": "Iced Tea",
+    "image": "/images/products/iced-tea.png",
+    "archive": "menu_part_3.zip"
+  },
+  {
+    "id": 31,
+    "title": "Milkshake",
+    "image": "/images/products/milkshake.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 32,
+    "title": "Bissara",
+    "image": "/images/products/bissara.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 33,
+    "title": "Quesadilla",
+    "image": "/images/products/quesadilla.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 34,
+    "title": "Fruit Salad",
+    "image": "/images/products/fruit-salad.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 35,
+    "title": "Ravioli",
+    "image": "/images/products/ravioli.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 36,
+    "title": "Baghrir",
+    "image": "/images/products/baghrir.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 37,
+    "title": "Fruit Cocktail",
+    "image": "/images/products/fruit-cocktail.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 38,
+    "title": "Taktouka",
+    "image": "/images/products/taktouka.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 39,
+    "title": "Lamb Tagine",
+    "image": "/images/products/lamb-tagine.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 40,
+    "title": "Harira",
+    "image": "/images/products/harira.png",
+    "archive": "menu_part_4.zip"
+  },
+  {
+    "id": 41,
+    "title": "Mango Smoothie",
+    "image": "/images/products/mango-smoothie.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 42,
+    "title": "Baklava",
+    "image": "/images/products/baklava.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 43,
+    "title": "Moroccan Tea",
+    "image": "/images/products/moroccan-tea.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 44,
+    "title": "Penne Arrabbiata",
+    "image": "/images/products/penne-arrabbiata.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 45,
+    "title": "Prosciutto Pizza",
+    "image": "/images/products/prosciutto-pizza.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 46,
+    "title": "Club Sandwich",
+    "image": "/images/products/club-sandwich.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 47,
+    "title": "Shawarma",
+    "image": "/images/products/shawarma.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 48,
+    "title": "Sprite",
+    "image": "/images/products/sprite.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 49,
+    "title": "Beef Wrap",
+    "image": "/images/products/beef-wrap.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 50,
+    "title": "Khobz",
+    "image": "/images/products/khobz.png",
+    "archive": "menu_part_5.zip"
+  },
+  {
+    "id": 51,
+    "title": "Donut",
+    "image": "/images/products/donut.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 52,
+    "title": "Diavola Pizza",
+    "image": "/images/products/diavola-pizza.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 53,
+    "title": "Double Cheeseburger",
+    "image": "/images/products/double-cheeseburger.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 54,
+    "title": "Chicken Burger",
+    "image": "/images/products/chicken-burger.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 55,
+    "title": "Spaghetti Carbonara",
+    "image": "/images/products/spaghetti-carbonara.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 56,
+    "title": "Banana Smoothie",
+    "image": "/images/products/banana-smoothie.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 57,
+    "title": "Mozzarella Sticks",
+    "image": "/images/products/mozzarella-sticks.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 58,
+    "title": "Loaded Fries",
+    "image": "/images/products/loaded-fries.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 59,
+    "title": "Lemonade",
+    "image": "/images/products/lemonade.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 60,
+    "title": "Caprese Salad",
+    "image": "/images/products/caprese-salad.png",
+    "archive": "menu_part_6.zip"
+  },
+  {
+    "id": 61,
+    "title": "Moroccan Salad",
+    "image": "/images/products/moroccan-salad.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 62,
+    "title": "Panini",
+    "image": "/images/products/panini.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 63,
+    "title": "Pesto Pasta",
+    "image": "/images/products/pesto-pasta.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 64,
+    "title": "BBQ Burger",
+    "image": "/images/products/bbq-burger.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 65,
+    "title": "Lasagna",
+    "image": "/images/products/lasagna.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 66,
+    "title": "Hot Chocolate",
+    "image": "/images/products/hot-chocolate.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 67,
+    "title": "Eclair",
+    "image": "/images/products/eclair.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 68,
+    "title": "Cappuccino",
+    "image": "/images/products/cappuccino.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 69,
+    "title": "Mineral Water",
+    "image": "/images/products/mineral-water.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 70,
+    "title": "Tacos",
+    "image": "/images/products/tacos.png",
+    "archive": "menu_part_7.zip"
+  },
+  {
+    "id": 71,
+    "title": "Margherita Pizza",
+    "image": "/images/products/margherita-pizza.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 72,
+    "title": "Cola",
+    "image": "/images/products/cola.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 73,
+    "title": "Brownie",
+    "image": "/images/products/brownie.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 74,
+    "title": "Tiramisu",
+    "image": "/images/products/tiramisu.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 75,
+    "title": "Orange Juice",
+    "image": "/images/products/orange-juice.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 76,
+    "title": "Chicken Wrap",
+    "image": "/images/products/chicken-wrap.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 77,
+    "title": "French Fries",
+    "image": "/images/products/french-fries.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 78,
+    "title": "Chicken Tagine",
+    "image": "/images/products/chicken-tagine.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 79,
+    "title": "Creme Brulee",
+    "image": "/images/products/creme-brulee.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 80,
+    "title": "Spaghetti Bolognese",
+    "image": "/images/products/spaghetti-bolognese.png",
+    "archive": "menu_part_8.zip"
+  },
+  {
+    "id": 81,
+    "title": "Fresh Orange Juice",
+    "image": "/images/products/fresh-orange-juice.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 82,
+    "title": "Fanta",
+    "image": "/images/products/fanta.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 83,
+    "title": "Fettuccine Alfredo",
+    "image": "/images/products/fettuccine-alfredo.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 84,
+    "title": "Espresso",
+    "image": "/images/products/espresso.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 85,
+    "title": "Rfissa",
+    "image": "/images/products/rfissa.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 86,
+    "title": "Macaron",
+    "image": "/images/products/macaron.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 87,
+    "title": "Makroud",
+    "image": "/images/products/makroud.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 88,
+    "title": "Panna Cotta",
+    "image": "/images/products/panna-cotta.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 89,
+    "title": "Cannelloni",
+    "image": "/images/products/cannelloni.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 90,
+    "title": "Chicken Strips",
+    "image": "/images/products/chicken-strips.png",
+    "archive": "menu_part_9.zip"
+  },
+  {
+    "id": 91,
+    "title": "Vanilla Ice Cream",
+    "image": "/images/products/vanilla-ice-cream.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 92,
+    "title": "Calzone",
+    "image": "/images/products/calzone.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 93,
+    "title": "Beef Tagine",
+    "image": "/images/products/beef-tagine.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 94,
+    "title": "Zaalouk",
+    "image": "/images/products/zaalouk.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 95,
+    "title": "Napoletana Pizza",
+    "image": "/images/products/napoletana-pizza.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 96,
+    "title": "Fish Burger",
+    "image": "/images/products/fish-burger.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 97,
+    "title": "Chocolate Ice Cream",
+    "image": "/images/products/chocolate-ice-cream.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 98,
+    "title": "Msemen",
+    "image": "/images/products/msemen.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 99,
+    "title": "Classic Burger",
+    "image": "/images/products/classic-burger.png",
+    "archive": "menu_part_10.zip"
+  },
+  {
+    "id": 100,
+    "title": "Couscous",
+    "image": "/images/products/couscous.png",
+    "archive": "menu_part_10.zip"
+  }
+]

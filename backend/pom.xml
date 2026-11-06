@@ -21,6 +21,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <maven.compiler.release>21</maven.compiler.release>
         <start-class>com.ordex.backend.BackendApplication</start-class>
     </properties>
 

@@ -1,9 +1,12 @@
-import { useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { useEffect, useState, type JSX } from "react";
 import { Circle, Delete, X } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
 import { api } from "@/app/lib/http";
+import { useAuthStore } from "./authStore";
+import { defaultRoute } from "@/guards/requireRole";
+
 
 const PinDot = ({ filled = false }) => {
     return (
@@ -27,6 +30,12 @@ const NumDigit = ({ digit, onPress }: { digit: string, onPress: ((digit: string)
 
 const LockScreen = (): JSX.Element => {
     const { id } = useParams();
+    const targetId = Number(id);
+    const navigate = useNavigate();
+    const accounts = useAuthStore((s) => s.accounts);
+    // const { accounts, status, user, restoreSession, unlock } = useAuthStore.getState();
+
+    // console.log(useAuthStore.getState())
 
     const [pinCode, setPinCode] = useState("");
 
@@ -38,6 +47,8 @@ const LockScreen = (): JSX.Element => {
         setPinCode(prev => prev.slice(0, -1));
     }
 
+
+
     useEffect(() => {
         const handlePinPress = (event: KeyboardEvent) => {
             if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -48,8 +59,6 @@ const LockScreen = (): JSX.Element => {
                 pressDelete();
             }
         }
-
-
         window.addEventListener('keydown', handlePinPress);
 
         return () => {
@@ -58,14 +67,28 @@ const LockScreen = (): JSX.Element => {
     }, []);
 
     useEffect(() => {
-        const handlePinSubmit = () => {
-            if (pinCode.length === 4) {
-                console.log("submit pin to backend")
-                api.get("accounts");
-            }
-        }
-        handlePinSubmit()
+        if (pinCode.length !== 4) return;
+        const {switchAccount, unlock } = useAuthStore.getState();
+        const user = useAuthStore.getState().user;
+        const action = user?.id === targetId ?
+            unlock(pinCode) : switchAccount(targetId, pinCode);
+        action.then(() => {
+            const u = useAuthStore.getState().user;
+            if (u) navigate(defaultRoute(u.role), {replace: true})
+        }).catch(() => setPinCode(""));
     }, [pinCode]);
+
+
+
+    if (!accounts.some((a) => a.id === targetId)) {
+        return <Navigate to="/accounts/switch" replace />;
+    }
+    const user = useAuthStore((s) => s.user)
+    if (user && user?.id === targetId && !user.isPinLocked) {
+        console.log("user in lockscreen is", user);
+        return <Navigate to={defaultRoute(user.role)} replace/>;
+    }
+
     return (
         <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-sm flex flex-col items-center gap-6">
@@ -89,7 +112,6 @@ const LockScreen = (): JSX.Element => {
 
                 </div>
             </div>
-
         </div>
     )
 }

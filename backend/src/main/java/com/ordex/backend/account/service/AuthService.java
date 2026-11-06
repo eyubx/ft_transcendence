@@ -4,6 +4,7 @@ import com.ordex.backend.account.dto.auth.*;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.UserRepository;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
 
 import jakarta.transaction.Transactional;
@@ -16,6 +17,7 @@ import java.time.Instant;
 
 @Service
 public class AuthService {
+    private static final int MAX_PIN_ATTEMPTS = 3;
     private final UserRepository userRepo;
     private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder encoder;
@@ -33,6 +35,22 @@ public class AuthService {
         this.secureTokenService = secureTokenService;
     }
 
+    private void verifyPin(User user, String pin) {
+        if (!user.isRequiresPin()){
+            System.out.println("User does not require a PIN or is not locked");
+            return ;
+        }
+        if (user.getFailedPinAttempts() >= MAX_PIN_ATTEMPTS) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
+        }
+        if (pin == null || !encoder.matches(pin, user.getPin()
+        )) {
+            user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
+        }
+        user.setFailedPinAttempts(0);
+    }
+
     @Transactional
     public TokenResponse login(LoginRequest req) {
         String identifier = req.username().trim();
@@ -41,29 +59,30 @@ public class AuthService {
         String hash = (user != null && user.getPassword() != null) ? user.getPassword() : dummyHash;
         boolean passwordOk = encoder.matches(req.password(), hash);
         if (user == null || !passwordOk || !user.isEnabled() || !user.isOnboarded()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         user.setFailedPinAttempts(0);
-        user.setPinLocked(false);
-        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
-        String refreshToken = refreshTokenService.create(user);
-
-        return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
-                refreshToken);
+        return getTokenResponse(user);
     }
 
     @Transactional
-    public LoginResponse refresh(String refreshToken) {
-        User user = refreshTokenService.validateAndGetUser(refreshToken);
+    public LoginResponse refresh(String refreshToken, Long userId) {
+        System.out.println("Refreshing token for user: " + userId + " rt is " + refreshToken);
+        User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         return new LoginResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),
+                user.getAvatarPath(),
                 user.getRole(),
-                jwtToken);
+                jwtToken,
+                user.isRequiresPin(),
+                user.isPinLocked()
+            );
     }
+
+
 
     public void logout(String refreshToken) {
         refreshTokenService.invalidateToken(refreshToken);
@@ -74,11 +93,13 @@ public class AuthService {
         User user = userRepo.findBySetupToken(hashedToken)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
 
+        System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now());
         if (user.isOnboarded())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
 
-        if (user.getSetupTokenExpiresAt().isAfter(Instant.now()))
-            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
+        if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN_");
+        }
 
         return new VerifyOnboardingResponse(
                 user.isRequiresPin(),
@@ -92,6 +113,10 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
         if (!user.isEnabled())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
+//        System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now() + "isBefore" + user.getSetupTokenExpiresAt().isBefore(Instant.now()));
+        if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
+        }
         user.setPassword(encoder.encode(request.password()));
         if (user.isRequiresPin()) {
             if (request.pin() == null)
@@ -99,16 +124,31 @@ public class AuthService {
             user.setPin(encoder.encode(request.pin()));
         }
         user.setFailedPinAttempts(0);
-        user.setPinLocked(false);
         user.setSetupToken(null);
         user.setSetupTokenExpiresAt(null);
 
+        return getTokenResponse(user);
+    }
+
+    @NonNull
+    private TokenResponse getTokenResponse(User user) {
+        user.setPinLocked(false);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
         String refreshToken = refreshTokenService.create(user);
 
         return new TokenResponse(
-                new LoginResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole(), jwtToken),
-                refreshToken);
+                new LoginResponse(
+                    user.getId(), 
+                    user.getUsername(),
+                    user.getEmail(), 
+                    user.getAvatarPath(), 
+                    user.getRole(), 
+                    jwtToken,
+                    user.isRequiresPin(), 
+                    user.isPinLocked()
+                ),
+                refreshToken
+            );
     }
 
     public AuthenticatedResponse me(Authentication authentication) {
@@ -118,28 +158,29 @@ public class AuthService {
         return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
+    @Transactional
     public void lock(Authentication authentication) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
         if (!user.isRequiresPin() || user.isPinLocked())
-            return ;
+            throw new ApiException(HttpStatus.FORBIDDEN, "Feature not available or already locked");
         user.setPinLocked(true);
     }
 
+    @Transactional(dontRollbackOn = ApiException.class)
     public void unlock(Authentication authentication, String pin) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-        if (!user.isRequiresPin() || !user.isPinLocked())
-            return ;
-        if (user.getFailedPinAttempts() == 3)
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
-        boolean pinOk = encoder.matches(pin, user.getPin());
-        if (!pinOk) {
-            user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
-        }
-        user.setFailedPinAttempts(0);
+        verifyPin(user, pin);
         user.setPinLocked(false);
+    }
+
+    @Transactional(dontRollbackOn = ApiException.class)
+    public TokenResponse switchAccount(String rawToken, Long userId, String pin) {
+        User user = refreshTokenService.validateAndGetUser(rawToken, userId);
+        verifyPin(user, pin);
+        refreshTokenService.invalidateToken(rawToken);
+        return getTokenResponse(user);
     }
 
 }

@@ -10,7 +10,6 @@ public record CompleteOnboardingRequest(
     @NotBlank @Size(min = 8) String password,
     @NotBlank String confirmPassword,
     @Pattern(regexp = "\\d{4}") String pin
-
 ) {
     @AssertTrue(message = "Passwords do not match")
     public boolean isPasswordConfirmed() {
