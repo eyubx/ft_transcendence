@@ -11,11 +11,10 @@ import java.util.List;
 @Repository
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<OrderItem> findByOrderId(Long orderId);
+
     @Query("""
             select distinct item from OrderItem item
             left join fetch item.supplements
              where item.order.id in :orderIds""")
     List<OrderItem> findWithSupplementsByOrderIds(@Param("orderIds") List<Long> orderIds);
 }
-
- 

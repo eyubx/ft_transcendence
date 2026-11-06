@@ -28,13 +28,13 @@ public class Order {
     private OrderStatus status = OrderStatus.IDLE;
 
     @Enumerated(EnumType.STRING)
-    @Column()
+    @Column(nullable = false)
     private OrderType type;
 
     private String note;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "session_id", nullable = true)
+    @JoinColumn(name = "session_id", nullable = false)
     private Session session;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -46,7 +46,7 @@ public class Order {
     private User chef;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cashier_shift_id" )
+    @JoinColumn(name = "cashier_shift_id")
     private CashierShift cashierShift;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -65,7 +65,7 @@ public class Order {
     private List<OrderItem> items = new ArrayList<>();
 
     @Column(name = "paid_at")
-    private  LocalDateTime paidAt;
+    private LocalDateTime paidAt;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
