@@ -1,4 +1,4 @@
-import { Avatar, AvatarImage } from "@/app/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
 import { Plus } from "lucide-react";
