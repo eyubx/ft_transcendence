@@ -7,6 +7,4 @@ public record AuthenticatedResponse(
     String username,
     String email,
     UserRole role
-) {
-
-}
+) {}

@@ -39,25 +39,26 @@ public class RefreshTokenService {
     }
 
 
-    public User validateAndGetUser(String rawToken) {
+    public User validateAndGetUser(String rawToken, Long expectedUserId) {
         if (rawToken == null || rawToken.isBlank()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "NO_REFRESH_TOKEN");
         }
         String tokenHash = secureTokenService.hash(rawToken);
         RefreshToken token = refreshTokenRepo.findByTokenHash(tokenHash)
-                    .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN"));
+                    .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "NON_EXISTANT_REFRESH_TOKEN"));
         if (token.getRevokedAt() != null || !token.getExpiresAt().isAfter(Instant.now())) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN"); 
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "EXPIRED_OR_USED_REFRESH_TOKEN"); 
         }
         User user = token.getUser();
+        if (!user.getId().equals(expectedUserId))
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "TOKEN_USER_MISMATCH");
         if(!user.isEnabled()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_DISABLED");
         }
 
         token.setLastAccessedAt(Instant.now());
 
         return user;
-        
     }
 
     public void invalidateToken(String rawToken) {

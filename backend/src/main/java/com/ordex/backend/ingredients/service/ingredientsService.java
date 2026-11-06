@@ -1,16 +1,22 @@
+
 package com.ordex.backend.ingredients.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
+import com.ordex.backend.common.enums.StockStatus;
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
+import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
 
 public interface ingredientsService {
 
-    List<IngredientResponse> getIngredients();
-
-    List<IngredientResponse> getArchivedIngredients();
+    Page<IngredientResponse> getIngredients(
+            Pageable pageable,
+            String search,
+            StockStatus status
+    );
 
     IngredientResponse getIngredient(Long id);
 
@@ -26,4 +32,6 @@ public interface ingredientsService {
     void deleteIngredient(Long id);
 
     void restoreIngredient(Long id);
+
+    InventoryStatsResponse getInventoryStats();
 }

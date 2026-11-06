@@ -2,16 +2,14 @@ package com.ordex.backend.account.api;
 
 import com.ordex.backend.account.dto.auth.*;
 
-import io.jsonwebtoken.Jwt;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 
@@ -19,9 +17,10 @@ import com.ordex.backend.account.service.AuthService;
 import com.ordex.backend.account.service.CookieService;
 import com.ordex.backend.common.security.JwtProperties;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+
 
 @Tag(name = "Authentication Controller", description = "operations related to authentication")
 @RestController
@@ -41,26 +40,27 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         TokenResponse tokenResponse = authService.login(request);
-        ResponseCookie cookie = cookieService.returnCookie(
+        ResponseCookie cookie = cookieService.create(
+                tokenResponse.res().id(),
                 tokenResponse.refreshToken(),
                 jwtProps.refreshTokenTtl());
-
+            System.out.println("string cookie" + cookie.toString());
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(tokenResponse.res());
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<LoginResponse> refresh(
-            @CookieValue(name = "refreshtoken", required = false) String refreshToken) {
+    public ResponseEntity<LoginResponse> refresh(@Valid @RequestBody UserIdRequest body, HttpServletRequest req) {
         return ResponseEntity.ok(
-                authService.refresh(refreshToken));
+                authService.refresh(readRefreshCookie(req, body.userId()), body.userId())
+            );
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@CookieValue(name = "refreshtoken", required = false) String refreshToken) {
-        authService.logout(refreshToken);
-        ResponseCookie cookie = cookieService.returnCookie("", Duration.ZERO);
+    public ResponseEntity<Void> logout(@Valid @RequestBody UserIdRequest body, HttpServletRequest req) {
+        authService.logout(readRefreshCookie(req, body.userId()));
+        ResponseCookie cookie = cookieService.create(body.userId(), "", Duration.ZERO);
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .build();
@@ -72,9 +72,10 @@ public class AuthController {
     }
 
     @PostMapping("/onboarding/complete")
-    public ResponseEntity<LoginResponse> completeOnboarding(@Valid @RequestBody CompleteOnboardingRequest request) {
+    public ResponseEntity<?> completeOnboarding(@Valid @RequestBody CompleteOnboardingRequest request) {
         TokenResponse tokenResponse = authService.completeOnboarding(request);
-        ResponseCookie cookie = cookieService.returnCookie(
+        ResponseCookie cookie = cookieService.create(
+                tokenResponse.res().id(),
                 tokenResponse.refreshToken(),
                 jwtProps.refreshTokenTtl());
         return ResponseEntity.ok()
@@ -95,8 +96,26 @@ public class AuthController {
 
     @PostMapping("/unlock")
     public ResponseEntity<Void> unlock(@Valid @RequestBody UnlockRequest request, Authentication authentication) {
-        authService.unlock(authentication, request.pin());
+        authService.
+                unlock(authentication, request.pin());
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/switch") 
+    public ResponseEntity<LoginResponse> switchAccount(@Valid @RequestBody SwitchAccountRequest body, HttpServletRequest req) {
+        System.out.println("switchAccount request: " + readRefreshCookie(req, body.userId()) + ", " + body.userId() + ", " + body.pin());
+        TokenResponse tr = authService.switchAccount(readRefreshCookie(req, body.userId()), body.userId(), body.pin());
+        ResponseCookie cookie = cookieService.create(tr.res().id(), tr.refreshToken(), jwtProps.refreshTokenTtl());
+        return ResponseEntity.ok()
+        .header(HttpHeaders.SET_COOKIE, cookie.toString()).body(tr.res());
+    }
+
+    private String readRefreshCookie(HttpServletRequest req, long userId) {
+        if (req.getCookies() == null) return null;
+        String name = CookieService.name(userId);
+        return Arrays.stream(req.getCookies())
+            .filter(c -> c.getName().equals(name))
+            .map(Cookie::getValue).findFirst().orElse(null);
     }
 
 }

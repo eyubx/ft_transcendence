@@ -1,8 +1,10 @@
 import { RefreshCw } from "lucide-react";
+import { useNavigate } from "react-router";
 
-export default function ErrorRouter() {
+export default function ErrorRouter({status = 404, message = "Oops! We're doing some quick"}) {
+  const navigate = useNavigate();
   const handleRefresh = () => {
-    window.location.reload();
+    navigate("/accounts/login")
   };
 
   return (
@@ -14,7 +16,7 @@ export default function ErrorRouter() {
         </div>
 
         <h1 className="max-w-155 text-center font-geist text-[2.7rem] font-bold leading-[1.1] tracking-[-0.04em] text-[#291F1A]">
-          Oops! We&apos;re doing some quick
+          {status} - {message}
           <span className="block">maintenance to improve things</span>
         </h1>
 
@@ -29,7 +31,7 @@ export default function ErrorRouter() {
           className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-[#f54e1e] active:bg-[#c43e18] px-8 py-3 text-base font-semibold text-white  transition    "
         >
           <RefreshCw className="h-5 w-5" />
-          Try Again
+          Go to Login
         </button>
       </div>
     </div>
