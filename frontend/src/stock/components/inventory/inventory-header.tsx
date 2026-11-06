@@ -1,15 +1,21 @@
-import { Download, Plus } from "lucide-react";
+import {
+  Plus,
+  Tags,
+  Truck,
+} from "lucide-react";
 
 import { Header } from "../common/Header";
 
 type InventoryHeaderProps = {
-  onExport: () => void;
   onAddProduct: () => void;
+  onOpenCategories: () => void;
+  onOpenSuppliers: () => void;
 };
 
-export function InventoryHeader({
-  onExport,
+export default function InventoryHeader({
   onAddProduct,
+  onOpenCategories,
+  onOpenSuppliers,
 }: InventoryHeaderProps) {
   return (
     <Header
@@ -18,10 +24,16 @@ export function InventoryHeader({
       description="Manage products, quantities and stock levels."
       actions={[
         {
-          label: "Export",
-          icon: <Download className="size-[15px] stroke-[1.8]" />,
+          label: "Categories",
+          icon: <Tags className="size-[15px] stroke-[1.8]" />,
+          onClick: onOpenCategories,
           variant: "outline",
-          onClick: onExport,
+        },
+        {
+          label: "Suppliers",
+          icon: <Truck className="size-[15px] stroke-[1.8]" />,
+          onClick: onOpenSuppliers,
+          variant: "outline",
         },
         {
           label: "Add Product",
