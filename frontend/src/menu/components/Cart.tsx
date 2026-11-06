@@ -1,3 +1,4 @@
+
 import { Trash2 } from "lucide-react";
 import { useOrderItem } from "./store/countstore";
 import { Button } from "@base-ui/react";
@@ -18,9 +19,9 @@ function Cart({setOpen}) {
  }
   return (
     <div className="flex h-[min(620px,80dvh)] flex-col gap-3 text-[#241b16]">
-      <div className="flex items-center justify-between rounded-xl bg-[#241b16] px-4 py-3 text-white">
+      <div className="flex items-center justify-center rounded-xl mt-5 bg-[#f05b0b] px-4 py-3 text-white">
         <h1 className="text-xl font-semibold">My cart</h1>
-        <span className="text-xs text-[#d9c9bd]">{items.length} items</span>
+        {/* <span className="text-xs text-[#5d5957]">{items.length} items</span> */}
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
         {
@@ -35,14 +36,14 @@ function Cart({setOpen}) {
               <div className="flex min-w-0 flex-col justify-between gap-2">
                 <p className="truncate text-base font-medium sm:text-lg">{c.name || "Food item"}</p>
                 <div className="flex items-center gap-1">
-                  <button type="button" aria-label={`Decrease ${c.name || "item"} quantity`} onClick={() => handlerMin(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">-</button>
+                  <button type="button" onClick={() => handlerMin(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">-</button>
                   <span className="flex min-h-11 min-w-8 items-center justify-center text-sm font-semibold">{c.quantity}</span>
-                  <button type="button" aria-label={`Increase ${c.name || "item"} quantity`} onClick={() => handlerAdd(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">+</button>
+                  <button type="button" onClick={() => handlerAdd(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">+</button>
                 </div>
               </div>
 
               <div className="flex min-w-14 flex-col items-end justify-between gap-2">
-                <button type="button" aria-label={`Remove ${c.name || "item"}`} onClick={() => handlerDelete(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#806e62] active:scale-95 active:bg-[#f3e9e0]">
+                <button type="button" onClick={() => handlerDelete(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#806e62] active:scale-95 active:bg-[#f3e9e0]">
                   <Trash2 className="size-4" />
                 </button>
                 <p className="whitespace-nowrap text-sm font-semibold">{c.total} MAD</p>

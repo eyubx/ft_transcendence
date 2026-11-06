@@ -1,3 +1,4 @@
+
 package com.ordex.backend.menu.api.controller;
 
 import org.springframework.web.bind.annotation.RestController;
@@ -18,14 +19,10 @@ public class MenuProductController {
         this.productService = productService;
     }
 
-    @GetMapping("/products")
-    public List<ProductProjection> getProducts(){
-        return productService.getProducts();
-    }
     @GetMapping("/{id}/products")
     public List<ProductProjection> getProductsByCategoryId(@PathVariable Long id){
         System.out.println("the request was reseived");
-        return productService.getProductsByCategoryId(id);
+        return productService.getProducts(id);
     }
     
 }

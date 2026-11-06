@@ -22,9 +22,6 @@ export function Opt({
   useEffect(() => {
     api.get(`/menu/products/${fid}/supplementproduct`).then(r => setOpt(r.data));
   }, []);
-  console.log("opt : \n\n\n\n");
-  console.log(opt);
-  console.log("\n\n\n\n");
 
   const toggleId = (option: SupplementProduct) => {
     setselectedChoices(prev =>

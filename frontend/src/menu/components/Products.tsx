@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MdAdd } from "react-icons/md";
 import { useCount, useOrderItem } from "./store/countstore";
 import { isEqual, omit } from "lodash";
+import type { orderitem } from "./store/countstore";
 import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
+  useQuery
 } from '@tanstack/react-query'
 import { Button } from "@/app/components/ui/button";
 import Opt from "./Opt";
@@ -33,6 +32,7 @@ type types = {
   foodId: number;
   quantity: number;
   image: string,
+  name: string,
   price: number,
   note: string;
   total: number;
@@ -44,29 +44,27 @@ function Products({ sid, setFid }: Choicespros) {
   const { counter, increment, decrement } = useCount();
   const [suppprice] = useState(0)
   const { items, addItem, updateItem } = useOrderItem();
-  const [product, setProduct] = useState<Product[]>([]);
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
-  console.log(`/menu/${sid}/products`);
 
-  const {error ,data} = useQuery({
-    queryKey: ["product"],
+  const {data , error, isLoading} = useQuery<Product[]>({
+    queryKey: ["product", sid],
     queryFn: async () => {
       const res = await api.get(`/menu/${sid}/products`)
-      return res;
-    }
+      return res.data;
+    },
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,  
   });
   if (error) console.log("error");
-  // if (loading) console.log("loading");
+  if (isLoading) console.log("loading");
   
-  console.log("\n\n\n\n");
-  console.log(data);
-console.log("\n\n\n\n");
 
-  const handleAdd = (c) => {
-    const newordr: types = {
+  const handleAdd = (c : Product) => {
+    const newordr : orderitem = {
       cartId: crypto.randomUUID(),
       foodId: c.id,
+      name: c.title,
       quantity: counter,
       note: note,
       image: c.image,
@@ -79,10 +77,9 @@ console.log("\n\n\n\n");
     isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
     setNote('');
   }
-
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-5">
-      {data?.data.map((c) => (
+      {data?.map((c) => (
         <div
           key={c.id}
           className="
@@ -161,7 +158,6 @@ console.log("\n\n\n\n");
                         variant="outline"
                         size="icon"
                         onClick={decrement}
-                        aria-label="Decrease quantity"
                       >
                         -
                       </Button>
@@ -174,7 +170,6 @@ console.log("\n\n\n\n");
                         variant="outline"
                         size="icon"
                         onClick={increment}
-                        aria-label="Increase quantity"
                       >
                         +
                       </Button>

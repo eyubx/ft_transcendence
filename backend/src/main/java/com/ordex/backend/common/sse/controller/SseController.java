@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequiredArgsConstructor
 public class SseController {
     private final SseService sseService;
+
     @GetMapping(value = "/connect", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER', 'CHEF', 'WAITER')")
     public SseEmitter sseEmitter(@AuthenticationPrincipal Long userId) {
