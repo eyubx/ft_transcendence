@@ -26,7 +26,7 @@ export const requireRole = (allowed?: Role[]) => async () => {
 }
 
 const ROUTE_MAP: Record<Role, string> = {
-  "WAITER": '/manu',
+  "WAITER": '/menu',
   "MANAGER": '/stock',
   "CASHIER": '/cashier',
   "CHEF": '/chef',

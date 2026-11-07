@@ -91,7 +91,7 @@ function Products({ sid, setFid }: Choicespros) {
         >
           <div className="overflow-hidden">
             <img
-              src={c.image}
+              src="/images/cousous.jpeg"
               alt={c.title}
               className="aspect-4/3 w-full object-cover transition-transform duration-300 hover:scale-105"
             />
