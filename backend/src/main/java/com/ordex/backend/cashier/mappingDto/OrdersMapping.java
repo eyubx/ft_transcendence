@@ -105,7 +105,7 @@ public class OrdersMapping {
         HashMap<Long, BigDecimal> amount =  calculateSubTotalItem(orderIds);
         HashMap<Long, BigDecimal> amountSupplement = calculateSubTotalSupplement(orderIds);
         for (Long orderId : orderIds) {
-            totals.put(orderId , amount.get(orderId).add(amountSupplement.get(orderId)));
+            totals.put(orderId , amount.getOrDefault(orderId, BigDecimal.ZERO).add(amountSupplement.getOrDefault(orderId, BigDecimal.ZERO)));
         }
         return totals;
     }
@@ -147,8 +147,8 @@ public class OrdersMapping {
 
         List<LiveOrder> liveOrders = new ArrayList<>();
         for (Order order : orders) {
-            BigDecimal subTotalSupp = subTotalsSupplement.get(order.getId());
-            BigDecimal subTotalItem = subTotalsItem.get(order.getId());
+            BigDecimal subTotalSupp = subTotalsSupplement.getOrDefault(order.getId(), BigDecimal.ZERO);
+            BigDecimal subTotalItem = subTotalsItem.getOrDefault(order.getId(), BigDecimal.ZERO);
             if (subTotalItem == null || subTotalSupp == null) { throw  new ApiException(HttpStatus.CONFLICT, "ORDER_PRICE_IS_NULL");}
 
             LiveOrder liveOrderTemp = new LiveOrder(

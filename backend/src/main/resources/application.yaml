@@ -13,7 +13,10 @@ spring:
       ddl-auto: update
     show-sql: true
   config:
-    import: "optional:file:../.env[.properties]"
+    # Support launches from either backend/ or the repository root (e.g. IntelliJ).
+    import:
+      - "optional:file:../.env[.properties]"
+      - "optional:file:./.env[.properties]"
 server:
   port: 8080
 
