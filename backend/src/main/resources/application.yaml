@@ -12,11 +12,10 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+
   config:
-    # Support launches from either backend/ or the repository root (e.g. IntelliJ).
-    import:
-      - "optional:file:../.env[.properties]"
-      - "optional:file:./.env[.properties]"
+    import: "optional:file:../.env[.properties]"
+
 server:
   port: 8080
 
