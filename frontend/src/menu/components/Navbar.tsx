@@ -1,13 +1,12 @@
 import { ShoppingCartIcon } from "lucide-react";
 import { useState } from "react";
 import { Bell } from 'lucide-react';
+import { api } from '@/app/lib/http';
 import {
   Dialog,
   DialogContent,
   DialogTrigger
 } from "@/app/components/ui/dialog";
-
-
 import Cart from "./Cart";
 import { useOrderItem } from "./store/countstore";
 
@@ -29,6 +28,12 @@ export function ItemsNumber() {
 }
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const { tableId } = useOrderItem();
+  const callWaiter = async (tableId: number) => {
+    const res = await api.put(`/menu/tables/needattention/${tableId}`);
+    return res.data;
+  }
+
   return (
     <nav className="sticky top-0 z-30 mb-6 border-b border-[#eadfd4] bg-[#f7f3ed]/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between">
@@ -41,6 +46,7 @@ function Navbar() {
           </DialogContent>
           <div className="flex items-center gap-2 sm:gap-3">
             <button
+              onClick={() => callWaiter(tableId)}
               type="button"
               className="flex  items-center  justify-center gap-2 rounded-full border border-[#ddcfc4] bg-white px-3 text-md font-semibold transition active:scale-95 active:border-[#e85d2a] active:text-[#c94e20] sm:px-4"
             >

@@ -3,9 +3,10 @@ import { Trash2 } from "lucide-react";
 import { useOrderItem } from "./store/countstore";
 import { Button } from "@base-ui/react";
 
+
 function Cart({setOpen}) {
   const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrderItem();
-
+  
   const handlerAdd = (c) =>  hanleCartAdd(c) ;
   const handlerMin = (c) => hanleCartMin(c);
   const handlerDelete = (c) => remouveItem(c);
@@ -21,7 +22,6 @@ function Cart({setOpen}) {
     <div className="flex h-[min(620px,80dvh)] flex-col gap-3 text-[#241b16]">
       <div className="flex items-center justify-center rounded-xl mt-5 bg-[#f05b0b] px-4 py-3 text-white">
         <h1 className="text-xl font-semibold">My cart</h1>
-        {/* <span className="text-xs text-[#5d5957]">{items.length} items</span> */}
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
         {

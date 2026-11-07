@@ -1,9 +1,9 @@
 import StatCard from '@/app/components/ui/statcard';
 import { useOrderItem } from './store/countstore';
 import { useNavigate } from 'react-router';
-import { useEffect, useState } from 'react';
 import { api } from '@/app/lib/http';
 import { ForkKnife } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 
 type ResponseTable = {
   id: number,
@@ -12,22 +12,28 @@ type ResponseTable = {
   needAttention: boolean,
 }
 
-type Tabescount = {
-  occupied: number,
-  available: number,
-  needAttention: number,
-
-
-}
 function TableActivity() {
   const navigate = useNavigate();
   const { setTable } = useOrderItem();
-  const [data, setData] = useState();
-  useEffect(() => {
 
-    api.get("/menu/tables").then((res) => setData(res.data));
-  }, []);
-  const counts = data?.reduce<Tabescount>((count: Tabescount, tables: ResponseTable) => {
+  const update = async (id : number) => 
+  {
+      const res = await api.put(`/menu/tables/status/${id}`);
+      return res.data;
+  }
+  const fetchtables = async () => {
+    const res = await api.get("/menu/tables/");
+    return res.data;
+  }
+  const { data, error, isLoading } = useQuery<ResponseTable[]>({
+    queryKey: ["tables"],
+    queryFn: fetchtables,
+  });
+
+  if (error) console.log("error");
+  if (isLoading) console.log("Loading");
+
+  const counts = data?.reduce((count, tables) => {
     tables.status ? count.occupied++ : count.available++;
     tables.needAttention ? count.needAttention++ : count.needAttention
 
@@ -38,7 +44,7 @@ function TableActivity() {
       needAttention: 0,
       available: 0
     })
-  const status = (c) =>
+  const status = (c: ResponseTable) =>
     c.status ? c.needAttention ? "NEEDS ATTENTION" : "OCCUPIED" : "AVAILABLE";
   return (
     <div className=" bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
@@ -56,25 +62,25 @@ function TableActivity() {
       </div>
 
       <main className='p-4 flex flex-col gap-4'>
-        <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4'>
+        <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 '>
           {data?.map((c) => (
 
             <div
               key={c.id}
-              onClick={() => !c.status ? (setTable(c.id), navigate("/menu/products")) : null}
+              onClick={() => !c.status ? (setTable(c.id), navigate("/menu/products"), update(c.id)) : null}
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
               `}
             >
               <div className='flex justify-between items-center font-medium text-3xl'>
-                <ForkKnife className='size-8'/>
+                <ForkKnife className='size-8' />
                 <h1 >{c.name}</h1>
               </div>
               <h1 className='font-semibold'>{status(c)}</h1>
 
             </div>
-          ))} 
+          ))}
         </div>
       </main>
     </div>

@@ -35,9 +35,11 @@ export const useCount = create<countActions>((set) => ({
 }));
 
 enum ordertype {
-    DIN_IN,
-    TAKE_AWAY,
+    din_in = 'DIN_IN',
+    take_away = 'TAKE_AWAY',
 }
+
+
 type OrederActions = {
     total: number;
     items: orderitem[];
@@ -47,7 +49,7 @@ type OrederActions = {
     hanleCartAdd: (item: orderitem) => void;
     hanleCartMin: (item: orderitem) => void;
     updateItem: (item: orderitem, num: number) => void;
-    submit: (setOpen) => void;
+    submit: (setOpen : React.Dispatch<React.SetStateAction<boolean>>) => void;
     setTable: (id: number) => void;
     dinIn: () => void;
     takeAway: () => void;
