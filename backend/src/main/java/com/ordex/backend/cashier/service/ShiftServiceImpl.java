@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 
@@ -38,17 +39,24 @@ public class ShiftServiceImpl implements ShiftService {
     @Override
     public ShiftSummaryResponse getshiftSummary(long  cashierId , Integer page , Integer size) {
 
-
-
        if ( page >= (Integer.MAX_VALUE)|| page < 0 || size < 1 || size > 20) {
            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
        }
 
+        long offset = (long) page * size;
 
+        if (offset > Integer.MAX_VALUE) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_PAGE_OFFSET"
+            );
+        }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
         CashierShift cashierShift = getCashierShift( cashierId );
         Page<Order> orderPage  = orderRepository.findByCashierShift_IdAndStatus(cashierShift.getId(), OrderStatus.PAID, pageable);
-        Map<Long, BigDecimal> orderTotals = ordersMapping.calculateOrderTotals(orderPage.getContent());
+
+        List<Long> orderIds = orderPage.getContent().stream().map(Order::getId).toList();
+        Map<Long, BigDecimal> orderTotals = ordersMapping.calculateOrderTotal(orderIds);
 
         Page<RecentOrdersResponse> recentOrdersResponses = orderPage.map((o) -> new RecentOrdersResponse(
             o.getId(),

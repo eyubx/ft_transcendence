@@ -1,5 +1,7 @@
 package com.ordex.backend.common.repository;
 
+import com.ordex.backend.cashier.interfaces.OrderAmount;
+import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.entity.OrderItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,7 +16,28 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     @Query("""
             select distinct item from OrderItem item
-            left join fetch item.supplements
-             where item.order.id in :orderIds""")
+            join fetch item.product
+            left join fetch item.supplements orderedSupplement
+            left join fetch orderedSupplement.supplementProduct supplementProduct
+            left join fetch supplementProduct.supplement
+            where item.order.id in :orderIds
+            order by item.order.id, item.id
+            """)
     List<OrderItem> findWithSupplementsByOrderIds(@Param("orderIds") List<Long> orderIds);
+
+    @Query("""
+        select item.order.id as orderId, sum(item.price) as amount from OrderItem item
+               where item.order.id in :orderIds group by orderId
+       """)
+    List<OrderAmount> sumOrderItem(@Param("orderIds") List<Long> orderIds);
+
+    @Query(""" 
+             select supp.orderItem.order.id as orderId, sum(supp.price) as amount
+             from OrderItemSupplement supp
+             where  supp.orderItem.order.id in :orderIds
+             group by  supp.orderItem.order.id
+        """)
+    List<OrderAmount> sumSupplementItem(@Param("orderIds") List<Long> orderIds);
+
+    List<Long> order(Order order);
 }

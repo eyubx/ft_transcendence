@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Avatar,
   AvatarFallback,
@@ -5,6 +6,7 @@ import {
 } from "@/app/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
 import NotificationBox from "@/cashier/components/notificationBox";
+import { Bell, RefreshCw } from "lucide-react";
 
 // export function usersLoader()
 // {
@@ -29,21 +31,7 @@ export function ButtonsHeader() {
         title="Refresh terminal"
         className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 22 22"
-          fill="none"
-        >
-          <path
-            d="M20.1666 11C20.1666 16.06 16.0599 20.1667 10.9999 20.1667C5.93992 20.1667 2.85075 15.07 2.85075 15.07M2.85075 19.6533V15.07H6.99409M1.83325 11C1.83325 5.94 5.90325 1.83334 10.9999 1.83334C17.1141 1.83334 20.1666 6.93 20.1666 6.93M16.0966 6.93H20.1666V2.34667"
-            stroke="#561B0B"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
+        <RefreshCw strokeWidth={2} />
       </button>
 
       <Popover>
@@ -55,65 +43,16 @@ export function ButtonsHeader() {
               title="Notifications"
               className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
-                viewBox="0 0 22 22"
-                fill="none"
-              >
-                <g clip-path="url(#clip0_2235_309)">
-                  <path
-                    d="M9.44163 19.25C9.59506 19.5291 9.82062 19.7618 10.0947 19.9239C10.3689 20.086 10.6815 20.1716 11 20.1716C11.3184 20.1716 11.6311 20.086 11.9052 19.9239C12.1793 19.7618 12.4049 19.5291 12.5583 19.25M3.66659 1.83334C2.56659 3.39167 1.83325 5.225 1.83325 7.33334M20.1666 7.33334C20.1666 5.225 19.4333 3.39167 18.3333 1.83334M5.49992 7.33334C5.49992 5.87465 6.07938 4.4757 7.11083 3.44425C8.14228 2.4128 9.54123 1.83334 10.9999 1.83334C12.4586 1.83334 13.8576 2.4128 14.889 3.44425C15.9205 4.4757 16.4999 5.87465 16.4999 7.33334C16.4999 13.75 19.2499 15.5833 19.2499 15.5833H2.74992C2.74992 15.5833 5.49992 13.75 5.49992 7.33334Z"
-                    stroke="#1A1A1A"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </g>
-                <defs>
-                  <clipPath id="clip0_2235_309">
-                    <rect width="22" height="22" fill="white" />
-                  </clipPath>
-                </defs>
-              </svg>
+              <Bell strokeWidth={2} />
             </button>
           }
         />
         <PopoverContent className={"bg-white w-100 ring-0 border border-gray-300 shadow-none"}>
 
-          <NotificationBox/>
+          <NotificationBox />
         </PopoverContent>
       </Popover>
-      {/* <button
-        type="button"
-        aria-label="Notifications"
-        title="Notifications"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="22"
-          height="22"
-          viewBox="0 0 22 22"
-          fill="none"
-        >
-          <g clip-path="url(#clip0_2235_309)">
-            <path
-              d="M9.44163 19.25C9.59506 19.5291 9.82062 19.7618 10.0947 19.9239C10.3689 20.086 10.6815 20.1716 11 20.1716C11.3184 20.1716 11.6311 20.086 11.9052 19.9239C12.1793 19.7618 12.4049 19.5291 12.5583 19.25M3.66659 1.83334C2.56659 3.39167 1.83325 5.225 1.83325 7.33334M20.1666 7.33334C20.1666 5.225 19.4333 3.39167 18.3333 1.83334M5.49992 7.33334C5.49992 5.87465 6.07938 4.4757 7.11083 3.44425C8.14228 2.4128 9.54123 1.83334 10.9999 1.83334C12.4586 1.83334 13.8576 2.4128 14.889 3.44425C15.9205 4.4757 16.4999 5.87465 16.4999 7.33334C16.4999 13.75 19.2499 15.5833 19.2499 15.5833H2.74992C2.74992 15.5833 5.49992 13.75 5.49992 7.33334Z"
-              stroke="#1A1A1A"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </g>
-          <defs>
-            <clipPath id="clip0_2235_309">
-              <rect width="22" height="22" fill="white" />
-            </clipPath>
-          </defs>
-        </svg>
-      </button> */}
+
 
       <span
         aria-hidden="true"
@@ -138,8 +77,7 @@ export function ButtonsHeader() {
           />
         </svg>
         <span className="font-geist text-sm font-bold">
-          {" "}
-          Lock Terminal{" "}
+          Lock Terminal
         </span>
       </button>
     </>
@@ -159,15 +97,34 @@ export function ImageUser() {
   );
 }
 
+export function Clock() {
+  const [time, setTime] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="text-lg font- text-[#561B0B] ">
+      {time.toLocaleTimeString("en-GB")}
+    </div>
+  );
+}
+
+
 export function ChaierName() {
   // const users = useLoaderData();
   return (
     <>
       <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">
-        <div className="flex min-w-0 items-center  gap-0.5">
-          <div className="size-2 shrink-0 rounded-full border-2 border-[#F54E1E] bg-[#F54E1E] "></div>
-          <h2 className="wrap-break-word font-geist text-[1.2375rem] font-medium tracking-wide text-[#561B0B] lg:text-[1.375rem]">
-            Terminal #04
+        <div className="flex min-w-0 items-center  gap-1">
+          <div className="size-2 shrink-0 rounded-full border-2 border-[#f54d1e4c] bg-[#f54d1e4c] "></div>
+          <h2 className="wrap-break-word font-geist text-[1.2375rem] font-semibold tracking-wide text-[#561B0B] lg:text-[1.375rem]">
+            <Clock />
           </h2>
         </div>
         <div className="h-5 border-l-2 border-[#A58477]"></div>

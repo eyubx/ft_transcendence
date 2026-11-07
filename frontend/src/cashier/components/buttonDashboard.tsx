@@ -42,7 +42,7 @@ export default function ButtonDashboard() {
             <NavLink
               key={info.to}
               to={info.to}
-              className={({isActive}) => `flex min-h-24 w-full flex-col items-center justify-center rounded-2xl ${isActive ? "bg-[#c43e18]" : "" }` }
+              className={({isActive}) => `flex min-h-24 w-full flex-col items-center justify-center rounded-2xl ${isActive ? "bg-[#c43d18] border-b-4 border-[#71250f]" : "" }` }
             >
               <img src={info.icon} alt={info.alt} className={info.style_img}/>
               <p className={info.style_p}>

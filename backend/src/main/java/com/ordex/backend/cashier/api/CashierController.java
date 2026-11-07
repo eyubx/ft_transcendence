@@ -20,10 +20,10 @@ public class CashierController {
     private final CashierService cashierService;
     private final ShiftServiceImpl shiftServce;
 
+    // Table part
     @GetMapping("/tables")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-
-    public ResponseEntity<TablesResponse> getTables() {
+    public ResponseEntity<RestaurantTableResponse> getTables() {
         return ResponseEntity.ok(cashierService.getAllRestaurantTable());
     }
 
@@ -35,51 +35,66 @@ public class CashierController {
 
     @PatchMapping("/tables/{tableId}/attention")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<TableInfo> setTablesAttention(@PathVariable("tableId") long tableId , @AuthenticationPrincipal Long cashierId) {
-        return ResponseEntity.ok( cashierService.setTablesAttentionService(cashierId, tableId));
+    public ResponseEntity<RestaurantTableInfo> setTablesAttention(@PathVariable("tableId") long tableId,
+            @AuthenticationPrincipal Long cashierId) {
+        return ResponseEntity.ok(cashierService.setTablesAttentionService(cashierId, tableId));
     }
 
-    @PostMapping("/sessions/{sessionId}/pay")
-    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<Void> setOrderTablePay(@PathVariable("sessionId") long sessionId, @AuthenticationPrincipal Long cashierId){
-        cashierService.setPayService(sessionId, cashierId);
+    // Payment part
+    @PatchMapping("/orders/{orderId}/pay")
+    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
+    public ResponseEntity<Void> setOrderTakeAwayPayed(@PathVariable("orderId") long orderId,
+            @AuthenticationPrincipal Long cashierId) {
+        cashierService.setOrderTakeAwayPayedService(orderId, cashierId);
         return ResponseEntity.ok().build();
     }
 
-    @GetMapping("/reports/shift-summary")
+    @PatchMapping("/table/order/{orderId}/pay")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<ShiftSummaryResponse> shiftSummary( @AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "0") Integer page , @RequestParam(defaultValue = "10") Integer size)
-    {
-        return ResponseEntity.ok(shiftServce.getshiftSummary(cashierId, page , size));
+    public ResponseEntity<Void> setTableOrderPayed(@PathVariable("orderId") Long orderId,
+            @AuthenticationPrincipal Long cashierId) {
+
+        cashierService.setTableOrderPayed(orderId, cashierId);
+        return ResponseEntity.ok().build();
+
     }
 
+    @PatchMapping("/sessions/{sessionId}/pay")
+    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
+    public ResponseEntity<Void> setOrderTablePay(@PathVariable("sessionId") long sessionId,
+            @AuthenticationPrincipal Long cashierId) {
+        cashierService.setTablePayService(sessionId, cashierId);
+        return ResponseEntity.ok().build();
+    }
+
+    // Report part
+    @GetMapping("/reports/shift-summary")
+    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
+    public ResponseEntity<ShiftSummaryResponse> shiftSummary(@AuthenticationPrincipal Long cashierId,
+            @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size) {
+        return ResponseEntity.ok(shiftServce.getshiftSummary(cashierId, page, size));
+    }
+
+    // Order part
     @GetMapping("/orders")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<LiveOrdersResponse> liveOrders()
-    {
+    public ResponseEntity<LiveOrdersResponse> liveOrders() {
         return ResponseEntity.ok(cashierService.getOrders());
     }
 
     @PatchMapping("/orders/{orderId}/served")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
-    public ResponseEntity<Void> setServed(@PathVariable("orderId") long orderId, @AuthenticationPrincipal long cashierId)
-    {
+    public ResponseEntity<Void> setServed(@PathVariable("orderId") long orderId,
+            @AuthenticationPrincipal Long cashierId) {
         cashierService.setServedOrderService(orderId, cashierId);
         return ResponseEntity.ok().build();
     }
 
+    // Notification part
     @GetMapping("/notification")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<List<NotificationResponse>> getNotifications() {
         return ResponseEntity.ok(cashierService.getNotification());
-    }
-
-    @PostMapping("/orders/{orderId}/pay")
-    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<Void> setOrderTakeAwayPayed(@PathVariable("orderId") long orderId, @AuthenticationPrincipal Long cashierId)
-    {
-        cashierService.setOrderTakeAwayPayedService(orderId, cashierId);
-        return ResponseEntity.ok().build();
     }
 
 }

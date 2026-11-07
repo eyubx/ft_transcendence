@@ -18,7 +18,7 @@ export default function TerminalLayout() {
 
       <div className="hidden h-screen min-w-3xl w-full flex-col overflow-hidden bg-[#F4EDE3] md:flex">
         <div className="flex w-full flex-row">
-          <div className="flex h-auto w-16 shrink-0 items-center justify-center overflow-hidden rounded-tr-lg bg-[#16232F] lg:w-24 xl:w-28 2xl:w-30">
+          <div className="flex h-auto w-28  shrink-0 items-center justify-center overflow-hidden rounded-tr-lg bg-black ">
             <img src="/images/images-Cashier/logoPOS.svg" alt="Ordex POS" className="h-full w-full object-contain p-2" />
           </div>
           <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-[#F4EDE3]">
@@ -27,11 +27,11 @@ export default function TerminalLayout() {
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-row">
-          <nav className="order-1 flex h-full w-16 shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden rounded-br-lg bg-[#16232F] lg:w-24 xl:w-28 2xl:w-30">
+          <nav className="order-1 flex h-full w-28  shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden rounded-br-lg bg-black ">
           <ButtonDashboard />
           <ButtonExit />
           </nav>
-          <main className="order-2 min-h-0 min-w-0 flex-1  ">
+          <main className="order-2 min-h-0 min-w-0 flex-1  *:overflow-y-auto overflow-x-hidden ">
           <Outlet />
           </main>
         </div>

@@ -1,16 +1,44 @@
-import { Button } from "@/app/components/ui/button";
-import { Field } from "@/app/components/ui/field";
-import { Input } from "@/app/components/ui/input";
-import BoxOrder from "@/cashier/orders/boxOrder";
 
+import BoxOrder from "@/cashier/orders/boxOrder";
+import { Utensils, PaperBag } from "lucide-react";
+import { useState } from "react";
+import type { LiveOrder } from "../interface/liveOrders";
+import { useOrders } from "../hooks/useOrders";
 
 type Status = {
-  status: "New" | "Preparing" | "Ready";
+  status: "All" | "New" | "Preparing" | "Ready";
   title: string;
   path: string;
 }
 
-const status: Status[] = [
+const statusOrder: Status[] = [
+  {
+  
+    status: "New",
+    title: "New Orders",
+
+    path: "/images/icons-cashier/newOrders.svg"
+  },
+
+  {
+    status: "Preparing",
+    title: "Preparing",
+    path: "/images/icons-cashier/preparing.svg"
+  },
+  {
+    status: "Ready",
+    title: "Ready & served",
+    path: "/images/icons-cashier/check.svg"
+  }
+
+]
+
+const fillterstatus: Status[] = [
+  {
+    status: "All",
+    title: "All stages",
+    path: "/images/icons-cashier/allOrders.svg"
+  },
   {
     status: "New",
     title: "New Orders",
@@ -20,65 +48,81 @@ const status: Status[] = [
 
   {
     status: "Preparing",
-    title: "In Progress",
+    title: "Preparing",
     path: "/images/icons-cashier/preparing.svg"
   },
   {
     status: "Ready",
-    title: "Ready",
-    path: "/images/icons-cashier/ready.svg"
+    title: "Ready & served",
+    path: "/images/icons-cashier/check.svg"
+
   }
 ]
-export function InputInline() {
-  return (
-    <Field orientation="horizontal">
-      <Input
-        className="bg-white w-md h-10"
-        type="search"
-        placeholder="Search..."
-      />
-      <Button className="bg-black active:bg-orange-600 text-white  h-9 ">
-        Search
-      </Button>
-    </Field>
-  );
+
+function matchesStatus(order: LiveOrder, status: Status["status"]) {
+  switch (status) {
+    case "All": return true;
+    case "New": return order.status === "IDLE";
+    case "Preparing": return order.status === "PREPARING";
+    case "Ready": return order.status === "PREPARED" || order.status === "SERVED";
+  }
 }
 
-export function BoxOrdersStatus(props: Status) {
+function OrderCard({ order }: { order: LiveOrder }) {
+  return <BoxOrder 
+    {...order}
+  />
+}
+function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
   return (
-    <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-between gap-3 overflow-y-auto rounded-lg bg-[#ffffff69] p-2">
-      <div className="flex flex-row justify-between itemes-center gap-2 w-full p-4 bg-[#ffffff69] rounded-lg">
-        <div className="flex flex-row justify-between items-center gap-2 p-2">
-          <img
-            src={props.path}
-            alt={props.title}
-            className="w-4 h-4"
-          />
-          <p className="font-geist font-bold text-base text-[#1E1B15]">
+    <div className="flex flex-col gap-3 p-2 bg-[#F8F4EE] rounded-xl ">
+      <div className="flex flex-row items-center justify-between gap-3 mr-2 ml-2">
+        <div className="flex flex-row items-center gap-2 p-2">
+          <img src={props.path} alt="" className="h-6 w-6 shrink-0" />
+          <p className="font-geist font-semibold text-lg text-[#1E293B] ">
             {props.title}
           </p>
         </div>
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 mt-2 border-[#F54E1E] bg-(--color-primary) font-geist text-xs font-bold text-white">
-          3
+        <span className={`flex bg-[#FCC8B9] h-6 min-w-6 shrink-0 items-center justify-center rounded-lg text-sm font-bold font-geist text-[#6E230D]`}>
+          {props.orders.length}
         </span>
       </div>
+      <hr className="border-b-emerald-200 border-b-2" />
 
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
-      <BoxOrder />
+      {props.orders.length === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
+        props.orders.map((order) => <OrderCard key={order.orderId} order={order} />)}
     </div>
   );
 }
 
 export default function Orders() {
+  const [selectedStatus, setSelectedStatus] = useState<Status["status"]>("All");
+  const query = useOrders();
+
+  if (query.isLoading){
+    return (<div className="flex items-center justify-center h-full">
+      <p className="font-geist text-lg text-[#1E293B]">Loading...</p>
+    </div>)
+  
+  }
+  if (query.isError){
+      return (<div className="flex items-center justify-center h-full">
+        <p className="font-geist text-lg text-[#1E293B]">Error fetching orders: {query.error.message}</p>
+      </div>)
+  }
+  const data = query.data;
+  if (!data) {
+    return <p className="p-4">No order data available.</p>;
+  }
+  
+  const handleStatusCount = (status: Status["status"] | "DINE_IN" | "TAKEAWAY") => {
+    if (status === "DINE_IN") return data.countDineIn;
+    if (status === "TAKEAWAY") return data.countTakeaway;
+    return data.liveOrders.filter((order) => matchesStatus(order, status)).length;
+  };
+
   return (
-    <div className="flex w-full min-h-full flex-col  ">
+    <div className="flex w-full min-h-full flex-col">
       <div className="flex w-full flex-row justify-between items-center">
         <div className="p-3 flex flex-col  ml-4 gap-1 ">
           <h2 className="font-geist font-bold text-3xl text-[#1E293B]">
@@ -89,26 +133,72 @@ export default function Orders() {
           </p>
         </div>
 
-        <div>
-          <InputInline />
-        </div>
-
         <div className="flex flex-row gap-2 p-3">
-          <div className="bg-[#F6C445] rounded-full flex items-center justify-center p-3">
-            <span className="bg-[#ffffff] rounded-full w-2 h-2 mr-1"></span>
-            <p className="font-geist text-white text-sm ">Dine-in (12)</p>
+          <div className="bg-[#B9D175] rounded-lg flex items-center justify-center p-3 gap-1 ">
+            <Utensils className="w-4 h-4 text-white font-medium" />
+            <p className="font-geist text-white text-sm font-medium">Dine-in ({handleStatusCount("DINE_IN")})</p>
           </div>
-          <div className="bg-[#F05A28] rounded-full flex items-center justify-center p-3">
-            <span className="bg-[#ffffff] rounded-full w-2 h-2 mr-1"></span>
-            <p className="font-geist text-white text-sm">Takeaway (5)</p>
+          <div className="bg-[#A55704] rounded-lg flex items-center justify-center p-3 gap-1">
+            <PaperBag className="w-4 h-4 text-white font-medium" />
+            <p className="font-geist text-white text-sm font-medium">Takeaway ({handleStatusCount("TAKEAWAY")})</p>
           </div>
         </div>
       </div>
-      <div className="flex flex-row gap-5 p-3 h-full mr-4 ml-4  overflow-y-hidden">
-        {status.map((item) => (
-          <BoxOrdersStatus key={item.status} {...item} />
+
+      <div className="grid w-full grid-cols-1 gap-2 p-3 sm:grid-cols-2 lg:grid-cols-4 ">
+        {fillterstatus.map((item) => (
+          <button
+            key={item.status}
+            type="button"
+            onClick={() => setSelectedStatus(item.status)}
+            aria-pressed={selectedStatus === item.status}
+            className={`cursor-pointer flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
+              ? "border-[#C43E18] bg-[#98431f] text-white shadow-sm"
+              : item.status === "Ready"
+                ? "border-[#C8DED3] bg-[#F8F4EE] text-[#3C715B] "
+                : "border-[#E2E8EE] bg-[white] text-[#29465C] "
+              }`}
+          >
+            <img
+              src={item.path}
+              alt=""
+              className={`h-6 w-6 shrink-0 ${selectedStatus === item.status ? "brightness-0 invert" : ""}`}
+            />
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base">
+              {item.title}
+            </span>
+            <span className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-2 text-sm font-bold ${selectedStatus === item.status
+              ? "bg-white/15 text-white"
+              : "bg-[#EEF2F5] text-[#607487]"
+              }`}>
+              {handleStatusCount(item.status)}
+            </span>
+          </button>
+
         ))}
       </div>
+      {selectedStatus === "All" ? (
+        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
+          {statusOrder.map((item) => (
+            <BoxOrdersStatus
+              key={item.status}
+              {...item}
+              orders={data.liveOrders.filter((order) => matchesStatus(order, item.status))}
+            />
+          ))}
+        </div>
+      ) : 
+      (
+        <div className="p-3 mr-4 ml-4">
+          <div className="grid xl:grid-cols-5 w-full bg-[#F8F4EE] gap-2 p-3 rounded-xl lg:grid-cols-4 md:grid-cols-2">
+            {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
+              data.liveOrders
+                .filter((order) => matchesStatus(order, selectedStatus))
+                .map((order) => <OrderCard key={order.orderId} order={order} />)}
+          </div>
+        </div>
+      )
+      }
     </div>
   );
 }

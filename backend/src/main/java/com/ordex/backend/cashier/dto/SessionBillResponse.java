@@ -6,11 +6,13 @@ import java.util.List;
 
 public record SessionBillResponse(
         long sessionId,
-        TableInfo tableInfo,
+        RestaurantTableInfo restaurantTableInfo,
         LocalDateTime startedAt,
         String waiterName,
 //        String cashierName,
         List<OrdersInfoResponse> orders,
-        BigDecimal total
+        BigDecimal paymentSubtotal,
+        BigDecimal paymentTaxes
 ) {
 }
+ 
