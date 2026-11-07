@@ -1,10 +1,10 @@
 import {useQuery, type UseQueryResult} from "@tanstack/react-query";
-import {publicApi} from "@/app/lib/http";
+import {api} from "@/app/lib/http";
 import type {LiveOrders} from "@/cashier/interface/liveOrders";
 
 
 const  fetchOrders = async (): Promise<LiveOrders> => {
-    const response = await publicApi.get<LiveOrders>('api/cashier/orders');
+    const response = await api.get<LiveOrders>('cashier/orders');
     return response.data;
 }
 export const useOrders = (): UseQueryResult<LiveOrders, Error>  => {

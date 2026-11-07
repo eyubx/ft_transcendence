@@ -1,4 +1,4 @@
-import { publicApi } from "@/app/lib/http";
+import { api } from "@/app/lib/http";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { RestaurantTables} from "../interface/RestaurantTable";
 
@@ -8,7 +8,7 @@ export default function useTablesAttention() {
     const mutation = useMutation({
         mutationFn: (tableId: number) =>
         {
-            return publicApi.patch(`/api/cashier/tables/${tableId}/attention`);
+            return api.patch(`cashier/tables/${tableId}/attention`);
         },
         onSuccess: (_data, tableId:number) =>
         {

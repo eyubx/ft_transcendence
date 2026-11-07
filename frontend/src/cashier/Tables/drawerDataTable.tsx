@@ -24,6 +24,7 @@ import type {TablesProps} from "@/cashier/type/TablesProps";
 import { useState } from "react";
 import { formatTimeAgo } from "@/cashier/utils/timeAgo";
 import useTablesAttention from "../hooks/useTablesAttention";
+import { useMakeTablePaid } from "../hooks/useMakeTablePaid";
 export function OrderDetails(orderItems: GroupedItem ) {
     return (
         <section className="grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 px-6 py-4 sm:px-9">
@@ -49,9 +50,9 @@ export function OrderDetails(orderItems: GroupedItem ) {
 
  function DrawerDataTable({orders}: {orders: OrdersInfo[]}) {
   return (
-    <Accordion multiple className="w-full max-w-none"  defaultValue={orders.map((item) => (item.orderId))}>
+    <Accordion multiple className="min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain"  defaultValue={orders.map((item) => (item.orderId))}>
       {orders.map((order) => (
-        <AccordionItem key={order.orderId} value={order.orderId}>
+        <AccordionItem key={order.orderId} value={order.orderId} className="shrink-0">
           <AccordionTrigger >
                 <div className="cursor-pointer m-2 flex w-full flex-row items-center justify-between gap-2 text-[#5A6A76]">
                   <p className="font-space-mono text-lg font-bold">ORDER #{order.orderId}</p>
@@ -81,13 +82,14 @@ export default function DrawerTableBoxOrder(props : TablesProps)
   const sessionBill = query.data;
   const total = (sessionBill?.paymentSubtotal ?? 0) + (sessionBill?.paymentTaxes ?? 0);
   const attationMutation = useTablesAttention();
+  const tablePaidMutation = useMakeTablePaid();
   return (
         <Drawer open={isOpen} onOpenChange={(Open) => setIsOpen(Open)} swipeDirection="right" key={props.table.id}>
             <DrawerTrigger className="w-full">
               {/* {props.children ? props.children : <TableBox {...props} />} */}
               {props.children}
             </DrawerTrigger>
-            <DrawerContent className="flex h-full flex-col items-stretch     bg-white xl:w-[30%]">
+            <DrawerContent className="flex h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white xl:w-[30%]">
               <DrawerHeader className="m-0 flex flex-col items-stretch gap-0 bg-[#561B0B] px-6 py-7 text-left sm:px-10">
                 <DrawerTitle className="flex flex-col gap-5">
                   <div className="flex w-full items-start justify-between gap-4">
@@ -140,7 +142,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                 </DrawerTitle>
               </DrawerHeader>
                 {sessionBill?.restaurantTableInfo.needAttention && sessionBill?.restaurantTableInfo.status ? (
-                  <div className="flex min-h-24 w-full flex-wrap items-center justify-between gap-4 border-b border-[#F2D1BE] bg-[#FDF4EC] px-6 py-3 font-geist text-[#B45324]">
+                  <div className="flex min-h-24 w-full shrink-0 flex-wrap items-center justify-between gap-4 border-b border-[#F2D1BE] bg-[#FDF4EC] px-6 py-3 font-geist text-[#B45324]">
                     <div className="flex min-w-0 flex-1 items-center gap-4">
                       <BellRing className="size-5 shrink-0" strokeWidth={1.75} />
                       <div className="flex flex-col gap-1 text-left">
@@ -185,7 +187,9 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                             <Printer className="text-[#450C3F] w-4 h-4" />
                             <p className="font-geist text-sm font-semibold text-[#450C3F]">Print bill</p>
                         </button>
-                        <button type="button" className="cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full">
+                        <button type="button" 
+                        onClick={() => tablePaidMutation.mutate(sessionBill?.sessionId ?? 0)}
+                        className="cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full">
                             Mark paid & close
                         </button>
                     </div>

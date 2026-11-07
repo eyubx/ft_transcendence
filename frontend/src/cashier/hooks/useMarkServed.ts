@@ -1,4 +1,4 @@
-import { publicApi } from "@/app/lib/http";
+import { api } from "@/app/lib/http";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type {LiveOrders} from "@/cashier/interface/liveOrders";
 
@@ -7,7 +7,7 @@ export function useMarkServed() {
   const mutation = useMutation({
     
     mutationFn: (orderId: number) => {
-      return publicApi.patch(`api/cashier/orders/${orderId}/served`);
+      return api.patch(`cashier/orders/${orderId}/served`);
     },
 
     onSuccess: (_data, orderId : number) => {

@@ -16,8 +16,13 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
     @Query("""
             select distinct item from OrderItem item
-            left join fetch item.supplements
-             where item.order.id in :orderIds""")
+            join fetch item.product
+            left join fetch item.supplements orderedSupplement
+            left join fetch orderedSupplement.supplementProduct supplementProduct
+            left join fetch supplementProduct.supplement
+            where item.order.id in :orderIds
+            order by item.order.id, item.id
+            """)
     List<OrderItem> findWithSupplementsByOrderIds(@Param("orderIds") List<Long> orderIds);
 
     @Query("""

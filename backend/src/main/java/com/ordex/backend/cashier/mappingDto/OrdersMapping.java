@@ -64,10 +64,34 @@ public class OrdersMapping {
                 totalSupplements);
     }
 
-    private List<OrderItemResponse> getOrderItemList(Order order) {
+    private List<OrderItem> loadAndValidateOrderItems(List<Long> orderIds) {
+        if (orderIds.isEmpty()) {
+            return List.of();
+        }
 
-        return orderItemRepository.findByOrderId(order.getId()).stream().map(
-                this::getOrderItemResponse).toList();
+        List<OrderItem> items = orderItemRepository.findWithSupplementsByOrderIds(orderIds);
+
+        // Check each saved price: a positive total can hide a negative item price.
+        for (OrderItem item : items) {
+            validatePrice(item.getPrice());
+
+            for (OrderItemSupplement supplement : item.getSupplements()) {
+                validatePrice(supplement.getPrice());
+            }
+        }
+        return items;
+    }
+
+    private List<OrderItemResponse> getOrderItemList(Order order, List<OrderItem> allItems) {
+        List<OrderItemResponse> responses = new ArrayList<>();
+
+        // The items are already in memory; this loop does not query the database.
+        for (OrderItem item : allItems) {
+            if (item.getOrder().getId().equals(order.getId())) {
+                responses.add(getOrderItemResponse(item));
+            }
+        }
+        return responses;
     }
 
 
@@ -80,10 +104,13 @@ public class OrdersMapping {
                     "SESSION_ORDERS_NOT_FOUND"
             );
         }
+        List<Long> orderIds = order.stream().map(Order::getId).toList();
+        List<OrderItem> allItems = loadAndValidateOrderItems(orderIds);
+
         return order.stream().map((orderTemp) -> new OrdersInfoResponse(
                 orderTemp.getId(),
                 orderTemp.getStatus(),
-                getOrderItemList(orderTemp)
+                getOrderItemList(orderTemp, allItems)
         )).toList();
     }
 
@@ -102,6 +129,13 @@ public class OrdersMapping {
     }
     public HashMap<Long, BigDecimal> calculateOrderTotal(List<Long> orderIds) {
         HashMap<Long, BigDecimal> totals = new HashMap<>();
+        if (orderIds.isEmpty()) {
+            return totals;
+        }
+
+        // Validate individual prices before using the database sums for payment.
+        loadAndValidateOrderItems(orderIds);
+
         HashMap<Long, BigDecimal> amount =  calculateSubTotalItem(orderIds);
         HashMap<Long, BigDecimal> amountSupplement = calculateSubTotalSupplement(orderIds);
         for (Long orderId : orderIds) {
@@ -112,22 +146,29 @@ public class OrdersMapping {
 
 
     public HashMap<Long, BigDecimal> calculateSubTotalItem(List<Long> orderIds) {
+        if (orderIds.isEmpty()) {
+            return new HashMap<>();
+        }
 
         List<OrderAmount> amount = orderItemRepository.sumOrderItem(orderIds);
         HashMap<Long, BigDecimal> subTotalsItem = new HashMap<>();
         for (OrderAmount orderAmount : amount) {
-            subTotalsItem.put(orderAmount.getOrderId(), orderAmount.getAmount());
+            subTotalsItem.put(orderAmount.getOrderId(), validatePrice(orderAmount.getAmount()));
         }
         return subTotalsItem;
     }
 
     public HashMap<Long, BigDecimal> calculateSubTotalSupplement(List<Long> orderIds)
     {
+        if (orderIds.isEmpty()) {
+            return new HashMap<>();
+        }
+
         List<OrderAmount> amountSupplement = orderItemRepository.sumSupplementItem(orderIds);
         HashMap<Long, BigDecimal> subTotalsSupplement = new HashMap<>();
 
         for (OrderAmount orderAmount : amountSupplement) {
-            subTotalsSupplement.put(orderAmount.getOrderId(), orderAmount.getAmount());
+            subTotalsSupplement.put(orderAmount.getOrderId(), validatePrice(orderAmount.getAmount()));
         }
         return subTotalsSupplement;
     }
@@ -141,7 +182,11 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.SERVED);
         
         List<Order> orders = orderRepository.findByStatus(orderStatuses); //data db
+        if (orders.isEmpty()) {
+            return List.of();
+        }
         List<Long>  orderIds = orders.stream().map(Order::getId).toList();
+        List<OrderItem> allItems = loadAndValidateOrderItems(orderIds);
         HashMap<Long, BigDecimal> subTotalsSupplement = calculateSubTotalSupplement(orderIds);
         HashMap<Long, BigDecimal> subTotalsItem =  calculateSubTotalItem(orderIds);
 
@@ -159,7 +204,7 @@ public class OrdersMapping {
                     order.getTable() == null ? null : order.getTable().getName(),
                     subTotalItem.add(subTotalSupp),
                     subTotalItem.add(subTotalSupp).multiply(BigDecimal.valueOf(0.10)),
-                    getOrderItemList(order));
+                    getOrderItemList(order, allItems));
             liveOrders.add(liveOrderTemp);
         }
         return liveOrders;
