@@ -1,15 +1,15 @@
-import { Download, Plus } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 import { Header } from "../common/Header";
 
 type MovementsHeaderProps = {
-  onExport: () => void;
-  onAddMovement: () => void;
+  isFetching: boolean;
+  onRefetch: () => void;
 };
 
 export function MovementsHeader({
-  onExport,
-  onAddMovement,
+  isFetching,
+  onRefetch,
 }: MovementsHeaderProps) {
   return (
     <Header
@@ -18,15 +18,16 @@ export function MovementsHeader({
       description="Track stock entries, exits and inventory adjustments."
       actions={[
         {
-          label: "Export",
-          icon: <Download className="size-[15px] stroke-[1.8]" />,
+          label: "Refetch",
+          icon: (
+            <RefreshCw
+              aria-hidden="true"
+              className={`size-4 ${isFetching ? "animate-spin motion-reduce:animate-none" : ""}`}
+            />
+          ),
           variant: "outline",
-          onClick: onExport,
-        },
-        {
-          label: "Add Movement",
-          icon: <Plus className="size-[15px] stroke-[2]" />,
-          onClick: onAddMovement,
+          onClick: onRefetch,
+          disabled: isFetching,
         },
       ]}
     />
