@@ -10,10 +10,33 @@ export interface StockMovement {
   ingredientName: string;
   movementType: MovementType;
   quantityChange: number;
-  price: number;
+  price: number | null;
   reason: string | null;
   orderId: number | null;
   createdAt: string;
 }
 
-export type MovementListResponse = StockMovement[];
+export interface MovementPageResponse {
+  content: StockMovement[];
+  page: {
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
+  };
+}
+
+export type GetMovementsParams = {
+  page: number;
+  size: number;
+  search?: string;
+  movementType?: MovementType;
+};
+
+export type MovementStats = {
+  totalMovements: number;
+  purchases: number;
+  usage: number;
+  waste: number;
+  adjustments: number;
+};

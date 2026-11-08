@@ -40,14 +40,3 @@ export type InventoryStats = {
   outOfStock: number;
   expired: number;
 };
-
-export type UpdateIngredientRequest = {
-  name: string;
-  categoryId: number;
-  supplierId: number;
-  quantity: number | null;
-  minimumStock: number | null;
-  price: number;
-  unit: string;
-  expirationDate: string | null;
-};

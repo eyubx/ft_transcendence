@@ -1,7 +1,7 @@
 import type { StockStatus } from "@/stock/types/inventory";
 import { statusConfig } from "@/stock/constants/stockstatus";
 
-export function formatDate(date: string) {
+export function formatDate(date: string | null) {
   if (!date) return "—";
 
   const parsedDate = new Date(`${date}T00:00:00`);

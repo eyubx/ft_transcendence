@@ -1,10 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
-import {
-  movementsQuery,
-} from "@/stock/queries/movementQueries";
+import { movementQuery } from "@/stock/queries/movementQueries";
+import type { GetMovementsParams } from "@/stock/types/movement";
 
-// Get all movements
-export function useMovements() {
-  return useQuery(movementsQuery());
+export function useMovements(params: GetMovementsParams) {
+  return useQuery(movementQuery(params));
 }

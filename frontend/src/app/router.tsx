@@ -8,7 +8,6 @@ import Orders from "@/cashier/orders/orders";
 import accountsRoutes from "@/accounts/routes";
 // import { usersLoader } from "@/cashier/components/cashierName";
 import StockLayout from "../stock/StockLayout";
-//import StockSettings from "@/stock/pages/Settings";
 import Dashboard from "@/stock/pages/Dashboard";
 import Inventory from "@/stock/pages/Inventory";
 import Movements from "@/stock/pages/Movements";
@@ -74,10 +73,6 @@ const router = createBrowserRouter([
         path: "analytics",
         element: <Analytics />,
       },
-      // {
-      //   path: "settings",
-      //   element: <Settings />,
-      // },
     ],
   },
 ]);
