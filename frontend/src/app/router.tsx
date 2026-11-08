@@ -18,6 +18,7 @@ import Movements from "@/stock/pages/Movements";
 import Analytics from "@/stock/pages/Analytics";
 import { requireRole } from "@/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
+import { Reports } from "@/cashier/reports/reports";
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -57,7 +58,7 @@ const router = createBrowserRouter([
               { path: ":tableId", element: <>Daynamic</> },
             ],
           },
-          { path: "reports", element: <>Reports</> },
+          { path: "reports", element: <Reports /> },
         ],
       },
       {

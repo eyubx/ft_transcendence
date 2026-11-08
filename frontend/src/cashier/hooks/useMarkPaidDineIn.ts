@@ -14,12 +14,11 @@ export default function useMarkPaidDineIn() {
                 queryClient.setQueryData(['cashier', 'orders'] , (oldData : LiveOrders) => {
                    if (!oldData) return oldData;
                    
-                   return {...oldData , countAll: oldData.countAll - 1, countReady: oldData.countReady - 1,liveOrder: oldData.liveOrders.map((order) => (
-                    order.orderId === orderId ? {...order , status: "PAID"} : order
-                   ))}
+                   return {...oldData , countAll: oldData.countAll - 1, countReady: oldData.countReady - 1,liveOrder: oldData.liveOrders.filter((order) => order.orderId !== orderId)};
                 }) 
-                
-
+                queryClient.invalidateQueries({
+                    queryKey: ["cashier", "tables"],
+                });
         }
     });
     

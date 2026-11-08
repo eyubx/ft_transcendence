@@ -1,0 +1,6 @@
+# Override machine-specific global paths (such as /goinfre on 42 machines).
+storeDir: .pnpm-store
+
+# Rolldown's WASI binding uses Emnapi 1.x; wasm-runtime 1.2 needs Emnapi 2.
+overrides:
+  '@rolldown/binding-wasm32-wasi>@napi-rs/wasm-runtime': 1.1.6

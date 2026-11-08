@@ -125,7 +125,6 @@ public class CashierServiceImpl implements CashierService{
            o.setCashierShift(shift);
            o.setPaidAt(LocalDateTime.now());
             o.setCashier(shift.getCashier());
-//            paymentSubtotal = paymentSubtotal.add(ordersMapping.validatePrice(ordersMapping.calculateOrderItems(o)));
             paymentSubtotal = paymentSubtotal.add(allTotalOrder.get(o.getId()));
             orderStatusAndIds.add(new OrderStatusAndId(o.getId(), OrderStatus.PAID));
         }
@@ -206,10 +205,11 @@ public class CashierServiceImpl implements CashierService{
     public void setOrderTakeAwayPayedService(long orderId, Long cashierId){
 
         Order order = orderRepository.findByOrderIdForUpdate(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
+
         if (order.getPaidAt() != null)
             throw new ApiException(HttpStatus.CONFLICT, "ORDER_ALREADY_PAID");
-        else if (order.getStatus() != OrderStatus.SERVED)
-            throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
+        // else if (order.getStatus() != OrderStatus.SERVED)
+        //     throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
         else if (order.getType() == OrderType.DINE_IN)
             throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER");
         else {

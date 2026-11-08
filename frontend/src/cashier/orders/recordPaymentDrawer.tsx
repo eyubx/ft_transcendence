@@ -10,6 +10,7 @@ import {
 } from "@/app/components/ui/drawer";
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
+import PrintBill from "../components/printBill";
 
 type RecordPaymentDrawerProps = {
     orderId: number;
@@ -58,8 +59,9 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                         </div>
                     ))}
                 </div>
-                <DrawerFooter className="border-t border-[#E4EAF0] bg-[#F8F4EE] p-5">
-                <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">
+                <DrawerFooter className="bg-[#F8F4EE] p-5">
+                <h2 className="font-geist text-amber-800 text-base "> {takeawayMutation.isError || dineInMutation.isError ? "Failed to process the payment. Please try again" : ""}</h2>
+                <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">    
                   <div className="flex items-center justify-between">
                     <span>Subtotal</span>
                     <span>{props.paymentSubtotal.toFixed(2)} MAD</span>
@@ -75,14 +77,19 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                   </div>
                 </div>
                 <div className="flex flex-row gap-1 items-center justify-between w-full ">
-                        <button type="button" className="cursor-pointer  rounded-lg border border-[#C43E18] px-4 py-4 w-full font-geist font-semibold text-[#450C3F]">
-                            Print bill
-                        </button>
+                        <PrintBill 
+                        name={props.tableName}
+                        orders={[{ orderId: props.orderId, orderStatus: "SERVED", items: props.items }]}
+                        paymentSubtotal={props.paymentSubtotal}
+                        paymentTaxes={props.paymentTaxes}
+                        totalPrice={(props.paymentSubtotal + props.paymentTaxes)}
+                        />
                         <button 
                         type="button"
+                        disabled={takeawayMutation.isPending || dineInMutation.isPending}
                         onClick={() => (props.tableName === "Takeaway" ? takeawayMutation.mutate(props.orderId) : dineInMutation.mutate(props.orderId) )}
-                        className="cursor-pointer  rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full">
-                            Mark paid & close
+                        className={`cursor-pointer  rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full ${takeawayMutation.isPending || dineInMutation.isPending ? "opacity-50 cursor-not-allowed" : ""}`}>
+                            Mark paid & close 
                         </button>
                 </div>
                 </DrawerFooter>
