@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Size;
 
 public record CompleteOnboardingRequest(
     @NotBlank String token,
+    String firstName,
+    String lastName,
     @NotBlank @Size(min = 8) String password,
     @NotBlank String confirmPassword,
     @Pattern(regexp = "\\d{4}") String pin

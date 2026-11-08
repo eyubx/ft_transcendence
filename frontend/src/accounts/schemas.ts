@@ -10,6 +10,8 @@ const loginSchema = z.object({
 
 const onboardingSchema = z.object({
     token: z.string().nonempty(),
+    first_name: z.string(),
+    last_name: z.string(),
     password: z.string().min(8, { message: 'Password must be at least 8 characters long' })
         .regex(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' })
         .regex(/[a-z]/, { message: 'Password must contain at least one lowercase letter' })

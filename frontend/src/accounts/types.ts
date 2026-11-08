@@ -5,7 +5,8 @@ export type Role = z.infer<typeof userRole>;
 
 export type User = {
     id: number,
-    name: string,
+    firstName: string,
+    lastName: string,
     avatarPath: string,
     email: string,
     username: string,
@@ -18,7 +19,7 @@ export interface AuthResponse extends User {
     accessToken: string;
 }
 
-export type Account = Pick<User, "id" | "name" | "username" | "role" | "avatarPath" | "requiresPin">;
+export type Account = Pick<User, "id" | "firstName" | "lastName" | "username" | "role" | "avatarPath" | "requiresPin">;
 
 export interface AuthState {
     status: "authenticated" | "unauthenticated" | "loading";
