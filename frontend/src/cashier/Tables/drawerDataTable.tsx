@@ -80,12 +80,19 @@ export default function DrawerTableBoxOrder(props : TablesProps)
   
   const [isOpen, setIsOpen] = useState(false);
   const query = useSessionBill(props.table.id ,   isOpen && props.table.status);
-  const sessionBill = query.data;
+  const sessionBill = props.table.status ? query.data : undefined;
+  const unpaidOrders = sessionBill?.orders.filter(
+    ({ status }) => status !== "PAID" && status !== "FAILED",
+  ) ?? [];
   const total = (sessionBill?.paymentSubtotal ?? 0) + (sessionBill?.paymentTaxes ?? 0);
   const attationMutation = useTablesAttention();
-  const tablePaidMutation = useMakeTablePaid();
-
-  if (tablePaidMutation.isSuccess) { setIsOpen(false);}
+  const tablePaidMutation = useMakeTablePaid(props.table.id);
+  const canUseBill = sessionBill !== undefined
+    && sessionBill.sessionId > 0
+    && unpaidOrders.length > 0
+    && !query.isFetching
+    && !query.isError
+    && !tablePaidMutation.isPending;
   return (
         <Drawer open={isOpen} onOpenChange={(Open) => setIsOpen(Open)} swipeDirection="right" key={props.table.id}>
             <DrawerTrigger className="w-full">
@@ -172,7 +179,12 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                     ) : null}
                   </div>
                 ) : null}
-              <DrawerDataTable orders={sessionBill?.orders ?? []} /> 
+              {props.table.status && query.isError ? (
+                <p role="alert" className="px-6 py-4 text-red-700">Could not load the table bill.</p>
+              ) : props.table.status && query.isFetching ? (
+                <p role="status" className="px-6 py-4">Loading bill...</p>
+              ) : null}
+              <DrawerDataTable orders={sessionBill?.orders ?? []} />
               <DrawerFooter className="gap-4 p-4 pt-0 bg-[#F8F4EE]">
               <h2 className="font-geist text-amber-800 text-base "> 
                 {tablePaidMutation.isError ? "Failed to process the payment. Please try again" : ""}
@@ -184,7 +196,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                     <span>{sessionBill?.paymentSubtotal.toFixed(2) ?? "0.00"} MAD</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span>TAV (10%)</span>
+                    <span>VAT (10%)</span>
                     <span>{sessionBill?.paymentTaxes.toFixed(2) ?? "0.00"} MAD</span>
                   </div>
                   <hr className="border-[#16232f21]" />
@@ -194,17 +206,26 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                   </div>
                 </div>
                     <div className="flex flex-row gap-1 items-center justify-between w-full ">
-                        <PrintBill 
-                          name={props.table.name} 
-                          orders={(sessionBill?.orders ?? [])} 
-                          paymentSubtotal={sessionBill?.paymentSubtotal ?? 0} 
-                          paymentTaxes={sessionBill?.paymentTaxes ?? 0} 
+                        <PrintBill
+                          name={props.table.name}
+                          orderType="DINE_IN"
+                          orders={unpaidOrders}
+                          paymentSubtotal={sessionBill?.paymentSubtotal ?? 0}
+                          paymentTaxes={sessionBill?.paymentTaxes ?? 0}
                           totalPrice={total}
+                          disabled={!canUseBill}
                         />
-                        <button type="button" 
-                        disabled={tablePaidMutation.isPending}
-                        onClick={() => tablePaidMutation.mutate(sessionBill?.sessionId ?? 0)}
-                        className={`cursor-pointer ${tablePaidMutation.isPending ? "opacity-50 cursor-not-allowed" : ""} rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full`}>
+                        <button
+                          type="button"
+                          disabled={!canUseBill}
+                          onClick={() => {
+                            if (!canUseBill) return;
+                            tablePaidMutation.mutate(sessionBill.sessionId, {
+                              onSuccess: () => setIsOpen(false),
+                            });
+                          }}
+                          className="w-full cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        >
                             Mark paid & close
                         </button>
                     </div>

@@ -73,6 +73,7 @@ export default function BoxOrder(order: LiveOrder) {
                         <RecordPaymentDrawer
                             orderId={order.orderId}
                             tableName={locationName}
+                            orderType={order.orderType}
                             items={order.items}
                             children={<>
                                 <ReceiptText />
@@ -97,6 +98,7 @@ export default function BoxOrder(order: LiveOrder) {
                             <RecordPaymentDrawer
                             orderId={order.orderId}
                             tableName={locationName}
+                            orderType={order.orderType}
                             items={order.items}
                             paymentSubtotal={order.paymentSubtotal}
                             paymentTaxes={order.paymentTaxes}
@@ -117,6 +119,7 @@ export default function BoxOrder(order: LiveOrder) {
                           <RecordPaymentDrawer
                             orderId={order.orderId}
                             tableName={locationName}
+                            orderType={order.orderType}
                             items={order.items}
                             paymentSubtotal={order.paymentSubtotal}
                             paymentTaxes={order.paymentTaxes}

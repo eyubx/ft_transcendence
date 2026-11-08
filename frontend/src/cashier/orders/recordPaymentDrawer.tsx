@@ -15,6 +15,7 @@ import PrintBill from "../components/printBill";
 type RecordPaymentDrawerProps = {
     orderId: number;
     tableName: string;
+    orderType: "DINE_IN" | "TAKEAWAY";
     items: OrderItem[];
     children?: React.ReactNode;
     paymentSubtotal: number;
@@ -79,7 +80,8 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                 <div className="flex flex-row gap-1 items-center justify-between w-full ">
                         <PrintBill 
                         name={props.tableName}
-                        orders={[{ orderId: props.orderId, orderStatus: "SERVED", items: props.items }]}
+                        orderType={props.orderType}
+                        orders={[{ orderId: props.orderId, items: props.items }]}
                         paymentSubtotal={props.paymentSubtotal}
                         paymentTaxes={props.paymentTaxes}
                         totalPrice={(props.paymentSubtotal + props.paymentTaxes)}
@@ -87,7 +89,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                         <button 
                         type="button"
                         disabled={takeawayMutation.isPending || dineInMutation.isPending}
-                        onClick={() => (props.tableName === "Takeaway" ? takeawayMutation.mutate(props.orderId) : dineInMutation.mutate(props.orderId) )}
+                        onClick={() => (props.orderType === "TAKEAWAY" ? takeawayMutation.mutate(props.orderId) : dineInMutation.mutate(props.orderId) )}
                         className={`cursor-pointer  rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full ${takeawayMutation.isPending || dineInMutation.isPending ? "opacity-50 cursor-not-allowed" : ""}`}>
                             Mark paid & close 
                         </button>
