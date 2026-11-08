@@ -8,13 +8,13 @@ import {
 import { StockSidebar } from "@/stock/components/sidebar/sidebar";
 
 export default function StockLayout() {
-    const { lock, logout, user} = useAuthStore.getState()
+    const { logout, user} = useAuthStore.getState()
   return (
     <SidebarProvider className="min-h-svh bg-[#F8FAFC]">
       <StockSidebar
         user={{
-          name: user.name,
-          email: user.email,
+          name: user?.username || "",
+          email: user?.email || "",
         }}
         onLogout={logout}
       />

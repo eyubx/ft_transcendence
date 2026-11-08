@@ -33,6 +33,6 @@ public class UserController {
     @PostMapping("create")
     public ResponseEntity<?> createAccount(@RequestBody @Valid CreateUserRequest createUserRequest) {
         String tokenSent = userService.createUser(createUserRequest);
-        return ResponseEntity.ok("https://localhost:8080/api/auth/onboarding?token=" + tokenSent);
+        return ResponseEntity.ok("http://localhost:5173/accounts/onboarding?token=" + tokenSent);
     }
 }

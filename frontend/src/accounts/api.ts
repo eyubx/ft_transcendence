@@ -20,7 +20,7 @@ const logout = async (userId: number) => {
 const validateOnboarding = async (token: string) => {
     const res = await publicApi.post<OnboardingVerification>("/auth/onboarding/verify", {
         token: token,
-    })
+    }, { withCredentials: true});
     console.log("api.ts validateOnboarding", res);
     return res.data;
 }
@@ -42,7 +42,7 @@ const lock = async () => {
     
 }
 const unlock = async (pin: string) => {
-    const res = await api.post("/auth/unlock", {pin});
+    await api.post("/auth/unlock", {pin});
 }
 
 const switchAccount = async (userId: number, pin?: string) => {

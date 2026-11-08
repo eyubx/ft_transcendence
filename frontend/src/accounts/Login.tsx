@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { loginSchema } from "./schemas";
 import { apiValidationErrors } from "@/app/errors/apiValidationErrors.ts";
 import { useAuthStore } from "./authStore";
-import { defaultRoute } from "@/guards/requireRole";
+import { defaultRoute } from "@/app/guards/requireRole";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();

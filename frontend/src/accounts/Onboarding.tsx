@@ -1,46 +1,55 @@
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useEffect, useState } from "react"
 import { useMutation } from "@tanstack/react-query";
-import { completeOnboarding } from "./api";
+import { completeOnboarding, validateOnboarding } from "./api";
+import { Button } from "@/app/components/ui/button";
+import { ButtonGroup } from "@/app/components/ui/button-group";
+import type { useAuthStore } from "./authStore";
 
 const PasswordStep = () => {
-    return (<>password step <button onClick={() => {}}>next</button></>)
+    return (<div>password step</div>)
 }
 
 const PinStep = () => {
     // I'll call reusable component PinForm here.
-    return (<></>)
+    return (<div>PIN step</div>)
 }
 
-const OnboardingForm = (token: string, isPinRequired: boolean) => {
-
+const OnboardingForm = ({ token, isPinRequired }: { token: string, isPinRequired: boolean }) => {
     const [step, setStep] = useState<1 | 2 | 3>(1);
 
-
-    const { mutate, isPending, error } = useMutation({
-        mutationKey: ["completeOnboarding"],
-        mutationFn: completeOnboarding
-    });
-
+    // const { mutate, isPending, error } = useMutation({
+    //     mutationKey: ["completeOnboarding"],
+    //     mutationFn: completeOnboarding
+    // });
+    useEffect(() => {
+        const verifyToken = async () => {
+            await validateOnboarding(token);
+        }
+        verifyToken()
+    }, []);
 
     const handleSubmit = () => {
         // mutate
     }
 
-    
+
     return (
 
-            <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
-                { step === 1 && <PasswordStep  />}
-                { step === 2 && isPinRequired === true && <PinStep /> }
-            <button onClick={() => {
-                setStep(prev => (prev == 1 ? 1 : prev - 1))
-            }}>previous</button> - <button  onClick={() => {
-                setStep(prev => (prev == 2 ? 2 : prev + 1))
-            }}>next</button>
-            </div>
+        <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
+            token is {token}
+            {step === 1 && <PasswordStep />}
+            {step === 2 && isPinRequired === true && <PinStep />}
+            <ButtonGroup>
+                <Button onClick={() => {
+                    setStep((prev) => (prev == 1 ? prev : prev - 1))
+                }}>previous</Button> <Button onClick={() => {
+                    setStep(prev => (prev == 2 ? prev : prev + 1))
+                }}>next</Button>
+            </ButtonGroup>
+        </div>
 
-        );
+    );
 }
 
 
@@ -53,6 +62,8 @@ const Onboarding = () => {
     const [isPinRequired, setIsPinRequired] = useState<boolean>(false)
 
     useEffect(() => {
+        console.log("hiding the token uhuhu");
+        
         navigate('/accounts/onboarding', { replace: true });
     }, [navigate])
 
