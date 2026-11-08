@@ -1,7 +1,7 @@
 import type z from "zod";
-import type { loginSchema, onboardingSchema } from "./schemas";
+import {type loginSchema, type onboardingSchema, type userRole} from "./schemas";
 
-export type Role = "WAITER" | "CASHIER" | "CHEF" | "MANAGER";
+export type Role = z.infer<typeof userRole>;
 
 export type User = {
     id: number,

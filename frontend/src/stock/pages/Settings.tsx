@@ -1,7 +1,7 @@
 import React from "react";
 
-const StockSettings = () => {
+const Settings = () => {
   return <div>Hi</div>;
 };
 
-export default StockSettings;
+export default Settings;

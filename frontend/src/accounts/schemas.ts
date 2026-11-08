@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const userRole = z.enum(["WAITER", "CASHIER", "CHEF", "MANAGER"]);
+
 const loginSchema = z.object({
     username: z.string().nonempty("Username is required"),
     password: z.string().nonempty("Password is required"),
@@ -20,4 +22,4 @@ const onboardingSchema = z.object({
     path: ["confirmPassword"]
 });
 
-export { loginSchema, onboardingSchema }
+export { loginSchema, onboardingSchema, userRole }

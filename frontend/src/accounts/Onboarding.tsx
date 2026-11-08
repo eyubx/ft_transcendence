@@ -4,10 +4,11 @@ import { useMutation } from "@tanstack/react-query";
 import { completeOnboarding } from "./api";
 
 const PasswordStep = () => {
-    return (<></>) 
+    return (<>password step <button onClick={() => {}}>next</button></>)
 }
 
 const PinStep = () => {
+    // I'll call reusable component PinForm here.
     return (<></>)
 }
 
@@ -32,6 +33,11 @@ const OnboardingForm = (token: string, isPinRequired: boolean) => {
             <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
                 { step === 1 && <PasswordStep  />}
                 { step === 2 && isPinRequired === true && <PinStep /> }
+            <button onClick={() => {
+                setStep(prev => (prev == 1 ? 1 : prev - 1))
+            }}>previous</button> - <button  onClick={() => {
+                setStep(prev => (prev == 2 ? 2 : prev + 1))
+            }}>next</button>
             </div>
 
         );
