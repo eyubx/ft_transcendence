@@ -18,7 +18,7 @@ function TableActivity() {
 
   const update = async (id : number) => 
   {
-      const res = await api.put(`/menu/tables/status/${id}`);
+      const res = await api.put(`/menu/tables/status/${id}`); 
       return res.data;
   }
   const fetchtables = async () => {
@@ -67,7 +67,7 @@ function TableActivity() {
 
             <div
               key={c.id}
-              onClick={() => !c.status ? (setTable(c.id), navigate("/menu/products"), update(c.id)) : null}
+              onClick={() => (setTable(c.id), navigate("/menu/products"), update(c.id)) }
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}

@@ -25,12 +25,12 @@ public class RestaurantTableService {
     public void setStatus(Long tableid) {
         RestaurantTable table = restaurantTableRepository.findById(tableid)
                 .orElseThrow(() -> new RuntimeException("faild to setStatus"));
-        table.setStatus(true);
+        table.setStatus(table.getStatus() ? false : true);
     }
     @Transactional
     public void setNeddAttention(Long tableid) {
         RestaurantTable table = restaurantTableRepository.findById(tableid)
                 .orElseThrow(() -> new RuntimeException("faild to setNeddAtention"));
-        table.setNeedAttention(true);
+        table.setNeedAttention(table.getNeedAttention() ? false : true);
     }
 }

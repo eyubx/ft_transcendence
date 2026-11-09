@@ -35,7 +35,7 @@ public class OrderService {
             OrderItem orderItem = new OrderItem();
 
             Product product = productRepository.findById(item.id())
-                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, " not found"));
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
 
             totalPrice.add(product.getPrice());
 
@@ -50,7 +50,7 @@ public class OrderService {
                 SupplementProduct SP = supplementProductRepository
                         .findByProductIdAndSupplementId(product.getId(), Supp.id())
                         .orElseThrow(
-                                () -> new RuntimeException("Supplement not available for this product"));
+                                () -> new ApiException(HttpStatus.NOT_FOUND,  "Supplement not available for this product"));
                 orderItemSupplement.setOrderItem(orderItem);
                 totalPrice.add(SP.getPrice());
                 orderItemSupplement.setSupplementProduct(SP);
@@ -63,7 +63,7 @@ public class OrderService {
             newOrderItem.add(orderItem);
         }
         Session session = sessionRepository.findById(3L)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
 
         orderEntity.setSession(session);
         orderEntity.setItems(newOrderItem);
