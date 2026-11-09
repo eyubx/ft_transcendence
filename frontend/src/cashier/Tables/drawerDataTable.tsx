@@ -8,7 +8,7 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/app/components/ui/drawer";
-
+import PrintBill from "@/cashier/components/printBill";
 import {
   Accordion,
   AccordionContent,
@@ -16,7 +16,7 @@ import {
   AccordionTrigger,
 } from "@/app/components/ui/accordion"
 import type {OrdersInfo} from "@/cashier/interface/ordersInfo";
-import {BellRing, Check, Printer, X} from "lucide-react";
+import {BellRing, Check, X} from "lucide-react";
 import { useSessionBill } from "@/cashier/hooks/useSessionBill";
 import type {GroupedItem} from "@/cashier/type/GroupedItem";
 import { groupItemsByTitle } from "../utils/OrderUtils";
@@ -25,6 +25,7 @@ import { useState } from "react";
 import { formatTimeAgo } from "@/cashier/utils/timeAgo";
 import useTablesAttention from "../hooks/useTablesAttention";
 import { useMakeTablePaid } from "../hooks/useMakeTablePaid";
+
 export function OrderDetails(orderItems: GroupedItem ) {
     return (
         <section className="grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 px-6 py-4 sm:px-9">
@@ -79,10 +80,19 @@ export default function DrawerTableBoxOrder(props : TablesProps)
   
   const [isOpen, setIsOpen] = useState(false);
   const query = useSessionBill(props.table.id ,   isOpen && props.table.status);
-  const sessionBill = query.data;
+  const sessionBill = props.table.status ? query.data : undefined;
+  const unpaidOrders = sessionBill?.orders.filter(
+    ({ status }) => status !== "PAID" && status !== "FAILED",
+  ) ?? [];
   const total = (sessionBill?.paymentSubtotal ?? 0) + (sessionBill?.paymentTaxes ?? 0);
   const attationMutation = useTablesAttention();
-  const tablePaidMutation = useMakeTablePaid();
+  const tablePaidMutation = useMakeTablePaid(props.table.id);
+  const canUseBill = sessionBill !== undefined
+    && sessionBill.sessionId > 0
+    && unpaidOrders.length > 0
+    && !query.isFetching
+    && !query.isError
+    && !tablePaidMutation.isPending;
   return (
         <Drawer open={isOpen} onOpenChange={(Open) => setIsOpen(Open)} swipeDirection="right" key={props.table.id}>
             <DrawerTrigger className="w-full">
@@ -162,10 +172,23 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                       <Check className="size-3" strokeWidth={1.75} aria-hidden="true" />
                       Acknowledge
                     </button>
+                    {attationMutation.isError ? (
+                      <p className="basis-full text-sm font-medium text-red-600" role="alert">
+                        Failed to acknowledge the request. Please try again.
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
-              <DrawerDataTable orders={sessionBill?.orders ?? []} /> 
-              <DrawerFooter className="gap-4 p-4 pt-0">
+              {props.table.status && query.isError ? (
+                <p role="alert" className="px-6 py-4 text-red-700">Could not load the table bill.</p>
+              ) : props.table.status && query.isFetching ? (
+                <p role="status" className="px-6 py-4">Loading bill...</p>
+              ) : null}
+              <DrawerDataTable orders={sessionBill?.orders ?? []} />
+              <DrawerFooter className="gap-4 p-4 pt-0 bg-[#F8F4EE]">
+              <h2 className="font-geist text-amber-800 text-base "> 
+                {tablePaidMutation.isError ? "Failed to process the payment. Please try again" : ""}
+                </h2>
                 <hr className="border-[#16232f21]" />
                 <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">
                   <div className="flex items-center justify-between">
@@ -173,7 +196,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                     <span>{sessionBill?.paymentSubtotal.toFixed(2) ?? "0.00"} MAD</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span>TAV (10%)</span>
+                    <span>VAT (10%)</span>
                     <span>{sessionBill?.paymentTaxes.toFixed(2) ?? "0.00"} MAD</span>
                   </div>
                   <hr className="border-[#16232f21]" />
@@ -183,13 +206,26 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                   </div>
                 </div>
                     <div className="flex flex-row gap-1 items-center justify-between w-full ">
-                        <button type="button" className="cursor-pointer flex flex-row gap-2 items-center justify-center rounded-lg border border-[#C43E18] px-4 py-4 w-full ">
-                            <Printer className="text-[#450C3F] w-4 h-4" />
-                            <p className="font-geist text-sm font-semibold text-[#450C3F]">Print bill</p>
-                        </button>
-                        <button type="button" 
-                        onClick={() => tablePaidMutation.mutate(sessionBill?.sessionId ?? 0)}
-                        className="cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full">
+                        <PrintBill
+                          name={props.table.name}
+                          orderType="DINE_IN"
+                          orders={unpaidOrders}
+                          paymentSubtotal={sessionBill?.paymentSubtotal ?? 0}
+                          paymentTaxes={sessionBill?.paymentTaxes ?? 0}
+                          totalPrice={total}
+                          disabled={!canUseBill}
+                        />
+                        <button
+                          type="button"
+                          disabled={!canUseBill}
+                          onClick={() => {
+                            if (!canUseBill) return;
+                            tablePaidMutation.mutate(sessionBill.sessionId, {
+                              onSuccess: () => setIsOpen(false),
+                            });
+                          }}
+                          className="w-full cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        >
                             Mark paid & close
                         </button>
                     </div>
