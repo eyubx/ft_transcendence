@@ -65,7 +65,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"   # web UI
+      - "1025:1025"   # SMTP
 networks:
   ordex:
     name: ordex

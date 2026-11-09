@@ -33,8 +33,8 @@ public class UserController {
 
     @PostMapping("/create")
     public ResponseEntity<?> createAccount(@RequestBody @Valid CreateUserRequest createUserRequest) {
-        String tokenSent = userService.createUser(createUserRequest);
-        return ResponseEntity.ok("that url should actually sent by email, but here is it to test: " + "http://localhost:5173/accounts/onboarding?token=" + tokenSent);
+        userService.createUser(createUserRequest);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{userId}/refresh-onboarding")

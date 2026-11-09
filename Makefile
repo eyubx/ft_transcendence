@@ -8,10 +8,13 @@ build:
 db:
 	docker compose up -d db adminer
 
+mail:
+	docker compose up -d mailpit
+
 backend:
 	make db
+	make mail
 	backend/mvnw -f backend/ spring-boot:run
-
 
 clean :
 	backend/mvnw -f backend/ spring-boot:run clean compile
