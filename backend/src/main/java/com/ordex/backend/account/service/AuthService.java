@@ -104,7 +104,6 @@ public class AuthService {
         }
 
         return new VerifyOnboardingResponse(
-                user.isRequiresPin(),
                 token);
     }
 
@@ -120,11 +119,6 @@ public class AuthService {
             throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
         }
         user.setPassword(encoder.encode(request.password()));
-        if (user.isRequiresPin()) {
-            if (request.pin() == null)
-                throw new ApiException(HttpStatus.BAD_REQUEST, "PIN_REQUIRED");
-            user.setPin(encoder.encode(request.pin()));
-        }
         user.setFailedPinAttempts(0);
         user.setSetupToken(null);
         user.setSetupTokenExpiresAt(null);

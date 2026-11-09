@@ -35,6 +35,7 @@ export interface AuthActions {
     logout: () => Promise<void>;
     lock: () => Promise<void>;
     unlock: (pin: string) => Promise<void>;
+    confirmOnboarding: (payload: OnboardingPayload) => Promise<AuthResponse>;
     restoreSession: (userId?: number) => Promise<string>;
     setAccessToken: (token: string) => void;
     clearSession: () => void;
@@ -43,8 +44,7 @@ export interface AuthActions {
 }
 
 export interface OnboardingVerification {
-    requiresPin: boolean,
-    onboardingToken: string
+    token: string
 
 }
 

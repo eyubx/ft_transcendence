@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware"
 import * as accountsApi from "./api";
-import type { AuthActions, AuthResponse, AuthState, LoginPayload, User } from "./types";
+import type { AuthActions, AuthResponse, AuthState, LoginPayload, OnboardingPayload, User } from "./types";
 import { api, publicApi } from "@/app/lib/http";
 import { AxiosError, isAxiosError } from "axios";
 
@@ -25,7 +25,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     status: "authenticated",
                     user: {
                         id: res.id,
-                        name: res.name,
+                        firstName: res.firstName,
+                        lastName: res.lastName,
                         username: res.username,
                         avatarPath: res.avatarPath,
                         role: res.role,
@@ -36,7 +37,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     activeUserId: res.id,
                     accounts: [...s.accounts.filter((acc) => acc.id !== res.id), {
                         id: res.id, 
-                        name: res.name, 
+                        firstName: res.firstName,
+                        lastName: res.lastName,
                         username: res.username, 
                         role: res.role, 
                         avatarPath: res.avatarPath, 
@@ -81,6 +83,11 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         }));
                     } catch { /** */ }
                     
+                },
+                confirmOnboarding: async (payload: OnboardingPayload) => {
+                    const res = await accountsApi.completeOnboarding(payload);
+                    applySession(res);
+                    return res;
                 },
                 unlock: async (pin: string) => {
                     await accountsApi.unlock(pin);

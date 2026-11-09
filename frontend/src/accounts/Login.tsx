@@ -31,7 +31,6 @@ const Login = (): JSX.Element => {
         mutationFn: useAuthStore.getState().login,
         onSuccess: (data: AuthResponse) => {
             navigate(defaultRoute(data.role), {replace: true});
-            console.log("ola")
         },
         onError: (error) => {
             const handled = apiValidationErrors(error, setError);

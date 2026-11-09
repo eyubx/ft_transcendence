@@ -26,7 +26,7 @@ const validateOnboarding = async (token: string) => {
 }
 
 const completeOnboarding = async (payload: OnboardingPayload) => {
-    const res = await publicApi.post<AuthResponse>("/auth/onboarding/completed", payload);
+    const res = await publicApi.post<AuthResponse>("/auth/onboarding/complete", payload);
     console.log("api.ts completeOnboarding", res);
     return res.data;
 }
