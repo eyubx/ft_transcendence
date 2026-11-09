@@ -1,3 +1,4 @@
+
 export type StockStatus =
   | "IN_STOCK"
   | "LOW_STOCK"
@@ -39,4 +40,27 @@ export type InventoryStats = {
   lowStock: number;
   outOfStock: number;
   expired: number;
+};
+
+export type CategoryOption = {
+  id: number;
+  title: string;
+};
+
+export type SupplierOption = {
+  id: number;
+  name: string;
+};
+
+export type IngredientUnit = "kg" | "g" | "L" | "ml" | "pcs";
+
+export type CreateIngredientPayload = {
+  name: string;
+  categoryId: number;
+  supplierId: number;
+  quantity: number;
+  minimumStock: number;
+  price: number;
+  unit: IngredientUnit;
+  expirationDate: string;
 };

@@ -1,9 +1,12 @@
 import { api } from "@/app/lib/http";
 
 import type {
+  CategoryOption,
+  CreateIngredientPayload,
   GetIngredientsParams,
   IngredientPageResponse,
   InventoryStats,
+  SupplierOption,
 } from "@/stock/types/inventory";
 
 export async function getIngredients(
@@ -23,4 +26,20 @@ export async function getInventoryStats(): Promise<InventoryStats> {
   );
 
   return response.data;
+}
+
+export async function getCategories(): Promise<CategoryOption[]> {
+  const response = await api.get<CategoryOption[]>("/api/stock/categories");
+  return response.data;
+}
+
+export async function getSuppliers(): Promise<SupplierOption[]> {
+  const response = await api.get<SupplierOption[]>("/api/stock/suppliers");
+  return response.data;
+}
+
+export async function createIngredient(
+  payload: CreateIngredientPayload,
+): Promise<void> {
+  await api.post("/api/stock/ingredients", payload);
 }
