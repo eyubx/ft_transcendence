@@ -83,11 +83,6 @@ public class AuthController {
                 .body(tokenResponse.res());
     }
 
-    @GetMapping("/me")
-    public ResponseEntity<AuthenticatedResponse> me(Authentication authentication) {
-        return ResponseEntity.ok(authService.me(authentication));
-    }
-
     @PostMapping("/lock")
     public ResponseEntity<Void> lock(Authentication authentication) {
         authService.lock(authentication);

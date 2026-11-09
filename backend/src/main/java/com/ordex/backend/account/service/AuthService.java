@@ -147,13 +147,6 @@ public class AuthService {
             );
     }
 
-    public AuthenticatedResponse me(Authentication authentication) {
-        User user = userRepo.findById(Long.parseLong(authentication.getName()))
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-
-        return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
-    }
-
     @Transactional
     public void lock(Authentication authentication) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
