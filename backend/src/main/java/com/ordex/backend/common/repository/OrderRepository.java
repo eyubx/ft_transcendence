@@ -1,5 +1,4 @@
 package com.ordex.backend.common.repository;
-import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
 import jakarta.persistence.LockModeType;
@@ -13,7 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-
+import com.ordex.backend.cashier.interfaces.ShiftOrderTotals;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
@@ -55,14 +54,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     long countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(long id , List<OrderStatus> statuses);
 
     @Query("""
-            select count(o) from Order o
-            where o.cashierShift.id = :cashierShiftId 
-            and o.type = :type
-            and o.status = :status
-        """)
-    long coutByCashierShift_IdAndOrderType(@Param("cashierShiftId") long cashierShiftId, @Param("type") OrderType type, @Param("status") OrderStatus status);
+            select o.type as type, count(o) as orderCount,
+                   coalesce(sum(o.paidAmount), 0) as paidTotal
+            from Order o
+            where o.cashierShift.id = :shiftId and o.status = :status
+            group by o.type
+            """)
+    List<ShiftOrderTotals> summarizeShiftOrders(@Param("shiftId") long shiftId, @Param("status") OrderStatus status);
 
-    List<Order> findByCashierShift_IdAndTypeAndStatus(@Param("shiftId") long shiftId, @Param("type") OrderType type, @Param("status") OrderStatus status);
 }
 
 

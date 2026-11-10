@@ -13,6 +13,8 @@ import java.util.Optional;
 
 public interface CashierShiftReposiptory extends JpaRepository<CashierShift, Long> {
 
+    Optional<CashierShift> findOneByCashier_IdAndEndedAtIsNull(long cashierId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
     select s from CashierShift s
