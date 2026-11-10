@@ -6,6 +6,7 @@ import com.ordex.backend.cashier.mappingDto.OrdersMapping;
 import com.ordex.backend.common.entity.CashierShift;
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
+import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.CashierShiftReposiptory;
 import com.ordex.backend.common.repository.OrderRepository;
@@ -62,13 +63,25 @@ public class ShiftServiceImpl implements ShiftService {
             o.getId(),
                 o.getType(),
                 o.getPaidAt(),
-                orderTotals.getOrDefault(o.getId(), BigDecimal.ZERO)
+                orderTotals.getOrDefault(o.getId(), BigDecimal.ZERO).add(orderTotals.getOrDefault(o.getId(), BigDecimal.ZERO).multiply(BigDecimal.valueOf(0.10)))
         ));
 
+        BigDecimal totalTakeawaySales = ordersMapping.calculateAllOrderTotals(
+            orderRepository.findByCashierShift_IdAndTypeAndStatus(
+                cashierShift.getId(), OrderType.TAKEAWAY, OrderStatus.PAID)
+                .stream().map(Order::getId).toList());
+        BigDecimal totalDineInSale =  ordersMapping.calculateAllOrderTotals(
+            orderRepository.findByCashierShift_IdAndTypeAndStatus(
+                cashierShift.getId(), OrderType.DINE_IN, OrderStatus.PAID)
+                .stream().map(Order::getId).toList());
         return (new ShiftSummaryResponse(
                 cashierShift.getId(),
                 cashierShift.getTotalSales(),
                 orderPage.getTotalElements(),
+                orderRepository.coutByCashierShift_IdAndOrderType(cashierShift.getId(), OrderType.TAKEAWAY , OrderStatus.PAID),
+                orderRepository.coutByCashierShift_IdAndOrderType(cashierShift.getId(), OrderType.DINE_IN, OrderStatus.PAID),
+                totalTakeawaySales.add(totalTakeawaySales.multiply(BigDecimal.valueOf(0.10))),
+                totalDineInSale.add(totalDineInSale.multiply(BigDecimal.valueOf(0.10))),
                 recentOrdersResponses
         ));
 

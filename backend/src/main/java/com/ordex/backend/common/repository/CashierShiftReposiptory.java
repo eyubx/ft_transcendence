@@ -1,7 +1,7 @@
 package com.ordex.backend.common.repository;
-
-
 import com.ordex.backend.common.entity.CashierShift;
+
+
 import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,4 +22,6 @@ public interface CashierShiftReposiptory extends JpaRepository<CashierShift, Lon
     Optional<CashierShift> findByCashier_IdAndEndedAtIsNull(
             @Param("cashierId") long cashierId
     );
+
+   
 }

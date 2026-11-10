@@ -97,10 +97,10 @@ export default function Tables() {
   });
 
   return (
-    <div className="flex h-full flex-col  p-4 gap-4">
+    <div className="flex h-full flex-col  md:p-4 lg:p:7 gap-4">
       <div className="flex w-full flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col shrink-0 items-start justify-start ">
-          <h2 className="font-geist font-bold  text-3xl text-[#1e293b] ">
+          <h2 className="font-geist font-bold  text-4xl text-[#1e293b] ">
             Table Management
           </h2>
           <p className="font-geist font-regular text-base text-[#64748B]">

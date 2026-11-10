@@ -8,6 +8,10 @@ public record ShiftSummaryResponse(
         long shift_id,
         BigDecimal totalSales,
         long totalOrders,
+        long countTakeawayOrders,
+        long countDineInOrders,
+        BigDecimal totalTakeawaySales,
+        BigDecimal totalDineInSales,
         Page<RecentOrdersResponse> recentOrdersList
 ) {
 }

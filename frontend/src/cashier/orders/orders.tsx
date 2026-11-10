@@ -125,10 +125,10 @@ export default function Orders() {
     <div className="flex w-full min-h-full flex-col">
       <div className="flex w-full flex-row justify-between items-center">
         <div className="p-3 flex flex-col  ml-4 gap-1 ">
-          <h2 className="font-geist font-bold text-3xl text-[#1E293B]">
+          <h2 className="font-geist font-bold text-4xl text-[#1E293B]">
             Live Orders
           </h2>
-          <p className="font-geist font-regular text-sm text-[#64748B]">
+          <p className="font-geist font-regular text-base text-[#64748B]">
             Real-time kitchen display system.
           </p>
         </div>

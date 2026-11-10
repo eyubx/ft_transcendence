@@ -57,7 +57,7 @@ export function ButtonsHeader() {
         type="button"
         onClick={() => lock()}
         aria-label="Lock terminal"
-        className="flex h-12 shrink-0 items-center gap-1 rounded-full border border-[#561B0B] bg-transparent px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
+        className="flex h-12 shrink-0 items-center gap-1 rounded-lg border border-[#561B0B] bg-transparent px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
       >
         <UserLock className="size-5" strokeWidth="2.5"/>
         <span className="font-geist text-sm font-bold">

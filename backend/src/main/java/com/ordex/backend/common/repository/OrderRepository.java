@@ -1,5 +1,5 @@
 package com.ordex.backend.common.repository;
-
+import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
 import jakarta.persistence.LockModeType;
@@ -54,6 +54,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     long countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(long id , List<OrderStatus> statuses);
 
+    @Query("""
+            select count(o) from Order o
+            where o.cashierShift.id = :cashierShiftId 
+            and o.type = :type
+            and o.status = :status
+        """)
+    long coutByCashierShift_IdAndOrderType(@Param("cashierShiftId") long cashierShiftId, @Param("type") OrderType type, @Param("status") OrderStatus status);
 
+    List<Order> findByCashierShift_IdAndTypeAndStatus(@Param("shiftId") long shiftId, @Param("type") OrderType type, @Param("status") OrderStatus status);
 }
+
 

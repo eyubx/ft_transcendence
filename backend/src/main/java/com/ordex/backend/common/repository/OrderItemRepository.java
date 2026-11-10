@@ -38,6 +38,6 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
              group by  supp.orderItem.order.id
         """)
     List<OrderAmount> sumSupplementItem(@Param("orderIds") List<Long> orderIds);
-
+    
     List<Long> order(Order order);
 }
