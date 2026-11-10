@@ -1,10 +1,12 @@
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check,
   Truck,
@@ -33,6 +35,11 @@ import {
 import { suppliersQuery } from "@/stock/queries/inventoryQueries";
 import type { Supplier } from "@/stock/types/supplier";
 
+import {
+  supplierSchema,
+  type SupplierFormValues,
+} from "@/stock/schemas/supplier.schema";
+
 type SuppliersDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -46,17 +53,35 @@ type SaveSupplierVariables = {
 const INPUT_CLASS =
   "h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-none placeholder:text-neutral-400 focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
 
+const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-neutral-600";
+
 export function SuppliersDialog({
   open,
   onOpenChange,
 }: SuppliersDialogProps) {
   const queryClient = useQueryClient();
 
-  const [name, setName] = useState("");
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<SupplierFormValues>({
+    resolver: zodResolver(supplierSchema),
+    defaultValues: {
+      name: "",
+    },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
+  });
+
+  const name = watch("name");
 
   const {
     data: suppliers = [],
@@ -91,7 +116,7 @@ export function SuppliersDialog({
 
     onSuccess: async () => {
       await refreshSuppliers();
-      setName("");
+      reset({ name: "" });
       setEditingId(null);
       setError("");
     },
@@ -132,7 +157,7 @@ export function SuppliersDialog({
   }, [suppliers, search]);
 
   const resetForm = () => {
-    setName("");
+    reset({ name: "" });
     setSearch("");
     setEditingId(null);
     setDeletingId(null);
@@ -151,31 +176,26 @@ export function SuppliersDialog({
 
   const startEditing = (supplier: Supplier) => {
     setEditingId(supplier.id);
-    setName(supplier.name);
     setDeletingId(null);
     setError("");
+
+    reset({
+      name: supplier.name,
+    });
   };
 
   const cancelEditing = () => {
     setEditingId(null);
-    setName("");
     setError("");
+    reset({ name: "" });
   };
 
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const supplierName = name.trim();
+  const onSubmit = (values: SupplierFormValues) => {
     setError("");
-
-    if (!supplierName) {
-      setError("Supplier name is required.");
-      return;
-    }
 
     saveMutation.mutate({
       id: editingId,
-      name: supplierName,
+      name: values.name.trim(),
     });
   };
 
@@ -205,45 +225,64 @@ export function SuppliersDialog({
         </DialogHeader>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <form onSubmit={handleSave} className="flex gap-2">
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Enter supplier name"
-              maxLength={100}
-              disabled={isBusy}
-              className={`${INPUT_CLASS} min-w-0 flex-1`}
-            />
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="flex items-start gap-2"
+          >
+            <div className="min-w-0 flex-1">
+              <label htmlFor="supplier-name" className={LABEL_CLASS}>
+                Supplier name
+              </label>
 
-            <Button
-              type="submit"
-              disabled={isBusy || !name.trim()}
-              className="h-9 shrink-0 rounded-md bg-[#F54E1E] px-3 text-xs text-white hover:bg-[#E34419]"
-            >
-              {saveMutation.isPending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : editingId !== null ? (
-                <Check className="size-4" />
-              ) : (
-                <Plus className="size-4" />
-              )}
-
-              {editingId !== null ? "Save" : "Add"}
-            </Button>
-
-            {editingId !== null && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-9 shrink-0 rounded-md"
+              <Input
+                id="supplier-name"
+                {...register("name")}
+                placeholder="Enter supplier name"
+                maxLength={100}
                 disabled={isBusy}
-                onClick={cancelEditing}
-                aria-label="Cancel editing"
+                aria-invalid={Boolean(errors.name)}
+                className={INPUT_CLASS}
+              />
+
+              {errors.name && (
+                <p role="alert" className="mt-1 text-xs text-red-600">
+                  {errors.name.message}
+                </p>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1 pt-[22px]">
+              <Button
+                type="submit"
+                disabled={isBusy || !name?.trim()}
+                className="h-9 rounded-md bg-[#F54E1E] px-3 text-xs text-white hover:bg-[#E34419]"
               >
-                <X className="size-4" />
+                {saveMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : editingId !== null ? (
+                  <Check className="size-4" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
+
+                {editingId !== null ? "Save" : "Add"}
               </Button>
-            )}
+
+              {editingId !== null && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="size-9 rounded-md"
+                  disabled={isBusy}
+                  onClick={cancelEditing}
+                  aria-label="Cancel editing"
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+            </div>
           </form>
 
           {error && (
@@ -258,6 +297,7 @@ export function SuppliersDialog({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search suppliers..."
+              aria-label="Search suppliers"
               className={`${INPUT_CLASS} pl-9`}
             />
           </div>
@@ -369,7 +409,7 @@ export function SuppliersDialog({
                         onClick={() => {
                           setDeletingId(supplier.id);
                           setEditingId(null);
-                          setName("");
+                          reset({ name: "" });
                           setError("");
                         }}
                         aria-label={`Delete ${supplier.name}`}

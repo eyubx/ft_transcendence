@@ -1,9 +1,11 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check,
   Folder,
@@ -32,6 +34,11 @@ import {
 import { categoriesQuery } from "@/stock/queries/inventoryQueries";
 import type { Category } from "@/stock/types/category";
 
+import {
+  categorySchema,
+  type CategoryFormValues,
+} from "@/stock/schemas/category.schema";
+
 type CategoriesDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -45,17 +52,35 @@ type SaveCategoryVariables = {
 const INPUT_CLASS =
   "h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-none placeholder:text-neutral-400 focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
 
+const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-neutral-600";
+
 export function CategoriesDialog({
   open,
   onOpenChange,
 }: CategoriesDialogProps) {
   const queryClient = useQueryClient();
 
-  const [name, setName] = useState("");
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    watch,
+    formState: { errors },
+  } = useForm<CategoryFormValues>({
+    resolver: zodResolver(categorySchema),
+    defaultValues: {
+      title: "",
+    },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
+  });
+
+  const title = watch("title");
 
   const {
     data: categories = [],
@@ -90,7 +115,7 @@ export function CategoriesDialog({
 
     onSuccess: async () => {
       await refreshCategories();
-      setName("");
+      reset({ title: "" });
       setEditingId(null);
       setError("");
     },
@@ -131,7 +156,7 @@ export function CategoriesDialog({
   }, [categories, search]);
 
   const resetForm = () => {
-    setName("");
+    reset({ title: "" });
     setSearch("");
     setEditingId(null);
     setDeletingId(null);
@@ -150,31 +175,26 @@ export function CategoriesDialog({
 
   const startEditing = (category: Category) => {
     setEditingId(category.id);
-    setName(category.title);
     setDeletingId(null);
     setError("");
+
+    reset({
+      title: category.title,
+    });
   };
 
   const cancelEditing = () => {
     setEditingId(null);
-    setName("");
     setError("");
+    reset({ title: "" });
   };
 
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const title = name.trim();
+  const onSubmit = (values: CategoryFormValues) => {
     setError("");
-
-    if (!title) {
-      setError("Category name is required.");
-      return;
-    }
 
     saveMutation.mutate({
       id: editingId,
-      title,
+      title: values.title.trim(),
     });
   };
 
@@ -204,45 +224,64 @@ export function CategoriesDialog({
         </DialogHeader>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          <form onSubmit={handleSave} className="flex gap-2">
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Enter category name"
-              maxLength={100}
-              disabled={isBusy}
-              className={`${INPUT_CLASS} min-w-0 flex-1`}
-            />
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+            className="flex items-start gap-2"
+          >
+            <div className="min-w-0 flex-1">
+              <label htmlFor="category-title" className={LABEL_CLASS}>
+                Category name
+              </label>
 
-            <Button
-              type="submit"
-              disabled={isBusy || !name.trim()}
-              className="h-9 shrink-0 rounded-md bg-[#F54E1E] px-3 text-xs text-white hover:bg-[#E34419]"
-            >
-              {saveMutation.isPending ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : editingId !== null ? (
-                <Check className="size-4" />
-              ) : (
-                <Plus className="size-4" />
-              )}
-
-              {editingId !== null ? "Save" : "Add"}
-            </Button>
-
-            {editingId !== null && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-9 shrink-0 rounded-md"
+              <Input
+                id="category-title"
+                {...register("title")}
+                placeholder="Enter category name"
+                maxLength={100}
                 disabled={isBusy}
-                onClick={cancelEditing}
-                aria-label="Cancel editing"
+                aria-invalid={Boolean(errors.title)}
+                className={INPUT_CLASS}
+              />
+
+              {errors.title && (
+                <p role="alert" className="mt-1 text-xs text-red-600">
+                  {errors.title.message}
+                </p>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1 pt-[22px]">
+              <Button
+                type="submit"
+                disabled={isBusy || !title?.trim()}
+                className="h-9 rounded-md bg-[#F54E1E] px-3 text-xs text-white hover:bg-[#E34419]"
               >
-                <X className="size-4" />
+                {saveMutation.isPending ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : editingId !== null ? (
+                  <Check className="size-4" />
+                ) : (
+                  <Plus className="size-4" />
+                )}
+
+                {editingId !== null ? "Save" : "Add"}
               </Button>
-            )}
+
+              {editingId !== null && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="size-9 rounded-md"
+                  disabled={isBusy}
+                  onClick={cancelEditing}
+                  aria-label="Cancel editing"
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+            </div>
           </form>
 
           {error && (
@@ -257,6 +296,7 @@ export function CategoriesDialog({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search categories..."
+              aria-label="Search categories"
               className={`${INPUT_CLASS} pl-9`}
             />
           </div>
@@ -368,7 +408,7 @@ export function CategoriesDialog({
                         onClick={() => {
                           setDeletingId(category.id);
                           setEditingId(null);
-                          setName("");
+                          reset({ title: "" });
                           setError("");
                         }}
                         aria-label={`Delete ${category.title}`}
