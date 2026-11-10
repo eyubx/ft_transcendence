@@ -1,14 +1,12 @@
 package com.ordex.backend.cashier.service;
 
 import com.ordex.backend.cashier.dto.RecentOrdersResponse;
-import com.ordex.backend.cashier.dto.ShiftSummaryResponse;
-import com.ordex.backend.cashier.interfaces.ShiftOrderTotals;
-import com.ordex.backend.common.entity.CashierShift;
+import com.ordex.backend.cashier.dto.DailySalesSummaryResponse;
+import com.ordex.backend.cashier.interfaces.OrderSalesTotals;
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.exception.ApiException;
-import com.ordex.backend.common.repository.CashierShiftReposiptory;
 import com.ordex.backend.common.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -20,29 +18,24 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
-public class ShiftServiceImpl implements ShiftService {
-    private final CashierShiftReposiptory cashierShiftReposiptory;
-    private  final OrderRepository orderRepository;
+public class DailySalesReportService {
 
-    @Override
-    public CashierShift getCashierShift(long cashierId) {
 
-        return cashierShiftReposiptory.findByCashier_IdAndEndedAtIsNull(cashierId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND , "ACTIVE_SHIFT_NOT_FOUND"));
-    }
+    private final OrderRepository orderRepository;
 
-    @Override
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public ShiftSummaryResponse getshiftSummary(long  cashierId , Integer page , Integer size) {
+    public DailySalesSummaryResponse getDailySalesSummary(long cashierId, int page, int size) {
 
-       if ( page >= (Integer.MAX_VALUE)|| page < 0 || size < 1 || size > 20) {
-           throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
-       }
+        if (page == Integer.MAX_VALUE || page < 0 || size < 1 || size > 20) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
+        }
 
         long offset = (long) page * size;
 
@@ -53,14 +46,17 @@ public class ShiftServiceImpl implements ShiftService {
             );
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
-        CashierShift shift = cashierShiftReposiptory.findOneByCashier_IdAndEndedAtIsNull(cashierId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ACTIVE_SHIFT_NOT_FOUND"));
+        LocalDate date = LocalDate.now();
 
-        Page<Order> orderPage = orderRepository.findByCashierShift_IdAndStatus(shift.getId(), OrderStatus.PAID, pageable);
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end = date.plusDays(1).atStartOfDay();
+        Page<Order> orderPage = orderRepository.findPaidOrdersForPeriod(
+                cashierId, OrderStatus.PAID, start, end, pageable);
 
         Map<OrderType, Long> counts = new EnumMap<>(OrderType.class);
         Map<OrderType, BigDecimal> sales = new EnumMap<>(OrderType.class);
-        for (ShiftOrderTotals totals : orderRepository.summarizeShiftOrders(shift.getId(), OrderStatus.PAID)) {
+        for (OrderSalesTotals totals : orderRepository.summarizePaidOrdersForPeriod(
+                cashierId, OrderStatus.PAID, start, end)) {
             counts.put(totals.getType(), totals.getOrderCount());
             sales.put(totals.getType(), totals.getPaidTotal());
         }
@@ -72,14 +68,16 @@ public class ShiftServiceImpl implements ShiftService {
                 order.getPaidAmount()
         ));
 
-        return new ShiftSummaryResponse(
-                shift.getId(),
-                shift.getTotalSales(),
+        BigDecimal takeawaySales = sales.getOrDefault(OrderType.TAKEAWAY, BigDecimal.ZERO);
+        BigDecimal dineInSales = sales.getOrDefault(OrderType.DINE_IN, BigDecimal.ZERO);
+        return new DailySalesSummaryResponse(
+                date,
+                takeawaySales.add(dineInSales),
                 orderPage.getTotalElements(),
                 counts.getOrDefault(OrderType.TAKEAWAY, 0L),
                 counts.getOrDefault(OrderType.DINE_IN, 0L),
-                sales.getOrDefault(OrderType.TAKEAWAY, BigDecimal.ZERO),
-                sales.getOrDefault(OrderType.DINE_IN, BigDecimal.ZERO),
+                takeawaySales,
+                dineInSales,
                 recentOrders
         );
     }

@@ -2,7 +2,7 @@ package com.ordex.backend.cashier.api;
 
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.service.CashierService;
-import com.ordex.backend.cashier.service.ShiftServiceImpl;
+import com.ordex.backend.cashier.service.DailySalesReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,7 +18,7 @@ import java.util.List;
 @Validated
 public class CashierController {
     private final CashierService cashierService;
-    private final ShiftServiceImpl shiftServce;
+    private final DailySalesReportService dailySalesReportService;
 
     // Table part
     @GetMapping("/tables")
@@ -70,9 +70,9 @@ public class CashierController {
     // Report part
     @GetMapping("/reports/shift-summary")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<ShiftSummaryResponse> shiftSummary(@AuthenticationPrincipal Long cashierId,
+    public ResponseEntity<DailySalesSummaryResponse> dailySalesSummary(@AuthenticationPrincipal Long cashierId,
             @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size) {
-        return ResponseEntity.ok(shiftServce.getshiftSummary(cashierId, page, size));
+        return ResponseEntity.ok(dailySalesReportService.getDailySalesSummary(cashierId, page, size));
     }
 
     // Order part

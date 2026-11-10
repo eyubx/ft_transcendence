@@ -47,10 +47,6 @@ public class Order {
     private User chef;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cashier_shift_id")
-    private CashierShift cashierShift;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cashier_id")
     private User cashier;
 
