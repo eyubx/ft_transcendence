@@ -67,8 +67,8 @@ public class AuthController {
     }
 
     @PostMapping("/onboarding/verify")
-    public ResponseEntity<VerifyOnboardingResponse> verifyOnboarding(@RequestBody String token) {
-        return ResponseEntity.ok(authService.verifyOnboarding(token));
+    public ResponseEntity<VerifyOnboardingResponse> verifyOnboarding(@Valid @RequestBody VerifyOboardingRquest req) {
+        return ResponseEntity.ok(authService.verifyOnboarding(req.token()));
     }
 
     @PostMapping("/onboarding/complete")
@@ -81,11 +81,6 @@ public class AuthController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(tokenResponse.res());
-    }
-
-    @GetMapping("/me")
-    public ResponseEntity<AuthenticatedResponse> me(Authentication authentication) {
-        return ResponseEntity.ok(authService.me(authentication));
     }
 
     @PostMapping("/lock")

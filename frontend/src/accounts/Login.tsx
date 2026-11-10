@@ -14,7 +14,7 @@ import { useForm } from "react-hook-form";
 import { loginSchema } from "./schemas";
 import { apiValidationErrors } from "@/app/errors/apiValidationErrors.ts";
 import { useAuthStore } from "./authStore";
-import { defaultRoute } from "@/guards/requireRole";
+import { defaultRoute } from "@/app/guards/requireRole";
 
 const Login = (): JSX.Element => {
     const navigate = useNavigate();
@@ -31,7 +31,6 @@ const Login = (): JSX.Element => {
         mutationFn: useAuthStore.getState().login,
         onSuccess: (data: AuthResponse) => {
             navigate(defaultRoute(data.role), {replace: true});
-            console.log("ola")
         },
         onError: (error) => {
             const handled = apiValidationErrors(error, setError);

@@ -6,7 +6,7 @@ import type { ComponentProps, JSX } from "react";
 import { useNavigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
 import type { Account } from "./types";
-import { defaultRoute } from "@/guards/requireRole";
+import { defaultRoute } from "@/app/guards/requireRole";
 
 
 type AccountCardProps = ComponentProps<"div"> & { account: Account, className?: string };

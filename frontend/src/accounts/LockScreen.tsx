@@ -5,7 +5,7 @@ import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
 import { api } from "@/app/lib/http";
 import { useAuthStore } from "./authStore";
-import { defaultRoute } from "@/guards/requireRole";
+import { defaultRoute } from "@/app/guards/requireRole";
 
 
 const PinDot = ({ filled = false }) => {

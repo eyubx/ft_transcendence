@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+const userRole = z.enum(["WAITER", "CASHIER", "CHEF", "MANAGER"]);
+
 const loginSchema = z.object({
     username: z.string().nonempty("Username is required"),
     password: z.string().nonempty("Password is required"),
@@ -14,10 +16,9 @@ const onboardingSchema = z.object({
         .regex(/[0-9]/, { message: 'Password must contain at least one number' })
         .regex(/[^A-Za-z0-9]/, { message: 'Password must contain at least one special character' }),
     confirmPassword: z.string(),
-    pin: z.string().regex(/d{4}/, { message: 'Pin code must be 4 digits' }).optional()
 }).refine((data) => data.password === data.confirmPassword, {
     error: "Passwords do not match",
     path: ["confirmPassword"]
 });
 
-export { loginSchema, onboardingSchema }
+export { loginSchema, onboardingSchema, userRole }

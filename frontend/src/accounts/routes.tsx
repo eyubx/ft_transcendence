@@ -5,7 +5,7 @@ import Login from "./Login";
 import LockScreen from "./LockScreen";
 import { CashierPage, ChefPage, ManagerPage, WaiterPage } from "./ExampleProtectedRoutes";
 import Onboarding from "./Onboarding";
-import { requireRole } from "@/guards/requireRole";
+import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "./authStore";
 
 const accountsRoutes: RouteObject[] = [
