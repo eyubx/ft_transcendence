@@ -11,6 +11,7 @@ export const ingredientSchema = z.object({
     .max(120, "Name cannot exceed 120 characters"),
 
   categoryId: z.string().min(1, "Please select a category"),
+
   supplierId: z.string().min(1, "Please select a supplier"),
 
   quantity: z
@@ -28,9 +29,15 @@ export const ingredientSchema = z.object({
     .finite("Enter a valid price")
     .min(0, "Price cannot be negative"),
 
-  unit: z.enum(INGREDIENT_UNITS, {
-    message: "Please select a valid unit",
-  }),
+  // Accept an empty string while editing, but only output a valid unit.
+  unit: z
+    .string()
+    .min(1, "Please select a unit")
+    .pipe(
+      z.enum(INGREDIENT_UNITS, {
+        message: "Please select a valid unit",
+      }),
+    ),
 
   expirationDate: z
     .string()
@@ -38,7 +45,4 @@ export const ingredientSchema = z.object({
 });
 
 export type IngredientFormValues = z.input<typeof ingredientSchema>;
-
-export type ValidIngredientFormValues = z.output<
-  typeof ingredientSchema
->;
+export type ValidIngredientFormValues = z.output<typeof ingredientSchema>;

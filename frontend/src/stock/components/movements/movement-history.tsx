@@ -32,10 +32,6 @@ export function MovementHistory({
 
   return (
     <section className="space-y-4">
-      <div>
-        <h2 className="text-base font-semibold tracking-tight text-[#0F172A]">Movement history</h2>
-        <p className="mt-1 text-xs text-[#64748B]">Recent stock changes, quantities and reasons.</p>
-      </div>
       <div aria-busy={isLoading} className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
         {isLoading ? <MovementHistorySkeleton /> : movements.length > 0 ? (
           <ol aria-label="Stock movement logs" className="divide-y divide-[#F1F5F9]">

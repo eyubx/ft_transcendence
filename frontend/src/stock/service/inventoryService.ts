@@ -1,45 +1,35 @@
 import { api } from "@/app/lib/http";
 
 import type {
-  CategoryOption,
   CreateIngredientPayload,
   GetIngredientsParams,
   IngredientPageResponse,
   InventoryStats,
-  SupplierOption,
 } from "@/stock/types/inventory";
 
-export async function getIngredients(
+const BASE_URL = "/api/stock";
+
+export const getIngredients = async (
   params: GetIngredientsParams,
-): Promise<IngredientPageResponse> {
-  const response = await api.get<IngredientPageResponse>(
-    "/api/stock/ingredients",
+): Promise<IngredientPageResponse> => {
+  const { data } = await api.get<IngredientPageResponse>(
+    `${BASE_URL}/ingredients`,
     { params },
   );
 
-  return response.data;
-}
+  return data;
+};
 
-export async function getInventoryStats(): Promise<InventoryStats> {
-  const response = await api.get<InventoryStats>(
-    "/api/stock/ingredients/stats",
+export const getInventoryStats = async (): Promise<InventoryStats> => {
+  const { data } = await api.get<InventoryStats>(
+    `${BASE_URL}/ingredients/stats`,
   );
 
-  return response.data;
-}
+  return data;
+};
 
-export async function getCategories(): Promise<CategoryOption[]> {
-  const response = await api.get<CategoryOption[]>("/api/stock/categories");
-  return response.data;
-}
-
-export async function getSuppliers(): Promise<SupplierOption[]> {
-  const response = await api.get<SupplierOption[]>("/api/stock/suppliers");
-  return response.data;
-}
-
-export async function createIngredient(
+export const createIngredient = async (
   payload: CreateIngredientPayload,
-): Promise<void> {
-  await api.post("/api/stock/ingredients", payload);
-}
+): Promise<void> => {
+  await api.post(`${BASE_URL}/ingredients`, payload);
+};

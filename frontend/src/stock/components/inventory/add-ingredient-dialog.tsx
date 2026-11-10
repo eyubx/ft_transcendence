@@ -1,34 +1,20 @@
-
 import { useState } from "react";
 import {
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import {
-  CalendarDays,
-  Loader2,
-  Plus,
-} from "lucide-react";
+import { Loader2, PackagePlus, Plus } from "lucide-react";
 
 import { Button } from "@/app/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/app/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/app/components/ui/form";
 import { Input } from "@/app/components/ui/input";
 import {
   Select,
@@ -38,11 +24,11 @@ import {
   SelectValue,
 } from "@/app/components/ui/select";
 
+import { createIngredient } from "@/stock/service/inventoryService";
 import {
-  createIngredient,
-  getCategories,
-  getSuppliers,
-} from "@/stock/service/inventoryService";
+  categoriesQuery,
+  suppliersQuery,
+} from "@/stock/queries/inventoryQueries";
 
 import {
   ingredientSchema,
@@ -51,7 +37,10 @@ import {
   type ValidIngredientFormValues,
 } from "@/stock/schemas/ingredient.schema";
 
-import type { CreateIngredientPayload } from "@/stock/types/inventory";
+import type {
+  CreateIngredientPayload,
+  IngredientUnit,
+} from "@/stock/types/inventory";
 
 type AddIngredientDialogProps = {
   open: boolean;
@@ -69,10 +58,7 @@ const DEFAULT_VALUES: IngredientFormValues = {
   expirationDate: "",
 };
 
-const UNIT_LABELS: Record<
-  (typeof INGREDIENT_UNITS)[number],
-  string
-> = {
+const UNIT_LABELS: Record<IngredientUnit, string> = {
   kg: "Kilogram (kg)",
   g: "Gram (g)",
   L: "Litre (L)",
@@ -80,38 +66,27 @@ const UNIT_LABELS: Record<
   pcs: "Piece (pcs)",
 };
 
-const CONTROL_CLASS =
-  "h-10 w-full rounded-lg border-neutral-200 bg-white px-3 text-sm text-neutral-900 shadow-none transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10 disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:opacity-60";
+const INPUT_CLASS =
+  "h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-none placeholder:text-neutral-400 focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
 
-const LABEL_CLASS =
-  "text-[13px] font-medium leading-5 text-neutral-700";
+const SELECT_CLASS =
+  "!h-9 !min-h-9 w-full rounded-md border border-neutral-200 bg-white px-3 py-0 text-sm shadow-none focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
 
-function NumberInput({
-  value,
-  onChange,
-  placeholder = "0",
-}: {
-  value: number;
-  onChange: (value: number) => void;
-  placeholder?: string;
-}) {
-  return (
-    <Input
-      type="number"
-      min={0}
-      step="any"
-      value={Number.isNaN(value) ? "" : value}
-      placeholder={placeholder}
-      className={CONTROL_CLASS}
-      onChange={(event) => {
-        const rawValue = event.target.value;
+const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-neutral-600";
+const ERROR_CLASS = "mt-1 text-xs text-red-600";
 
-        onChange(
-          rawValue === "" ? Number.NaN : Number(rawValue)
-        );
-      }}
-    />
-  );
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+
+  return <p className={ERROR_CLASS}>{message}</p>;
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return "Unable to save ingredient. Please try again.";
 }
 
 export function AddIngredientDialog({
@@ -119,10 +94,16 @@ export function AddIngredientDialog({
   onOpenChange,
 }: AddIngredientDialogProps) {
   const queryClient = useQueryClient();
-
   const [submitError, setSubmitError] = useState("");
 
-  const form = useForm<
+  const {
+    register,
+    control,
+    setValue,
+    reset,
+    handleSubmit,
+    formState: { errors, isSubmitted },
+  } = useForm<
     IngredientFormValues,
     unknown,
     ValidIngredientFormValues
@@ -133,35 +114,43 @@ export function AddIngredientDialog({
     reValidateMode: "onChange",
   });
 
-  // Categories
+  const categoryId = useWatch({ control, name: "categoryId" });
+  const supplierId = useWatch({ control, name: "supplierId" });
+  const unit = useWatch({ control, name: "unit" });
+
   const {
     data: categories = [],
     isLoading: loadingCategories,
     isError: categoriesError,
+    refetch: refetchCategories,
   } = useQuery({
-    queryKey: ["inventory", "categories"],
-    queryFn: getCategories,
+    ...categoriesQuery(),
     enabled: open,
+    retry: false,
   });
 
-  // Suppliers
   const {
     data: suppliers = [],
     isLoading: loadingSuppliers,
     isError: suppliersError,
+    refetch: refetchSuppliers,
   } = useQuery({
-    queryKey: ["inventory", "suppliers"],
-    queryFn: getSuppliers,
+    ...suppliersQuery(),
     enabled: open,
+    retry: false,
   });
 
-  const loadingOptions =
-    loadingCategories || loadingSuppliers;
+  const loadingOptions = loadingCategories || loadingSuppliers;
+  const optionsError = categoriesError || suppliersError;
 
-  const optionsError =
-    categoriesError || suppliersError;
+  const selectedCategory = categories.find(
+    (category) => String(category.id) === categoryId,
+  );
 
-  // Create ingredient
+  const selectedSupplier = suppliers.find(
+    (supplier) => String(supplier.id) === supplierId,
+  );
+
   const createMutation = useMutation({
     mutationFn: createIngredient,
 
@@ -175,31 +164,44 @@ export function AddIngredientDialog({
         }),
       ]);
 
-      form.reset(DEFAULT_VALUES);
+      reset(DEFAULT_VALUES);
       setSubmitError("");
       onOpenChange(false);
     },
 
-    onError: () => {
-      setSubmitError(
-        "Unable to save the ingredient. Please try again."
-      );
+    onError: (error) => {
+      setSubmitError(getErrorMessage(error));
     },
   });
 
-  // Dialog close
   const handleOpenChange = (nextOpen: boolean) => {
     if (createMutation.isPending) return;
 
     if (!nextOpen) {
-      form.reset(DEFAULT_VALUES);
+      reset(DEFAULT_VALUES);
       setSubmitError("");
     }
 
     onOpenChange(nextOpen);
   };
 
-  // Submit validated values
+  const updateSelect = (
+    field: "categoryId" | "supplierId",
+    value: string,
+  ) => {
+    setValue(field, value, {
+      shouldValidate: isSubmitted,
+      shouldDirty: true,
+    });
+  };
+
+  const updateUnit = (value: string) => {
+    setValue("unit", value as IngredientUnit, {
+      shouldValidate: isSubmitted,
+      shouldDirty: true,
+    });
+  };
+
   const onSubmit = (values: ValidIngredientFormValues) => {
     setSubmitError("");
 
@@ -217,386 +219,276 @@ export function AddIngredientDialog({
     createMutation.mutate(payload);
   };
 
+  const retryOptions = () => {
+    if (categoriesError) {
+      void refetchCategories();
+    }
+
+    if (suppliersError) {
+      void refetchSuppliers();
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        className="
-          flex w-[calc(100%-32px)] max-w-[560px]
-          max-h-[calc(100dvh-32px)]
-          flex-col gap-0 overflow-hidden
-          rounded-xl border border-neutral-200
-          bg-white p-0
-          shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)]
-        "
-      >
-        {/* Header */}
-        <DialogHeader className="shrink-0 border-b border-neutral-100 px-6 py-5 text-left">
-          <DialogTitle className="text-[17px] font-semibold tracking-tight text-neutral-900">
-            Add ingredient
-          </DialogTitle>
+      <DialogContent className="flex max-h-[90dvh] w-[calc(100%-24px)] max-w-[440px] flex-col gap-0 overflow-hidden rounded-xl border border-neutral-200 bg-white p-0">
+        <DialogHeader className="border-b border-neutral-100 px-5 py-4 text-left">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-orange-100 bg-orange-50 text-[#F54E1E]">
+              <PackagePlus className="size-5" strokeWidth={1.8} />
+            </div>
 
-          <DialogDescription className="mt-1 text-[13px] leading-5 text-neutral-500">
-            Add a new item to your inventory and define its stock levels.
-          </DialogDescription>
+            <div className="min-w-0">
+              <DialogTitle className="text-base font-semibold tracking-tight text-neutral-900">
+                Add ingredient
+              </DialogTitle>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Add a new ingredient to your inventory.
+              </p>
+            </div>
+          </div>
         </DialogHeader>
 
-        <Form {...form}>
-          <form
-            noValidate
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden"
-          >
-            {/* Scrollable body */}
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <form
+          noValidate
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+            <div>
+              <label htmlFor="ingredient-name" className={LABEL_CLASS}>
+                Ingredient name
+              </label>
 
-              {/* Ingredient name */}
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field, fieldState }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className={LABEL_CLASS}>
-                      Ingredient name
-                    </FormLabel>
-
-                    <FormControl>
-                      <Input
-                        {...field}
-                        maxLength={120}
-                        placeholder="e.g. Fresh tomatoes"
-                        className={CONTROL_CLASS}
-                        aria-invalid={fieldState.invalid}
-                      />
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
+              <Input
+                id="ingredient-name"
+                placeholder="e.g. Fresh tomatoes"
+                maxLength={120}
+                className={INPUT_CLASS}
+                {...register("name")}
               />
 
-              {/* Category and supplier */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FieldError message={errors.name?.message} />
+            </div>
 
-                <FormField
-                  control={form.control}
-                  name="categoryId"
-                  render={({ field, fieldState }) => {
-                    const selectedCategory = categories.find(
-                      (category) =>
-                        String(category.id) === field.value
-                    );
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <label className={LABEL_CLASS}>Category</label>
 
-                    return (
-                      <FormItem className="min-w-0 space-y-2">
-                        <FormLabel className={LABEL_CLASS}>
-                          Category
-                        </FormLabel>
+                <Select
+                  value={categoryId}
+                  onValueChange={(value) =>
+                    updateSelect("categoryId", value)
+                  }
+                  disabled={loadingOptions || optionsError}
+                >
+                  <SelectTrigger className={SELECT_CLASS}>
+                    <SelectValue placeholder="Select category">
+                      {selectedCategory?.title}
+                    </SelectValue>
+                  </SelectTrigger>
 
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          disabled={loadingOptions || optionsError}
-                        >
-                          <FormControl>
-                            <SelectTrigger
-                              className={CONTROL_CLASS}
-                              aria-invalid={fieldState.invalid}
-                            >
-                              <SelectValue placeholder="Select category">
-                                {selectedCategory?.title}
-                              </SelectValue>
-                            </SelectTrigger>
-                          </FormControl>
-
-                          <SelectContent>
-                            {categories.map((category) => (
-                              <SelectItem
-                                key={category.id}
-                                value={String(category.id)}
-                              >
-                                {category.title}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-
-                        <FormMessage />
-                      </FormItem>
-                    );
-                  }}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="supplierId"
-                  render={({ field, fieldState }) => {
-                    const selectedSupplier = suppliers.find(
-                      (supplier) =>
-                        String(supplier.id) === field.value
-                    );
-
-                    return (
-                      <FormItem className="min-w-0 space-y-2">
-                        <FormLabel className={LABEL_CLASS}>
-                          Supplier
-                        </FormLabel>
-
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          disabled={loadingOptions || optionsError}
-                        >
-                          <FormControl>
-                            <SelectTrigger
-                              className={CONTROL_CLASS}
-                              aria-invalid={fieldState.invalid}
-                            >
-                              <SelectValue placeholder="Select supplier">
-                                {selectedSupplier?.name}
-                              </SelectValue>
-                            </SelectTrigger>
-                          </FormControl>
-
-                          <SelectContent>
-                            {suppliers.map((supplier) => (
-                              <SelectItem
-                                key={supplier.id}
-                                value={String(supplier.id)}
-                              >
-                                {supplier.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-
-                        <FormMessage />
-                      </FormItem>
-                    );
-                  }}
-                />
-
-              </div>
-
-              {/* Stock information */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-                <FormField
-                  control={form.control}
-                  name="quantity"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className={LABEL_CLASS}>
-                        Initial quantity
-                      </FormLabel>
-
-                      <FormControl>
-                        <NumberInput
-                          value={field.value}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="minimumStock"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className={LABEL_CLASS}>
-                        Minimum stock
-                      </FormLabel>
-
-                      <FormControl>
-                        <NumberInput
-                          value={field.value}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="price"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className={LABEL_CLASS}>
-                        Unit price
-                        <span className="ml-1 font-normal text-neutral-400">
-                          (MAD)
-                        </span>
-                      </FormLabel>
-
-                      <FormControl>
-                        <NumberInput
-                          value={field.value}
-                          onChange={field.onChange}
-                          placeholder="0.00"
-                        />
-                      </FormControl>
-
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {/* Unit */}
-                <FormField
-                  control={form.control}
-                  name="unit"
-                  render={({ field, fieldState }) => (
-                    <FormItem className="min-w-0 space-y-2">
-                      <FormLabel className={LABEL_CLASS}>
-                        Unit
-                      </FormLabel>
-
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem
+                        key={category.id}
+                        value={String(category.id)}
                       >
-                        <FormControl>
-                          <SelectTrigger
-                            className={CONTROL_CLASS}
-                            aria-invalid={fieldState.invalid}
-                          >
-                            <SelectValue placeholder="Select unit">
-                              {field.value
-                                ? UNIT_LABELS[
-                                    field.value as keyof typeof UNIT_LABELS
-                                  ]
-                                : undefined}
-                            </SelectValue>
-                          </SelectTrigger>
-                        </FormControl>
+                        {category.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-                        <SelectContent>
-                          {INGREDIENT_UNITS.map((unit) => (
-                            <SelectItem key={unit} value={unit}>
-                              {UNIT_LABELS[unit]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
+                <FieldError message={errors.categoryId?.message} />
               </div>
 
-              {/* Expiration date */}
-              <FormField
-                control={form.control}
-                name="expirationDate"
-                render={({ field, fieldState }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className={LABEL_CLASS}>
-                      Expiration date
-                    </FormLabel>
+              <div className="min-w-0">
+                <label className={LABEL_CLASS}>Supplier</label>
 
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          {...field}
-                          type="date"
-                          className={`${CONTROL_CLASS} pr-10`}
-                          aria-invalid={fieldState.invalid}
-                        />
+                <Select
+                  value={supplierId}
+                  onValueChange={(value) =>
+                    updateSelect("supplierId", value)
+                  }
+                  disabled={loadingOptions || optionsError}
+                >
+                  <SelectTrigger className={SELECT_CLASS}>
+                    <SelectValue placeholder="Select supplier">
+                      {selectedSupplier?.name}
+                    </SelectValue>
+                  </SelectTrigger>
 
-                        <CalendarDays
-                          className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </FormControl>
+                  <SelectContent>
+                    {suppliers.map((supplier) => (
+                      <SelectItem
+                        key={supplier.id}
+                        value={String(supplier.id)}
+                      >
+                        {supplier.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
+                <FieldError message={errors.supplierId?.message} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ingredient-quantity" className={LABEL_CLASS}>
+                  Initial quantity
+                </label>
+
+                <Input
+                  id="ingredient-quantity"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="0"
+                  className={INPUT_CLASS}
+                  {...register("quantity", { valueAsNumber: true })}
+                />
+
+                <FieldError message={errors.quantity?.message} />
+              </div>
+
+              <div>
+                <label htmlFor="ingredient-minimum" className={LABEL_CLASS}>
+                  Minimum stock
+                </label>
+
+                <Input
+                  id="ingredient-minimum"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="0"
+                  className={INPUT_CLASS}
+                  {...register("minimumStock", { valueAsNumber: true })}
+                />
+
+                <FieldError message={errors.minimumStock?.message} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ingredient-price" className={LABEL_CLASS}>
+                  Unit price (MAD)
+                </label>
+
+                <Input
+                  id="ingredient-price"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="0.00"
+                  className={INPUT_CLASS}
+                  {...register("price", { valueAsNumber: true })}
+                />
+
+                <FieldError message={errors.price?.message} />
+              </div>
+
+              <div className="min-w-0">
+                <label className={LABEL_CLASS}>Unit</label>
+
+                <Select value={unit} onValueChange={updateUnit}>
+                  <SelectTrigger className={SELECT_CLASS}>
+                    <SelectValue placeholder="Select unit">
+                      {unit ? UNIT_LABELS[unit as IngredientUnit] : undefined}
+                    </SelectValue>
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {INGREDIENT_UNITS.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {UNIT_LABELS[item]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <FieldError message={errors.unit?.message} />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="ingredient-expiration" className={LABEL_CLASS}>
+                Expiration date
+              </label>
+
+              <Input
+                id="ingredient-expiration"
+                type="date"
+                className={INPUT_CLASS}
+                {...register("expirationDate")}
               />
 
-              {/* Errors */}
-              {optionsError && (
-                <div
-                  role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] text-red-700"
-                >
-                  Categories or suppliers could not be loaded. Please try again.
-                </div>
-              )}
-
-              {submitError && (
-                <div
-                  role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] text-red-700"
-                >
-                  {submitError}
-                </div>
-              )}
-
+              <FieldError message={errors.expirationDate?.message} />
             </div>
 
-            {/* Footer */}
-            <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-neutral-100 bg-white px-6 py-4">
+            {optionsError && (
+              <div className="flex items-center justify-between gap-3">
+                <p role="alert" className="text-xs text-red-600">
+                  Unable to load categories or suppliers.
+                </p>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleOpenChange(false)}
-                disabled={createMutation.isPending}
-                className="
-                  h-10 w-full rounded-lg
-                  border-neutral-200 bg-white
-                  px-4 text-sm font-medium text-neutral-700
-                  shadow-none transition-colors
-                  hover:border-neutral-300 hover:bg-neutral-50
-                "
-              >
-                Cancel
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={retryOptions}
+                  className="h-8 shrink-0 rounded-md px-3 text-xs"
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
 
-              <Button
-                type="submit"
-                disabled={
-                  createMutation.isPending ||
-                  loadingOptions ||
-                  optionsError
-                }
-                className="
-                  h-10 w-full rounded-lg
-                  bg-[#F54E1E] px-4
-                  text-sm font-medium text-white
-                  shadow-none transition-colors
-                  hover:bg-[#E34419]
-                  focus-visible:ring-2
-                  focus-visible:ring-[#F54E1E]/30
-                  focus-visible:ring-offset-2
-                "
-              >
-                {createMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="mr-1.5 size-4" />
-                    Add ingredient
-                  </>
-                )}
-              </Button>
+            {submitError && (
+              <p role="alert" className="text-xs text-red-600">
+                {submitError}
+              </p>
+            )}
+          </div>
 
-            </div>
-          </form>
-        </Form>
+          <div className="flex justify-end gap-2 border-t border-neutral-100 px-5 py-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleOpenChange(false)}
+              disabled={createMutation.isPending}
+              className="h-9 rounded-md px-4 text-xs"
+            >
+              Cancel
+            </Button>
+
+            <Button
+              type="submit"
+              disabled={
+                createMutation.isPending ||
+                loadingOptions ||
+                optionsError
+              }
+              className="h-9 rounded-md bg-[#F54E1E] px-4 text-xs text-white hover:bg-[#E34419]"
+            >
+              {createMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 size-3.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Plus className="mr-1.5 size-3.5" />
+                  Add ingredient
+                </>
+              )}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

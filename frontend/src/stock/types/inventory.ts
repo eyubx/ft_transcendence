@@ -1,9 +1,10 @@
-
 export type StockStatus =
   | "IN_STOCK"
   | "LOW_STOCK"
   | "OUT_OF_STOCK"
   | "EXPIRED";
+
+export type IngredientUnit = "kg" | "g" | "L" | "ml" | "pcs";
 
 export type Ingredient = {
   id: number;
@@ -13,7 +14,7 @@ export type Ingredient = {
   quantity: number | null;
   price: number;
   minimumStock: number | null;
-  unit: string;
+  unit: IngredientUnit;
   expirationDate: string | null;
   stockStatus: StockStatus;
 };
@@ -41,18 +42,6 @@ export type InventoryStats = {
   outOfStock: number;
   expired: number;
 };
-
-export type CategoryOption = {
-  id: number;
-  title: string;
-};
-
-export type SupplierOption = {
-  id: number;
-  name: string;
-};
-
-export type IngredientUnit = "kg" | "g" | "L" | "ml" | "pcs";
 
 export type CreateIngredientPayload = {
   name: string;
