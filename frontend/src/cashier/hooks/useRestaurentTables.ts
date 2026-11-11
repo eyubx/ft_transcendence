@@ -1,6 +1,6 @@
 import {useQuery, type UseQueryResult} from "@tanstack/react-query";
 import {api} from "@/app/lib/http";
-import type {RestaurantTables} from "@/cashier/interface/RestaurantTable";
+import type {RestaurantTables} from "@/cashier/interface/restaurantTable";
 
 
 const  fetchRestaurentTable = async (): Promise<RestaurantTables> => {

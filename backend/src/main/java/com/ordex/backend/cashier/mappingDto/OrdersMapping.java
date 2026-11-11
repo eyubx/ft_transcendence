@@ -1,6 +1,7 @@
 package com.ordex.backend.cashier.mappingDto;
 
 
+import com.ordex.backend.cashier.PaymentAmounts;
 import com.ordex.backend.cashier.dto.OrderItemResponse;
 import com.ordex.backend.cashier.dto.OrdersInfoResponse;
 import com.ordex.backend.cashier.dto.SupplementResponse;
@@ -20,7 +21,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
-import java.util.Map;
+
 
 @Component
 @RequiredArgsConstructor
@@ -71,7 +72,6 @@ public class OrdersMapping {
 
         List<OrderItem> items = orderItemRepository.findWithSupplementsByOrderIds(orderIds);
 
-        // Check each saved price: a positive total can hide a negative item price.
         for (OrderItem item : items) {
             validatePrice(item.getPrice());
 
@@ -85,7 +85,6 @@ public class OrdersMapping {
     private List<OrderItemResponse> getOrderItemList(Order order, List<OrderItem> allItems) {
         List<OrderItemResponse> responses = new ArrayList<>();
 
-        // The items are already in memory; this loop does not query the database.
         for (OrderItem item : allItems) {
             if (item.getOrder().getId().equals(order.getId())) {
                 responses.add(getOrderItemResponse(item));
@@ -115,18 +114,6 @@ public class OrdersMapping {
     }
 
 
-    public BigDecimal calculateAllOrderTotals(List<Long> orderIds) {
-
-        HashMap<Long, BigDecimal> orderTotals = calculateOrderTotal(orderIds);
-
-        BigDecimal total = BigDecimal.ZERO;
-        for (Long orderId : orderIds) {
-
-            total = total.add(orderTotals.get(orderId));
-        }
-        return total;
-
-    }
     public HashMap<Long, BigDecimal> calculateOrderTotal(List<Long> orderIds) {
         HashMap<Long, BigDecimal> totals = new HashMap<>();
         if (orderIds.isEmpty()) {
@@ -173,6 +160,7 @@ public class OrdersMapping {
         return subTotalsSupplement;
     }
 
+
     public List<LiveOrder> getLiveOrders() {
 
         List<OrderStatus> orderStatuses = new ArrayList<>();
@@ -203,7 +191,7 @@ public class OrdersMapping {
                     order.getCreatedAt(),
                     order.getTable() == null ? null : order.getTable().getName(),
                     subTotalItem.add(subTotalSupp),
-                    subTotalItem.add(subTotalSupp).multiply(BigDecimal.valueOf(0.10)),
+                    PaymentAmounts.tax(subTotalItem.add(subTotalSupp)),
                     getOrderItemList(order, allItems));
             liveOrders.add(liveOrderTemp);
         }

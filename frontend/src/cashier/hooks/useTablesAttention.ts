@@ -1,6 +1,6 @@
 import { api } from "@/app/lib/http";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import type { RestaurantTables} from "../interface/RestaurantTable";
+import type { RestaurantTables} from "../interface/restaurantTable";
 
 export default function useTablesAttention() {
     const queryClient = useQueryClient();
