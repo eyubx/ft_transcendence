@@ -85,10 +85,6 @@ public class CashierController {
             @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size) {
         return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size));
     }
-
-    public String getMethodName(@RequestParam String param) {
-        return new String();
-    }
     
     // Order part
     @GetMapping("/orders")
