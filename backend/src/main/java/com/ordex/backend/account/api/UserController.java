@@ -12,8 +12,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
+
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping("/api/manager/users")
 @Tag(name = "User Controller", description = "operations related to the User")
 public class UserController {
 
@@ -30,9 +31,16 @@ public class UserController {
         return ResponseEntity.ok(null);
     }
 
-    @PostMapping("create")
+    @PostMapping("/create")
     public ResponseEntity<?> createAccount(@RequestBody @Valid CreateUserRequest createUserRequest) {
-        String tokenSent = userService.createUser(createUserRequest);
-        return ResponseEntity.ok("https://localhost:8080/api/auth/onboarding?token=" + tokenSent);
+        userService.createUser(createUserRequest);
+        return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/{userId}/refresh-onboarding")
+    public ResponseEntity<?> refreshOnboarding(@PathVariable Long userId) {
+        userService.onboardAccount(userId);
+        return ResponseEntity.noContent().build();
+    }
+    
 }

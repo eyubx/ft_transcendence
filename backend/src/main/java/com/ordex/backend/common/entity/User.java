@@ -12,8 +12,6 @@ import com.ordex.backend.common.enums.UserRole;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "users")
@@ -28,6 +26,16 @@ public class User {
     @Setter
     @Column(nullable = false, unique = true)
     private String username;
+
+    @Getter
+    @Setter
+    @Column(name = "first_name")
+    private String firstName;
+
+    @Getter
+    @Setter
+    @Column(name = "last_name")
+    private String lastName;
 
     @Setter
     @Getter
@@ -49,10 +57,6 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
-
-    @Getter
-    @OneToMany(mappedBy = "cashier", fetch = FetchType.LAZY)
-    private List<CashierShift> cashierShifts = new ArrayList<>();
 
     @Getter
     @Setter

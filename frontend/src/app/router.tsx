@@ -16,7 +16,7 @@ import Dashboard from "@/stock/pages/Dashboard";
 import Inventory from "@/stock/pages/Inventory";
 import Movements from "@/stock/pages/Movements";
 import Analytics from "@/stock/pages/Analytics";
-import { requireRole } from "@/guards/requireRole";
+import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
 

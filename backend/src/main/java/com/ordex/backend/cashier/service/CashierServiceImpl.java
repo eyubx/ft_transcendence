@@ -1,5 +1,5 @@
 package com.ordex.backend.cashier.service;
-
+import com.ordex.backend.cashier.PaymentAmounts;
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.mappingDto.OrdersMapping;
 import com.ordex.backend.common.entity.*;
@@ -11,6 +11,7 @@ import com.ordex.backend.common.repository.NotificationRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
+import com.ordex.backend.common.repository.UserRepository;
 import com.ordex.backend.common.sse.dto.OrderStatusAndId;
 import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
 import com.ordex.backend.common.sse.dto.SseSessionClose;
@@ -24,8 +25,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -35,9 +36,26 @@ public class CashierServiceImpl implements CashierService{
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
-    private final ShiftServiceImpl shiftService;
+    private final UserRepository userRepository;
     private final NotificationRepository notificationRepository;
     private final ApplicationEventPublisher eventPublisher;
+    
+    private void recordOrderAmount(Order order) {
+        BigDecimal subtotal = ordersMapping.calculateOrderTotal(List.of(order.getId())).get(order.getId());
+        order.setPaidAmount(PaymentAmounts.total(subtotal));
+    }
+
+    private User getCashier(long cashierId) {
+        return userRepository.findById(cashierId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CASHIER_NOT_FOUND"));
+    }
+
+    private Session lockSessionForOrder(long orderId) {
+        long sessionId = orderRepository.findSessionIdByOrderId(orderId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
+        return sessionRepository.findBySessionIdForUpdate(sessionId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND"));
+    }
 
     @Override
     public RestaurantTableResponse getAllRestaurantTable(){
@@ -80,7 +98,7 @@ public class CashierServiceImpl implements CashierService{
                 .flatMap(order -> order.items().stream())
                 .map(item -> item.price().add(item.supplementationPrice()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal taxPrice = total.multiply(BigDecimal.valueOf(0.1));
+        BigDecimal taxPrice = PaymentAmounts.tax(total);
         return new SessionBillResponse(
                 session.getId(),
                 restaurantTableInfo,
@@ -107,32 +125,37 @@ public class CashierServiceImpl implements CashierService{
             throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
         }
 
-        CashierShift shift = shiftService.getCashierShift(cashierId);
-        List<Order> order = orderRepository.findBySessionId(sessionId);
-        if (order.isEmpty())
-            throw new  ApiException(HttpStatus.NOT_FOUND , "NO_ORDER_FOUND PAY_REJECTED");
+        User cashier = getCashier(cashierId);
+        List<Order> orders = orderRepository.findBySessionId(sessionId);
+        if (orders.isEmpty())
+            throw new ApiException(HttpStatus.NOT_FOUND, "NO_ORDER_FOUND PAY_REJECTED");
+
+        List<Order> payableOrders = orders.stream()
+                .filter(order -> order.getStatus() != OrderStatus.FAILED && order.getStatus() != OrderStatus.PAID)
+                .toList();
+                
+        Map<Long, BigDecimal> orderSubtotals = ordersMapping.calculateOrderTotal(
+                payableOrders.stream().map(Order::getId).toList());
 
         List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
-        HashMap<Long , BigDecimal> allTotalOrder = ordersMapping.calculateOrderTotal(orderRepository.findAllIdsBySessionId(
-                sessionId, List.of(OrderStatus.FAILED,OrderStatus.PAID )));
 
-        BigDecimal paymentSubtotal = BigDecimal.ZERO;
-        List<OrderStatusAndId> orderStatusAndIds = new ArrayList<>(); //DTO of SSE
-        for(Order o : order){
-           if (o.getStatus() == OrderStatus.FAILED || o.getStatus() == OrderStatus.PAID )
-               continue;
-           o.setStatus(OrderStatus.PAID);
-           o.setCashierShift(shift);
-           o.setPaidAt(LocalDateTime.now());
-            o.setCashier(shift.getCashier());
-            paymentSubtotal = paymentSubtotal.add(allTotalOrder.get(o.getId()));
-            orderStatusAndIds.add(new OrderStatusAndId(o.getId(), OrderStatus.PAID));
+        List<OrderStatusAndId> orderStatusAndIds = new ArrayList<>();
+        BigDecimal runningSubtotal = BigDecimal.ZERO;
+        BigDecimal paymentTotal = BigDecimal.ZERO;
+        LocalDateTime paidAt = LocalDateTime.now();
+        for (Order order : payableOrders) {
+            runningSubtotal = runningSubtotal.add(orderSubtotals.get(order.getId()));
+
+            BigDecimal roundedTotal = PaymentAmounts.total(runningSubtotal);
+            order.setPaidAmount(roundedTotal.subtract(paymentTotal));
+            paymentTotal = roundedTotal;
+            order.setStatus(OrderStatus.PAID);
+            order.setPaidAt(paidAt);
+            order.setCashier(cashier);
+            orderStatusAndIds.add(new OrderStatusAndId(order.getId(), OrderStatus.PAID));
         }
 
-
-        BigDecimal paymentTax = paymentSubtotal.multiply(BigDecimal.valueOf(0.10));
-        shift.setTotalSales(shift.getTotalSales().add(paymentSubtotal).add(paymentTax));
-        session.setEndedAt(LocalDateTime.now());
+        session.setEndedAt(paidAt);
 
 
         RestaurantTable table = session.getTable();
@@ -203,38 +226,29 @@ public class CashierServiceImpl implements CashierService{
 
     @Override
     public void setOrderTakeAwayPayedService(long orderId, Long cashierId){
-
+        Session session = lockSessionForOrder(orderId);
         Order order = orderRepository.findByOrderIdForUpdate(orderId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
 
         if (order.getPaidAt() != null)
             throw new ApiException(HttpStatus.CONFLICT, "ORDER_ALREADY_PAID");
-        // else if (order.getStatus() != OrderStatus.SERVED)
-        //     throw new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_READY_TO_PAY");
-        else if (order.getType() == OrderType.DINE_IN)
+        else if (order.getType() != OrderType.TAKEAWAY)
             throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER");
         else {
             List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
-            Session session = sessionRepository.findBySessionIdForUpdate(order.getSession().getId()).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND"));
             if (session.getEndedAt() != null)
             {
                 throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
             }
-            CashierShift shift = shiftService.getCashierShift(cashierId);
+            User cashier = getCashier(cashierId);
 
             order.setPaidAt(LocalDateTime.now());
             order.setStatus(OrderStatus.PAID);
-            order.setCashier(shift.getCashier());
-            order.setCashierShift(shift);
-
+            order.setCashier(cashier);
+            
             session.setEndedAt(LocalDateTime.now());
-            BigDecimal shiftTotalSales = shift.getTotalSales();
-            BigDecimal paymentSubtotal = ordersMapping.calculateAllOrderTotals(List.of(orderId)) ;
-            BigDecimal paymentTaxes = paymentSubtotal.multiply(BigDecimal.valueOf(0.10));
-            shift.setTotalSales(shiftTotalSales.add(paymentTaxes).add(paymentSubtotal));
+            recordOrderAmount(order);
 
-
-            eventPublisher.publishEvent( new SseEvent(shift.getCashier()
-                    .getId(),
+            eventPublisher.publishEvent( new SseEvent(cashierId,
                     roles ,
                     "order status changed",
                     new SseOrderStatusChanged(order.getSession().getId(),
@@ -251,6 +265,7 @@ public class CashierServiceImpl implements CashierService{
 
     @Override
     public void setTableOrderPayed(Long orderId, Long cashierId) {
+        Session session = lockSessionForOrder(orderId);
         Order order = orderRepository.findByOrderIdForUpdate(orderId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
         if (order.getPaidAt() != null)
             throw new ApiException(HttpStatus.CONFLICT, "ORDER_ALREADY_PAID");
@@ -265,16 +280,14 @@ public class CashierServiceImpl implements CashierService{
             long countSession = orderRepository.countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(order.getSession().getId(), List.of(OrderStatus.PAID, OrderStatus.FAILED , OrderStatus.UNKNOWN));
             if (countSession == 0)
                 throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER_BECAUSE_NO_SESSION_EXISTS");
-            CashierShift shift = shiftService.getCashierShift(cashierId);
+            User cashier = getCashier(cashierId);
 
             order.setStatus(OrderStatus.PAID);
             order.setPaidAt(LocalDateTime.now());
-            order.setCashier(shift.getCashier());
-            order.setCashierShift(shift);
+            order.setCashier(cashier);
 
             if (countSession == 1)
             {
-                Session session = order.getSession();
                 RestaurantTable table = order.getTable();
 
                 session.setEndedAt(LocalDateTime.now());
@@ -300,13 +313,10 @@ public class CashierServiceImpl implements CashierService{
                 ));
             }
 
-            BigDecimal paymentSubTotal = ordersMapping.calculateAllOrderTotals(List.of(orderId));
-            BigDecimal paymentTaxes = paymentSubTotal.multiply(BigDecimal.valueOf(0.10));
-            shift.setTotalSales(shift.getTotalSales().add(paymentTaxes).add(paymentSubTotal));
+            recordOrderAmount(order);
 
 
-            eventPublisher.publishEvent( new SseEvent(shift.getCashier()
-                    .getId(),
+            eventPublisher.publishEvent( new SseEvent(cashierId,
                     roles ,
                     "order status changed",
                     new SseOrderStatusChanged(order.getSession().getId(),
@@ -314,6 +324,7 @@ public class CashierServiceImpl implements CashierService{
 
         }
     }
+
 
     @Override
     public RestaurantTableInfo setTablesAttentionService(Long cashierId , long tableId) {

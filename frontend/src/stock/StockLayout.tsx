@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-
+import { useAuthStore } from "@/accounts/authStore"
 import {
   SidebarInset,
   SidebarProvider,
@@ -8,14 +8,15 @@ import {
 import { StockSidebar } from "@/stock/components/sidebar/sidebar";
 
 export default function StockLayout() {
+    const { logout, user} = useAuthStore.getState()
   return (
     <SidebarProvider className="min-h-svh bg-[#F8FAFC]">
       <StockSidebar
         user={{
-          name: "Msaq Amine",
-          email: "msaq40@ordex.ma",
+          name: user?.username || "",
+          email: user?.email || "",
         }}
-        onLogout={() => {}}
+        onLogout={logout}
       />
 
       <SidebarInset className="relative flex h-svh min-h-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">

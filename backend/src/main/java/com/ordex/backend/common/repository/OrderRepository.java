@@ -1,5 +1,5 @@
 package com.ordex.backend.common.repository;
-
+import com.ordex.backend.cashier.interfaces.OrderSalesTotals;
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
 import jakarta.persistence.LockModeType;
@@ -11,27 +11,31 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Order> findBySessionId(Long sessionId);
-    Page<Order> findByCashierShift_IdAndStatus(
-            long shiftId,
-            OrderStatus status,
-            Pageable pageable
-    );
+    @Query("""
+            select o from Order o
+            where o.cashier.id = :cashierId and o.status = :status
+              and o.paidAt >= :start and o.paidAt < :end
+            """)
+    Page<Order> findPaidOrdersForPeriod(@Param("cashierId") long cashierId,
+                                       @Param("status") OrderStatus status,
+                                       @Param("start") LocalDateTime start,
+                                       @Param("end") LocalDateTime end,
+                                       Pageable pageable);
 
 
 
     @Query("""
         select o from Order o
         left join fetch o.table
-        where o.cashierShift is null 
-        and o.status in :statuses
+        where o.status in :statuses
         order by o.createdAt asc , o.id asc
 """)
     List<Order> findByStatus(@Param("statuses") List<OrderStatus> statuses);
@@ -42,6 +46,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
         where o.id = :orderId
     """)
     Optional<Order> findByOrderIdForUpdate(@Param("orderId") long orderId);
+
+    @Query("select o.session.id from Order o where o.id = :orderId")
+    Optional<Long> findSessionIdByOrderId(@Param("orderId") long orderId);
 
 
     @Query("""
@@ -54,6 +61,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     long countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(long id , List<OrderStatus> statuses);
 
+    @Query("""
+            select o.type as type, count(o) as orderCount,
+                   coalesce(sum(o.paidAmount), 0) as paidTotal
+            from Order o
+            where o.cashier.id = :cashierId and o.status = :status
+              and o.paidAt >= :start and o.paidAt < :end
+            group by o.type
+            """)
+    List<OrderSalesTotals> summarizePaidOrdersForPeriod(@Param("cashierId") long cashierId,
+                                                        @Param("status") OrderStatus status,
+                                                        @Param("start") LocalDateTime start,
+                                                        @Param("end") LocalDateTime end);
 
 }
+
 

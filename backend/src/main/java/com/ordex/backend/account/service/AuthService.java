@@ -88,22 +88,23 @@ public class AuthService {
         refreshTokenService.invalidateToken(refreshToken);
     }
 
-    public VerifyOnboardingResponse verifyOnboarding(String onboardingToken) {
-        String hashedToken = secureTokenService.hash(onboardingToken);
+    public VerifyOnboardingResponse verifyOnboarding(String token) {
+        String hashedToken = secureTokenService.hash(token);
+        System.out.println("onboardingToken received:" + token);
+        System.out.println("hashedToken:" + hashedToken);
         User user = userRepo.findBySetupToken(hashedToken)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN"));
 
         System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now());
         if (user.isOnboarded())
             throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
 
         if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN_");
+            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
         }
 
         return new VerifyOnboardingResponse(
-                user.isRequiresPin(),
-                onboardingToken);
+                token);
     }
 
     @Transactional
@@ -118,11 +119,6 @@ public class AuthService {
             throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
         }
         user.setPassword(encoder.encode(request.password()));
-        if (user.isRequiresPin()) {
-            if (request.pin() == null)
-                throw new ApiException(HttpStatus.BAD_REQUEST, "PIN_REQUIRED");
-            user.setPin(encoder.encode(request.pin()));
-        }
         user.setFailedPinAttempts(0);
         user.setSetupToken(null);
         user.setSetupTokenExpiresAt(null);
@@ -149,13 +145,6 @@ public class AuthService {
                 ),
                 refreshToken
             );
-    }
-
-    public AuthenticatedResponse me(Authentication authentication) {
-        User user = userRepo.findById(Long.parseLong(authentication.getName()))
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-
-        return new AuthenticatedResponse(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
     @Transactional

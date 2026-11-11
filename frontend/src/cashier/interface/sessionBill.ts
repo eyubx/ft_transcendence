@@ -1,4 +1,4 @@
-import type {RestaurantTablesInfo} from "./RestaurantTable";
+import type {RestaurantTablesInfo} from "./restaurantTable";
 import type {OrdersInfo} from "./ordersInfo";
 
 export interface SessionBill{
