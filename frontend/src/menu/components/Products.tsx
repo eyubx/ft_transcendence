@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { MdAdd } from "react-icons/md";
-import { useCount, useOrderItem } from "./store/countstore";
+import { useCount } from "../store/useCount";
 import { isEqual, omit } from "lodash";
-import type { orderitem } from "./store/countstore";
+import { useOrder, type orderitem} from "../store/useOrder";
 import {
   useQuery
 } from '@tanstack/react-query'
@@ -43,7 +43,7 @@ function Products({ sid, setFid }: Choicespros) {
 
   const { counter, increment, decrement } = useCount();
   const [suppprice] = useState(0)
-  const { items, addItem, updateItem } = useOrderItem();
+  const { items, addItem, updateItem } = useOrder();
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
 

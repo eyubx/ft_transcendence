@@ -23,7 +23,6 @@ public class OrderService {
     private final SupplementProductRepository supplementProductRepository;
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
-    private final SSEService sseService;
     private final RestaurantTableRepository restaurantTableRepository;
 
     @Transactional
@@ -77,6 +76,6 @@ public class OrderService {
         } else
             orderEntity.setTable(null);
         orderRepository.save(orderEntity);
-        sseService.sendOrder(orderEntity.getId());
+        // i have to send an event to the kitchen that a new order was added k
     }
 }

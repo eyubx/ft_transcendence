@@ -1,5 +1,5 @@
 import StatCard from '@/app/components/ui/statcard';
-import { useOrderItem } from './store/countstore';
+import { useOrder } from '../store/useOrder';
 import { useNavigate } from 'react-router';
 import { api } from '@/app/lib/http';
 import { ForkKnife } from 'lucide-react';
@@ -14,11 +14,13 @@ type ResponseTable = {
 
 function TableActivity() {
   const navigate = useNavigate();
-  const { setTable } = useOrderItem();
+  const { setTable } = useOrder();
 
   const update = async (id : number) => 
   {
-      const res = await api.put(`/menu/tables/status/${id}`); 
+      const res = await api.put(`/menu/session/${id}`); 
+      navigate("/menu/products");
+      // i have to reserve the table and crate a session for that client in the same time
       return res.data;
   }
   const fetchtables = async () => {
@@ -67,7 +69,7 @@ function TableActivity() {
 
             <div
               key={c.id}
-              onClick={() => (setTable(c.id), navigate("/menu/products"), update(c.id)) }
+              onClick={() => (setTable(c.id), update(c.id)) }
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}

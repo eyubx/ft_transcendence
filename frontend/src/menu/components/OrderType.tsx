@@ -1,9 +1,9 @@
 import { Button } from "@base-ui/react";
 
 import { Outlet, useNavigate } from "react-router";
-import { useOrderItem } from "./store/countstore";
+import { useOrder } from "../store/useOrder";
 function OrderType() {  
-    const {dinIn, takeAway} = useOrderItem();
+    const {dinIn, takeAway} = useOrder();
     const navigate = useNavigate();
     return (
 

@@ -24,10 +24,6 @@ public class RetaurantTableController {
         return restaurantTableService.getTable();
     }
 
-    @PutMapping("/status/{id}")
-    public void updateStatus(@PathVariable Long id) {
-        restaurantTableService.setStatus(id);
-    }
     @PutMapping("/needattention/{id}")
     public void updateNeedAttention(@PathVariable Long id) {
         restaurantTableService.setNeddAttention(id);

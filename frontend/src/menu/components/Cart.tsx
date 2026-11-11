@@ -1,11 +1,11 @@
 
 import { Trash2 } from "lucide-react";
-import { useOrderItem } from "./store/countstore";
+import { useOrder } from "../store/useOrder";
 import { Button } from "@base-ui/react";
 
 
 function Cart({setOpen}) {
-  const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrderItem();
+  const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrder();
   
   const handlerAdd = (c) =>  hanleCartAdd(c) ;
   const handlerMin = (c) => hanleCartMin(c);

@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, CheckCircle2Icon, ShoppingCartIcon, VaultIcon } from "lucide-react";
+import { Check, CheckCircle2, CheckCircle2Icon, ShoppingCartIcon, VaultIcon, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Bell } from 'lucide-react';
 import { api } from '@/app/lib/http';
@@ -8,12 +8,13 @@ import {
   DialogTrigger
 } from "@/app/components/ui/dialog";
 import Cart from "./Cart";
-import { useOrderItem } from "./store/countstore";
+import { useOrder } from "../store/useOrder";
+import { useBlocker, useLocation, useNavigate, useNavigationType } from "react-router";
 
 
 
 export function ItemsNumber() {
-  const { items } = useOrderItem()
+  const { items } = useOrder()
 
   return (
     <div
@@ -42,7 +43,7 @@ function Navbar() {
   const [open, setOpen] = useState(false);
   const [showing, setShowing] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const { tableId } = useOrderItem();
+  const { tableId } = useOrder();
 
   useEffect(() => {
     if (cooldown === 0) return;
@@ -64,6 +65,22 @@ function Navbar() {
     }, 1000);
     return res.data;
   }
+  const navigate = useNavigate();
+  const action = useNavigationType();
+  const block = useBlocker(() => action === "POP");
+  
+  
+  
+  const verifyPin = false;
+  
+  if (verifyPin && block.state === "blocked") {
+    block.proceed();
+  }
+
+  const fly = () => {
+    // close the sessio the client 
+    verifyPin ? navigate("/menu") : null;
+  }
 
 
   return (
@@ -81,6 +98,9 @@ function Navbar() {
           </DialogContent>
           <div className="flex items-center gap-2 sm:gap-3">
 
+            <span
+              onClick={fly}
+              className="flex bg-white  items-center rounded-full text-2xl px-4 py-2 border active:scale-95 border-[#ddcfc4] ">close session <X /> </span>
             <button
               onClick={() => !cooldown ? callWaiter(tableId) : null}
               disabled={cooldown > 0}

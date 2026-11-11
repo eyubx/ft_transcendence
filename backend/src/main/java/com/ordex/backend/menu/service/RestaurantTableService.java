@@ -22,15 +22,10 @@ public class RestaurantTableService {
     }
 
     @Transactional
-    public void setStatus(Long tableid) {
-        RestaurantTable table = restaurantTableRepository.findById(tableid)
-                .orElseThrow(() -> new RuntimeException("faild to setStatus"));
-        table.setStatus(table.getStatus() ? false : true);
-    }
-    @Transactional
     public void setNeddAttention(Long tableid) {
         RestaurantTable table = restaurantTableRepository.findById(tableid)
                 .orElseThrow(() -> new RuntimeException("faild to setNeddAtention"));
         table.setNeedAttention(table.getNeedAttention() ? false : true);
+        // i have to send and event to the waiter that the tables need an attentionor
     }
 }

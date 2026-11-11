@@ -13,17 +13,22 @@ type SupplementProduct = {
   };
 };
 
+// type prps = {
+//   fid : number,
+//   setselectedChoices: SupplementProduct[],
+// }
+
 export function Opt({
   fid,
-  setselectedChoices,
-}) {
+  setselectedChoices
+} ) {
   const [opt, setOpt] = useState<SupplementProduct[]>([]);
   
   useEffect(() => {
     api.get(`/menu/products/${fid}/supplementproduct`).then(r => setOpt(r.data));
   }, []);
 
-  const toggleId = (option: SupplementProduct) => {
+  const toggleId = (option ) => {
     setselectedChoices(prev =>
       prev.includes(option)
         ? prev.filter(item => item !== option)
