@@ -1,6 +1,7 @@
 package com.ordex.backend.account.api;
 
 import com.ordex.backend.account.dto.profile.ChangePasswordRequest;
+import com.ordex.backend.account.dto.profile.ChangePinRequest;
 import com.ordex.backend.account.dto.profile.ProfileResponse;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.exception.ApiException;
@@ -53,6 +54,12 @@ public class ProfileController {
     @PostMapping("/change-password")
     public ResponseEntity<?> changePassword(@AuthenticationPrincipal Long userId, @Valid @RequestBody ChangePasswordRequest request) {
         profileService.changePassword(userId, request);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/change-pin")
+    public ResponseEntity<?> changePin(@AuthenticationPrincipal Long userId, @Valid @RequestBody ChangePinRequest request) {
+        profileService.changePin(userId, request);
         return ResponseEntity.ok().build();
     }
 

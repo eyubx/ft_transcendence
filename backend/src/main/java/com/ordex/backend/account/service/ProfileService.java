@@ -1,6 +1,7 @@
 package com.ordex.backend.account.service;
 
 import com.ordex.backend.account.dto.profile.ChangePasswordRequest;
+import com.ordex.backend.account.dto.profile.ChangePinRequest;
 import com.ordex.backend.account.dto.profile.ProfileResponse;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.entity.User;
@@ -63,6 +64,21 @@ public class ProfileService {
         String newAvatarFileName = localUploadService.replaceAvatar(request.avatar(), user.getUserProfile().getAvatarPath());
         System.out.println("Uploaded....");
         user.getUserProfile().setAvatarPath(newAvatarFileName);
+        userRepo.save(user);
+    }
+
+    public void changePin(Long userId, @Valid ChangePinRequest request) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        if (!request.enablePin()) {
+            user.setPin(null);
+            user.setRequiresPin(false);
+            user.setPinLocked(false);
+        } else {
+            user.setRequiresPin(true);
+            user.setPinLocked(false);
+            user.setPin(encoder.encode(request.pin()));
+        }
         userRepo.save(user);
     }
 }
