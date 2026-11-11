@@ -49,7 +49,7 @@ export default function TableReportOrder() {
               type="button"
               // onClick={goToPrevious}
               // disabled={safePage === 1}
-              className="w-full rounded-lg border border-[#D7D7D7] bg-white px-4 py-2 font-geist text-sm font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:text-[0.9rem]"
+              className="w-full rounded-lg border border-[#D7D7D7] bg-white px-4 py-2 font-geist text-sm font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               Previous
             </button>
@@ -58,7 +58,7 @@ export default function TableReportOrder() {
               type="button"
               // onClick={goToNext}
               // disabled={safePage === totalPages}
-              className="w-full rounded-lg bg-[#FF5A36] px-4 py-2 font-geist text-sm font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:text-[0.9rem]"
+              className="w-full rounded-lg bg-[#FF5A36] px-4 py-2 font-geist text-sm font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto "
             >
               Next
             </button>
