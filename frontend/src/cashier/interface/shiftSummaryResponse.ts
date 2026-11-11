@@ -1,13 +1,21 @@
 import type {RecentOrdersResponse} from "./recentOrdersResponse";
 
 export interface ShiftSummaryResponse {
-    shiftId: number,
+    date: string,
     totalSales: number,
     totalOrders: number,
     countTakeawayOrders: number,
     countDineInOrders: number,
     totalTakeawaySales: number,
     totalDineInSales: number,
-    recentOrdersList: RecentOrdersResponse[],
+    recentOrdersList: {
+        content: RecentOrdersResponse[],
+        page: {
+            size: number,
+            number: number,
+            totalElements: number,
+            totalPages: number,
+        },
+    },
 
 }

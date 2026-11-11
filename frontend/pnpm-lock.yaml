@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@rolldown/binding-wasm32-wasi>@napi-rs/wasm-runtime': 1.1.6
+
 importers:
 
   .:
