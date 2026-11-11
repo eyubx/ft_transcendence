@@ -1,8 +1,10 @@
 package com.ordex.backend.account.service;
 
 import com.ordex.backend.account.dto.auth.*;
+import com.ordex.backend.common.entity.StaffAccount;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
+import com.ordex.backend.common.repository.StaffAccountRepository;
 import com.ordex.backend.common.repository.UserRepository;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
@@ -19,15 +21,17 @@ import java.time.Instant;
 public class AuthService {
     private static final int MAX_PIN_ATTEMPTS = 3;
     private final UserRepository userRepo;
+    private final StaffAccountRepository staffAccountRepository;
     private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder encoder;
     private final JwtService jwtService;
     private final String dummyHash;
     private final SecureTokenService secureTokenService;
 
-    public AuthService(UserRepository userRepo, RefreshTokenService refreshTokenService, PasswordEncoder encoder,
+    public AuthService(UserRepository userRepo, StaffAccountRepository staffAccountRepository, RefreshTokenService refreshTokenService, PasswordEncoder encoder,
             JwtService jwtService, SecureTokenService secureTokenService) {
         this.userRepo = userRepo;
+        this.staffAccountRepository = staffAccountRepository;
         this.refreshTokenService = refreshTokenService;
         this.encoder = encoder;
         this.dummyHash = encoder.encode("/s/s/s/seee");
@@ -55,10 +59,14 @@ public class AuthService {
     public TokenResponse login(LoginRequest req) {
         String identifier = req.username().trim();
         User user = userRepo.findByUsernameIgnoreCaseOrEmailIgnoreCase(identifier, identifier)
-                .orElse(null);
-        String hash = (user != null && user.getPassword() != null) ? user.getPassword() : dummyHash;
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
+        StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId()).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
+        if (!staffAccount.isEnabled()) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
+        }
+        String hash = (user.getPassword() != null) ? user.getPassword() : dummyHash;
         boolean passwordOk = encoder.matches(req.password(), hash);
-        if (user == null || !passwordOk || !user.isEnabled() || !user.isOnboarded()) {
+        if (!passwordOk || !user.isOnboarded()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
         user.setFailedPinAttempts(0);
@@ -67,15 +75,16 @@ public class AuthService {
 
     @Transactional
     public LoginResponse refresh(String refreshToken, Long userId) {
-        System.out.println("Refreshing token for user: " + userId + " rt is " + refreshToken);
         User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
-        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
+        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getStaffAccount().getRole());
         return new LoginResponse(
                 user.getId(),
+                user.getUserProfile().getFirstName(),
+                user.getUserProfile().getLastName(),
                 user.getUsername(),
                 user.getEmail(),
-                user.getAvatarPath(),
-                user.getRole(),
+                user.getUserProfile().getAvatarPath(),
+                user.getStaffAccount().getRole(),
                 jwtToken,
                 user.isRequiresPin(),
                 user.isPinLocked()
@@ -90,8 +99,7 @@ public class AuthService {
 
     public VerifyOnboardingResponse verifyOnboarding(String token) {
         String hashedToken = secureTokenService.hash(token);
-        System.out.println("onboardingToken received:" + token);
-        System.out.println("hashedToken:" + hashedToken);
+//        System.out.println("hashedToken " + hashedToken + " token " + token);
         User user = userRepo.findBySetupToken(hashedToken)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN"));
 
@@ -112,9 +120,11 @@ public class AuthService {
         String hashedToken = secureTokenService.hash(request.token());
         User user = userRepo.findBySetupToken(hashedToken)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
-        if (!user.isEnabled())
+        StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_ACCOUNT"));
+        if (!staffAccount.isEnabled()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
-//        System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now() + "isBefore" + user.getSetupTokenExpiresAt().isBefore(Instant.now()));
+        }
         if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
             throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
         }
@@ -129,16 +139,17 @@ public class AuthService {
     @NonNull
     private TokenResponse getTokenResponse(User user) {
         user.setPinLocked(false);
-        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getRole());
+        String jwtToken = jwtService.generateAccessToken(user.getId(), user.getStaffAccount().getRole());
         String refreshToken = refreshTokenService.create(user);
-
         return new TokenResponse(
                 new LoginResponse(
                     user.getId(), 
+                    user.getUserProfile().getFirstName(),
+                    user.getUserProfile().getLastName(),
                     user.getUsername(),
                     user.getEmail(), 
-                    user.getAvatarPath(), 
-                    user.getRole(), 
+                    user.getUserProfile().getAvatarPath(),
+                    user.getStaffAccount().getRole(),
                     jwtToken,
                     user.isRequiresPin(), 
                     user.isPinLocked()

@@ -3,6 +3,7 @@ package com.ordex.backend.common.entity;
 import jakarta.persistence.*;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@NoArgsConstructor
 @Entity
 @Table(name = "users")
 public class User {
@@ -24,82 +26,47 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Getter
-    @Setter
+    @Getter @Setter
     @Column(nullable = false, unique = true)
     private String username;
 
-    @Getter
-    @Setter
-    @Column(name = "first_name")
-    private String firstName;
-
-    @Getter
-    @Setter
-    @Column(name = "last_name")
-    private String lastName;
-
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Setter
-    @Getter
-    @Column(name = "avatar_path")
-    private String avatarPath;
-
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "password")
     private String password;
 
-    @Setter
-    @Getter
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private UserRole role;
+    @Getter @Setter
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "staff_account_id", nullable = false, unique = true)
+    private StaffAccount staffAccount;
 
-    @Getter
-    @OneToMany(mappedBy = "cashier", fetch = FetchType.LAZY)
-    private List<CashierShift> cashierShifts = new ArrayList<>();
-
-    @Getter
-    @Setter
-    @Column(nullable = false)
-    @ColumnDefault("true")
-    private boolean enabled = true;
-
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "requires_pin", nullable = false)
     @ColumnDefault("false")
     private boolean requiresPin = false;
 
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "pin")
     private String pin;
 
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "failed_pin_attempts", nullable = false)
     @ColumnDefault("0")
     private int failedPinAttempts = 0;
 
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "pin_locked", nullable = false)
     @ColumnDefault("false")
     private boolean pinLocked = false;
 
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "setup_token", unique = true)
     private String setupToken;
 
-    @Setter
-    @Getter
+    @Getter @Setter
     @Column(name = "setup_token_expires_at")
     private Instant setupTokenExpiresAt;
 
@@ -113,13 +80,12 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    
-    public User() {
-    }
-
-
     public boolean isOnboarded() {
         return this.password != null;
+    }
+
+    public UserProfile getUserProfile() {
+        return staffAccount != null ? staffAccount.getUserProfile() : null;
     }
 
 

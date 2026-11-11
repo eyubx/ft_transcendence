@@ -30,7 +30,7 @@ public class SseService {
         User user = userRepository.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND , "USER_NOT_FOUND"));
         String connectionId = UUID.randomUUID().toString();
         SseEmitter emitter = new SseEmitter(0L);
-        Client client = new Client(connectionId, user.getRole(), emitter);
+        Client client = new Client(connectionId, user.getStaffAccount().getRole(), emitter);
 
         emitter.onCompletion(() -> removeConnection(userId, client));
         emitter.onTimeout(() -> removeConnection(userId, client));
