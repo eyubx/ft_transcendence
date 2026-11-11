@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import java.time.Duration;
 import java.time.Instant;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,7 @@ public class UserService {
         this.emailService = emailService;
     }
 
+    @PreAuthorize("hasAuthority('MANAGER')")
     @Transactional
     public void createUser(CreateUserRequest req) {
 
@@ -39,7 +41,6 @@ public class UserService {
         StaffAccount staffAccount = new StaffAccount();
         staffAccount.setRole(req.role());
         staffAccountRepo.save(staffAccount);
-
 
         User user = new User();
         user.setEmail(req.email());
@@ -66,6 +67,7 @@ public class UserService {
     }
 
 
+    @PreAuthorize("hasAuthority('MANAGER')")
     @Transactional
     public void onboardAccount(Long userId) {
         User user = userRepo.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -81,9 +83,12 @@ public class UserService {
         emailService.sendOnboardingLink(user.getEmail(), user.getUsername(), onboardingToken);
     }
 
+    @PreAuthorize("hasAuthority('MANAGER')")
     @Transactional
     public void deleteAccount(Long userId) {
         StaffAccount staffAccount = staffAccountRepo.findByUserId(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found account not found"));
         userRepo.deleteById(userId);
     }
+
+
 }
