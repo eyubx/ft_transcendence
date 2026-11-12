@@ -1,7 +1,6 @@
 package com.ordex.backend.account.dto.profile;
 
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record ChangePinRequest(

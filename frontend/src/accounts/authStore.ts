@@ -28,7 +28,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         firstName: res.firstName,
                         lastName: res.lastName,
                         username: res.username,
-                        avatarPath: res.avatarPath,
+                        avatar: res.avatar,
                         role: res.role,
                         email: res.email,
                         requiresPin: res.requiresPin,
@@ -41,7 +41,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         lastName: res.lastName,
                         username: res.username, 
                         role: res.role, 
-                        avatarPath: res.avatarPath, 
+                        avatar: res.avatar, 
                         requiresPin: res.requiresPin
                     }
                     ]

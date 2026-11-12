@@ -14,7 +14,6 @@ const publicApi = axios.create(axiosConfig);
 const api = axios.create(axiosConfig);
 
 api.interceptors.request.use((config => {
-    console.log("config", config);
     const token = useAuthStore.getState().accessToken;
     if (token)
         config.headers.Authorization = `Bearer ${token}`

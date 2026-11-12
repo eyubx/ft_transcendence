@@ -8,7 +8,7 @@ public record LoginResponse(
     String lastName,
     String username,
     String email,
-    String avatarPath,
+    String avatar,
     UserRole role,
     String accessToken,
     boolean requiresPin, 

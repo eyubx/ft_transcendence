@@ -32,9 +32,15 @@ public class ProfileController {
         this.profileService = profileService;
     }
 
-    @GetMapping("/")
+    @GetMapping()
     public ResponseEntity<ProfileResponse> me(@AuthenticationPrincipal Long userId) {
-        return ResponseEntity.ok(profileService.me(userId));
+        return ResponseEntity.ok(profileService.getPublicProfile(userId));
+    }
+
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<ProfileResponse> getPublicProfile(@PathVariable Long userId) {
+        return ResponseEntity.ok(profileService.getPublicProfile(userId));
     }
 
     @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -44,11 +50,14 @@ public class ProfileController {
     ) {
         try {
             profileService.uploadAvatar(userId, request);
-        } catch (IOException e) {
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage());
+        } 
+        catch (IllegalArgumentException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
-        return ResponseEntity.ok(profileService.me(userId));
-
+        catch (IOException e) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error while uploading.");
+        }
+        return ResponseEntity.ok(profileService.getPublicProfile(userId));
     }
 
     @PostMapping("/change-password")
