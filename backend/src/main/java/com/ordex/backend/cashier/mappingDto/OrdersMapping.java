@@ -1,6 +1,7 @@
 package com.ordex.backend.cashier.mappingDto;
 
 
+import com.ordex.backend.cashier.PaymentAmounts;
 import com.ordex.backend.cashier.dto.OrderItemResponse;
 import com.ordex.backend.cashier.dto.OrdersInfoResponse;
 import com.ordex.backend.cashier.dto.SupplementResponse;
