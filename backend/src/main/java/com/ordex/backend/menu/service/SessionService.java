@@ -23,7 +23,7 @@ public class SessionService {
     public void createSession(Long tableid) {
         Session newSession = new Session();
         // i have to ask dazia about  the start and the end time 
-        User waiter = userRepository.findById(1).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        User waiter = userRepository.findById(1L).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
         RestaurantTable table = restaurantTableRepository.findById(tableid).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
         
         table.setStatus(true);
