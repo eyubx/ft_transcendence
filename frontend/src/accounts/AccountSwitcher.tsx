@@ -13,12 +13,11 @@ type AccountCardProps = ComponentProps<"div"> & { account: Account, className?: 
 
 
 const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
-    console.log(account.avatarPath);
 
     return (
         <div {...props} className={cn("w-32 h-32 rounded-full ring-1 ring-gray-400 cursor-pointer hover:ring-gray-600 hover:animate-pulse", className)}>
             <Avatar className="w-32 h-32">
-                <AvatarImage src={account.avatarPath} />
+                <AvatarImage src={account.avatar} />
                 <AvatarFallback>{account.username.charAt(0)}</AvatarFallback>
             </Avatar>
         </div>

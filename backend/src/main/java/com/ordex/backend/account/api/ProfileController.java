@@ -3,6 +3,7 @@ package com.ordex.backend.account.api;
 import com.ordex.backend.account.dto.profile.ChangePasswordRequest;
 import com.ordex.backend.account.dto.profile.ChangePinRequest;
 import com.ordex.backend.account.dto.profile.ProfileResponse;
+import com.ordex.backend.account.dto.profile.PeopleSearchResponse;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.exception.ApiException;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
+import java.util.List;
 
 
 @RestController 
@@ -41,6 +43,12 @@ public class ProfileController {
     @GetMapping("/{userId}")
     public ResponseEntity<ProfileResponse> getPublicProfile(@PathVariable Long userId) {
         return ResponseEntity.ok(profileService.getPublicProfile(userId));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<PeopleSearchResponse>> searchPeople(
+            @RequestParam(defaultValue = "") String q) {
+        return ResponseEntity.ok(profileService.searchPeople(q));
     }
 
     @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

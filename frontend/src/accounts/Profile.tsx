@@ -117,7 +117,7 @@ const Header = ({ user, isOwnProfile }: { user: ProfileResponse, isOwnProfile: b
         <header>
             <div className="h-24 bg-muted sm:h-32" />
             <div className="flex flex-col gap-4 px-4 pb-6 sm:flex-row sm:items-end sm:px-6">
-                <div className="relative -mt-12 size-24 shrink-0 sm:size-32">
+                <div className="relative -mt-12 size-24 shrink-0 sm:size-48">
                     <Avatar className="size-full ring-4 ring-card">
                         <AvatarImage src={user.avatar} alt={`${user.firstName} ${user.lastName}`} />
                         <AvatarFallback>{user.firstName.charAt(0)}{user.lastName.charAt(0)}</AvatarFallback>

@@ -58,7 +58,7 @@ public class LocalUploadService {
 
     }
 
-    public String buildPublicUrl(String folder, String fileName) {
+    public static String buildPublicUrl(String folder, String fileName) {
         if (fileName == null || fileName.isBlank()) {
             return null;
         }

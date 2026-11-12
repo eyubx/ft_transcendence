@@ -2,15 +2,19 @@ package com.ordex.backend.account.service;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ordex.backend.account.dto.profile.ChangePasswordRequest;
 import com.ordex.backend.account.dto.profile.ChangePinRequest;
 import com.ordex.backend.account.dto.profile.ProfileResponse;
+import com.ordex.backend.account.dto.profile.PeopleSearchResponse;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
@@ -35,7 +39,7 @@ public class ProfileService {
     public ProfileResponse getPublicProfile(Long userId) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-        String fullAvatarUrl = localUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath());
+        String fullAvatarUrl = LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath());
         boolean isOnline = user.isOnline(jwtDuration);
         return new ProfileResponse(
                 user.getId(),
@@ -48,6 +52,19 @@ public class ProfileService {
                 isOnline
 
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<PeopleSearchResponse> searchPeople(String query) {
+        String term = query.strip();
+        if (term.isEmpty()) return List.of();
+        if (term.length() > 100) throw new ApiException(HttpStatus.BAD_REQUEST, "Search is limited to 100 characters");
+        String pattern = "%" + term.toLowerCase(Locale.ROOT).replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        return userRepo.searchPeople(pattern)
+                .stream().map(user -> new PeopleSearchResponse(
+                        user.getId(), user.getUserProfile().getFirstName(), user.getUserProfile().getLastName(),
+                        user.getUsername(), LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath())))
+                .toList();
     }
 
 

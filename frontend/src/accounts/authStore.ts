@@ -2,8 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware"
 import * as accountsApi from "./api";
 import type { AuthActions, AuthResponse, AuthState, LoginPayload, OnboardingPayload, User } from "./types";
-import { api, publicApi } from "@/app/lib/http";
-import { AxiosError, isAxiosError } from "axios";
+import { publicApi } from "@/app/lib/http";
+import { isAxiosError } from "axios";
 
 const initialState: AuthState = {
     status: "loading",
@@ -64,25 +64,20 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     if (id == null)
                         return;
                     try {
-                        accountsApi.logout(id);
+                        await accountsApi.logout(id);
                     } finally {
                         get().removeAccount(id);
                     }
                 },
                 lock: async () => {
                     if (get().user?.isPinLocked) return;
-                    try {
-                        console.log("locking user", get().user);
-                        await accountsApi.lock();
-                        set((state) => ({
-                            ...state,
-                            user: state.user ? {
-                                ...state.user,
-                                isPinLocked: true
-                            } : null
-                        }));
-                    } catch { /** */ }
-                    
+                    await accountsApi.lock();
+                    set((state) => ({
+                        user: state.user ? {
+                            ...state.user,
+                            isPinLocked: true
+                        } : null
+                    }));
                 },
                 confirmOnboarding: async (payload: OnboardingPayload) => {
                     const res = await accountsApi.completeOnboarding(payload);

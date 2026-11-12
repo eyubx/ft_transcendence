@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from "react-router";
+import { type RouteObject } from "react-router";
 import AccountSwitcher from "./AccountSwitcher";
 import Index from "./Index";
 import ProfileLayout, { Profile, Friends, Settings } from "./Profile";
@@ -7,6 +7,7 @@ import LockScreen from "./LockScreen";
 import Onboarding from "./Onboarding";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "./authStore";
+import AccountNavbar from "./AccountNavbar";
 
 const accountsRoutes: RouteObject[] = [
     {
@@ -33,7 +34,7 @@ const accountsRoutes: RouteObject[] = [
     },
     {
         path: "/profile",
-        element: <ProfileLayout />,
+        element: <><AccountNavbar /><ProfileLayout /></>,
         loader: requireRole(),
         children: [
             { index: true, element: <Profile /> },
