@@ -71,7 +71,6 @@ public class DailySalesReportService {
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
 
-        Page<RecentOrdersResponse> recentOrders = this.getRecentOrders(cashierId, page, size);
         Map<OrderType, Long> counts = new EnumMap<>(OrderType.class);
         Map<OrderType, BigDecimal> sales = new EnumMap<>(OrderType.class);
         for (OrderSalesTotals totals : orderRepository.summarizePaidOrdersForPeriod(
@@ -86,12 +85,11 @@ public class DailySalesReportService {
         return new DailySalesSummaryResponse(
                 date,
                 takeawaySales.add(dineInSales),
-                recentOrders.getTotalElements(),
+                counts.getOrDefault(OrderType.TAKEAWAY, 0L) + counts.getOrDefault(OrderType.DINE_IN, 0L),
                 counts.getOrDefault(OrderType.TAKEAWAY, 0L),
                 counts.getOrDefault(OrderType.DINE_IN, 0L),
                 takeawaySales,
-                dineInSales,
-                recentOrders
+                dineInSales
         );
     }
 }

@@ -12,7 +12,6 @@ public record DailySalesSummaryResponse(
         long countTakeawayOrders,
         long countDineInOrders,
         BigDecimal totalTakeawaySales,
-        BigDecimal totalDineInSales,
-        Page<RecentOrdersResponse> recentOrdersList
+        BigDecimal totalDineInSales
 ) {
 }
