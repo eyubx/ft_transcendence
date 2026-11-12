@@ -74,10 +74,10 @@ const ProfileLayout = () => {
             >
                 <div className="overflow-hidden rounded-xl border bg-card text-card-foreground">
                     <Header key={data.id} user={data} isOwnProfile={isOwnProfile} />
-                    <TabsList variant="line" aria-label="Profile tabs" className="mx-4 h-12 gap-4 sm:mx-6">
+                    <TabsList variant="line" aria-label="Profile tabs" className="mx-4 h-auto w-auto gap-1 px-0 py-1 group-data-horizontal/tabs:h-auto sm:mx-6">
                         {tabs.map(({ key, name, icon: Icon }) => (
-                            <TabsTrigger key={key} value={key} className="px-2">
-                                <Icon />
+                            <TabsTrigger key={key} value={key} className="h-auto min-h-14 cursor-pointer flex-col gap-2 px-2 py-3 text-base sm:flex-row sm:px-6">
+                                <Icon className="size-5" />
                                 {name}
                             </TabsTrigger>
                         ))}
@@ -141,13 +141,13 @@ const Header = ({ user, isOwnProfile }: { user: ProfileResponse, isOwnProfile: b
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                className="absolute top-0 right-0 rounded-full shadow-sm"
+                                className="absolute top-0 right-0 size-12 rounded-full p-0 shadow-sm"
                                 aria-label={isPending ? "Uploading avatar" : "Change avatar"}
                                 title="Change avatar"
                                 disabled={isPending}
                                 onClick={() => fileInput.current?.click()}
                             >
-                                {isPending ? <LoaderCircle className="animate-spin" /> : <Camera />}
+                                {isPending ? <LoaderCircle className="size-5 animate-spin" /> : <Camera className="size-5" />}
                             </Button>
                         </>
                     )}
@@ -162,7 +162,7 @@ const Header = ({ user, isOwnProfile }: { user: ProfileResponse, isOwnProfile: b
                         <OnlineStatus isOnline={user.isOnline} />
                     </div>
                 </div>
-                {!isOwnProfile && <Button className="sm:ml-auto">Add Friend</Button>}
+                {!isOwnProfile && <Button className="h-12 gap-2 px-6 py-3 text-base sm:ml-auto">Add Friend</Button>}
             </div>
             {isOwnProfile && (
                 <div className="px-4 sm:px-6">
