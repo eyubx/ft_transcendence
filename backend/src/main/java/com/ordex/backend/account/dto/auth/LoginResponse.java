@@ -3,7 +3,9 @@ package com.ordex.backend.account.dto.auth;
 import com.ordex.backend.common.enums.UserRole;
 
 public record LoginResponse(
-    Long id, 
+    Long id,
+    String firstName,
+    String lastName,
     String username,
     String email,
     String avatarPath,

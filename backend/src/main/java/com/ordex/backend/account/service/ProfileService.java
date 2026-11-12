@@ -21,7 +21,9 @@ public class ProfileService {
     public ProfileResponse me(Authentication authentication) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-
-        return new ProfileResponse(user.getFirstName(), user.getLastName());
+        return new ProfileResponse(
+                user.getUserProfile().getFirstName(),
+                user.getUserProfile().getLastName()
+        );
     }
 }

@@ -98,7 +98,7 @@ public class AuthController {
 
     @PostMapping("/switch") 
     public ResponseEntity<LoginResponse> switchAccount(@Valid @RequestBody SwitchAccountRequest body, HttpServletRequest req) {
-        System.out.println("switchAccount request: " + readRefreshCookie(req, body.userId()) + ", " + body.userId() + ", " + body.pin());
+//        System.out.println("switchAccount request: " + readRefreshCookie(req, body.userId()) + ", " + body.userId() + ", " + body.pin());
         TokenResponse tr = authService.switchAccount(readRefreshCookie(req, body.userId()), body.userId(), body.pin());
         ResponseCookie cookie = cookieService.create(tr.res().id(), tr.refreshToken(), jwtProps.refreshTokenTtl());
         return ResponseEntity.ok()

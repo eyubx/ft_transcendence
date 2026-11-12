@@ -9,7 +9,6 @@ import java.util.List;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findById(Long id);
-    Optional<User> findById(int id);
     Optional<User> findByUsernameIgnoreCaseOrEmailIgnoreCase(String username, String email);
     Optional<User> findBySetupToken(String setupToken);
 }
