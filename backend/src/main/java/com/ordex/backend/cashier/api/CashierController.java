@@ -4,6 +4,7 @@ import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.service.CashierService;
 import com.ordex.backend.cashier.service.DailySalesReportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -11,6 +12,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/cashier")
@@ -75,6 +79,13 @@ public class CashierController {
         return ResponseEntity.ok(dailySalesReportService.getDailySalesSummary(cashierId, page, size));
     }
 
+    @GetMapping("/reports/recentOrders")
+    @PreAuthorize ("hasAnyAuthority('CASHIER', 'MANAGER')")
+    public ResponseEntity<Page<RecentOrdersResponse>> recentOrders(@AuthenticationPrincipal Long cashierId,
+            @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size) {
+        return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size));
+    }
+    
     // Order part
     @GetMapping("/orders")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")

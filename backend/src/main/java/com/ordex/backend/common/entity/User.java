@@ -113,6 +113,4 @@ public class User {
         return refreshTokens.stream().anyMatch(t ->
             t.getRevokedAt() == null && t.getLastAccessedAt() != null && t.getLastAccessedAt().isAfter(since));
     }
-
-
 }

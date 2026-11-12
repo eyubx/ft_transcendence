@@ -1,20 +1,56 @@
+import { useState } from "react";
+import { usePageRecentOrdersList } from "../hooks/usePageRecentOrdersList";
+import type { RecentOrdersResponse } from "../interface/recentOrders";
 
-function TableRowData() {
+
+function TableRowData(orderInfo: RecentOrdersResponse) {
   return (
     <tr className="border-b border-[#e5e9ec] last:border-b-0">
-      <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">#ORD-34</td>
+      <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">#ORD-{orderInfo.orderId}</td>
       <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">
+        {orderInfo.type === "TAKEAWAY" ? (
           <span className="font-geist text-[0.90rem] bg-[#a5570428] font-semibold text-[#A55704] p-3 rounded-lg">
             TakeAway
           </span>
+        ) : (
+          <span className="font-geist text-[0.90rem] bg-[#B9D17528] font-semibold text-[#B9D175] p-3 rounded-lg">
+            Dine-In
+          </span>
+        )}
       </td>
-      <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">10:32 AM</td>
-      <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">42.00 MAD</td>
+      <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">{orderInfo.time}</td>
+      <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">{orderInfo.amount} MAD</td>
     </tr>
   );
 }
 
 export default function TableReportOrder() {
+
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(8);
+
+
+  const pagesRecent = usePageRecentOrdersList(page, size);
+  if (pagesRecent.isLoading) {
+    return <div>Loading...</div>
+  }
+  else if (pagesRecent.isError) {
+    return <div>Error: {pagesRecent.error.message}</div>
+  }
+  const data = pagesRecent.data;
+
+  const goToPrevious = () => {
+    if (page - 1 < 0)
+      return;
+    setPage(page - 1);
+  }
+  const goToNext = () => {
+    const totalPages = data?.page.totalPages ?? 0;
+    if (page + 1 >= totalPages)
+      return;
+    setPage(page + 1);
+  }
+
   return (
     <div className="w-full rounded-lg bg-white">
       <section className="m-4 flex flex-row justify-between">
@@ -32,33 +68,31 @@ export default function TableReportOrder() {
             </tr>
           </thead>
           <tbody>
-            <TableRowData />
-            <TableRowData />
-            <TableRowData />
-            <TableRowData />
-            <TableRowData />
+            {data?.content.map((order) => (
+              <TableRowData key={order.orderId} {...order} />
+            ))}
           </tbody>
         </table>
-          <div className="flex flex-col items-stretch justify-between gap-3 border-t border-[#E2E2E2] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+        <div className="flex flex-col items-stretch justify-between gap-3 border-t border-[#E2E2E2] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
           <div className="text-left font-geist text-sm font-medium text-[#58606A] sm:text-[0.95rem]">
-            Page {2} of {3}
+            Page {data?.page.number ? data?.page.number + 1 : 1} of {data?.page.totalPages}
           </div>
 
           <div className="flex items-center justify-center gap-3">
             <button
               type="button"
-              // onClick={goToPrevious}
-              // disabled={safePage === 1}
-              className="w-full rounded-lg border border-[#D7D7D7] bg-white px-4 py-2 font-geist text-sm font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              onClick={goToPrevious}
+              disabled={page === 0}
+              className="w-full rounded-lg border border-[#D7D7D7] bg-white p-4 font-geist text-base font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               Previous
             </button>
 
             <button
               type="button"
-              // onClick={goToNext}
-              // disabled={safePage === totalPages}
-              className="w-full rounded-lg bg-[#FF5A36] px-4 py-2 font-geist text-sm font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto "
+              onClick={goToNext}
+              disabled={page + 1 === data?.page.totalPages}
+              className="w-full rounded-lg bg-[#FF5A36] p-4 font-geist text-base font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto "
             >
               Next
             </button>

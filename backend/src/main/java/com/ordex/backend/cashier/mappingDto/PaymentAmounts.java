@@ -1,4 +1,4 @@
-package com.ordex.backend.cashier;
+package com.ordex.backend.cashier.mappingDto;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

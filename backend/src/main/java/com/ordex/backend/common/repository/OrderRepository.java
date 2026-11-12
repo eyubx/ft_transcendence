@@ -21,7 +21,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findBySessionId(Long sessionId);
     @Query("""
             select o from Order o
-            where o.cashier.id = :cashierId and o.status = :status
+            where o.cashierAccount.user.id = :cashierId and o.status = :status
               and o.paidAt >= :start and o.paidAt < :end
             """)
     Page<Order> findPaidOrdersForPeriod(@Param("cashierId") long cashierId,
@@ -65,7 +65,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             select o.type as type, count(o) as orderCount,
                    coalesce(sum(o.paidAmount), 0) as paidTotal
             from Order o
-            where o.cashier.id = :cashierId and o.status = :status
+            where o.cashierAccount.user.id = :cashierId and o.status = :status
               and o.paidAt >= :start and o.paidAt < :end
             group by o.type
             """)
