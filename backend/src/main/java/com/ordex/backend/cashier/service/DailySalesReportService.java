@@ -47,11 +47,9 @@ public class DailySalesReportService {
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
 
-                LocalDate date = LocalDate.now();
-
+        LocalDate date = LocalDate.now();
         LocalDateTime start = date.atStartOfDay();
         LocalDateTime end = date.plusDays(1).atStartOfDay();
-
 
         Page<Order> orderPage = orderRepository.findPaidOrdersForPeriod(
                 cashierId, OrderStatus.PAID, start, end, pageable);
@@ -65,7 +63,8 @@ public class DailySalesReportService {
     }
     
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public DailySalesSummaryResponse getDailySalesSummary(long cashierId, int page, int size) {
+    public DailySalesSummaryResponse getDailySalesSummary(long cashierId, int page, int size) 
+    {
         LocalDate date = LocalDate.now();
 
         LocalDateTime start = date.atStartOfDay();

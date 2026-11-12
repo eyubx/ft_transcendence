@@ -102,6 +102,8 @@ export function Clock() {
 
 export function ChaierName() {
   // const users = useLoaderData();
+  const { user } = useAuthStore.getState();
+
   return (
     <>
       <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">
@@ -112,8 +114,8 @@ export function ChaierName() {
           </h2>
         </div>
         <div className="h-5 border-l-2 border-[#A58477]"></div>
-        <h2 className="wrap-break-word font-momo text-[1.2375rem] font-medium tracking-wide text-[#561B0B] lg:text-[1.375rem]">
-          Dazia Hamza
+        <h2 className="wrap-break-word font-momo text-[1.2375rem] font-semibold uppercase  tracking-wide text-[#561B0B] lg:text-[1.375rem]">
+          {user?.firstName} {user?.lastName}
         </h2>
       </div>
     </>
