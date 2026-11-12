@@ -2,6 +2,7 @@
 
 
 import { api } from "@/app/lib/http";
+import { DnaIcon } from "lucide-react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware"
 type SupplementProduct = {
@@ -25,13 +26,6 @@ export type orderitem = {
     total: number,
 }
 
-const ordertype = {
-    din_in: 'DIN_IN',
-    take_away: 'TAKE_AWAY',
-    none: 'NONE',
-} as const;
-
-type Otype = (typeof ordertype)[keyof typeof ordertype]
 
 type OrederActions = {
     total: number;
@@ -46,7 +40,7 @@ type OrederActions = {
     setTable: (id: number) => void;
     dinIn: () => void;
     takeAway: () => void;
-    type: Otype;
+    type: string;
 }
 
 
@@ -58,13 +52,13 @@ export const useOrder = create<OrederActions>()(
 
             items: [],
             total: 0,
-            type: ordertype.none,
+            type: "",
             tableId: 0,
             dinIn: () => (
-                set({ type: ordertype.din_in })
+                set({ type: "DINE_IN" })
             ),
             takeAway: () => (
-                set({ type: ordertype.take_away })
+                set({ type: "TAKE_AWAY" })
             ),
             setTable: (id: number) => (
                 set((state) => ({
@@ -135,7 +129,9 @@ export const useOrder = create<OrederActions>()(
             submit: async (setOpen) => {
                 if (get().items.length === 0)
                     return;
-                console.log("tabeleid : " + get().tableId);
+                const Send = async (order : any) => {
+                    await api.post("/menu/orders", order);
+                }
                 const order =
                 {
                     table: get().tableId,
@@ -150,7 +146,7 @@ export const useOrder = create<OrederActions>()(
                     }))
                 }
                 if (order.items.length !== 0) {
-                    api.post("/menu/orders", order).then(() => console.log("the request whas ned ")).catch(() => console.log("the request was faild"));
+                    Send(order);
                     setOpen(false);
                     set({ items: [], total: 0 })
                 }

@@ -1,4 +1,5 @@
 package com.ordex.backend.menu.service;
+
 import org.springframework.stereotype.Service;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.ProductRepository;
@@ -17,7 +18,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class OrderService {
     private final ProductRepository productRepository;
     private final SupplementProductRepository supplementProductRepository;
@@ -29,6 +30,7 @@ public class OrderService {
     public void createOrder(OrderRequest order) {
         Order orderEntity = new Order();
         List<OrderItem> newOrderItem = new ArrayList<>();
+
         for (OrderItemRequest item : order.items()) {
             BigDecimal totalPrice = BigDecimal.ZERO;
             OrderItem orderItem = new OrderItem();
@@ -49,7 +51,8 @@ public class OrderService {
                 SupplementProduct SP = supplementProductRepository
                         .findByProductIdAndSupplementId(product.getId(), Supp.id())
                         .orElseThrow(
-                                () -> new ApiException(HttpStatus.NOT_FOUND,  "Supplement not available for this product"));
+                                () -> new ApiException(HttpStatus.NOT_FOUND,
+                                        "Supplement not available for this product"));
                 orderItemSupplement.setOrderItem(orderItem);
                 totalPrice.add(SP.getPrice());
                 orderItemSupplement.setSupplementProduct(SP);
@@ -61,21 +64,17 @@ public class OrderService {
             orderItem.setPrice(totalPrice);
             newOrderItem.add(orderItem);
         }
-        Session session = sessionRepository.findById(3L)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
-
-        orderEntity.setSession(session);
         orderEntity.setItems(newOrderItem);
-        orderEntity.setType(order.type());
 
-        if (order.type() == OrderType.DINE_IN) {
-
-            RestaurantTable table = restaurantTableRepository.findById(order.table())
-                    .orElseThrow(() -> new RuntimeException("table not found"));
-            orderEntity.setTable(table);
-        } else
+        RestaurantTable table = restaurantTableRepository.findById(order.table()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
+        Session session = sessionRepository.findByTable(table)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
+        orderEntity.setSession(session);
+        orderEntity.setType(order.type() == "DINE_IN" ? OrderType.DINE_IN : OrderType.TAKEAWAY);
+        if (orderEntity.getType() == OrderType.DINE_IN)
+            orderEntity.setTable(session.getTable());
+        else
             orderEntity.setTable(null);
         orderRepository.save(orderEntity);
-        // i have to send an event to the kitchen that a new order was added k
     }
 }

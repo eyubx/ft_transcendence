@@ -58,7 +58,7 @@ function Navbar() {
   const callWaiter = async (tableId: number) => {
     if (cooldown > 0) return;
     const res = await api.put(`/menu/tables/needattention/${tableId}`);
-    setCooldown(3);
+    setCooldown(30);
     setShowing(true);
     setTimeout(() => {
       setShowing(false);
@@ -71,7 +71,7 @@ function Navbar() {
   
   
   
-  const verifyPin = false;
+  const verifyPin = true;
   
   if (verifyPin && block.state === "blocked") {
     block.proceed();

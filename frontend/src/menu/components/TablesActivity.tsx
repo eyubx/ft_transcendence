@@ -16,12 +16,21 @@ function TableActivity() {
   const navigate = useNavigate();
   const { setTable } = useOrder();
 
-  const update = async (id : number) => 
+  const update = async  (id : number) => 
   {
-      const res = await api.put(`/menu/session/${id}`); 
+    try {
+
+      const res =   await api.post(`/menu/tables/${id}/session`); 
+      console.log("vabigate");
       navigate("/menu/products");
       // i have to reserve the table and crate a session for that client in the same time
       return res.data;
+    }
+    catch (error) {
+      console.log("catch : ");
+      console.log(error);
+
+    }
   }
   const fetchtables = async () => {
     const res = await api.get("/menu/tables/");
@@ -30,6 +39,7 @@ function TableActivity() {
   const { data, error, isLoading } = useQuery<ResponseTable[]>({
     queryKey: ["tables"],
     queryFn: fetchtables,
+    
   });
 
   if (error) console.log("error");

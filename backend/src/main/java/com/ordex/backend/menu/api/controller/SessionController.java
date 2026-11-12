@@ -10,20 +10,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-
-@RestController 
-@RequestMapping("/api/menu")
-@RequiredArgsConstructor 
+@RestController
+@RequestMapping("/api/menu/tables")
+@RequiredArgsConstructor
 public class SessionController {
     private final SessionService sessionService;
 
+    @PostMapping("/{id}/session")
+    public void postMethodName(@PathVariable Long id) {
+        sessionService.createSession(id);
+    }
 
-    @PostMapping("/session/{id}")
-    public void  postMethodName(@PathVariable Long id) {
-        System.out.println("\n\n\n");
-        System.out.println("session was created");
-        System.out.println("\n\n\n");
-            sessionService.createSession(id);
-    }   
-    
 }

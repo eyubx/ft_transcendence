@@ -1,5 +1,6 @@
 package com.ordex.backend.common.repository;
 
+import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,8 +16,11 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        select sess from Session sess 
-        where sess.id in :sessionId
-    """)
+                select sess from Session sess
+                where sess.id in :sessionId
+            """)
     Optional<Session> findBySessionIdForUpdate(@Param("sessionId") long sessionId);
+
+    Optional<Session> findByTable(RestaurantTable restaurantTable);
+
 }
