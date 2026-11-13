@@ -14,9 +14,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.ordex.backend.account.service.JwtService;
+import com.ordex.backend.common.repository.UserRepository;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -27,7 +29,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, UserRepository userRepository) throws Exception {
         return http
             .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
@@ -40,7 +42,12 @@ public class SecurityConfig {
                         .permitAll()
                         // .anyRequest().permitAll()
                 .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
-                .anyRequest().authenticated()
+                .requestMatchers("/api/auth/unlock").authenticated()
+                .anyRequest().access((authentication, context) -> new AuthorizationDecision(
+                        authentication.get().isAuthenticated()
+                                && authentication.get().getPrincipal() instanceof Long userId
+                                && userRepository.findById(userId)
+                                        .map(user -> !user.isPinLocked()).orElse(false)))
                 )
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> {

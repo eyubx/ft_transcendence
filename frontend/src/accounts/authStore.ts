@@ -13,13 +13,19 @@ const initialState: AuthState = {
     activeUserId: null
 };
 const signedOut = { status: "unauthenticated", user: null, accessToken: null } as const;
-let refreshing: Promise<string> | null = null;
+let sessionVersion = 0;
+const refreshing = new Map<number, Promise<string>>();
+const invalidateRefreshes = () => {
+    sessionVersion++;
+    refreshing.clear();
+};
 
 export const useAuthStore = create<AuthState & AuthActions>()(
     persist(
         (set, get) => {
 
             const applySession = (res: AuthResponse) => {
+                invalidateRefreshes();
                 set((s) => ({
                     accessToken: res.accessToken,
                     status: "authenticated",
@@ -50,6 +56,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             return {
                 ...initialState,
                 login: async (payload: LoginPayload) => {
+                    invalidateRefreshes();
                     const res = await accountsApi.login(payload);
                     applySession(res)
                     return res;
@@ -63,6 +70,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     const id = get().activeUserId;
                     if (id == null)
                         return;
+                    invalidateRefreshes();
                     try {
                         await accountsApi.logout(id);
                     } finally {
@@ -80,6 +88,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     }));
                 },
                 confirmOnboarding: async (payload: OnboardingPayload) => {
+                    invalidateRefreshes();
                     const res = await accountsApi.completeOnboarding(payload);
                     applySession(res);
                     return res;
@@ -92,29 +101,42 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     const id = userId ?? get().activeUserId;
                     if (id == null) {
                         console.log("no user found existing, logging out.");
-                        set({ ...signedOut });
+                        get().clearSession();
                         return Promise.reject(new Error("NO_ACTIVE_ACCOUNT"));
                     }
-                    refreshing ??= publicApi
+                    const pending = refreshing.get(id);
+                    if (pending) return pending;
+                    const version = sessionVersion;
+                    const refresh = publicApi
                         .post<AuthResponse>("/auth/refresh", { userId: id }, { withCredentials: true })
-                        .then(({ data }) => { applySession(data); return data.accessToken; })
+                        .then(({ data }) => {
+                            if (version !== sessionVersion) throw new Error("SESSION_CHANGED");
+                            applySession(data);
+                            return data.accessToken;
+                        })
                         .catch((e) => {
+                            if (version !== sessionVersion) throw e;
                             console.log("caught from auth refresh", e);
-                            set({ ...signedOut });
+                            get().clearSession();
                             if (isAxiosError(e) && e.response?.status === 401) {
                                 get().removeAccount(id);
                             }
                             throw e
-                        }).finally(() => { refreshing = null; });
-                    return refreshing;
+                        }).finally(() => {
+                            if (refreshing.get(id) === refresh) refreshing.delete(id);
+                        });
+                    refreshing.set(id, refresh);
+                    return refresh;
                 },
                 setAccessToken: (token: string) => {
                     set(({ accessToken: token }))
                 },
                 clearSession: () => {
+                    invalidateRefreshes();
                     set({ ...signedOut })
                 },
                 switchAccount: async (userId: number, pin?: string | undefined) => {
+                    invalidateRefreshes();
                     try {
                         const res = await accountsApi.switchAccount(userId, pin);
                         console.log("switchAccount res...........", res)
@@ -131,11 +153,13 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         throw e
                     }
                 },
-                removeAccount: (userId: number) =>
+                removeAccount: (userId: number) => {
+                    if (get().activeUserId === userId) invalidateRefreshes();
                     set((s) => ({
                         accounts: s.accounts.filter((a) => a.id !== userId),
                         ...(s.activeUserId === userId ? { ...signedOut, activeUserId: null } : {})
-                    }))
+                    }));
+                }
 
             };
         }

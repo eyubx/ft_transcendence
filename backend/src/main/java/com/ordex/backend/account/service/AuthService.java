@@ -11,7 +11,7 @@ import com.ordex.backend.common.service.LocalUploadService;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -80,7 +80,7 @@ public class AuthService {
         return getTokenResponse(user);
     }
 
-    @Transactional
+    @Transactional 
     public LoginResponse refresh(String refreshToken, Long userId) {
         User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getStaffAccount().getRole());
@@ -98,6 +98,7 @@ public class AuthService {
                 user.isPinLocked());
     }
 
+    @Transactional
     public void logout(String refreshToken) {
         refreshTokenService.invalidateToken(refreshToken);
     }
@@ -153,7 +154,7 @@ public class AuthService {
                         user.getUserProfile().getLastName(),
                         user.getUsername(),
                         user.getEmail(),
-                        user.getUserProfile().getAvatarPath(),
+                        LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath()),
                         user.getStaffAccount().getRole(),
                         jwtToken,
                         user.isRequiresPin(),
@@ -170,7 +171,7 @@ public class AuthService {
         user.setPinLocked(true);
     }
 
-    @Transactional(dontRollbackOn = ApiException.class)
+    @Transactional(noRollbackFor = ApiException.class)
     public void unlock(Authentication authentication, String pin) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -178,7 +179,7 @@ public class AuthService {
         user.setPinLocked(false);
     }
 
-    @Transactional(dontRollbackOn = ApiException.class)
+    @Transactional(noRollbackFor = ApiException.class)
     public TokenResponse switchAccount(String rawToken, Long userId, String pin) {
         User user = refreshTokenService.validateAndGetUser(rawToken, userId);
         verifyPin(user, pin);
