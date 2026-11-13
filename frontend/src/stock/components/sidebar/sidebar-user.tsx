@@ -28,7 +28,7 @@ export function SidebarUser({
         min-h-[58px]
         items-center
         gap-3
-        rounded-full
+        rounded-md
         px-2
         py-2
         transition-colors
@@ -48,14 +48,14 @@ export function SidebarUser({
           shrink-0
           items-center
           justify-center
-          rounded-full
+          rounded-md
           bg-[#F54E1E]
           text-[10px]
           font-bold
           tracking-[0.02em]
           text-white
           group-data-[collapsible=icon]:size-[40px]
-          group-data-[collapsible=icon]:rounded-full
+          group-data-[collapsible=icon]:rounded-md
           transition-all
           duration-100
         "
@@ -100,7 +100,7 @@ export function SidebarUser({
         aria-label="Log out"
         className={cn(
           "flex size-8 shrink-0 items-center justify-center",
-          "rounded-[8px]",
+          "rounded-md",
           "text-[#6E6E73]",
           "transition-all duration-150",
           "hover:bg-[#1C1C1E] hover:text-white",

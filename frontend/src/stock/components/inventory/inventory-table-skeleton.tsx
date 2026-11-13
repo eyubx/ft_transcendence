@@ -1,0 +1,27 @@
+import {
+  TableBody,
+  TableCell,
+  TableRow,
+} from "@/app/components/ui/table";
+
+const columnCount = 8;
+
+type InventoryTableSkeletonProps = {
+  rowCount: number;
+};
+
+export function InventoryTableSkeleton({ rowCount }: InventoryTableSkeletonProps) {
+  return (
+    <TableBody aria-hidden="true">
+      {Array.from({ length: rowCount }).map((_, row) => (
+        <TableRow key={row}>
+          {Array.from({ length: columnCount }).map((_, column) => (
+            <TableCell key={column} className="px-5 py-4">
+              <div className="h-3 w-24 animate-pulse rounded-md bg-[#F1F5F9] motion-reduce:animate-none" />
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </TableBody>
+  );
+}

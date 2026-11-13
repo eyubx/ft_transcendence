@@ -87,7 +87,7 @@ export function StockSidebar({
               shrink-0
               items-center
               justify-center
-              rounded-[8px]
+              rounded-md
               border
               border-white/[0.08]
               bg-[#111111]
@@ -101,7 +101,7 @@ export function StockSidebar({
               focus-visible:ring-[#F54E1E]/70
               group-data-[collapsible=icon]:ml-0
               group-data-[collapsible=icon]:size-10
-              group-data-[collapsible=icon]:rounded-[10px]
+              group-data-[collapsible=icon]:rounded-md
             "
           />
         </div>

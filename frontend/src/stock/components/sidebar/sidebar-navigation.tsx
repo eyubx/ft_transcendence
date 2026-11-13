@@ -6,12 +6,9 @@ import {
   SidebarMenuItem,
 } from "@/app/components/ui/sidebar";
 
-import {
-  systemItems,
-  workspaceItems,
-} from "@/stock/constants/sidebar";
+import { workspaceItems } from "@/stock/constants/sidebar";
 
-import { SidebarNavItem } from "./sidebar-navItem";
+import { SidebarNavItem } from "./sidebar-nav-item";
 
 export function SidebarNavigation() {
   return (
@@ -64,39 +61,6 @@ export function SidebarNavigation() {
         </SidebarGroupContent>
       </SidebarGroup>
 
-      <SidebarGroup className="mt-8 p-0">
-        <SidebarGroupLabel
-          className="
-            mb-2.5
-            px-3
-            text-[10px]
-            font-medium
-            uppercase
-            leading-4
-            tracking-[0.08em]
-            text-[#6E6E73]
-            group-data-[collapsible=icon]:hidden
-          "
-        >
-          System
-        </SidebarGroupLabel>
-
-        <SidebarGroupContent>
-          <SidebarMenu className="space-y-1">
-            {systemItems.map((item) => (
-              <SidebarMenuItem
-                key={item.url}
-                className="
-                  group-data-[collapsible=icon]:flex
-                  group-data-[collapsible=icon]:justify-center
-                "
-              >
-                <SidebarNavItem item={item} />
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroupContent>
-      </SidebarGroup>
     </nav>
   );
 }
