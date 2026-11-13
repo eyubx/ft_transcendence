@@ -1,8 +1,8 @@
-import { Header } from "../common/Header";
+import { PageHeader } from "../common/page-header";
 
 export function MovementsHeader() {
   return (
-    <Header
+    <PageHeader
       eyebrow="Workspace"
       title="Stock Movements"
       description="Track stock entries, exits and inventory adjustments."

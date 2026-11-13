@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   useMutation,
   useQuery,
@@ -18,20 +18,28 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/app/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/app/components/ui/dialog";
+import { Dialog, DialogContent } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
+import {
+  DIALOG_ACTION_CLASS,
+  DIALOG_BODY_CLASS,
+  DIALOG_CONTENT_CLASS,
+  DIALOG_FOOTER_CLASS,
+  StockDialogHeader,
+} from "@/stock/components/common/dialog-parts";
+import {
+  FieldError,
+  INPUT_CLASS,
+  LABEL_CLASS,
+} from "@/stock/components/common/form-field";
 
 import {
   createCategory,
   deleteCategory,
   updateCategory,
-} from "@/stock/service/categoryService";
-import { categoriesQuery } from "@/stock/queries/inventoryQueries";
+} from "@/stock/service/category.service";
+import { categoriesQuery } from "@/stock/queries/inventory-queries";
+import { invalidateStockQueries } from "@/stock/utils/invalidate-stock-queries";
 import type { Category } from "@/stock/types/category";
 
 import {
@@ -48,11 +56,6 @@ type SaveCategoryVariables = {
   id: number | null;
   title: string;
 };
-
-const INPUT_CLASS =
-  "h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-none placeholder:text-neutral-400 focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
-
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-neutral-600";
 
 export function CategoriesDialog({
   open,
@@ -94,17 +97,11 @@ export function CategoriesDialog({
   });
 
   const refreshCategories = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "categories"],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "ingredients"],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: ["inventory", "stats"],
-      }),
-    ]);
+    await invalidateStockQueries(queryClient, {
+      categories: true,
+      ingredients: true,
+      stats: true,
+    });
   };
 
   const saveMutation = useMutation({
@@ -145,15 +142,12 @@ export function CategoriesDialog({
 
   const isBusy = saveMutation.isPending || deleteMutation.isPending;
 
-  const filteredCategories = useMemo(() => {
-    const searchTerm = search.trim().toLowerCase();
-
-    if (!searchTerm) return categories;
-
-    return categories.filter((category) =>
-      category.title.toLowerCase().includes(searchTerm),
-    );
-  }, [categories, search]);
+  const searchTerm = search.trim().toLowerCase();
+  const filteredCategories = searchTerm
+    ? categories.filter((category) =>
+        category.title.toLowerCase().includes(searchTerm),
+      )
+    : categories;
 
   const resetForm = () => {
     reset({ title: "" });
@@ -205,25 +199,17 @@ export function CategoriesDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[90dvh] w-[calc(100%-24px)] max-w-[440px] flex-col gap-0 overflow-hidden rounded-xl border border-neutral-200 bg-white p-0">
-        <DialogHeader className="border-b border-neutral-100 px-5 py-4 text-left">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-orange-100 bg-orange-50 text-[#F54E1E]">
-              <Folder className="size-5" strokeWidth={1.8} />
-            </div>
+      <DialogContent
+        showCloseButton={!isBusy}
+        className={DIALOG_CONTENT_CLASS}
+      >
+        <StockDialogHeader
+          icon={Folder}
+          title="Manage categories"
+          description="Organize your inventory categories."
+        />
 
-            <div className="min-w-0">
-              <DialogTitle className="text-base font-semibold tracking-tight text-neutral-900">
-                Manage categories
-              </DialogTitle>
-              <p className="mt-0.5 text-xs text-neutral-500">
-                Organize your inventory categories.
-              </p>
-            </div>
-          </div>
-        </DialogHeader>
-
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className={DIALOG_BODY_CLASS}>
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
@@ -244,11 +230,7 @@ export function CategoriesDialog({
                 className={INPUT_CLASS}
               />
 
-              {errors.title && (
-                <p role="alert" className="mt-1 text-xs text-red-600">
-                  {errors.title.message}
-                </p>
-              )}
+              <FieldError message={errors.title?.message} />
             </div>
 
             <div className="flex shrink-0 items-center gap-1 pt-[22px]">
@@ -310,7 +292,7 @@ export function CategoriesDialog({
             </span>
           </div>
 
-          <div className="divide-y divide-neutral-100 overflow-hidden rounded-lg border border-neutral-200">
+          <div className="divide-y divide-neutral-100 overflow-hidden rounded-md border border-neutral-200">
             {isLoading ? (
               <div className="flex items-center justify-center gap-2 p-8 text-xs text-neutral-500">
                 <Loader2 className="size-4 animate-spin" />
@@ -377,7 +359,7 @@ export function CategoriesDialog({
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="size-7"
+                        className="size-7 rounded-md"
                         disabled={isBusy}
                         onClick={() => setDeletingId(null)}
                         aria-label="Cancel deletion"
@@ -391,7 +373,7 @@ export function CategoriesDialog({
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="size-8 text-neutral-500 hover:text-neutral-900"
+                        className="size-8 rounded-md text-neutral-500 hover:text-neutral-900"
                         disabled={isBusy}
                         onClick={() => startEditing(category)}
                         aria-label={`Edit ${category.title}`}
@@ -403,7 +385,7 @@ export function CategoriesDialog({
                         type="button"
                         size="icon"
                         variant="ghost"
-                        className="size-8 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                        className="size-8 rounded-md text-neutral-400 hover:bg-red-50 hover:text-red-600"
                         disabled={isBusy}
                         onClick={() => {
                           setDeletingId(category.id);
@@ -423,11 +405,11 @@ export function CategoriesDialog({
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-neutral-100 px-5 py-3">
+        <div className={DIALOG_FOOTER_CLASS}>
           <Button
             type="button"
             variant="outline"
-            className="h-9 rounded-md px-4 text-xs"
+            className={DIALOG_ACTION_CLASS}
             onClick={() => handleOpenChange(false)}
             disabled={isBusy}
           >

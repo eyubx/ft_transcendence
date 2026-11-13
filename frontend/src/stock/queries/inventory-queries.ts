@@ -1,35 +1,36 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { stockKeys } from "@/stock/queries/query-keys";
+
 import {
   getIngredients,
   getInventoryStats,
-} from "@/stock/service/inventoryService";
-
-import { getCategories } from "@/stock/service/categoryService";
-import { getSuppliers } from "@/stock/service/supplierService";
+} from "@/stock/service/inventory.service";
+import { getCategories } from "@/stock/service/category.service";
+import { getSuppliers } from "@/stock/service/supplier.service";
 
 import type { GetIngredientsParams } from "@/stock/types/inventory";
 
 export const inventoryQuery = (params: GetIngredientsParams) =>
   queryOptions({
-    queryKey: ["inventory", "ingredients", params],
+    queryKey: stockKeys.inventory.ingredientList(params),
     queryFn: () => getIngredients(params),
   });
 
 export const inventoryStatsQuery = () =>
   queryOptions({
-    queryKey: ["inventory", "stats"],
+    queryKey: stockKeys.inventory.stats(),
     queryFn: getInventoryStats,
   });
 
 export const categoriesQuery = () =>
   queryOptions({
-    queryKey: ["inventory", "categories"],
+    queryKey: stockKeys.inventory.categories(),
     queryFn: getCategories,
   });
 
 export const suppliersQuery = () =>
   queryOptions({
-    queryKey: ["inventory", "suppliers"],
+    queryKey: stockKeys.inventory.suppliers(),
     queryFn: getSuppliers,
   });

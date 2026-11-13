@@ -1,21 +1,21 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { stockKeys } from "@/stock/queries/query-keys";
+
 import {
   getMovementStats,
   getMovements,
-} from "@/stock/service/movementService";
+} from "@/stock/service/movement.service";
 import type { GetMovementsParams } from "@/stock/types/movement";
 
 export const movementQuery = (params: GetMovementsParams) =>
   queryOptions({
-    queryKey: ["stock", "movements", params],
+    queryKey: stockKeys.movements.list(params),
     queryFn: () => getMovements(params),
   });
 
-export const movementStatsQueryKey = ["stock", "movement-stats"] as const;
-
 export const movementStatsQuery = () =>
   queryOptions({
-    queryKey: movementStatsQueryKey,
+    queryKey: stockKeys.movements.stats(),
     queryFn: getMovementStats,
   });

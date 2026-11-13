@@ -4,7 +4,7 @@ import {
   Truck,
 } from "lucide-react";
 
-import { Header } from "../common/Header";
+import { PageHeader } from "../common/page-header";
 
 type InventoryHeaderProps = {
   onAddProduct: () => void;
@@ -18,7 +18,7 @@ export default function InventoryHeader({
   onOpenSuppliers,
 }: InventoryHeaderProps) {
   return (
-    <Header
+    <PageHeader
       eyebrow="Workspace"
       title="Inventory"
       description="Manage products, quantities and stock levels."

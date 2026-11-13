@@ -2,8 +2,8 @@ import { MovementHistory } from "@/stock/components/movements/movement-history";
 import MovementStats from "@/stock/components/movements/movement-stats";
 import { MovementToolbar } from "@/stock/components/movements/movement-toolbar";
 import { MovementsHeader } from "@/stock/components/movements/movements-header";
-import { useDebouncedValue } from "@/stock/hooks/useDebouncedValue";
-import { useMovements } from "@/stock/hooks/useMovements";
+import { useDebouncedValue } from "@/stock/hooks/use-debounced-value";
+import { useMovements } from "@/stock/hooks/use-movements";
 import { useMovementStore } from "@/stock/stores/movement";
 
 export default function Movements() {

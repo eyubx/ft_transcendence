@@ -4,7 +4,7 @@ import {
   StockStatsGrid,
   type StockStatItem,
 } from "@/stock/components/common/stock-stats-grid";
-import { useInventoryStats } from "@/stock/hooks/useInventoryStats";
+import { useInventoryStats } from "@/stock/hooks/use-inventory-stats";
 
 export default function InventoryStats() {
   const { data, isLoading, isError } = useInventoryStats();

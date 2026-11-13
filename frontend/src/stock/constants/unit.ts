@@ -1,9 +1,6 @@
-import type { INGREDIENT_UNITS } from "../schemas/ingredient.schema";
+import type { IngredientUnit } from "@/stock/types/inventory";
 
-export const UNIT_LABELS: Record<
-  (typeof INGREDIENT_UNITS)[number],
-  string
-> = {
+export const UNIT_LABELS: Record<IngredientUnit, string> = {
   kg: "Kilogram (kg)",
   g: "Gram (g)",
   L: "Litre (L)",

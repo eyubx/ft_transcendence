@@ -1,6 +1,3 @@
-import type { StockStatus } from "@/stock/types/inventory";
-import { statusConfig } from "@/stock/constants/stockstatus";
-
 export function formatDate(date: string | null) {
   if (!date) return "—";
 
@@ -35,8 +32,4 @@ export function formatTime(date: string) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(date));
-}
-
-export function getStatusConfig(status: StockStatus) {
-  return statusConfig[status];
 }

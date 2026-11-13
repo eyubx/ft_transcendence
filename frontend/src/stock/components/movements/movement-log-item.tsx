@@ -6,7 +6,7 @@ import {
   formatDateMovement,
   formatPrice,
   formatTime,
-} from "@/stock/utils/inventory.utils";
+} from "@/stock/utils/formatters";
 
 type MovementLogItemProps = {
   movement: StockMovement;
@@ -26,7 +26,7 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
   return (
     <li className="px-3 py-3 transition-colors hover:bg-[#FAFBFC] sm:px-4 sm:py-4">
       <div className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto] sm:gap-x-5">
-        <div className={`row-span-2 flex size-10 items-center justify-center rounded-xl border ${config.background} ${config.border} ${config.color}`}>
+        <div className={`row-span-2 flex size-10 items-center justify-center rounded-md border ${config.background} ${config.border} ${config.color}`}>
           <Icon aria-hidden="true" className="size-[17px]" />
         </div>
         <div className="col-start-2 row-span-2 min-w-0">

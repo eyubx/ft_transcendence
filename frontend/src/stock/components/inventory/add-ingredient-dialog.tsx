@@ -9,12 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, PackagePlus, Plus } from "lucide-react";
 
 import { Button } from "@/app/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/app/components/ui/dialog";
+import { Dialog, DialogContent } from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
 import {
   Select,
@@ -24,11 +19,29 @@ import {
   SelectValue,
 } from "@/app/components/ui/select";
 
-import { createIngredient } from "@/stock/service/inventoryService";
+import { createIngredient } from "@/stock/service/inventory.service";
 import {
   categoriesQuery,
   suppliersQuery,
-} from "@/stock/queries/inventoryQueries";
+} from "@/stock/queries/inventory-queries";
+import {
+  DIALOG_ACTION_CLASS,
+  DIALOG_BODY_CLASS,
+  DIALOG_CONTENT_CLASS,
+  DIALOG_FOOTER_CLASS,
+  DIALOG_PRIMARY_ACTION_CLASS,
+  StockDialogHeader,
+} from "@/stock/components/common/dialog-parts";
+import {
+  FieldError,
+  INPUT_CLASS,
+  LABEL_CLASS,
+  SELECT_CLASS,
+} from "@/stock/components/common/form-field";
+
+import { UNIT_LABELS } from "@/stock/constants/unit";
+import { getApiErrorMessage } from "@/stock/utils/api-error";
+import { invalidateStockQueries } from "@/stock/utils/invalidate-stock-queries";
 
 import {
   ingredientSchema,
@@ -57,37 +70,6 @@ const DEFAULT_VALUES: IngredientFormValues = {
   unit: "",
   expirationDate: "",
 };
-
-const UNIT_LABELS: Record<IngredientUnit, string> = {
-  kg: "Kilogram (kg)",
-  g: "Gram (g)",
-  L: "Litre (L)",
-  ml: "Millilitre (ml)",
-  pcs: "Piece (pcs)",
-};
-
-const INPUT_CLASS =
-  "h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-none placeholder:text-neutral-400 focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
-
-const SELECT_CLASS =
-  "!h-9 !min-h-9 w-full rounded-md border border-neutral-200 bg-white px-3 py-0 text-sm shadow-none focus-visible:border-[#F54E1E] focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
-
-const LABEL_CLASS = "mb-1.5 block text-xs font-medium text-neutral-600";
-const ERROR_CLASS = "mt-1 text-xs text-red-600";
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-
-  return <p className={ERROR_CLASS}>{message}</p>;
-}
-
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  return "Unable to save ingredient. Please try again.";
-}
 
 export function AddIngredientDialog({
   open,
@@ -155,14 +137,7 @@ export function AddIngredientDialog({
     mutationFn: createIngredient,
 
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["inventory", "ingredients"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["inventory", "stats"],
-        }),
-      ]);
+      await invalidateStockQueries(queryClient);
 
       reset(DEFAULT_VALUES);
       setSubmitError("");
@@ -170,7 +145,12 @@ export function AddIngredientDialog({
     },
 
     onError: (error) => {
-      setSubmitError(getErrorMessage(error));
+      setSubmitError(
+        getApiErrorMessage(
+          error,
+          "Unable to save ingredient. Please try again.",
+        ),
+      );
     },
   });
 
@@ -196,13 +176,15 @@ export function AddIngredientDialog({
   };
 
   const updateUnit = (value: string) => {
-    setValue("unit", value as IngredientUnit, {
+    setValue("unit", value, {
       shouldValidate: isSubmitted,
       shouldDirty: true,
     });
   };
 
   const onSubmit = (values: ValidIngredientFormValues) => {
+    if (createMutation.isPending) return;
+
     setSubmitError("");
 
     const payload: CreateIngredientPayload = {
@@ -231,30 +213,22 @@ export function AddIngredientDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex max-h-[90dvh] w-[calc(100%-24px)] max-w-[440px] flex-col gap-0 overflow-hidden rounded-xl border border-neutral-200 bg-white p-0">
-        <DialogHeader className="border-b border-neutral-100 px-5 py-4 text-left">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-orange-100 bg-orange-50 text-[#F54E1E]">
-              <PackagePlus className="size-5" strokeWidth={1.8} />
-            </div>
-
-            <div className="min-w-0">
-              <DialogTitle className="text-base font-semibold tracking-tight text-neutral-900">
-                Add ingredient
-              </DialogTitle>
-              <p className="mt-0.5 text-xs text-neutral-500">
-                Add a new ingredient to your inventory.
-              </p>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent
+        showCloseButton={!createMutation.isPending}
+        className={DIALOG_CONTENT_CLASS}
+      >
+        <StockDialogHeader
+          icon={PackagePlus}
+          title="Add ingredient"
+          description="Add a new ingredient to your inventory."
+        />
 
         <form
           noValidate
           onSubmit={handleSubmit(onSubmit)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          <div className={DIALOG_BODY_CLASS}>
             <div>
               <label htmlFor="ingredient-name" className={LABEL_CLASS}>
                 Ingredient name
@@ -277,9 +251,9 @@ export function AddIngredientDialog({
 
                 <Select
                   value={categoryId}
-                  onValueChange={(value) =>
-                    updateSelect("categoryId", value)
-                  }
+                  onValueChange={(value) => {
+                    if (value) updateSelect("categoryId", value);
+                  }}
                   disabled={loadingOptions || optionsError}
                 >
                   <SelectTrigger className={SELECT_CLASS}>
@@ -288,7 +262,7 @@ export function AddIngredientDialog({
                     </SelectValue>
                   </SelectTrigger>
 
-                  <SelectContent>
+                  <SelectContent className="rounded-md">
                     {categories.map((category) => (
                       <SelectItem
                         key={category.id}
@@ -308,9 +282,9 @@ export function AddIngredientDialog({
 
                 <Select
                   value={supplierId}
-                  onValueChange={(value) =>
-                    updateSelect("supplierId", value)
-                  }
+                  onValueChange={(value) => {
+                    if (value) updateSelect("supplierId", value);
+                  }}
                   disabled={loadingOptions || optionsError}
                 >
                   <SelectTrigger className={SELECT_CLASS}>
@@ -319,7 +293,7 @@ export function AddIngredientDialog({
                     </SelectValue>
                   </SelectTrigger>
 
-                  <SelectContent>
+                  <SelectContent className="rounded-md">
                     {suppliers.map((supplier) => (
                       <SelectItem
                         key={supplier.id}
@@ -395,14 +369,19 @@ export function AddIngredientDialog({
               <div className="min-w-0">
                 <label className={LABEL_CLASS}>Unit</label>
 
-                <Select value={unit} onValueChange={updateUnit}>
+                <Select
+                  value={unit}
+                  onValueChange={(value) => {
+                    if (value) updateUnit(value);
+                  }}
+                >
                   <SelectTrigger className={SELECT_CLASS}>
                     <SelectValue placeholder="Select unit">
                       {unit ? UNIT_LABELS[unit as IngredientUnit] : undefined}
                     </SelectValue>
                   </SelectTrigger>
 
-                  <SelectContent>
+                  <SelectContent className="rounded-md">
                     {INGREDIENT_UNITS.map((item) => (
                       <SelectItem key={item} value={item}>
                         {UNIT_LABELS[item]}
@@ -455,13 +434,13 @@ export function AddIngredientDialog({
             )}
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-neutral-100 px-5 py-3">
+          <div className={DIALOG_FOOTER_CLASS}>
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={createMutation.isPending}
-              className="h-9 rounded-md px-4 text-xs"
+              className={DIALOG_ACTION_CLASS}
             >
               Cancel
             </Button>
@@ -473,7 +452,7 @@ export function AddIngredientDialog({
                 loadingOptions ||
                 optionsError
               }
-              className="h-9 rounded-md bg-[#F54E1E] px-4 text-xs text-white hover:bg-[#E34419]"
+              className={DIALOG_PRIMARY_ACTION_CLASS}
             >
               {createMutation.isPending ? (
                 <>

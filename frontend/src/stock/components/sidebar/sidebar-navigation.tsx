@@ -8,7 +8,7 @@ import {
 
 import { workspaceItems } from "@/stock/constants/sidebar";
 
-import { SidebarNavItem } from "./sidebar-navItem";
+import { SidebarNavItem } from "./sidebar-nav-item";
 
 export function SidebarNavigation() {
   return (

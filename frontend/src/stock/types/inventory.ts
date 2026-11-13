@@ -19,14 +19,16 @@ export type Ingredient = {
   stockStatus: StockStatus;
 };
 
+export type PageMetadata = {
+  size: number;
+  number: number;
+  totalElements: number;
+  totalPages: number;
+};
+
 export type IngredientPageResponse = {
   content: Ingredient[];
-  page: {
-    size: number;
-    number: number;
-    totalElements: number;
-    totalPages: number;
-  };
+  page: PageMetadata;
 };
 
 export type GetIngredientsParams = {
@@ -53,3 +55,8 @@ export type CreateIngredientPayload = {
   unit: IngredientUnit;
   expirationDate: string;
 };
+
+export type UpdateIngredientPayload = Omit<
+  CreateIngredientPayload,
+  "expirationDate"
+>;

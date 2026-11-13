@@ -45,11 +45,11 @@ export function StockStatsGrid({
           return (
             <Card
               key={stat.label}
-              className={`h-[128px] rounded-lg border border-[#E5E7EB] !ring-0 ${cardClass}`}
+              className={`h-[128px] rounded-md border border-[#E5E7EB] !ring-0 ${cardClass}`}
             >
               <CardContent className="relative h-full px-4 py-1">
                 <div
-                  className={`absolute right-4 top-1 flex size-9 items-center justify-center rounded-lg ${stat.iconClass}`}
+                  className={`absolute right-4 top-1 flex size-9 items-center justify-center rounded-md ${stat.iconClass}`}
                 >
                   <Icon aria-hidden="true" className="size-[17px] stroke-[1.8]" />
                 </div>

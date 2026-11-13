@@ -26,8 +26,12 @@ export function StockPagination({
   onPageChange,
   onPageSizeChange,
 }: StockPaginationProps) {
-  const totalPages = Math.ceil(totalElements / pageSize);
-  const start = totalElements === 0 ? 0 : page * pageSize + 1;
+  const pageCount = Math.ceil(totalElements / Math.max(pageSize, 1));
+
+  const start =
+    totalElements === 0
+      ? 0
+      : Math.min(page * pageSize + 1, totalElements);
   const end = Math.min((page + 1) * pageSize, totalElements);
 
   return (
@@ -45,11 +49,11 @@ export function StockPagination({
           <SelectTrigger
             id="stock-page-size"
             aria-label="Rows per page"
-            className="h-8 w-[75px] rounded-lg border-[#E5E7EB] text-xs"
+            className="h-8 w-[75px] rounded-md border-[#E5E7EB] text-xs"
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="rounded-md">
             {pageSizes.map((size) => (
               <SelectItem key={size} value={String(size)}>
                 {size}
@@ -67,9 +71,9 @@ export function StockPagination({
             type="button"
             variant="outline"
             size="icon"
-            disabled={page <= 0 || totalPages === 0}
+            disabled={page <= 0 || pageCount === 0}
             onClick={() => onPageChange(page - 1)}
-            className="size-8 rounded-lg border-[#E5E7EB]"
+            className="size-8 rounded-md border-[#E5E7EB]"
             aria-label="Previous page"
           >
             <ChevronLeft className="size-4" />
@@ -78,9 +82,9 @@ export function StockPagination({
             type="button"
             variant="outline"
             size="icon"
-            disabled={totalPages === 0 || page >= totalPages - 1}
+            disabled={pageCount === 0 || page >= pageCount - 1}
             onClick={() => onPageChange(page + 1)}
-            className="size-8 rounded-lg border-[#E5E7EB]"
+            className="size-8 rounded-md border-[#E5E7EB]"
             aria-label="Next page"
           >
             <ChevronRight className="size-4" />

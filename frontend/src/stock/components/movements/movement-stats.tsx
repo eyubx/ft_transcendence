@@ -4,7 +4,7 @@ import {
   StockStatsGrid,
   type StockStatItem,
 } from "@/stock/components/common/stock-stats-grid";
-import { useMovementStats } from "@/stock/hooks/useMovementStats";
+import { useMovementStats } from "@/stock/hooks/use-movement-stats";
 
 export default function MovementStats() {
   const { data: stats, isLoading, isError } = useMovementStats();

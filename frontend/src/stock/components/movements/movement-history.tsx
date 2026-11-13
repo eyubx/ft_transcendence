@@ -1,5 +1,5 @@
 import { Button } from "@/app/components/ui/button";
-import { MovementPagination } from "@/stock/components/movements/movement-pagination";
+import { StockPagination } from "@/stock/components/common/stock-pagination";
 import MovementHistorySkeleton from "@/stock/components/movements/movement-history-skeleton";
 import { MovementLogItem } from "@/stock/components/movements/movement-log-item";
 import type { StockMovement } from "@/stock/types/movement";
@@ -23,16 +23,16 @@ export function MovementHistory({
 }: MovementHistoryProps) {
   if (isError) {
     return (
-      <section role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-8 text-center">
+      <section role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-8 text-center">
         <p className="text-sm font-medium text-red-800">Could not load movement history.</p>
-        <Button type="button" variant="outline" className="mt-3 h-11 border-red-200 bg-white text-red-800 hover:bg-red-100" onClick={onRetry}>Try again</Button>
+        <Button type="button" variant="outline" className="mt-3 h-11 rounded-md border-red-200 bg-white text-red-800 hover:bg-red-100" onClick={onRetry}>Try again</Button>
       </section>
     );
   }
 
   return (
     <section className="space-y-4">
-      <div aria-busy={isLoading} className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
+      <div aria-busy={isLoading} className="overflow-hidden rounded-md border border-[#E5E7EB] bg-white">
         {isLoading ? <MovementHistorySkeleton /> : movements.length > 0 ? (
           <ol aria-label="Stock movement logs" className="divide-y divide-[#F1F5F9]">
             {movements.map((movement) => <MovementLogItem key={movement.id} movement={movement} />)}
@@ -42,7 +42,7 @@ export function MovementHistory({
             {hasFilters ? "No movements match these filters." : "No stock movements recorded yet."}
           </p>
         )}
-        <MovementPagination page={page} pageSize={pageSize} totalElements={totalElements} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />
+        <StockPagination page={page} pageSize={pageSize} totalElements={totalElements} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />
       </div>
     </section>
   );
