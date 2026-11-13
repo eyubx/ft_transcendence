@@ -64,3 +64,7 @@ export type ApiError = {
 export type ProfileResponse = Omit<User, "requiresPin" | "isPinLocked"> & {
     isOnline: boolean;
 };
+
+export type FriendResponse = Pick<User, "id" | "firstName" | "lastName" | "username" | "avatar"> & {
+    status: "NONE" | "SENT" | "RECEIVED" | "ACCEPTED";
+};

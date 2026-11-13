@@ -1,7 +1,8 @@
 import { type RouteObject } from "react-router";
 import AccountSwitcher from "./AccountSwitcher";
 import Index from "./Index";
-import ProfileLayout, { Profile, Friends, Settings } from "./Profile";
+import ProfileLayout, { Profile, Settings } from "./Profile";
+import Friends from "./Friends";
 import Login from "./Login";
 import LockScreen from "./LockScreen";
 import Onboarding from "./Onboarding";

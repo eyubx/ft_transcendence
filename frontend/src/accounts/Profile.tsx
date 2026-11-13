@@ -12,6 +12,8 @@ import { isAxiosError } from "axios";
 import { uploadAvatar } from "./api";
 import ChangePasswordForm from "./forms/ChangePasswordForm";
 import ChangePinForm from "./forms/ChangePinForm";
+import FriendActions from "./FriendActions";
+import { useFriends } from "./useFriends";
 
 type Tab = {
     key: string;
@@ -162,7 +164,7 @@ const Header = ({ user, isOwnProfile }: { user: ProfileResponse, isOwnProfile: b
                         <OnlineStatus isOnline={user.isOnline} />
                     </div>
                 </div>
-                {!isOwnProfile && <Button className="h-12 gap-2 px-6 py-3 text-base sm:ml-auto">Add Friend</Button>}
+                {!isOwnProfile && <div className="sm:ml-auto"><ProfileFriendActions key={user.id} userId={user.id} /></div>}
             </div>
             {isOwnProfile && (
                 <div className="px-4 sm:px-6">
@@ -199,14 +201,20 @@ const Profile = () => {
     )
 }
 
-const Friends = () => {
-    return (
-        <div className="rounded-xl border bg-card p-6 text-card-foreground">
-            <h2 className="text-lg font-semibold">Friends</h2>
-            <p className="mt-2 text-muted-foreground">friends tab.</p>
+const ProfileFriendActions = ({ userId }: { userId: number }) => {
+    const { data, isPending, isError, refetch } = useFriends();
+    if (isPending) return <p role="status" className="text-sm text-muted-foreground">Loading friendship...</p>;
+    if (isError) return (
+        <div role="alert" className="flex flex-col gap-2">
+            <p className="text-sm text-destructive">Unable to load friendship.</p>
+            <Button variant="outline" onClick={() => void refetch()}>Try again</Button>
         </div>
-    )
-}
+    );
+    const user = data.find(user => user.id === userId);
+    return (
+        user ? <FriendActions user={user} /> : <p className="text-sm text-muted-foreground">This user is not available.</p>
+    );
+};
 
 const Settings = () => {
     return (
@@ -236,5 +244,5 @@ const Settings = () => {
     )
 }
 
-export { Profile, Friends, Settings };
+export { Profile, Settings };
 export default ProfileLayout;

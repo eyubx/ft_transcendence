@@ -1,5 +1,5 @@
 import { api, publicApi } from "@/app/lib/http"
-import type { AuthResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse } from "./types";
+import type { AuthResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse, FriendResponse } from "./types";
 import type { LoginPayload } from "./types";
 
 const login = async (payload: LoginPayload) => {
@@ -77,4 +77,21 @@ const uploadAvatar = async (file: File) => {
     return res.data;
 }
 
-export { login, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, uploadAvatar };
+const getFriends = async () => {
+    const res = await api.get<FriendResponse[]>("/friends");
+    return res.data;
+};
+
+const requestFriend = async (userId: number) => {
+    await api.post(`/friends/${userId}`);
+};
+
+const acceptFriend = async (userId: number) => {
+    await api.put(`/friends/${userId}`);
+};
+
+const removeFriend = async (userId: number) => {
+    await api.delete(`/friends/${userId}`);
+};
+
+export { login, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, uploadAvatar, getFriends, requestFriend, acceptFriend, removeFriend };

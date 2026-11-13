@@ -52,10 +52,11 @@ public class LocalUploadService {
             throw new IllegalArgumentException("Invalid file path");
         }
         Files.copy(file.getInputStream(), newPath, StandardCopyOption.REPLACE_EXISTING);
-        // System.out.println("File uploaded: " + newPath + " " +
-        // Files.exists(newPath));
         return fileName;
+    }
 
+    public String addProductImage(MultipartFile file) throws IOException {
+        return null;
     }
 
     public static String buildPublicUrl(String folder, String fileName) {
