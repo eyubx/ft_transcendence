@@ -6,7 +6,7 @@ import {
   SidebarMenuItem,
 } from "@/app/components/ui/sidebar";
 
-import { workspaceItems } from "@/stock/constants/sidebar";
+import { workspaceItems, managementItems } from "@/stock/constants/sidebar";
 
 import { SidebarNavItem } from "./sidebar-nav-item";
 
@@ -47,6 +47,40 @@ export function SidebarNavigation() {
         <SidebarGroupContent>
           <SidebarMenu className="space-y-1">
             {workspaceItems.map((item) => (
+              <SidebarMenuItem
+                key={item.url}
+                className="
+                  group-data-[collapsible=icon]:flex
+                  group-data-[collapsible=icon]:justify-center
+                "
+              >
+                <SidebarNavItem item={item} />
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <SidebarGroup className="mt-7 p-0">
+        <SidebarGroupLabel
+          className="
+            mb-2.5
+            px-3
+            text-[10px]
+            font-medium
+            uppercase
+            leading-4
+            tracking-[0.08em]
+            text-[#6E6E73]
+            group-data-[collapsible=icon]:hidden
+          "
+        >
+          Management
+        </SidebarGroupLabel>
+
+        <SidebarGroupContent>
+          <SidebarMenu className="space-y-1">
+            {managementItems.map((item) => (
               <SidebarMenuItem
                 key={item.url}
                 className="

@@ -9,9 +9,17 @@ export function apiValidationErrors<T extends FieldValues>(
     const axiosError = error as AxiosError<Record<string, string>>;
     if (axiosError.response?.status === 400 && axiosError.response.data) {
         const serverErrors = axiosError.response.data;
+        if (typeof serverErrors !== 'object' || Array.isArray(serverErrors)
+            || 'error' in serverErrors || 'message' in serverErrors
+            || !Object.keys(serverErrors).length
+            || !Object.values(serverErrors).every(message => typeof message === 'string')) {
+            return false;
+        }
 
         Object.entries(serverErrors).forEach(([field, message]) => {
-            setError(field as Path<T>, {
+            const formField = field === 'passwordConfirmed' ? 'confirmPassword'
+                : field === 'pinValid' ? 'confirmPin' : field;
+            setError(formField as Path<T>, {
                 type: 'server',
                 message: message,
             });

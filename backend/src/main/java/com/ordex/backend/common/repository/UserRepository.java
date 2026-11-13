@@ -2,6 +2,7 @@ package com.ordex.backend.common.repository;
 
 import com.ordex.backend.common.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -10,6 +11,9 @@ import java.util.Optional;
 
 
 public interface UserRepository extends JpaRepository<User, Long> {
+    boolean existsByUsernameIgnoreCaseAndIdNot(String username, Long id);
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
+    @EntityGraph(attributePaths = "staffAccount")
     Optional<User> findById(Long id);
     Optional<User> findByUsernameIgnoreCaseOrEmailIgnoreCase(String username, String email);
     Optional<User> findBySetupToken(String setupToken);

@@ -55,7 +55,7 @@ public class SecurityConfig {
                             writeError(res, 401, expiredToken ? "TOKEN_EXPIRED" : "UNAUTHORIZED");
                         })
                         .accessDeniedHandler((req, res, ex) -> writeError(res, 403, "FORBIDDEN")))
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService),
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, userRepository),
                         UsernamePasswordAuthenticationFilter.class)
                 .build();
 

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -18,6 +19,7 @@ import com.ordex.backend.account.dto.profile.PeopleSearchResponse;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
+import com.ordex.backend.common.exception.ApiValidationException;
 import com.ordex.backend.common.repository.UserRepository;
 import com.ordex.backend.common.service.LocalUploadService;
 
@@ -73,11 +75,7 @@ public class ProfileService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
         if (!encoder.matches(request.oldPassword(), user.getPassword())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Old password is incorrect");
-        }
-
-        if (!request.password().equals(request.confirmPassword())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "New password and confirm password do not match");
+            throw new ApiValidationException(Map.of("oldPassword", "Old password is incorrect"));
         }
 
         user.setPassword(encoder.encode(request.password()));
