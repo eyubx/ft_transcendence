@@ -18,7 +18,7 @@ type HeaderProps = {
   children?: ReactNode;
 };
 
-export function Header({
+export function PageHeader({
   eyebrow = "Workspace",
   title,
   description,
@@ -41,7 +41,7 @@ export function Header({
         lg:gap-6
       "
     >
-      {/* Content */}
+
       <div className="min-w-0 flex-1">
         {eyebrow && (
           <p
@@ -96,7 +96,6 @@ export function Header({
         )}
       </div>
 
-      {/* Actions */}
       {hasActions && (
         <div
           className="
@@ -122,7 +121,7 @@ export function Header({
                 action.className ??
                 `
                   h-9
-                  rounded-[8px]
+                  rounded-md
                   px-3.5
                   text-[12px]
                   font-medium

@@ -18,7 +18,7 @@ export function SidebarNavItem({ item }: Props) {
         cn(
           "flex h-10 w-full items-center",
           "gap-3 px-3",
-          "rounded-[9px]",
+          "rounded-md",
           "text-[13px] font-medium tracking-[-0.005em]",
           "transition-all duration-150 ease-out",
           "focus:outline-none",
