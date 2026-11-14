@@ -1,9 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/app/components/ui/avatar";
+
 import {
   Dialog,
   DialogContent,
@@ -76,18 +72,6 @@ export function ButtonsHeader() {
   );
 }
 
-export function ImageUser() {
-  return (
-    <Avatar className="size-12 shrink-0 border border-[#1A1A1A] lg:size-14">
-      <AvatarImage
-        src="https://i.pinimg.com/1200x/ad/5c/91/ad5c91d53023826173c9ef0bafbd9c0b.jpg"
-        alt="Cashier profile picture"
-        className="grayscale"
-      />
-      <AvatarFallback>CN</AvatarFallback>
-    </Avatar>
-  );
-}
 
 export function Clock() {
   const [time, setTime] = useState(new Date());
