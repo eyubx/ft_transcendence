@@ -11,6 +11,8 @@ import {
   DialogTrigger,
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
+import { useControleTable } from "@/cashier/hooks/useControleTable";
+import { useIsMobile } from "@/app/hooks/use-mobile";
 import { Bell, RefreshCw, UserLock } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 
@@ -21,6 +23,10 @@ const handleRefresh = () => {
 export function ButtonsHeader() {
 
   const { lock } = useAuthStore.getState();
+  const isMobile = useIsMobile();
+  const isDialogOpen = useControleTable((state) => state.isDialogOpen);
+  const setDialogOpen = useControleTable((state) => state.setDialogOpen);
+
   return (
     <>
       <button
@@ -33,7 +39,7 @@ export function ButtonsHeader() {
         <RefreshCw strokeWidth={2} />
       </button>
 
-      <Dialog>
+      <Dialog open={isDialogOpen && !isMobile} onOpenChange={setDialogOpen}>
         <DialogTrigger
           aria-label="Notifications"
           title="Notifications"

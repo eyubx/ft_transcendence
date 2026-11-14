@@ -1,34 +1,30 @@
-import { Check} from "lucide-react";
+import { Check } from "lucide-react";
+import useTablesAttention from "@/cashier/hooks/useTablesAttention";
+import type { RestaurantTablesInfo } from "@/cashier/interface/restaurantTable";
 
-export default function NotificationRowBox()
-{
-   return ( 
-   <div className="flex flex-row gap-2 rounded-lg border border-[#e0e7ee] bg-[#f9f4f3] p-5 ">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <h3 className="text-2xl leading-8 font-bold">T-09</h3>
-              <span className="text-sm leading-8 whitespace-nowrap text-[#61788e] sm:text-lg">
-                5 min ago
-              </span>
-            </div>
-            <p className="mt-3 text-xl font-normal leading-7 text-[#59758d] ">
-              T-09 is requesting a waiter
-            </p>
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[1.12fr_1fr] sm:gap-3.75">
-              <button
-                type="button"
-                className="flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#B83B17] px-4 text-base font-bold text-white "
-              >
-                <Check className="size-6" strokeWidth={1.8} />
-                Acknowledge
-              </button>
-              <button
-                type="button"
-                className="flex min-h-14 items-center justify-center gap-3 rounded-xl border border-[#d8e2ea] bg-white px-4 text-base font-bold text-[#6e3c3c] cursor-pointer "
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-    </div>)
+export default function NotificationRowBox({ table }: { table: RestaurantTablesInfo }) {
+  const acknowledge = useTablesAttention();
+
+  return (
+    <div className="rounded-lg border border-[#e0e7ee] bg-[#f9f4f3] p-5">
+      <h3 className="text-2xl leading-8 font-bold">{table.name}</h3>
+      <p className="mt-3 text-xl font-normal leading-7 text-[#59758d]">
+        {table.name} is requesting a waiter
+      </p>
+      <button
+        type="button"
+        disabled={acknowledge.isPending}
+        onClick={() => acknowledge.mutate(table.id)}
+        className="mt-5 flex min-h-14 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-[#B83B17] px-4 text-base font-bold text-white disabled:opacity-60 sm:w-auto"
+      >
+        <Check className="size-6" strokeWidth={1.8} aria-hidden="true" />
+        {acknowledge.isPending ? "Acknowledging…" : "Acknowledge"}
+      </button>
+      {acknowledge.isError && (
+        <p className="mt-3 text-sm font-medium text-red-700" role="alert">
+          Could not acknowledge the request. Please try again.
+        </p>
+      )}
+    </div>
+  );
 }
