@@ -10,3 +10,8 @@ export type ManagedUser = ManagedUserPayload & {
 };
 
 export type UserDialogState = { mode: "view" | "edit" | "delete"; user: ManagedUser } | { mode: "create" } | null;
+
+export type UserSort = {
+  column: "User" | "Email" | "Role" | "Status";
+  direction: "asc" | "desc";
+};
