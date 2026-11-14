@@ -1,12 +1,14 @@
-import { Navigate, type RouteObject } from "react-router";
+import { type RouteObject } from "react-router";
 import AccountSwitcher from "./AccountSwitcher";
 import Index from "./Index";
+import ProfileLayout, { Profile, Settings } from "./Profile";
+import Friends from "./Friends";
 import Login from "./Login";
 import LockScreen from "./LockScreen";
-import { CashierPage, ChefPage, ManagerPage, WaiterPage } from "./ExampleProtectedRoutes";
 import Onboarding from "./Onboarding";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "./authStore";
+import AccountNavbar from "./AccountNavbar";
 
 const accountsRoutes: RouteObject[] = [
     {
@@ -32,14 +34,14 @@ const accountsRoutes: RouteObject[] = [
 
     },
     {
-        path: "/permissions",
-        element: <Index />,
+        path: "/profile",
+        element: <><AccountNavbar /><ProfileLayout /></>,
+        loader: requireRole(),
         children: [
-            { index: true, element: <Navigate to={'waiter'} /> },
-            { path: "waiter", element: <WaiterPage />, loader: requireRole() },
-            { path: "manager", element: <ManagerPage />, loader: requireRole(["MANAGER"]) },
-            { path: "chef", element: <ChefPage />, loader: requireRole(["MANAGER", "CHEF"]) },
-            { path: "cashier", element: <CashierPage />, loader: requireRole(["MANAGER", "CASHIER"]) }
+            { index: true, element: <Profile /> },
+            { path: ":id", element: <Profile /> },
+            { path: "friends", element: <Friends /> },
+            { path: "settings", element: <Settings /> }
         ]
     }
 ];

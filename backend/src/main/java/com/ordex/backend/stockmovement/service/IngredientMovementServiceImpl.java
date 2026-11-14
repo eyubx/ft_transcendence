@@ -9,8 +9,11 @@ import com.ordex.backend.common.exception.ResourceNotFoundException;
 import com.ordex.backend.common.repository.IngredientMovementRepository;
 import com.ordex.backend.common.repository.IngredientRepository;
 import com.ordex.backend.stockmovement.api.dto.IngredientMovementResponse;
+import com.ordex.backend.stockmovement.api.dto.MovementStatsResponse;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,17 +29,57 @@ public class IngredientMovementServiceImpl
     private final IngredientRepository ingredientRepository;
 
     // ============================================================
-    // GET ALL MOVEMENTS
+    // GET MOVEMENTS
+    // Search + Type + Pagination
     // ============================================================
 
     @Override
-    public List<IngredientMovementResponse> getMovements() {
+    public Page<IngredientMovementResponse> getMovements(
+            Pageable pageable,
+            String search,
+            MovementType movementType) {
+
+        String normalizedSearch =
+                search == null ? "" : search.trim();
 
         return ingredientMovementRepository
-                .findAllByOrderByCreatedAtDesc()
-                .stream()
-                .map(this::toResponse)
-                .toList();
+                .findMovements(normalizedSearch, movementType, pageable)
+                .map(this::toResponse);
+    }
+
+    // ============================================================
+    // MOVEMENT STATISTICS
+    // ============================================================
+
+    @Override
+    public MovementStatsResponse getMovementStats() {
+
+        long totalMovements =
+                ingredientMovementRepository.count();
+
+        long purchases =
+                ingredientMovementRepository
+                        .countByMovementType(MovementType.PURCHASE);
+
+        long usage =
+                ingredientMovementRepository
+                        .countByMovementType(MovementType.USAGE);
+
+        long waste =
+                ingredientMovementRepository
+                        .countByMovementType(MovementType.WASTE);
+
+        long adjustments =
+                ingredientMovementRepository
+                        .countByMovementType(MovementType.ADJUSTMENT);
+
+        return MovementStatsResponse.builder()
+                .totalMovements(totalMovements)
+                .purchases(purchases)
+                .usage(usage)
+                .waste(waste)
+                .adjustments(adjustments)
+                .build();
     }
 
     // ============================================================

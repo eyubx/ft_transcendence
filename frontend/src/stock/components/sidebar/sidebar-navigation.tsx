@@ -6,12 +6,9 @@ import {
   SidebarMenuItem,
 } from "@/app/components/ui/sidebar";
 
-import {
-  systemItems,
-  workspaceItems,
-} from "@/stock/constants/sidebar";
+import { workspaceItems, managementItems } from "@/stock/constants/sidebar";
 
-import { SidebarNavItem } from "./sidebar-navItem";
+import { SidebarNavItem } from "./sidebar-nav-item";
 
 export function SidebarNavigation() {
   return (
@@ -64,7 +61,7 @@ export function SidebarNavigation() {
         </SidebarGroupContent>
       </SidebarGroup>
 
-      <SidebarGroup className="mt-8 p-0">
+      <SidebarGroup className="mt-7 p-0">
         <SidebarGroupLabel
           className="
             mb-2.5
@@ -78,12 +75,12 @@ export function SidebarNavigation() {
             group-data-[collapsible=icon]:hidden
           "
         >
-          System
+          Management
         </SidebarGroupLabel>
 
         <SidebarGroupContent>
           <SidebarMenu className="space-y-1">
-            {systemItems.map((item) => (
+            {managementItems.map((item) => (
               <SidebarMenuItem
                 key={item.url}
                 className="
@@ -97,6 +94,7 @@ export function SidebarNavigation() {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
+
     </nav>
   );
 }

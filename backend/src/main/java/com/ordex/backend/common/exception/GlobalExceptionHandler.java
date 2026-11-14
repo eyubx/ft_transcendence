@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
+    @ExceptionHandler(ApiValidationException.class)
+    public ResponseEntity<Map<String, String>> handleApiValidation(ApiValidationException e) {
+        return ResponseEntity.badRequest().body(e.getErrors());
+    }
     
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Map<String, String>> handleApi(ApiException e) {

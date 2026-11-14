@@ -1,28 +1,19 @@
-import { useState } from "react";
-
-import { useDebouncedValue } from "@/stock/hooks/useDebouncedValue";
-import { useInventory } from "@/stock/hooks/useInventory";
 import { useInventoryStore } from "@/stock/stores/inventory";
-
-import type { Ingredient } from "@/stock/types/inventory";
 
 import InventoryHeader from "@/stock/components/inventory/inventory-header";
 import InventoryStats from "@/stock/components/inventory/inventory-stats";
-import { InventoryToolbar } from "@/stock/components/inventory/inventory-toolbar";
+import { AddIngredientDialog } from "@/stock/components/inventory/add-ingredient-dialog";
+import { ArchiveIngredientDialog } from "@/stock/components/inventory/archive-ingredient-dialog";
+import { EditIngredientDialog } from "@/stock/components/inventory/edit-ingredient-dialog";
 import { InventoryTable } from "@/stock/components/inventory/inventory-table";
+import { InventoryToolbar } from "@/stock/components/inventory/inventory-toolbar";
+import { CategoriesDialog } from "@/stock/components/inventory/categories-dialog";
+import { SuppliersDialog } from "@/stock/components/inventory/suppliers-dialog";
+
+import { useDebouncedValue } from "@/stock/hooks/use-debounced-value";
+import { useInventory } from "@/stock/hooks/use-inventory";
 
 export default function Inventory() {
-  const [isAddProductOpen, setIsAddProductOpen] = useState(false);
-  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
-  const [isSuppliersOpen, setIsSuppliersOpen] = useState(false);
-
-  const [selectedIngredient, setSelectedIngredient] =
-    useState<Ingredient | null>(null);
-
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
-
-  // Zustand state
   const search = useInventoryStore((state) => state.search);
   const status = useInventoryStore((state) => state.status);
   const page = useInventoryStore((state) => state.page);
@@ -31,41 +22,40 @@ export default function Inventory() {
   const setPage = useInventoryStore((state) => state.setPage);
   const setPageSize = useInventoryStore((state) => state.setPageSize);
 
-  // Debounced search
-  const debouncedSearch = useDebouncedValue(search, 400);
-  const trimmedSearch = debouncedSearch.trim();
+  const isAddIngredientOpen = useInventoryStore((state) => state.isAddIngredientOpen);
+  const isCategoriesOpen = useInventoryStore((state) => state.isCategoriesOpen);
+  const isSuppliersOpen = useInventoryStore((state) => state.isSuppliersOpen);
+  const isEditIngredientOpen = useInventoryStore((state) => state.isEditIngredientOpen);
+  const isArchiveIngredientOpen = useInventoryStore((state) => state.isArchiveIngredientOpen);
+  const selectedIngredient = useInventoryStore((state) => state.selectedIngredient);
 
-  // API parameters — no sorting
+  const setAddIngredientOpen = useInventoryStore((state) => state.setAddIngredientOpen);
+  const setCategoriesOpen = useInventoryStore((state) => state.setCategoriesOpen);
+  const setSuppliersOpen = useInventoryStore((state) => state.setSuppliersOpen);
+
+  const openEditIngredient = useInventoryStore((state) => state.openEditIngredient);
+  const openArchiveIngredient = useInventoryStore((state) => state.openArchiveIngredient);
+  const closeEditIngredient = useInventoryStore((state) => state.closeEditIngredient);
+  const closeArchiveIngredient = useInventoryStore((state) => state.closeArchiveIngredient);
+
+  const trimmedSearch = useDebouncedValue(search, 400).trim();
+
   const queryParams = {
     page,
     size: pageSize,
     ...(trimmedSearch && { search: trimmedSearch }),
     ...(status && { status }),
   };
+  const { data, isLoading, isFetching, isError, refetch } = useInventory(queryParams);
 
-  const {
-    data,
-    isLoading,
-    isFetching,
-  } = useInventory(queryParams);
-
-  // Table actions
-  const handleEdit = (ingredient: Ingredient) => {
-    setSelectedIngredient(ingredient);
-    setIsEditOpen(true);
-  };
-
-  const handleArchive = (ingredient: Ingredient) => {
-    setSelectedIngredient(ingredient);
-    setIsArchiveOpen(true);
-  };
+  const hasFilters = Boolean(trimmedSearch || status);
 
   return (
     <div className="space-y-6">
       <InventoryHeader
-        onAddProduct={() => setIsAddProductOpen(true)}
-        onOpenCategories={() => setIsCategoriesOpen(true)}
-        onOpenSuppliers={() => setIsSuppliersOpen(true)}
+        onAddProduct={() => setAddIngredientOpen(true)}
+        onOpenCategories={() => setCategoriesOpen(true)}
+        onOpenSuppliers={() => setSuppliersOpen(true)}
       />
 
       <InventoryStats />
@@ -79,47 +69,55 @@ export default function Inventory() {
         ingredients={data?.content ?? []}
         totalElements={data?.page.totalElements ?? 0}
         isLoading={isLoading}
-        page={page}
+        isError={isError && !data}
+        hasFilters={hasFilters}
+        page={data?.page.number ?? page}
         pageSize={pageSize}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        onEdit={handleEdit}
-        onArchive={handleArchive}
+        onEdit={openEditIngredient}
+        onArchive={openArchiveIngredient}
+        onRetry={() => void refetch()}
       />
 
-      {/* Add ingredient */}
-      {isAddProductOpen && (
-        <div>
-          {/* Add ingredient dialog */}
-        </div>
-      )}
+      <AddIngredientDialog
+        open={isAddIngredientOpen}
+        onOpenChange={setAddIngredientOpen}
+      />
 
-      {/* Categories */}
-      {isCategoriesOpen && (
-        <div>
-          {/* Categories dialog */}
-        </div>
-      )}
+      <CategoriesDialog
+        open={isCategoriesOpen}
+        onOpenChange={setCategoriesOpen}
+      />
 
-      {/* Suppliers */}
-      {isSuppliersOpen && (
-        <div>
-          {/* Suppliers dialog */}
-        </div>
-      )}
+      <SuppliersDialog
+        open={isSuppliersOpen}
+        onOpenChange={setSuppliersOpen}
+      />
 
-      {/* Edit ingredient */}
-      {isEditOpen && selectedIngredient && (
-        <div>
-          {/* Edit ingredient dialog */}
-        </div>
-      )}
+      {selectedIngredient && (
+        <>
+          <EditIngredientDialog
+            open={isEditIngredientOpen}
+            ingredient={selectedIngredient}
+            onOpenChange={(open) => {
+              if (!open) closeEditIngredient();
+            }}
+          />
 
-      {/* Archive ingredient */}
-      {isArchiveOpen && selectedIngredient && (
-        <div>
-          {/* Archive confirmation dialog */}
-        </div>
+          <ArchiveIngredientDialog
+            open={isArchiveIngredientOpen}
+            ingredient={selectedIngredient}
+            onOpenChange={(open) => {
+              if (!open) closeArchiveIngredient();
+            }}
+            onArchived={() => {
+              if (data && data.content.length <= 1 && page > 0) {
+                setPage(page - 1);
+              }
+            }}
+          />
+        </>
       )}
     </div>
   );
