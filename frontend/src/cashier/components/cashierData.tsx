@@ -4,7 +4,12 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/app/components/ui/avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/app/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+
+  DialogTrigger,
+} from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
 import { Bell, RefreshCw, UserLock } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
@@ -28,24 +33,21 @@ export function ButtonsHeader() {
         <RefreshCw strokeWidth={2} />
       </button>
 
-      <Popover>
-        <PopoverTrigger
-          render={
-            <button
-              type="button"
-              aria-label="Notifications"
-              title="Notifications"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
-            >
-              <Bell strokeWidth={2} />
-            </button>
-          }
-        />
-        <PopoverContent className={"bg-white w-100 ring-0 border border-gray-300 shadow-none"}>
-
+      <Dialog>
+        <DialogTrigger
+          aria-label="Notifications"
+          title="Notifications"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        >
+          <Bell strokeWidth={2} />
+        </DialogTrigger>
+        <DialogContent
+          showCloseButton={false}
+          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[20px] border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 sm:max-w-181.5"
+        >
           <NotificationBox />
-        </PopoverContent>
-      </Popover>
+        </DialogContent>
+      </Dialog>
 
 
       <span
@@ -101,9 +103,8 @@ export function Clock() {
 
 
 export function ChaierName() {
-  // const users = useLoaderData();
-  const { user } = useAuthStore.getState();
 
+  const { user } = useAuthStore.getState();
   return (
     <>
       <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">

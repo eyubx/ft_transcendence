@@ -13,5 +13,6 @@ export const useRestaurentTables = (): UseQueryResult<RestaurantTables, Error> =
     queryFn: fetchRestaurentTable, 
     staleTime : 1000 * 60 * 10
     });
+
     return query;
 }

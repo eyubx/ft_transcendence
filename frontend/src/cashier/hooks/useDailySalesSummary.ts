@@ -6,7 +6,7 @@ import type {ShiftSummaryResponse} from "@/cashier/interface/dailySalesSummary";
 export const useDailySalesSummary = (): UseQueryResult<ShiftSummaryResponse , Error> => {
 
     const query = useQuery({
-        queryKey: ["Cashier", "Reports"],
+        queryKey: ["cashier", "reports"],
         queryFn : async () => {
             const response = await api.get("cashier/reports/shift-summary");
             return response.data;

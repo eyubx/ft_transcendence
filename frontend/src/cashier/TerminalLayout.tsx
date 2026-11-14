@@ -2,11 +2,26 @@ import { Outlet } from "react-router";
 import ButtonDashboard  from "@/cashier/components/buttonDashboard";
 import HeaderLayout from "@/cashier/components/Header";
 import { ButtonExit } from "./components/buttonDashboard";
-
+import useSseCashier from "./hooks/useSseCashier";
+import { useRestaurentTables } from "./hooks/useRestaurentTables";
+import { useControleTable } from "./hooks/useControleTable";
 
 export default function TerminalLayout() {
+  useSseCashier();
+  const query = useRestaurentTables();
+  const setDialogData = useControleTable((status) => status.setNeedAttentionTables);
+
+  if (query.isSuccess && query.data) {
+        setDialogData(query.data?.tables.filter((table) => table.needAttention) ?? []);
+  }
+
+  const dialogData = useControleTable((status) => status.attentionTables);
   return (
+    
     <>
+      {dialogData?.length === 0 ? null : 
+        
+      }
       <div className="flex min-h-screen w-full items-center justify-center bg-[#F4EDE3] px-6 text-center md:hidden">
         <div className="max-w-md">
           <h1 className="font-geist text-2xl font-bold text-[#16232F]">Desktop Only</h1>

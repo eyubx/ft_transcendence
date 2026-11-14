@@ -21,7 +21,7 @@ export function TableBox(table : RestaurantTablesInfo) {
   return (
     <div
       key={table.id}
-      className={`cursor-pointer flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
+      className={`${table.status || table.needAttention ? "cursor-pointer" : "cursor-not-allowed"} flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
     >
       <div className="flex items-center justify-between">
         <h3 className="text-2xl font-bold">{table.name}</h3>

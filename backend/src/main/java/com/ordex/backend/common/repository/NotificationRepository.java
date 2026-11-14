@@ -10,7 +10,7 @@ import java.util.List;
 
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
-    List<Notification> findByCreatedAtGreaterThanEqualAndCreatedAtLessThanAndRoleOrderByCreatedAtDescIdDesc(
+    List<Notification> findByCreatedAtGreaterThanEqualAndCreatedAtLessThanAndRoleAndReadFalseOrderByCreatedAtDescIdDesc(
             LocalDateTime start,
             LocalDateTime end,
             UserRole role

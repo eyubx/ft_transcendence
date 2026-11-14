@@ -3,7 +3,6 @@ import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import { Menu } from "@/menu/components/Menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
-import NotificationPage from "@/cashier/components/notificationPage.tsx";
 import Tables from "@/cashier/Tables/tables";
 import Orders from "@/cashier/orders/orders";
 import accountsRoutes from "@/accounts/routes";
@@ -48,7 +47,6 @@ const router = createBrowserRouter([
         errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
           { index: true, element: <>Cashier Home</> },
-          { path: "notification", element: <NotificationPage /> },
           { path: "orders", element: <Orders /> },
           {
             path: "tables",

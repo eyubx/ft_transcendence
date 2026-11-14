@@ -101,11 +101,4 @@ public class CashierController {
         return ResponseEntity.ok().build();
     }
 
-    // Notification part
-    @GetMapping("/notification")
-    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<List<NotificationResponse>> getNotifications() {
-        return ResponseEntity.ok(cashierService.getNotification());
-    }
-
 }

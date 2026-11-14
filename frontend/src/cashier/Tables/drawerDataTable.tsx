@@ -95,7 +95,9 @@ export default function DrawerTableBoxOrder(props : TablesProps)
     && !tablePaidMutation.isPending;
   return (
         <Drawer open={isOpen} onOpenChange={(Open) => setIsOpen(Open)} swipeDirection="right" key={props.table.id}>
-            <DrawerTrigger className="w-full">
+            <DrawerTrigger 
+            disabled={!props.table.status}
+            className="w-full">
               {/* {props.children ? props.children : <TableBox {...props} />} */}
               {props.children}
             </DrawerTrigger>
