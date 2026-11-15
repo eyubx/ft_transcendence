@@ -1,5 +1,5 @@
 import type z from "zod";
-import {type loginSchema, type onboardingSchema, type userRole} from "./schemas";
+import {type loginSchema, type onboardingSchema, type userRole, type changePasswordSchema, type changePinSchema} from "./schemas";
 
 export type Role = z.infer<typeof userRole>;
 
@@ -7,7 +7,7 @@ export type User = {
     id: number,
     firstName: string,
     lastName: string,
-    avatarPath: string,
+    avatar: string,
     email: string,
     username: string,
     role: Role,
@@ -19,7 +19,7 @@ export interface AuthResponse extends User {
     accessToken: string;
 }
 
-export type Account = Pick<User, "id" | "firstName" | "lastName" | "username" | "role" | "avatarPath" | "requiresPin">;
+export type Account = Pick<User, "id" | "firstName" | "lastName" | "username" | "role" | "avatar" | "requiresPin">;
 
 export interface AuthState {
     status: "authenticated" | "unauthenticated" | "loading";
@@ -52,8 +52,19 @@ export type LoginPayload = z.infer<typeof loginSchema>
 
 export type OnboardingPayload = z.infer<typeof onboardingSchema>
 
+export type ChangePasswordPayload = z.infer<typeof changePasswordSchema>;
+export type ChangePinPayload = z.infer<typeof changePinSchema>;
+
 export type ApiError = {
     error?: string;
     message?: string;
     errors?: Record<string, string[]>;
+};
+
+export type ProfileResponse = Omit<User, "requiresPin" | "isPinLocked"> & {
+    isOnline: boolean;
+};
+
+export type FriendResponse = Pick<User, "id" | "firstName" | "lastName" | "username" | "avatar"> & {
+    status: "NONE" | "SENT" | "RECEIVED" | "ACCEPTED";
 };

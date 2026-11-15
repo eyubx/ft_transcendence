@@ -2,13 +2,34 @@ package com.ordex.backend.common.repository;
 
 import com.ordex.backend.common.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 
 public interface UserRepository extends JpaRepository<User, Long> {
+    boolean existsByUsernameIgnoreCaseAndIdNot(String username, Long id);
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
+    @EntityGraph(attributePaths = "staffAccount")
     Optional<User> findById(Long id);
     Optional<User> findByUsernameIgnoreCaseOrEmailIgnoreCase(String username, String email);
     Optional<User> findBySetupToken(String setupToken);
+
+    @Query(value = """
+            SELECT u.*
+            FROM users u
+            JOIN staff_accounts s ON s.id = u.staff_account_id
+            JOIN user_profiles p ON p.staff_account_id = s.id
+            WHERE s.enabled = true
+              AND u.password IS NOT NULL
+              AND (LOWER(u.username) LIKE :pattern ESCAPE '!'
+                   OR LOWER(p.first_name) LIKE :pattern ESCAPE '!'
+                   OR LOWER(p.last_name) LIKE :pattern ESCAPE '!')
+            ORDER BY u.username
+            LIMIT 10
+            """, nativeQuery = true)
+    List<User> searchPeople(@Param("pattern") String pattern);
 }

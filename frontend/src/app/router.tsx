@@ -16,6 +16,7 @@ import Dashboard from "@/stock/pages/Dashboard";
 import Inventory from "@/stock/pages/Inventory";
 import Movements from "@/stock/pages/Movements";
 import Analytics from "@/stock/pages/Analytics";
+import Users from "@/stock/pages/Users";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
+          { path: "users", element: <Users /> },
           {
             index: true,
             element: <Navigate to="dashboard" replace />,

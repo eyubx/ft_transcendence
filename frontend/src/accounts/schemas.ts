@@ -21,4 +21,32 @@ const onboardingSchema = z.object({
     path: ["confirmPassword"]
 });
 
-export { loginSchema, onboardingSchema, userRole }
+const changePasswordSchema = z.object({
+    oldPassword: z.string().nonempty("Current password is required"),
+    password: z.string().min(8, "Password must be at least 8 characters long")
+        .regex(/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!_])(?=\S+$).*$/, {
+            message: "Use uppercase, lowercase, a number, and a special character (@#$%^&+=!_), with no spaces"
+        }),
+    confirmPassword: z.string().nonempty("Confirm your new password")
+}).refine(data => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"]
+});
+
+const changePinSchema = z.discriminatedUnion("enablePin", [
+    z.object({
+        enablePin: z.literal(true),
+        pin: z.string().regex(/^[0-9]{4}$/, "PIN must contain exactly 4 digits"),
+        confirmPin: z.string().regex(/^[0-9]{4}$/, "Confirm your 4-digit PIN")
+    }),
+    z.object({
+        enablePin: z.literal(false),
+        pin: z.string(),
+        confirmPin: z.string()
+    })
+]).refine(data => !data.enablePin || data.pin === data.confirmPin, {
+    message: "PINs do not match",
+    path: ["confirmPin"]
+});
+
+export { loginSchema, onboardingSchema, userRole, changePasswordSchema, changePinSchema }

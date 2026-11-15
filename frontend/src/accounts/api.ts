@@ -1,5 +1,5 @@
 import { api, publicApi } from "@/app/lib/http"
-import type { AuthResponse, OnboardingPayload, OnboardingVerification } from "./types";
+import type { AuthResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse, FriendResponse } from "./types";
 import type { LoginPayload } from "./types";
 
 const login = async (payload: LoginPayload) => {
@@ -53,4 +53,45 @@ const switchAccount = async (userId: number, pin?: string) => {
     return res.data;
 }
 
-export { login, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount};
+const changePassword = async (payload: ChangePasswordPayload) => {
+    await api.post("/profile/change-password", payload);
+}
+
+const changePin = async (payload: ChangePinPayload) => {
+    await api.post("/profile/change-pin", payload.enablePin ? payload : { enablePin: false });
+}
+
+const uploadAvatar = async (file: File) => {
+    if (!/\.(jpe?g|a?png|webp)$/i.test(file.name)) {
+        throw new Error("Choose a JPG, PNG, or WebP image.");
+    }
+    if (!file.size || file.size > 5 * 1024 * 1024) {
+        throw new Error("Choose an image smaller than 5 MB.");
+    }
+
+    const payload = new FormData();
+    payload.append("avatar", file);
+    const res = await api.post<ProfileResponse>("/profile/avatar", payload, {
+        headers: { "Content-Type": undefined }
+    });
+    return res.data;
+}
+
+const getFriends = async () => {
+    const res = await api.get<FriendResponse[]>("/friends");
+    return res.data;
+};
+
+const requestFriend = async (userId: number) => {
+    await api.post(`/friends/${userId}`);
+};
+
+const acceptFriend = async (userId: number) => {
+    await api.put(`/friends/${userId}`);
+};
+
+const removeFriend = async (userId: number) => {
+    await api.delete(`/friends/${userId}`);
+};
+
+export { login, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, uploadAvatar, getFriends, requestFriend, acceptFriend, removeFriend };

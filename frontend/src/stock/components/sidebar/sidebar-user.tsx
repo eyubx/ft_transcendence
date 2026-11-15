@@ -1,4 +1,5 @@
 import { LogOut } from "lucide-react";
+import { Link } from "react-router";
 
 import { cn } from "cn";
 import type { SidebarUser as SidebarUserType } from "@/stock/types/sidebar";
@@ -70,11 +71,12 @@ export function SidebarUser({
           group-data-[collapsible=icon]:hidden
         "
       >
-        <p
-          className="
-            truncate
-            text-[12px]
-            font-medium
+        <Link to="/profile" className="block">
+          <p
+            className="
+              truncate
+              text-[12px]
+              font-medium
             leading-[17px]
             text-white
           "
@@ -92,6 +94,7 @@ export function SidebarUser({
         >
           {user.email}
         </p>
+        </Link>
       </div>
 
       <button

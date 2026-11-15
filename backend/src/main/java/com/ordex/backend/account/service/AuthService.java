@@ -6,10 +6,12 @@ import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.StaffAccountRepository;
 import com.ordex.backend.common.repository.UserRepository;
+import com.ordex.backend.common.service.LocalUploadService;
+
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.Authentication;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,8 +30,13 @@ public class AuthService {
     private final String dummyHash;
     private final SecureTokenService secureTokenService;
 
-    public AuthService(UserRepository userRepo, StaffAccountRepository staffAccountRepository, RefreshTokenService refreshTokenService, PasswordEncoder encoder,
-            JwtService jwtService, SecureTokenService secureTokenService) {
+    public AuthService(
+            UserRepository userRepo,
+            StaffAccountRepository staffAccountRepository,
+            RefreshTokenService refreshTokenService,
+            PasswordEncoder encoder,
+            JwtService jwtService,
+            SecureTokenService secureTokenService) {
         this.userRepo = userRepo;
         this.staffAccountRepository = staffAccountRepository;
         this.refreshTokenService = refreshTokenService;
@@ -40,15 +47,14 @@ public class AuthService {
     }
 
     private void verifyPin(User user, String pin) {
-        if (!user.isRequiresPin()){
+        if (!user.isRequiresPin()) {
             System.out.println("User does not require a PIN or is not locked");
-            return ;
+            return;
         }
         if (user.getFailedPinAttempts() >= MAX_PIN_ATTEMPTS) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
         }
-        if (pin == null || !encoder.matches(pin, user.getPin()
-        )) {
+        if (pin == null || !encoder.matches(pin, user.getPin())) {
             user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
         }
@@ -60,7 +66,8 @@ public class AuthService {
         String identifier = req.username().trim();
         User user = userRepo.findByUsernameIgnoreCaseOrEmailIgnoreCase(identifier, identifier)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
-        StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId()).orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
+        StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
         if (!staffAccount.isEnabled()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
         }
@@ -73,33 +80,32 @@ public class AuthService {
         return getTokenResponse(user);
     }
 
-    @Transactional
+    @Transactional 
     public LoginResponse refresh(String refreshToken, Long userId) {
         User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getStaffAccount().getRole());
+        String avatarUrl = LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath());
         return new LoginResponse(
                 user.getId(),
                 user.getUserProfile().getFirstName(),
                 user.getUserProfile().getLastName(),
                 user.getUsername(),
                 user.getEmail(),
-                user.getUserProfile().getAvatarPath(),
+                avatarUrl,
                 user.getStaffAccount().getRole(),
                 jwtToken,
                 user.isRequiresPin(),
-                user.isPinLocked()
-            );
+                user.isPinLocked());
     }
 
-
-
+    @Transactional
     public void logout(String refreshToken) {
         refreshTokenService.invalidateToken(refreshToken);
     }
 
     public VerifyOnboardingResponse verifyOnboarding(String token) {
         String hashedToken = secureTokenService.hash(token);
-//        System.out.println("hashedToken " + hashedToken + " token " + token);
+        // System.out.println("hashedToken " + hashedToken + " token " + token);
         User user = userRepo.findBySetupToken(hashedToken)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN"));
 
@@ -143,19 +149,17 @@ public class AuthService {
         String refreshToken = refreshTokenService.create(user);
         return new TokenResponse(
                 new LoginResponse(
-                    user.getId(), 
-                    user.getUserProfile().getFirstName(),
-                    user.getUserProfile().getLastName(),
-                    user.getUsername(),
-                    user.getEmail(), 
-                    user.getUserProfile().getAvatarPath(),
-                    user.getStaffAccount().getRole(),
-                    jwtToken,
-                    user.isRequiresPin(), 
-                    user.isPinLocked()
-                ),
-                refreshToken
-            );
+                        user.getId(),
+                        user.getUserProfile().getFirstName(),
+                        user.getUserProfile().getLastName(),
+                        user.getUsername(),
+                        user.getEmail(),
+                        LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath()),
+                        user.getStaffAccount().getRole(),
+                        jwtToken,
+                        user.isRequiresPin(),
+                        user.isPinLocked()),
+                refreshToken);
     }
 
     @Transactional
@@ -167,7 +171,7 @@ public class AuthService {
         user.setPinLocked(true);
     }
 
-    @Transactional(dontRollbackOn = ApiException.class)
+    @Transactional(noRollbackFor = ApiException.class)
     public void unlock(Authentication authentication, String pin) {
         User user = userRepo.findById(Long.parseLong(authentication.getName()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -175,7 +179,7 @@ public class AuthService {
         user.setPinLocked(false);
     }
 
-    @Transactional(dontRollbackOn = ApiException.class)
+    @Transactional(noRollbackFor = ApiException.class)
     public TokenResponse switchAccount(String rawToken, Long userId, String pin) {
         User user = refreshTokenService.validateAndGetUser(rawToken, userId);
         verifyPin(user, pin);

@@ -3,9 +3,14 @@ import {
   FilePenLine,
   LayoutGrid,
   Package,
+  Users,
 } from "lucide-react";
 
 import type { SidebarItem } from "../types/sidebar";
+
+export const managementItems: SidebarItem[] = [
+  { title: "Users", url: "/stock/users", icon: Users },
+];
 
 export const workspaceItems: SidebarItem[] = [
   {

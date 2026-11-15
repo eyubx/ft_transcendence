@@ -1,16 +1,33 @@
 package com.ordex.backend.common.entity;
 
-import jakarta.persistence.*;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @NoArgsConstructor
 @Entity
@@ -66,6 +83,11 @@ public class User {
     @Column(name = "setup_token_expires_at")
     private Instant setupTokenExpiresAt;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<RefreshToken> refreshTokens = new ArrayList<>();
+
     @Getter
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
@@ -85,4 +107,10 @@ public class User {
     }
 
 
+    @JsonIgnore
+    public boolean isOnline(Duration window) {
+        Instant since = Instant.now().minus(window);
+        return refreshTokens.stream().anyMatch(t ->
+            t.getRevokedAt() == null && t.getLastAccessedAt() != null && t.getLastAccessedAt().isAfter(since));
+    }
 }

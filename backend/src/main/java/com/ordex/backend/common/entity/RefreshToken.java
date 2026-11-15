@@ -2,7 +2,6 @@ package com.ordex.backend.common.entity;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
