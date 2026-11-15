@@ -26,6 +26,8 @@ import org.springframework.data.domain.Sort;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import org.springframework.validation.annotation.Validated;
@@ -108,10 +110,11 @@ public class IngredientsController {
 
     @PostMapping("/ingredients")
     public ResponseEntity<IngredientResponse> createIngredient(
-            @Valid @RequestBody CreateIngredientRequest request) {
+            @Valid @RequestBody CreateIngredientRequest request,
+            @AuthenticationPrincipal Long actorId) {
 
         IngredientResponse ingredient =
-                stockService.createIngredient(request);
+                stockService.createIngredient(request, actorId);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -128,10 +131,12 @@ public class IngredientsController {
             @Positive(message = "Ingredient ID must be positive")
             Long id,
 
-            @Valid @RequestBody UpdateIngredientRequest request) {
+            @Valid @RequestBody UpdateIngredientRequest request,
+
+            @AuthenticationPrincipal Long actorId) {
 
         return ResponseEntity.ok(
-                stockService.updateIngredient(id, request)
+                stockService.updateIngredient(id, request, actorId)
         );
     }
 
@@ -161,11 +166,13 @@ public class IngredientsController {
             @Positive(message = "Ingredient ID must be positive")
             Long id,
 
-            @Valid @RequestBody RecordMovementRequest request) {
+            @Valid @RequestBody RecordMovementRequest request,
+
+            @AuthenticationPrincipal Long actorId) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(movementService.recordMovement(id, request));
+                .body(movementService.recordMovement(id, request, actorId));
     }
 
     // ============================================================

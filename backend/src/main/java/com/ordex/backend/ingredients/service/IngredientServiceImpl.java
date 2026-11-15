@@ -75,7 +75,7 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Override
     @Transactional
-    public IngredientResponse createIngredient(CreateIngredientRequest request) {
+    public IngredientResponse createIngredient(CreateIngredientRequest request, Long actorId) {
 
         requirePositiveStock(request.getQuantity(), "Initial stock quantity must be greater than zero");
 
@@ -109,7 +109,8 @@ public class IngredientServiceImpl implements IngredientService {
                 request.getQuantity(),
                 request.getPrice(),
                 "Initial stock",
-                null);
+                null,
+                actorId);
 
         return toResponse(savedIngredient);
     }
@@ -121,7 +122,7 @@ public class IngredientServiceImpl implements IngredientService {
 
     @Override
     @Transactional
-    public IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request) {
+    public IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request, Long actorId) {
 
         Ingredient ingredient = findIngredientById(id);
 
@@ -165,7 +166,8 @@ public class IngredientServiceImpl implements IngredientService {
                     difference,
                     savedIngredient.getPrice(),
                     "Stock adjustment",
-                    null);
+                    null,
+                    actorId);
         }
 
         return toResponse(savedIngredient);

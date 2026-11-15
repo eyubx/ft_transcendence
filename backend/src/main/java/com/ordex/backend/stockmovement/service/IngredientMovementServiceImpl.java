@@ -12,7 +12,6 @@ import com.ordex.backend.common.repository.IngredientMovementRepository;
 import com.ordex.backend.common.repository.IngredientRepository;
 import com.ordex.backend.common.repository.UserRepository;
 import com.ordex.backend.common.repository.projection.MovementStatsProjection;
-import com.ordex.backend.common.security.CurrentUser;
 import com.ordex.backend.stockmovement.api.dto.IngredientMovementResponse;
 import com.ordex.backend.stockmovement.api.dto.MovementStatsResponse;
 import com.ordex.backend.stockmovement.api.dto.RecordMovementRequest;
@@ -34,7 +33,6 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
     private final IngredientMovementRepository ingredientMovementRepository;
     private final IngredientRepository ingredientRepository;
     private final UserRepository userRepository;
-    private final CurrentUser currentUser;
 
     // ============================================================
     // GET MOVEMENTS
@@ -94,7 +92,8 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
     @Transactional
     public IngredientMovementResponse recordMovement(
             Long ingredientId,
-            RecordMovementRequest request) {
+            RecordMovementRequest request,
+            Long actorId) {
 
         Ingredient ingredient = ingredientRepository.findById(ingredientId)
                 .orElseThrow(() -> new ResourceNotFoundException(
@@ -128,7 +127,8 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
                 change,
                 request.getPrice(),
                 reason,
-                null);
+                null,
+                actorId);
 
         return toResponse(movement);
     }
@@ -145,9 +145,10 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
             BigDecimal quantityChange,
             BigDecimal price,
             String reason,
-            Order order) {
+            Order order,
+            Long actorId) {
 
-        persistMovement(ingredient, movementType, quantityChange, price, reason, order);
+        persistMovement(ingredient, movementType, quantityChange, price, reason, order, actorId);
     }
 
     /**
@@ -160,7 +161,8 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
             BigDecimal quantityChange,
             BigDecimal price,
             String reason,
-            Order order) {
+            Order order,
+            Long actorId) {
 
         if (ingredient == null || ingredient.getId() == null) {
             throw new IllegalArgumentException("A persisted ingredient is required");
@@ -211,7 +213,7 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
                 .price(price)
                 .reason(reason)
                 .order(order)
-                .createdBy(actor())
+                .createdBy(actor(actorId))
                 .build();
 
         ingredientRepository.save(managedIngredient);
@@ -222,11 +224,9 @@ public class IngredientMovementServiceImpl implements IngredientMovementService 
      * The authenticated caller, as a lazy reference so no extra SELECT is
      * issued just to store the foreign key.
      */
-    private com.ordex.backend.common.entity.User actor() {
+    private com.ordex.backend.common.entity.User actor(Long actorId) {
 
-        return currentUser.id()
-                .map(userRepository::getReferenceById)
-                .orElse(null);
+        return actorId == null ? null : userRepository.getReferenceById(actorId);
     }
 
     // ============================================================

@@ -18,9 +18,9 @@ public interface IngredientService {
 
     IngredientResponse getIngredient(Long id);
 
-    IngredientResponse createIngredient(CreateIngredientRequest request);
+    IngredientResponse createIngredient(CreateIngredientRequest request, Long actorId);
 
-    IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request);
+    IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request, Long actorId);
 
     void deleteIngredient(Long id);
 

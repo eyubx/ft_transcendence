@@ -34,11 +34,12 @@ public interface IngredientMovementService {
             BigDecimal quantityChange,
             BigDecimal price,
             String reason,
-            Order order);
+            Order order,
+            Long actorId);
 
     /**
      * Public entry point: record a usage, waste or manual adjustment for an
      * existing ingredient.
      */
-    IngredientMovementResponse recordMovement(Long ingredientId, RecordMovementRequest request);
+    IngredientMovementResponse recordMovement(Long ingredientId, RecordMovementRequest request, Long actorId);
 }
