@@ -9,7 +9,7 @@ import type {
   UpdateIngredientPayload,
 } from "@/stock/types/inventory";
 
-const BASE_URL = "/api/stock/ingredients";
+const BASE_URL = "/stock/ingredients";
 
 export const getIngredients = async (
   params: GetIngredientsParams,

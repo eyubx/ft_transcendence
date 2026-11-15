@@ -6,7 +6,7 @@ import type {
   UpdateCategoryRequest,
 } from "@/stock/types/category";
 
-const BASE_URL = "/api/stock/categories";
+const BASE_URL = "/stock/categories";
 
 export const getCategories = async (): Promise<Category[]> => {
   const { data } = await api.get<Category[]>(BASE_URL);
