@@ -33,10 +33,6 @@ const LockScreen = (): JSX.Element => {
     const targetId = Number(id);
     const navigate = useNavigate();
     const accounts = useAuthStore((s) => s.accounts);
-    // const { accounts, status, user, restoreSession, unlock } = useAuthStore.getState();
-
-    // console.log(useAuthStore.getState())
-
     const [pinCode, setPinCode] = useState("");
 
     const pressDigit = (d: string) => {
@@ -76,16 +72,16 @@ const LockScreen = (): JSX.Element => {
             const u = useAuthStore.getState().user;
             if (u) navigate(defaultRoute(u.role), {replace: true})
         }).catch(() => setPinCode(""));
-    }, [pinCode]);
+    }, [pinCode, navigate, targetId]);
 
+    const user = useAuthStore((s) => s.user);
 
 
     if (!accounts.some((a) => a.id === targetId)) {
         return <Navigate to="/accounts/switch" replace />;
     }
-    const user = useAuthStore((s) => s.user)
+    
     if (user && user?.id === targetId && !user.isPinLocked) {
-        console.log("user in lockscreen is", user);
         return <Navigate to={defaultRoute(user.role)} replace/>;
     }
 

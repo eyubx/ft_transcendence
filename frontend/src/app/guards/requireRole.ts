@@ -29,7 +29,7 @@ const ROUTE_MAP: Record<Role, string> = {
   "WAITER": '/menu',
   "MANAGER": '/stock',
   "CASHIER": '/cashier',
-  "CHEF": '/chef',
+  "CHEF": '/kitchen',
 };
 
 export const defaultRoute = (role: Role): string => {

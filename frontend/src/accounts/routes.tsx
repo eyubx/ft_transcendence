@@ -20,10 +20,8 @@ const accountsRoutes: RouteObject[] = [
             { path: "switch", element: <AccountSwitcher /> },
             {
                 path: ":id/unlock", element: <LockScreen />, loader: async () => {
-                    console.log("running loader...")
                     const { status, user, restoreSession } = useAuthStore.getState();
                     if (status === "loading" || !user) {
-                        console.log("Restoring session...")
                         try { await restoreSession(); } catch {  /* now "unauthenticated" */ }
                     }
                     return null;

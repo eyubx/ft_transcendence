@@ -32,7 +32,6 @@ const AccountSwitcher = (): JSX.Element => {
 
     const onSelect = async (acc: Account) => {
         const {user, switchAccount} = useAuthStore.getState();
-        console.log("user in account switcher is", user);
         if (user?.id === acc.id && !user.isPinLocked) {
             return navigate(defaultRoute(user.role), { replace: true});
         }
@@ -50,7 +49,6 @@ const AccountSwitcher = (): JSX.Element => {
 
 
     }
-    // console.log("accessToken", useAuthStore.getState().accessToken);
     return (
         <div className="min-h-screen flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-6xl flex flex-col items-center gap-12">

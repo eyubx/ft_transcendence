@@ -100,7 +100,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                 restoreSession: (userId?: number) => {
                     const id = userId ?? get().activeUserId;
                     if (id == null) {
-                        console.log("no user found existing, logging out.");
                         get().clearSession();
                         return Promise.reject(new Error("NO_ACTIVE_ACCOUNT"));
                     }
@@ -116,7 +115,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                         })
                         .catch((e) => {
                             if (version !== sessionVersion) throw e;
-                            console.log("caught from auth refresh", e);
                             get().clearSession();
                             if (isAxiosError(e) && e.response?.status === 401) {
                                 get().removeAccount(id);
@@ -139,11 +137,9 @@ export const useAuthStore = create<AuthState & AuthActions>()(
                     invalidateRefreshes();
                     try {
                         const res = await accountsApi.switchAccount(userId, pin);
-                        console.log("switchAccount res...........", res)
                         applySession(res);
                         return res;
                     } catch (e) {
-                        console.log("switchAccount error...........", e)
                         if (isAxiosError(e)) {
                             const msg = e.response?.data?.error;
                             if (e.response?.status === 401 && msg !== "PIN_ERROR" && msg !== "ACCOUNT_LOCKED") {
