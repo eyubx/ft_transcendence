@@ -21,6 +21,11 @@ export const workspaceItems: SidebarItem[] = [
   {
     title: "Inventory",
     url: "/stock/inventory",
+    icon: LayoutGrid,
+  },
+  {
+    title: "Products",
+    url: "/stock/products",
     icon: Package,
   },
   {
