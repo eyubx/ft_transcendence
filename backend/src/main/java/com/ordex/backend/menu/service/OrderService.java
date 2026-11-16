@@ -28,17 +28,16 @@ public class OrderService {
 
     @Transactional
     public void createOrder(OrderRequest order) {
+
         Order orderEntity = new Order();
         List<OrderItem> newOrderItem = new ArrayList<>();
 
         for (OrderItemRequest item : order.items()) {
             BigDecimal totalPrice = BigDecimal.ZERO;
             OrderItem orderItem = new OrderItem();
-
             Product product = productRepository.findById(item.id())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
-
-            totalPrice.add(product.getPrice());
+            totalPrice = totalPrice.add(product.getPrice());
 
             orderItem.setProduct(product);
             orderItem.setNote(item.note());
@@ -54,7 +53,7 @@ public class OrderService {
                                 () -> new ApiException(HttpStatus.NOT_FOUND,
                                         "Supplement not available for this product"));
                 orderItemSupplement.setOrderItem(orderItem);
-                totalPrice.add(SP.getPrice());
+                totalPrice = totalPrice.add(SP.getPrice());
                 orderItemSupplement.setSupplementProduct(SP);
 
                 supplemetsItem.add(orderItemSupplement);
@@ -66,13 +65,14 @@ public class OrderService {
         }
         orderEntity.setItems(newOrderItem);
 
-        RestaurantTable table = restaurantTableRepository.findById(order.table()).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
-        Session session = sessionRepository.findByTable(table)
+        RestaurantTable table = restaurantTableRepository.findById(order.table())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
+        Session session = sessionRepository.findById(order.sessionId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
         orderEntity.setSession(session);
         orderEntity.setType(order.type() == "DINE_IN" ? OrderType.DINE_IN : OrderType.TAKEAWAY);
         if (orderEntity.getType() == OrderType.DINE_IN)
-            orderEntity.setTable(session.getTable());
+            orderEntity.setTable(table);
         else
             orderEntity.setTable(null);
         orderRepository.save(orderEntity);

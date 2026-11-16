@@ -1,47 +1,7 @@
-
-
-
 import { api } from "@/app/lib/http";
-import { DnaIcon } from "lucide-react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware"
-type SupplementProduct = {
-    id: number;
-    price: number;
-    supplement: {
-        id: number;
-        title: string;
-        type: string;
-    };
-};
-export type orderitem = {
-    cartId: string,
-    foodId: number,
-    image: string,
-    name: string
-    quantity: number,
-    price: number,
-    options: SupplementProduct[],
-    note: string,
-    total: number,
-}
-
-
-type OrederActions = {
-    total: number;
-    items: orderitem[];
-    tableId: number;
-    addItem: (item: orderitem) => void;
-    remouveItem: (wanted: orderitem) => void;
-    hanleCartAdd: (item: orderitem) => void;
-    hanleCartMin: (item: orderitem) => void;
-    updateItem: (item: orderitem, num: number) => void;
-    submit: (setOpen: React.Dispatch<React.SetStateAction<boolean>>) => void;
-    setTable: (id: number) => void;
-    dinIn: () => void;
-    takeAway: () => void;
-    type: string;
-}
+import type { orderitem, OrederActions } from "../types/types";
 
 
 
@@ -126,16 +86,21 @@ export const useOrder = create<OrederActions>()(
                         total: item.quantity > 1 ? state.total - item.price : state.total,
                     };
                 }),
-            submit: async (setOpen) => {
+            submit: (setOpen) => {
                 if (get().items.length === 0)
                     return;
-                const Send = async (order : any) => {
-                    await api.post("/menu/orders", order);
+                const Send = async (order: any) => {
+                    try {
+                        await api.post("/menu/orders", order);
+                    } catch(error) {
+                        console.log(error)
+                    }
                 }
                 const order =
                 {
                     table: get().tableId,
                     type: get().type,
+                    sessionId: localStorage.getItem('sessionId'),
                     items: get().items.map(item => ({
                         id: item.foodId,
                         note: item.note,

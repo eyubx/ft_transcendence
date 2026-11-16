@@ -1,10 +1,6 @@
 import { create } from "zustand";
-type countActions = {
-    counter: number;
-    increment: () => void;
-    decrement: () => void;
-    reset: () => void;
-};
+import type { countActions } from "../types/types";
+
 export const useCount = create<countActions>((set) => ({
     counter: 1,
     increment: () => set((state) => ({ counter: Math.min(state.counter + 1, 10) })),

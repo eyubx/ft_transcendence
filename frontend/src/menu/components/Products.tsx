@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MdAdd } from "react-icons/md";
 import { useCount } from "../store/useCount";
 import { isEqual, omit } from "lodash";
-import { useOrder, type orderitem} from "../store/useOrder";
+import { useOrder } from "../store/useOrder";
 import {
   useQuery
 } from '@tanstack/react-query'
@@ -14,30 +14,7 @@ import {
   DialogTrigger
 } from "@/app/components/ui/dialog";
 import { api } from "@/app/lib/http";
-type Choicespros = {
-  sid: number;
-  setFid: (value: number) => void;
-}
-type SupplementProduct = {
-  id: number;
-  price: number;
-  supplement: {
-    id: number;
-    title: string;
-    type: string;
-  };
-};
-type types = {
-  cartId: string;
-  foodId: number;
-  quantity: number;
-  image: string,
-  name: string,
-  price: number,
-  note: string;
-  total: number;
-  options: SupplementProduct[];
-}
+import type { Choicespros, SupplementProduct, orderitem } from "../types/types";
 type Product = { id: number, image: string, price: number, description: string, title: string }
 function Products({ sid, setFid }: Choicespros) {
 
@@ -47,21 +24,21 @@ function Products({ sid, setFid }: Choicespros) {
   const [note, setNote] = useState('');
   const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
 
-  const {data , error, isLoading} = useQuery<Product[]>({
+  const { data, error, isLoading } = useQuery<Product[]>({
     queryKey: ["product", sid],
     queryFn: async () => {
       const res = await api.get(`/menu/${sid}/products`)
       return res.data;
     },
     staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 10,  
+    gcTime: 1000 * 60 * 10,
   });
   if (error) console.log("error");
   if (isLoading) console.log("loading");
-  
 
-  const handleAdd = (c : Product) => {
-    const newordr : orderitem = {
+
+  const handleAdd = (c: Product) => {
+    const newordr: orderitem = {
       cartId: crypto.randomUUID(),
       foodId: c.id,
       name: c.title,
@@ -78,7 +55,7 @@ function Products({ sid, setFid }: Choicespros) {
     setNote('');
   }
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-5">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
       {data?.map((c) => (
         <div
           key={c.id}
@@ -93,7 +70,7 @@ function Products({ sid, setFid }: Choicespros) {
             <img
               src="/images/cousous.jpeg"
               alt={c.title}
-              className="aspect-4/3 w-full object-cover transition-transform duration-300 hover:scale-105"
+              className="aspect-4/3  w-full object-cover transition-transform duration-300 hover:scale-105"
             />
           </div>
 
@@ -149,7 +126,6 @@ function Products({ sid, setFid }: Choicespros) {
                     </div>
                   </div>
 
-                  {/* Quantity */}
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">Quantity</span>
 
@@ -161,7 +137,6 @@ function Products({ sid, setFid }: Choicespros) {
                       >
                         -
                       </Button>
-
                       <span className="min-w-6 text-center font-semibold">
                         {counter}
                       </span>
@@ -176,13 +151,11 @@ function Products({ sid, setFid }: Choicespros) {
                     </div>
                   </div>
 
-                  {/* Supplements */}
                   <Opt
                     fid={c.id}
                     setselectedChoices={setselectedChoices}
                   />
 
-                  {/* Notes */}
                   <div className="flex flex-col gap-2">
                     <label className="text-sm font-semibold">
                       Special instructions
@@ -201,7 +174,6 @@ function Products({ sid, setFid }: Choicespros) {
                     />
                   </div>
 
-                  {/* Add button */}
                   <Button
                     onClick={() => handleAdd(c)}
                     className="

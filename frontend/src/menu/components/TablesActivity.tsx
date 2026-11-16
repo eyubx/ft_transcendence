@@ -4,32 +4,24 @@ import { useNavigate } from 'react-router';
 import { api } from '@/app/lib/http';
 import { ForkKnife } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import type { ResponseTable } from '../types/types';
 
-type ResponseTable = {
-  id: number,
-  name: string,
-  status: boolean,
-  needAttention: boolean,
-}
 
 function TableActivity() {
   const navigate = useNavigate();
   const { setTable } = useOrder();
 
-  const update = async  (id : number) => 
-  {
+  const update = async (id: number) => {
     try {
 
-      const res =   await api.post(`/menu/tables/${id}/session`); 
-      console.log("vabigate");
+      const res = await api.post(`/menu/tables/${id}/session`);
+      localStorage.setItem('sessionId', res.data);
       navigate("/menu/products");
-      // i have to reserve the table and crate a session for that client in the same time
+      console.log("status : " + res.status);
       return res.data;
     }
     catch (error) {
-      console.log("catch : ");
       console.log(error);
-
     }
   }
   const fetchtables = async () => {
@@ -39,7 +31,7 @@ function TableActivity() {
   const { data, error, isLoading } = useQuery<ResponseTable[]>({
     queryKey: ["tables"],
     queryFn: fetchtables,
-    
+
   });
 
   if (error) console.log("error");
@@ -79,7 +71,7 @@ function TableActivity() {
 
             <div
               key={c.id}
-              onClick={() => (setTable(c.id), update(c.id)) }
+              onClick={() => (setTable(c.id), update(c.id))}
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
