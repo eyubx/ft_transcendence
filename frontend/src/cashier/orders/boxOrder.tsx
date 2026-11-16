@@ -21,7 +21,7 @@ export default function BoxOrder(order: LiveOrder) {
     const mutation = useMarkServed();
     
     return (
-        <article className="flex w-full flex-col gap-2 rounded-lg border border-[#E4EAF0] bg-white p-4 ">
+        <article className="flex w-full flex-col gap-3 rounded-lg border border-[#E4EAF0] bg-white p-4 ">
             <div className="flex items-start justify-between ">
                 <div className={`flex items-center gap-1 rounded-lg px-2 py-2 ${isTakeaway ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
                     <Utensils className="h-3 w-3 shrink-0 text-white" strokeWidth={2.2} />
@@ -59,7 +59,7 @@ export default function BoxOrder(order: LiveOrder) {
                 ))}
             </div>
 
-            <div className="flex items-center justify-between gap-3.5 border-t-2 border-dashed border-[#E1E8EE] pt-2">
+            <div className="flex items-center py-1  justify-between gap-3.5 border-t-2 border-dashed border-[#E1E8EE] pt-2">
                 <span className="font-geist text-[1.15rem] font-normal text-[#526D82]">
                     Total
                 </span>

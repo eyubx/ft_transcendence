@@ -12,7 +12,6 @@ export function useSessionBill(tableId:number , enabled:boolean) : UseQueryResul
         queryKey:["cashier", "table" , tableId, "bill"],
         queryFn: () => getSeesionBill(tableId),
         enabled: enabled,
-        staleTime: 1000 * 60
     })
     
     return query;
