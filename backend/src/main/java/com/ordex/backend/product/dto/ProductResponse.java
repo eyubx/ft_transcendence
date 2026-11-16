@@ -13,8 +13,8 @@ public record ProductResponse(Long id, String title, String description, BigDeci
         var category = product.getCategory();
         return new ProductResponse(product.getId(), product.getTitle(), product.getDescription(),
                 product.getPrice(), product.getImage(), new CategoryResponse(category.getId(), category.getTitle()),
-                recipe.stream().map(link -> new RecipeIngredientResponse(link.getIngredient().getId(),
-                        link.getIngredient().getName(), link.getIngredient().getUnit(), link.getRequiredAmount())).toList());
+                recipe.stream().map(item -> new RecipeIngredientResponse(item.getIngredient().getId(),
+                        item.getIngredient().getName(), item.getIngredient().getName(), item.getRequiredAmount())).toList());
     }
 
     public record CategoryResponse(Long id, String title) {}

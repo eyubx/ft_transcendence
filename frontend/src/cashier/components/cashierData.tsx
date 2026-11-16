@@ -11,6 +11,7 @@ import { useControleTable } from "@/cashier/hooks/useControleTable";
 import { useIsMobile } from "@/app/hooks/use-mobile";
 import { Bell, RefreshCw, UserLock } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
+import { useNavigate } from "react-router";
 
 const handleRefresh = () => {
   window.location.reload();
@@ -18,6 +19,7 @@ const handleRefresh = () => {
 
 export function ButtonsHeader() {
 
+  const navigate = useNavigate();
   const { lock } = useAuthStore.getState();
   const isMobile = useIsMobile();
   const isDialogOpen = useControleTable((state) => state.isDialogOpen);
@@ -59,7 +61,10 @@ export function ButtonsHeader() {
 
       <button
         type="button"
-        onClick={() => lock()}
+        onClick={() => {
+          lock();
+          navigate("/accounts/switch");
+        }}
         aria-label="Lock terminal"
         className="flex h-12 shrink-0 items-center gap-1 rounded-lg border border-[#561B0B] bg-transparent px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
       >
@@ -94,7 +99,7 @@ export function Clock() {
 
 export function ChaierName() {
 
-  const { user } = useAuthStore.getState();
+  const user = useAuthStore(state => state.user);
   return (
     <>
       <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">

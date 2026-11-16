@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   FilePenLine,
+  Home,
   LayoutGrid,
   Package,
   Users,
@@ -16,7 +17,7 @@ export const workspaceItems: SidebarItem[] = [
   {
     title: "Dashboard",
     url: "/stock/dashboard",
-    icon: LayoutGrid,
+    icon: Home,
   },
   {
     title: "Inventory",

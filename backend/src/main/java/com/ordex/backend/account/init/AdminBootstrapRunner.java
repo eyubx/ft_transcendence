@@ -1,9 +1,11 @@
 package com.ordex.backend.account.init;
 
+import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.StaffAccount;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.entity.UserProfile;
 import com.ordex.backend.common.enums.UserRole;
+import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.StaffAccountRepository;
 import com.ordex.backend.common.repository.UserProfileRepository;
 import com.ordex.backend.common.repository.UserRepository;
@@ -15,20 +17,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Console;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Scanner;
+import java.util.stream.IntStream;
 
 @Component
 public class AdminBootstrapRunner implements ApplicationRunner {
 
+    private final RestaurantTableRepository restaurantTableRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder encoder;
     private final UserProfileRepository userProfileRepository;
     private final StaffAccountRepository staffAccountRepository;
 
-    public AdminBootstrapRunner(UserRepository userRepository, PasswordEncoder encoder, UserProfileRepository userProfileRepository, StaffAccountRepository staffAccountRepository) {
+    public AdminBootstrapRunner(UserRepository userRepository, PasswordEncoder encoder, UserProfileRepository userProfileRepository, StaffAccountRepository staffAccountRepository, RestaurantTableRepository restaurantTableRepository) {
         this.userRepository = userRepository;
         this.encoder = encoder;
         this.userProfileRepository = userProfileRepository;
         this.staffAccountRepository = staffAccountRepository;
+        this.restaurantTableRepository = restaurantTableRepository;
     }
 
     @Override
@@ -37,10 +44,15 @@ public class AdminBootstrapRunner implements ApplicationRunner {
         if (userRepository.count() > 0) {
             return;
         }
+        try {
+
+        
         System.out.println("Admin Setup: ");
         Console console = System.console();
+        Scanner scanner = new Scanner(System.in);
         String username;
         String email;
+        int tableCount;
         do {
             username = console.readLine("Username: ");
             if (username.isEmpty()) {
@@ -65,6 +77,15 @@ public class AdminBootstrapRunner implements ApplicationRunner {
             }
         } while (!Arrays.equals(password, passwordConfirm));
 
+        do {
+
+            System.out.print("How many tables you have at your restaurant [0-1000]: ");
+            tableCount = scanner.nextInt();
+            if (tableCount < 0 || tableCount > 1000) {
+                System.out.println("Invalid table number. Try again.");
+            }
+        } while (tableCount < 0 || tableCount > 1000);
+
         StaffAccount staffAccount = new StaffAccount();
         staffAccount.setRole(UserRole.MANAGER);
         staffAccountRepository.save(staffAccount);
@@ -87,5 +108,16 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
         Arrays.fill(password, '\0');
         Arrays.fill(passwordConfirm, '\0');
+
+        List<RestaurantTable> tables = IntStream.rangeClosed(1, tableCount)
+            .mapToObj(item -> RestaurantTable.builder()
+                .name(String.format("T-%03d", item))
+                .build()
+            ).toList();
+        restaurantTableRepository.saveAll(tables);
+
+        } catch (Exception e) {
+            System.out.println("Error initialization: " + e.getMessage());
+        }
     }
 }
