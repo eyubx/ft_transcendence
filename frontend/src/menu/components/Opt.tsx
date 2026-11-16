@@ -23,9 +23,9 @@ export function Opt({
   };
 
   return (
-    <div className="flex flex-col max-h-100 gap-5 overflow-scroll">
+    <div className="flex flex-col max-h-100 overflow-y-auto overflow-x-hidden gap-5 ">
       {Object.entries(opt).map(([type, supp]) => (
-        <div className="">
+        <div key={type} className="">
 
           <div key={type} className="flex flex-col gap-2  ">
             <h3 className="text-lg font-semibold">
@@ -39,7 +39,7 @@ export function Opt({
             justify-between rounded-lg border p-3
             hover:bg-orange-50"
               >
-                <div className="flex  items-center gap-3">
+                <div className="flex items-center gap-3">
                   <input
                     type="checkbox"
                     className="h-4 w-4 accent-orange-500"

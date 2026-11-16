@@ -15,7 +15,7 @@ import jakarta.transaction.Transactional;
 @RequiredArgsConstructor
 public class RestaurantTableService {
     private  final RestaurantTableRepository restaurantTableRepository;
-    private final SSEService sSEService;
+    // private final SSEService sSEService;
 
     public List<ResturantTableProjection> getTable() {
         return restaurantTableRepository.findRestaurantTableBy();
@@ -26,7 +26,7 @@ public class RestaurantTableService {
         RestaurantTable table = restaurantTableRepository.findById(tableid)
                 .orElseThrow(() -> new RuntimeException("faild to setNeddAtention"));
         table.setNeedAttention(false);
-        sSEService.sendEvent()
+        // sSEService.sendEvent()
         // i have to send and event to the waiter that the tables need an attentionor
     }
 }

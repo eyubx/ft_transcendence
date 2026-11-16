@@ -79,10 +79,12 @@ function Navbar() {
 
 
   const verifyPin = true;
+useEffect(() => {
 
   if (verifyPin && block.state === "blocked") {
     block.proceed();
   }
+}, [verifyPin])
 
   const closeSession = async () => {
     // close the sessio the client 

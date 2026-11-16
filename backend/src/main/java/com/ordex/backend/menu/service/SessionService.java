@@ -7,11 +7,12 @@ import org.springframework.stereotype.Service;
 
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
+import com.ordex.backend.common.entity.StaffAccount;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
-import com.ordex.backend.common.repository.UserRepository;
+import com.ordex.backend.common.repository.StaffAccountRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,30 +21,31 @@ import lombok.RequiredArgsConstructor;
 public class SessionService {
         private final SessionRepository sessionRepository;
         private final RestaurantTableRepository restaurantTableRepository;
-        private final UserRepository userRepository;
+        private final StaffAccountRepository staffAccountRepository;
 
-        public Long dinInSession(Long tableid) {
+        public Long dinInSession(Long waiterId, Long tableid) {
                 Session newSession = new Session();
 
-                User waiter = userRepository.findById(1L)
-                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+                StaffAccount waiter = staffAccountRepository.findById(waiterId)
+                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Waiter not found"));
                 RestaurantTable table = restaurantTableRepository.findById(tableid)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Table not found"));
 
                 newSession.setStartedAt(LocalDateTime.now());
-                table.setStatus(true);
-                newSession.setWaiter(waiter);
+                table.setStatus(false);
+                newSession.setWaiterStaffAccount(waiter);
                 newSession.setTable(table);
                 sessionRepository.save(newSession);
                 return newSession.getId();
         }
 
-        public Long takeAwaySession() {
+        public Long takeAwaySession(Long waiterId) {
                 Session newSession = new Session();
-                User waiter = userRepository.findById(1L)
+                StaffAccount waiter = staffAccountRepository.findById(waiterId)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
-                newSession.setWaiter(waiter);
+                newSession.setStartedAt(LocalDateTime.now());
+                newSession.setWaiterStaffAccount(waiter);
                 newSession.setTable(null);
                 sessionRepository.save(newSession);
                 return newSession.getId();

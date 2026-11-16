@@ -11,7 +11,8 @@ import Opt from "./Opt";
 import {
   Dialog,
   DialogContent,
-  DialogTrigger
+  DialogTrigger,
+  DialogClose
 } from "@/app/components/ui/dialog";
 import { api } from "@/app/lib/http";
 import type { Choicespros, SupplementProduct, orderitem } from "../types/types";
@@ -106,7 +107,7 @@ function Products({ sid, setFid }: Choicespros) {
                 }
               />
 
-              <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+              <DialogContent className="max-h-[90dvh]  sm:max-w-lg">
                 <div className="flex flex-col gap-5">
 
                   <div className="flex items-center gap-4">
@@ -173,17 +174,18 @@ function Products({ sid, setFid }: Choicespros) {
                   "
                     />
                   </div>
-
-                  <Button
-                    onClick={() => handleAdd(c)}
-                    className="
-                  h-12 w-full rounded-lg
+                  <DialogClose render={
+                    <Button
+                      onClick={() => handleAdd(c)}
+                      className="
+                    h-12 w-full rounded-lg
                     bg-[#e85d2a] text-base font-bold text-white
                     hover:bg-[#c94e20]
-                "
-                  >
-                    Add to Order
-                  </Button>
+                    "
+                    >
+                      Add to Order
+                    </Button>
+                  }/>
                 </div>
               </DialogContent>
             </Dialog>

@@ -27,7 +27,7 @@ public class OrderService {
     private final RestaurantTableRepository restaurantTableRepository;
 
     @Transactional
-    public void createOrder(OrderRequest order) {
+    public void createOrder(Long waiterId, OrderRequest order) {
 
         Order orderEntity = new Order();
         List<OrderItem> newOrderItem = new ArrayList<>();
@@ -67,7 +67,8 @@ public class OrderService {
 
         RestaurantTable table = restaurantTableRepository.findById(order.table())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
-        Session session = sessionRepository.findById(order.sessionId())
+        System.out.println("order->sessionId-> : " + order.sessionId());
+                Session session = sessionRepository.findById(order.sessionId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
         orderEntity.setSession(session);
         orderEntity.setType(order.type() == "DINE_IN" ? OrderType.DINE_IN : OrderType.TAKEAWAY);
