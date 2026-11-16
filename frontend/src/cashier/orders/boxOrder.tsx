@@ -6,13 +6,15 @@ import { groupItemsByTitle } from "../utils/OrderUtils";
 import {useMarkServed} from "@/cashier/hooks/useMarkServed"
 import { ReceiptText,} from "lucide-react";
 
-export function ButtonTriggerOfOrder() {
+const viewBillTriggerClass = "flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#C43E18] bg-white px-3 py-3 text-[#450C3F]";
+
+function ViewBillLabel() {
     return (
-        <button className="flex flex-row gap-2 bg-white   rounded-lg border border-[#C43E18] w-full text-[#450C3F] font-giest font-normal text-base px-3 py-3 justify-center items-center cursor-pointer">
-            <p className="font-giest font-medium text-lg">View bill</p>
-            <ArrowUpRight strokeWidth={2} className="w-5 h-5 mb-1" />
-        </button>
-    )
+        <>
+            <span className="font-geist text-lg font-medium">View bill</span>
+            <ArrowUpRight aria-hidden="true" strokeWidth={2} className="mb-1 h-5 w-5" />
+        </>
+    );
 }
 
 export default function BoxOrder(order: LiveOrder) {
@@ -102,8 +104,8 @@ export default function BoxOrder(order: LiveOrder) {
                             items={order.items}
                             paymentSubtotal={order.paymentSubtotal}
                             paymentTaxes={order.paymentTaxes}
-                            triggerClassName="w-full"
-                            children={<ButtonTriggerOfOrder />} />
+                            triggerClassName={viewBillTriggerClass}
+                            children={<ViewBillLabel />} />
                         </div>
                     }
                 </div> :
@@ -123,8 +125,8 @@ export default function BoxOrder(order: LiveOrder) {
                             items={order.items}
                             paymentSubtotal={order.paymentSubtotal}
                             paymentTaxes={order.paymentTaxes}
-                            triggerClassName="w-full"
-                            children={<ButtonTriggerOfOrder />} />
+                            triggerClassName={viewBillTriggerClass}
+                            children={<ViewBillLabel />} />
                     </> : null
             }
         </article>
