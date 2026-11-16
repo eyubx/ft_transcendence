@@ -67,7 +67,7 @@ public class AuthController {
     }
 
     @PostMapping("/onboarding/verify")
-    public ResponseEntity<VerifyOnboardingResponse> verifyOnboarding(@Valid @RequestBody VerifyOboardingRquest req) {
+    public ResponseEntity<VerifyOnboardingResponse> verifyOnboarding(@Valid @RequestBody VerifyOnboardingRquest req) {
         return ResponseEntity.ok(authService.verifyOnboarding(req.token()));
     }
 

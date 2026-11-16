@@ -1,5 +1,6 @@
 package com.ordex.backend.account.dto.auth;
 
+import com.ordex.backend.common.validation.PasswordPolicy;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -9,7 +10,7 @@ public record CompleteOnboardingRequest(
     @NotBlank String token,
     String firstName,
     String lastName,
-    @NotBlank @Size(min = 8) String password,
+    @NotBlank @Size(min = 8) @Pattern(regexp = PasswordPolicy.REGEX, message = PasswordPolicy.MESSAGE) String password,
     @NotBlank String confirmPassword,
     @Pattern(regexp = "\\d{4}") String pin
 ) {

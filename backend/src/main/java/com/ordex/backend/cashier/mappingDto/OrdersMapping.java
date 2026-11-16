@@ -1,7 +1,6 @@
 package com.ordex.backend.cashier.mappingDto;
 
 
-import com.ordex.backend.cashier.PaymentAmounts;
 import com.ordex.backend.cashier.dto.OrderItemResponse;
 import com.ordex.backend.cashier.dto.OrdersInfoResponse;
 import com.ordex.backend.cashier.dto.SupplementResponse;
@@ -28,6 +27,8 @@ import java.util.HashMap;
 public class OrdersMapping {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
+    
     public BigDecimal validatePrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_ITEM_PRICE");
@@ -35,7 +36,6 @@ public class OrdersMapping {
         return price;
     }
 
-    private final OrderItemRepository orderItemRepository;
 
     private List<SupplementResponse> getSupplementResponse(OrderItem orderItem) {
         return orderItem.getSupplements().stream()

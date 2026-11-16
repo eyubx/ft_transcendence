@@ -1,14 +1,16 @@
 package com.ordex.backend.stockmovement.api.dto;
 
-import com.ordex.backend.common.enums.MovementType;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Data
+import com.ordex.backend.common.enums.MovementType;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,13 +24,17 @@ public class IngredientMovementResponse {
 
     private MovementType movementType;
 
-    private Double quantityChange;
+    private BigDecimal quantityChange;
 
-    private Double price;
+    private BigDecimal price;
 
     private String reason;
 
     private Long orderId;
+
+    private Long createdById;
+
+    private String createdByUsername;
 
     private LocalDateTime createdAt;
 }

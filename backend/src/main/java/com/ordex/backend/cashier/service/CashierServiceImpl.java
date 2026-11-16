@@ -1,7 +1,8 @@
 package com.ordex.backend.cashier.service;
-import com.ordex.backend.cashier.PaymentAmounts;
+
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.mappingDto.OrdersMapping;
+import com.ordex.backend.cashier.mappingDto.PaymentAmounts;
 import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.enums.OrderType;
@@ -27,7 +28,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
+import com.ordex.backend.common.repository.StaffAccountRepository;
 @Service
 @Transactional
 @RequiredArgsConstructor
@@ -36,7 +37,7 @@ public class CashierServiceImpl implements CashierService{
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
-    private final UserRepository userRepository;
+    private final StaffAccountRepository staffAccountRepository;
     private final NotificationRepository notificationRepository;
     private final ApplicationEventPublisher eventPublisher;
     
@@ -45,8 +46,8 @@ public class CashierServiceImpl implements CashierService{
         order.setPaidAmount(PaymentAmounts.total(subtotal));
     }
 
-    private User getCashier(long cashierId) {
-        return userRepository.findById(cashierId)
+    private StaffAccount getCashierStaffAccount(long cashierId) {
+        return staffAccountRepository.findByUserId(cashierId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CASHIER_NOT_FOUND"));
     }
 
@@ -103,7 +104,7 @@ public class CashierServiceImpl implements CashierService{
                 session.getId(),
                 restaurantTableInfo,
                 session.getStartedAt(),
-                session.getWaiter().getUsername(),
+                session.getWaiterStaffAccount().getUserProfile().getFirstName() + " " + session.getWaiterStaffAccount().getUserProfile().getLastName(),
                 orders,
                 total,
                 taxPrice
@@ -125,7 +126,7 @@ public class CashierServiceImpl implements CashierService{
             throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
         }
 
-        User cashier = getCashier(cashierId);
+        StaffAccount cashierStaffAccount = getCashierStaffAccount(cashierId);
         List<Order> orders = orderRepository.findBySessionId(sessionId);
         if (orders.isEmpty())
             throw new ApiException(HttpStatus.NOT_FOUND, "NO_ORDER_FOUND PAY_REJECTED");
@@ -151,7 +152,7 @@ public class CashierServiceImpl implements CashierService{
             paymentTotal = roundedTotal;
             order.setStatus(OrderStatus.PAID);
             order.setPaidAt(paidAt);
-            order.setCashier(cashier);
+            order.setCashierAccount(cashierStaffAccount);
             orderStatusAndIds.add(new OrderStatusAndId(order.getId(), OrderStatus.PAID));
         }
 
@@ -239,11 +240,11 @@ public class CashierServiceImpl implements CashierService{
             {
                 throw new ApiException(HttpStatus.CONFLICT , "SESSION_IS_ALREADY_ENDED" );
             }
-            User cashier = getCashier(cashierId);
+            StaffAccount cashierAccount = getCashierStaffAccount(cashierId);
 
             order.setPaidAt(LocalDateTime.now());
             order.setStatus(OrderStatus.PAID);
-            order.setCashier(cashier);
+            order.setCashierAccount(cashierAccount);
             
             session.setEndedAt(LocalDateTime.now());
             recordOrderAmount(order);
@@ -280,11 +281,11 @@ public class CashierServiceImpl implements CashierService{
             long countSession = orderRepository.countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(order.getSession().getId(), List.of(OrderStatus.PAID, OrderStatus.FAILED , OrderStatus.UNKNOWN));
             if (countSession == 0)
                 throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER_BECAUSE_NO_SESSION_EXISTS");
-            User cashier = getCashier(cashierId);
+            StaffAccount cashier = getCashierStaffAccount(cashierId);
 
             order.setStatus(OrderStatus.PAID);
             order.setPaidAt(LocalDateTime.now());
-            order.setCashier(cashier);
+            order.setCashierAccount(cashier);
 
             if (countSession == 1)
             {

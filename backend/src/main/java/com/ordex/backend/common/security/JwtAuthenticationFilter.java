@@ -10,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.ordex.backend.account.service.JwtService;
+import com.ordex.backend.common.repository.UserRepository;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -24,9 +25,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     public static final String TOKEN_EXPIRED = "TOKEN_EXPIRED";
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -39,10 +42,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 Claims claims = jwtService.parse(header.substring(7));
 
-                String role = claims.get("role", String.class);
-                if (role == null) {
-                    throw new JwtException("Missing role claim");
-                }
+                var user = userRepository.findById(Long.valueOf(claims.getSubject()))
+                        .orElseThrow(() -> new JwtException("User no longer exists"));
+                if (!user.getStaffAccount().isEnabled()) throw new JwtException("Account disabled");
+                String role = user.getStaffAccount().getRole().name();
 
                 var auth = new UsernamePasswordAuthenticationToken(
                         Long.valueOf(claims.getSubject()),

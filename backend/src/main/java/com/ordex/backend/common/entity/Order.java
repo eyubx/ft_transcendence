@@ -42,13 +42,14 @@ public class Order {
     @JoinColumn(name = "table_id") // nullable because take away orders do not have a table
     private RestaurantTable table;
 
+  
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "chef_id")
-    private User chef;
+    @JoinColumn(name = "chef_account_id")
+    private StaffAccount chefAccount;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cashier_id")
-    private User cashier;
+    @JoinColumn(name = "cashier_account_id")
+    private StaffAccount cashierAccount;
 
     private Integer rating;
 

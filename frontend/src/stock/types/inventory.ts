@@ -4,27 +4,31 @@ export type StockStatus =
   | "OUT_OF_STOCK"
   | "EXPIRED";
 
+export type IngredientUnit = "kg" | "g" | "L" | "ml" | "pcs";
+
 export type Ingredient = {
   id: number;
   name: string;
   category: string;
   supplier: string;
   quantity: number | null;
-  price: number;
+  price: number | null;
   minimumStock: number | null;
-  unit: string;
+  unit: IngredientUnit | null;
   expirationDate: string | null;
   stockStatus: StockStatus;
 };
 
+export type PageMetadata = {
+  size: number;
+  number: number;
+  totalElements: number;
+  totalPages: number;
+};
+
 export type IngredientPageResponse = {
   content: Ingredient[];
-  page: {
-    size: number;
-    number: number;
-    totalElements: number;
-    totalPages: number;
-  };
+  page: PageMetadata;
 };
 
 export type GetIngredientsParams = {
@@ -41,13 +45,18 @@ export type InventoryStats = {
   expired: number;
 };
 
-export type UpdateIngredientRequest = {
+export type CreateIngredientPayload = {
   name: string;
   categoryId: number;
   supplierId: number;
-  quantity: number | null;
-  minimumStock: number | null;
+  quantity: number;
+  minimumStock: number;
   price: number;
-  unit: string;
-  expirationDate: string | null;
+  unit: IngredientUnit;
+  expirationDate: string;
 };
+
+export type UpdateIngredientPayload = Omit<
+  CreateIngredientPayload,
+  "expirationDate"
+>;
