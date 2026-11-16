@@ -1,14 +1,15 @@
-
 package com.ordex.backend.ingredients.api.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.ordex.backend.common.enums.IngredientUnit;
 import com.ordex.backend.common.enums.StockStatus;
 
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 
-@Data
+@Getter
 @Builder
 public class IngredientResponse {
 
@@ -18,13 +19,13 @@ public class IngredientResponse {
 
     private String category;
 
-    private Double quantity;
+    private BigDecimal quantity;
 
-    private Double price;
+    private BigDecimal price;
 
-    private Double minimumStock;
+    private BigDecimal minimumStock;
 
-    private String unit;
+    private IngredientUnit unit;
 
     private LocalDate expirationDate;
 

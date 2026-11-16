@@ -39,7 +39,7 @@ import {
 
 import { updateIngredient } from "@/stock/service/inventory.service";
 import { UNIT_LABELS } from "@/stock/constants/unit";
-import { getApiErrorMessage } from "@/stock/utils/api-error";
+import { getApiErrorMessage, getApiFieldErrors } from "@/stock/utils/api-error";
 import { invalidateStockQueries } from "@/stock/utils/invalidate-stock-queries";
 
 import { INGREDIENT_UNITS } from "@/stock/schemas/ingredient.schema";
@@ -102,8 +102,8 @@ export function EditIngredientDialog({
       supplierId: "",
       quantity: ingredient.quantity ?? 0,
       minimumStock: ingredient.minimumStock ?? 0,
-      price: ingredient.price,
-      unit: ingredient.unit,
+      price: ingredient.price ?? 0,
+      unit: ingredient.unit ?? "kg",
     },
   });
 
@@ -114,6 +114,7 @@ export function EditIngredientDialog({
     reset,
     getValues,
     setValue,
+    setError,
     formState: { errors },
   } = form;
 
@@ -130,8 +131,8 @@ export function EditIngredientDialog({
       supplierId: "",
       quantity: ingredient.quantity ?? 0,
       minimumStock: ingredient.minimumStock ?? 0,
-      price: ingredient.price,
-      unit: ingredient.unit,
+      price: ingredient.price ?? 0,
+      unit: ingredient.unit ?? "kg",
     });
   }, [open, ingredient, reset]);
 
@@ -169,6 +170,16 @@ export function EditIngredientDialog({
     onSuccess: async () => {
       await invalidateStockQueries(queryClient);
       onOpenChange(false);
+    },
+    onError: (error) => {
+      // Backend validation (or a 409 conflict) arrives per field: attach it to
+      // the matching input instead of only showing the generic message.
+      for (const [field, message] of Object.entries(getApiFieldErrors(error))) {
+        setError(field as keyof IngredientUpdateFormValues, {
+          type: "server",
+          message,
+        });
+      }
     },
   });
 

@@ -6,7 +6,7 @@ import type {
   UpdateSupplierRequest,
 } from "@/stock/types/supplier";
 
-const BASE_URL = "/api/stock/suppliers";
+const BASE_URL = "/stock/suppliers";
 
 export const getSuppliers = async (): Promise<Supplier[]> => {
   const { data } = await api.get<Supplier[]>(BASE_URL);

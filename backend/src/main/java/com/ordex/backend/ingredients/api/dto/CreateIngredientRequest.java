@@ -1,14 +1,15 @@
-
 package com.ordex.backend.ingredients.api.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.ordex.backend.common.enums.IngredientUnit;
+
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
-
 import lombok.Data;
 
 @Data
@@ -28,19 +29,18 @@ public class CreateIngredientRequest {
 
     @NotNull(message = "Initial quantity is required")
     @Positive(message = "Initial quantity must be greater than zero")
-    private Double quantity;
+    private BigDecimal quantity;
 
     @NotNull(message = "Minimum stock is required")
-    @PositiveOrZero(message = "Minimum stock cannot be negative")
-    private Double minimumStock;
+    @DecimalMin(value = "0", message = "Minimum stock cannot be negative")
+    private BigDecimal minimumStock;
 
     @NotNull(message = "Price is required")
-    @PositiveOrZero(message = "Price cannot be negative")
-    private Double price;
+    @DecimalMin(value = "0", message = "Price cannot be negative")
+    private BigDecimal price;
 
-    @NotBlank(message = "Unit is required")
-    @Size(max = 20, message = "Unit cannot exceed 20 characters")
-    private String unit;
+    @NotNull(message = "Unit is required")
+    private IngredientUnit unit;
 
     @NotNull(message = "Expiration date is required")
     private LocalDate expirationDate;

@@ -10,7 +10,7 @@ export async function getMovements(
   params: GetMovementsParams,
 ): Promise<MovementPageResponse> {
   const response = await api.get<MovementPageResponse>(
-    "/api/stock/movements",
+    "/stock/movements",
     { params },
   );
 
@@ -19,7 +19,7 @@ export async function getMovements(
 
 export async function getMovementStats(): Promise<MovementStats> {
   const response = await api.get<MovementStats>(
-    "/api/stock/movements/stats",
+    "/stock/movements/stats",
   );
 
   return response.data;

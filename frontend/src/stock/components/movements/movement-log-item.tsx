@@ -20,7 +20,6 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
     ? `+${movement.quantityChange}`
     : String(movement.quantityChange);
   const quantityColor = isIncoming ? "text-emerald-700" : "text-red-700";
-  const reason = movement.reason?.trim();
   const dateLabel = `${formatDateMovement(movement.createdAt)} at ${formatTime(movement.createdAt)}`;
 
   return (
@@ -38,11 +37,16 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
               {config.label}
             </span>
           </div>
-          <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-[#64748B]">
-            {reason && <span className="[overflow-wrap:anywhere]">Reason: {reason}</span>}
-            {movement.orderId !== null && <span>Order #{movement.orderId}</span>}
-            {!reason && movement.orderId === null && <span>No reason recorded</span>}
-          </div>
+          {(movement.createdByUsername || movement.orderId !== null) && (
+            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-[#64748B]">
+              {movement.createdByUsername && (
+                <span className="min-w-0 truncate">
+                  by {movement.createdByUsername}
+                </span>
+              )}
+              {movement.orderId !== null && <span>Order #{movement.orderId}</span>}
+            </div>
+          )}
         </div>
         <div className="col-start-3 row-span-2 text-right">
           <p aria-label={`Quantity change: ${change}`} className={`whitespace-nowrap text-base font-semibold tabular-nums ${quantityColor}`}>

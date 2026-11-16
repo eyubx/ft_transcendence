@@ -40,7 +40,7 @@ import {
 } from "@/stock/components/common/form-field";
 
 import { UNIT_LABELS } from "@/stock/constants/unit";
-import { getApiErrorMessage } from "@/stock/utils/api-error";
+import { getApiErrorMessage, getApiFieldErrors } from "@/stock/utils/api-error";
 import { invalidateStockQueries } from "@/stock/utils/invalidate-stock-queries";
 
 import {
@@ -82,6 +82,7 @@ export function AddIngredientDialog({
     register,
     control,
     setValue,
+    setError,
     reset,
     handleSubmit,
     formState: { errors, isSubmitted },
@@ -145,6 +146,17 @@ export function AddIngredientDialog({
     },
 
     onError: (error) => {
+      // Show the backend's per-field messages (e.g. "Name is required")
+      // next to the inputs instead of only a generic banner.
+      const fieldErrors = getApiFieldErrors(error);
+
+      for (const [field, message] of Object.entries(fieldErrors)) {
+        setError(field as keyof IngredientFormValues, {
+          type: "server",
+          message,
+        });
+      }
+
       setSubmitError(
         getApiErrorMessage(
           error,
