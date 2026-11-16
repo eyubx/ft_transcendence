@@ -100,14 +100,16 @@ export default function Orders() {
   const query = useOrders();
 
   if (query.isLoading){
-    return (<div className="flex items-center justify-center h-full">
-      <p className="font-geist text-lg text-[#1E293B]">Loading...</p>
+    return (<div className="flex flex-col items-center justify-center h-full">
+      <img src="/images/images-Cashier/ramen-loading.gif" alt="Loading" className="h-100 w-120" />
+      <p className="font-geist font-semibold text-4xl text-[#1E293B]">Loading...</p>
     </div>)
   
   }
   if (query.isError){
-      return (<div className="flex items-center justify-center h-full">
-        <p className="font-geist text-lg text-[#1E293B]">Error fetching orders: {query.error.message}</p>
+      return (<div className="flex flex-col items-center justify-center gap-6 h-full">
+        <img src="/images/images-Cashier/ramen-error.gif" alt="Loading" className="h-100 w-120" />
+        <p className="font-geist font-semibold text-4xl text-[#1E293B]">Error fetching orders: {query.error.message}</p>
       </div>)
   }
   const data = query.data;

@@ -54,15 +54,17 @@ export default function Tables() {
 
   if (tablesQuery.isLoading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <p className="font-geist text-lg text-[#1E293B]">Loading...</p>
+      <div className="flex flex-col items-center justify-center h-full gap-6">
+        <img src="/images/images-Cashier/full-table-loading.gif" alt="Loading" className="h-100 w-120" />
+        <p className="font-geist font-semibold text-4xl text-[#1E293B]">Loading...</p>
       </div>
     )
   }
   if (tablesQuery.isError) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <p className="font-geist text-lg text-[#1E293B]">Error loading tables.</p>
+      <div className="flex flex-col items-center justify-center h-full gap-6">
+        <img src="/images/images-Cashier/leftover-dishes-error.gif" alt="Loading" className="h-100 w-120" />
+        <h1 className="font-geist font-semibold text-4xl text-[#1E293B]">Error loading tables : {tablesQuery.error.message}</h1>
       </div>
     )
   }

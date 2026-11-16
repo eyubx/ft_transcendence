@@ -112,6 +112,18 @@ export function Reports() {
   ? Math.round((data.totalDineInSales / data.totalSales) * 100) : 0;
   const TakeawayPercent = data && data.totalSales > 0 ? Math.round((data.totalTakeawaySales/ data.totalSales) * 100) : 0;
   
+  if (query.isLoading) {
+    return (<div className="flex flex-col items-center justify-center gap-6 h-full">
+        <img src="/images/images-Cashier/restaurant-sales-loading.gif" alt="Loading" className="h-100 w-120" />
+        <p className="font-geist font-semibold text-4xl text-[#1E293B]">Loading sales summary…</p>
+      </div>)
+  }
+  if (query.isError) {
+    return (<div className="flex flex-col items-center justify-center gap-6 h-full">
+        <img src="/images/images-Cashier/restaurant-report-error.gif" alt="Loading" className="h-100 w-120" />
+        <p className="font-geist font-semibold text-4xl text-[#1E293B]">Error fetching Reports: {query.error.message}</p>
+      </div>)
+  }
   return (
     <div className="flex h-full w-full flex-col gap-4 px-7">
       <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-4">
@@ -124,11 +136,6 @@ export function Reports() {
           <ExportButton dateRange={dateRange} />
         </div>
       </div>
-      {query.isPending ? (
-        <p role="status">Loading sales summary…</p>
-      ) : query.isError ? (
-        <p role="alert">Could not load the sales summary.</p>
-      ) : (
         <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-3 ">
           <section className="flex min-h-46 overflow-hidden rounded-lg  bg-[#561B0B] p-6 text-white ">
             <div className=" flex w-full flex-col justify-between">
@@ -184,7 +191,6 @@ export function Reports() {
             </div>
           </section>
         </div>
-      )}
       <TableReportOrder key={`${dateRange.startDate}/${dateRange.endDate}`} dateRange={dateRange} />
     </div>
   );

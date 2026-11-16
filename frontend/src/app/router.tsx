@@ -47,8 +47,7 @@ const router = createBrowserRouter([
         loader: requireRole(["MANAGER", "CASHIER"]),
         errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
-          { index: true, element: <>Cashier Home</> },
-          { path: "orders", element: <Orders /> },
+          { index: true ,path: "orders", element: <Orders /> },
           {
             path: "tables",
             element: <Outlet />,
