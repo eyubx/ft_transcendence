@@ -11,18 +11,15 @@ import {
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
 import PrintBill from "../components/printBill";
-import { groupItemsByTitle } from "../utils/OrderUtils";
-import { OrderDetails } from "../Tables/drawerDataTable";
 
 type RecordPaymentDrawerProps = {
     orderId: number;
     tableName: string;
     orderType: "DINE_IN" | "TAKEAWAY";
     items: OrderItem[];
-    children?: React.ReactNode;
     paymentSubtotal: number;
     paymentTaxes: number;
-    triggerClassName?: string;
+    children: React.ReactElement;
 };
 
 const formatMoney = (amount: number) => `MAD ${amount.toFixed(2)}`;
@@ -31,12 +28,9 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
     
     const takeawayMutation =  useMarkPaidTakeaway();
     const dineInMutation = useMarkPaidDineIn();
-    const groupedItems = groupItemsByTitle(props.items);
     return (
         <Drawer swipeDirection="right">
-            <DrawerTrigger className={props.triggerClassName ?? "flex w-full items-center justify-center gap-2 rounded-lg bg-[#561B0B] px-3 py-4 text-white"}>
-                {props.children}
-            </DrawerTrigger>
+            <DrawerTrigger render={props.children} />
             <DrawerContent className="bg-white xl:w-[30%]">
                 <DrawerHeader className=" border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
                     <DrawerTitle className="font-geist text-2xl font-bold text-white">Order #{props.orderId}</DrawerTitle>
@@ -44,13 +38,25 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                         {props.tableName} · {props.items.length} items
                     </DrawerDescription>
                 </DrawerHeader>
-                <div className="mt-2">
-
-                {groupedItems.map((orderItem) => (
-                    <OrderDetails key={orderItem.title} {...orderItem} />
-                ))}
+                <div className="min-h-0 flex-1 overflow-y-auto p-5 font-geist">
+                    <h3 className="mb-4 text-base font-semibold text-[#162B3A]">Order details</h3>
+                    {props.items.length === 0 ? (
+                        <p className="text-[#526D82]">No items in this order.</p>
+                    ) : props.items.map((item) => (
+                        <div key={item.orderItemId} className="border-b border-[#E4EAF0] py-3">
+                            <div className="flex justify-between gap-4 font-medium font-giest text-[1.25rem] text-[#162B3A]">
+                                <span>{item.title}</span>
+                                <span className="shrink-0">{formatMoney(item.price)}</span>
+                            </div>
+                            {item.supplements.map((supplement) => (
+                                <div key={supplement.supplementId} className="mt-2 flex justify-between gap-4 pl-4 text-[#526D82]">
+                                    <span>+ {supplement.title}</span>
+                                    <span className="shrink-0">{formatMoney(supplement.price)}</span>
+                                </div>
+                            ))}
+                        </div>
+                    ))}
                 </div>
-
                 <DrawerFooter className="bg-[#F8F4EE] p-5">
                 <h2 className="font-geist text-amber-800 text-base "> {takeawayMutation.isError || dineInMutation.isError ? "Failed to process the payment. Please try again" : ""}</h2>
                 <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">    
