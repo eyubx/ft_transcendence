@@ -1,5 +1,4 @@
 import type { OrderItem } from "@/cashier/interface/orderItem";
-import type {  LiveOrders } from "@/cashier/interface/liveOrders";
 import type { GroupedItem } from "../type/GroupedItem";
 
 export function groupItemsByTitle(items: OrderItem[]) :GroupedItem[]
@@ -21,12 +20,3 @@ export function groupItemsByTitle(items: OrderItem[]) :GroupedItem[]
   return Array.from(groupedItems.values());
 }
 
-export function calculateTotalPrice(items: LiveOrders["liveOrders"]){
-
-    let totalPrice  = 0;
-    for (const order of items)
-    {
-        totalPrice += order.totalPrice;
-    }
-    return totalPrice;
-}

@@ -8,6 +8,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -15,7 +16,10 @@ import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import java.util.UUID;
 
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class LocalUploadService {
 
 
@@ -56,7 +60,40 @@ public class LocalUploadService {
     }
 
     public String addProductImage(MultipartFile file) throws IOException {
-        return null;
+        validateImage(file);
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("Image must be at most 5 MB.");
+        }
+        String fileName = UUID.randomUUID() + getSafeExtension(file.getOriginalFilename());
+        Files.createDirectories(productDir);
+        Path target = productDir.resolve(fileName);
+        try (InputStream input = file.getInputStream()) {
+            Files.copy(input, target);
+        } catch (IOException exception) {
+            try {
+                Files.deleteIfExists(target);
+            } catch (IOException cleanupFailure) {
+                exception.addSuppressed(cleanupFailure);
+            }
+            throw exception;
+        }
+        return fileName;
+    }
+
+    public void deleteProductImage(String image) {
+        if (image == null || image.isBlank()) return;
+        String fileName = image;
+        try {
+            if (image.contains("/")) {
+                String path = URI.create(image).getPath();
+                if (path == null || !path.startsWith("/uploads/products/")) return;
+                fileName = path.substring("/uploads/products/".length());
+            }
+            if (!fileName.matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(?:jpg|jpeg|png|webp)")) return;
+            Files.deleteIfExists(productDir.resolve(fileName));
+        } catch (IllegalArgumentException | IOException exception) {
+            log.warn("Could not remove product image {}", fileName, exception);
+        }
     }
 
     public static String buildPublicUrl(String folder, String fileName) {

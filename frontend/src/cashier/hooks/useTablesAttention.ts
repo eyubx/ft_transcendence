@@ -1,26 +1,27 @@
 import { api } from "@/app/lib/http";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
-import type { RestaurantTables} from "../interface/restaurantTable";
+import type { RestaurantTables } from "../interface/restaurantTable";
 
 export default function useTablesAttention() {
-    const queryClient = useQueryClient();
-    
-    const mutation = useMutation({
-        mutationFn: (tableId: number) =>
-        {
-            return api.patch(`cashier/tables/${tableId}/attention`);
-        },
-        onSuccess: (_data, tableId:number) =>
-        {
-            queryClient.setQueryData(['cashier', 'tables'] , (oldTables : RestaurantTables) => 
-            {
-                if (!oldTables) return oldTables;
-                
-                return {...oldTables, needAttentionCount: oldTables.needAttentionCount - 1 , tables: oldTables.tables.map(
-                    (table) => (table.id === tableId ? {...table , needAttention: false } : table)
-                )}
-            })
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (tableId: number) => api.patch(`cashier/tables/${tableId}/attention`),
+    onSuccess: (_data, tableId) => {
+      queryClient.setQueryData<RestaurantTables>(["cashier", "tables"], (previous) => {
+        if (!previous?.tables.some((table) => table.id === tableId && table.needAttention)) {
+          return previous;
         }
-    })
-    return mutation;
+
+        return {
+          ...previous,
+          needAttentionCount: previous.needAttentionCount - 1,
+          tables: previous.tables.map((table) =>
+            table.id === tableId ? { ...table, needAttention: false } : table
+          ),
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: ["cashier", "table", tableId, "bill"] });
+    },
+  });
 }

@@ -3,7 +3,6 @@ import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import { Menu } from "@/menu/components/Menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
-import NotificationPage from "@/cashier/components/notificationPage.tsx";
 import Tables from "@/cashier/Tables/tables";
 import Orders from "@/cashier/orders/orders";
 import accountsRoutes from "@/accounts/routes";
@@ -20,6 +19,7 @@ import Users from "@/stock/pages/Users";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
+import ProductManager from "@/stock/pages/ProductManager";
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -48,8 +48,7 @@ const router = createBrowserRouter([
         loader: requireRole(["MANAGER", "CASHIER"]),
         errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
-          { index: true, element: <>Cashier Home</> },
-          { path: "notification", element: <NotificationPage /> },
+          {index: true, element: <Navigate to="orders" replace />},
           { path: "orders", element: <Orders /> },
           {
             path: "tables",
@@ -64,11 +63,10 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
-        loader: requireRole(["MANAGER"]),
+        loader: requireRole(["MANAGER", "CHEF"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
-          { path: "users", element: <Users /> },
           {
             index: true,
             element: <Navigate to="dashboard" replace />,
@@ -80,6 +78,10 @@ const router = createBrowserRouter([
           {
             path: "inventory",
             element: <Inventory />,
+          }, 
+          {
+            path: "products", 
+            element: <ProductManager />
           },
           {
             path: "movements",
@@ -89,6 +91,10 @@ const router = createBrowserRouter([
             path: "analytics",
             element: <Analytics />,
           },
+          { 
+            path: "users", 
+            element: <Users /> 
+          }
           // {
           //   path: "settings",
           //   element: <Settings />,
@@ -103,7 +109,6 @@ useAuthStore.subscribe((s, prev) => {
 
   const path = router.state.location.pathname;
 
-  console.log("running useAuthStore.subscribe", path, s, prev);
   if (prev.status === "authenticated" && s.status === "unauthenticated") {
     if (path !== "/accounts/switch") router.navigate("/accounts/switch", { replace: true });
     return;

@@ -1,3 +1,8 @@
+export interface ReportDateRange {
+    startDate: string;
+    endDate: string;
+}
+
 export interface ShiftSummaryResponse {
     date: string,
     totalSales: number,

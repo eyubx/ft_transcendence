@@ -11,7 +11,6 @@ export const useOrders = (): UseQueryResult<LiveOrders, Error>  => {
     const query = useQuery({
         queryKey:['cashier', 'orders'],
         queryFn: fetchOrders,
-        staleTime : 1000 * 60 * 10,
         });
     return query;
 }

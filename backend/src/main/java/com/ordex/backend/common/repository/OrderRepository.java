@@ -19,6 +19,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Order> findBySessionId(Long sessionId);
+
     @Query("""
             select o from Order o
             where o.cashierAccount.user.id = :cashierId and o.status = :status

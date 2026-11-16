@@ -35,8 +35,6 @@ const OnboardingForm = ({ token }: { token: string }) => {
             navigate(defaultRoute(data.role), { replace: true });
         },
         onError: (error) => {
-            console.log("errors of axios", error);
-
             const handled = apiValidationErrors(error, setError);
             if (!handled) {
                 console.error("error", error?.response?.data?.error)
@@ -50,7 +48,6 @@ const OnboardingForm = ({ token }: { token: string }) => {
         const verifyToken = async () => {
             try {
                 const res = await validateOnboarding(token);
-                console.log("token received", res.token);
 
                 setValue("token", res.token);
                 setVerified(true)
@@ -122,8 +119,6 @@ const Onboarding = () => {
 
     const [token] = useState(() => query.get("token") ?? "");
     useEffect(() => {
-        console.log("hiding the token uhuhu");
-
         navigate('/accounts/onboarding', { replace: true });
     }, [navigate])
 

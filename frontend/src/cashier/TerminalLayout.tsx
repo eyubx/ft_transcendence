@@ -1,10 +1,23 @@
+import { useEffect } from "react";
 import { Outlet } from "react-router";
 import ButtonDashboard  from "@/cashier/components/buttonDashboard";
 import HeaderLayout from "@/cashier/components/Header";
 import { ButtonExit } from "./components/buttonDashboard";
-
+import useSseCashier from "./hooks/useSseCashier";
+import { useRestaurentTables } from "./hooks/useRestaurentTables";
+import { useControleTable } from "./hooks/useControleTable";
 
 export default function TerminalLayout() {
+  useSseCashier();
+  const { data } = useRestaurentTables();
+  const setNeedAttentionTables = useControleTable((state) => state.setNeedAttentionTables);
+
+  useEffect(() => {
+    if (data) {
+      setNeedAttentionTables(data.tables.filter((table) => table.needAttention));
+    }
+  }, [data, setNeedAttentionTables]);
+
   return (
     <>
       <div className="flex min-h-screen w-full items-center justify-center bg-[#F4EDE3] px-6 text-center md:hidden">

@@ -7,7 +7,7 @@ export default function useMarkPaidTakeaway() {
     return useMutation({
         mutationFn: (orderId: number) => api.patch(`cashier/orders/${orderId}/pay`),
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
+            queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
         },
     });
 }

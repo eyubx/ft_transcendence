@@ -4,16 +4,16 @@ import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.service.CashierService;
 import com.ordex.backend.cashier.service.DailySalesReportService;
 import lombok.RequiredArgsConstructor;
+
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.data.domain.Page;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
@@ -75,15 +75,16 @@ public class CashierController {
     @GetMapping("/reports/shift-summary")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<DailySalesSummaryResponse> dailySalesSummary(@AuthenticationPrincipal Long cashierId,
-            @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size) {
-        return ResponseEntity.ok(dailySalesReportService.getDailySalesSummary(cashierId, page, size));
+            @RequestParam(defaultValue = "") String startDate, @RequestParam(defaultValue = "") String endDate) {
+        return ResponseEntity.ok(dailySalesReportService.getDailySalesSummary(cashierId, startDate, endDate));
     }
 
     @GetMapping("/reports/recentOrders")
     @PreAuthorize ("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<Page<RecentOrdersResponse>> recentOrders(@AuthenticationPrincipal Long cashierId,
-            @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size) {
-        return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size));
+            @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(defaultValue = "") String startDate, @RequestParam(defaultValue = "") String endDate) {
+        return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size, startDate, endDate));
     }
     
     // Order part
@@ -101,11 +102,14 @@ public class CashierController {
         return ResponseEntity.ok().build();
     }
 
-    // Notification part
-    @GetMapping("/notification")
-    @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
-    public ResponseEntity<List<NotificationResponse>> getNotifications() {
-        return ResponseEntity.ok(cashierService.getNotification());
+    @GetMapping(value = "/export/csv" , produces ="text/csv")
+    @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
+    public ResponseEntity<byte[]> exportCsv(@AuthenticationPrincipal Long cashierId, @RequestParam(defaultValue = "") String startDate, @RequestParam(defaultValue = "") String endDate)
+    {
+        byte[] csv = dailySalesReportService.generateDailySalesReportCsv(cashierId, startDate, endDate);
+        return ResponseEntity.ok().contentType(
+                new MediaType("text", "csv", StandardCharsets.UTF_8)
+            )
+            .body(csv);
     }
-
 }

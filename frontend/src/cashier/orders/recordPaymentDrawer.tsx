@@ -8,6 +8,8 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/app/components/ui/drawer";
+import { ArrowUpRight, ReceiptText } from "lucide-react";
+import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
 import PrintBill from "../components/printBill";
@@ -15,24 +17,42 @@ import PrintBill from "../components/printBill";
 type RecordPaymentDrawerProps = {
     orderId: number;
     tableName: string;
-    orderType: "DINE_IN" | "TAKEAWAY";
+    orderType: LiveOrder["orderType"];
+    orderStatus: LiveOrder["status"];
     items: OrderItem[];
-    children?: React.ReactNode;
     paymentSubtotal: number;
     paymentTaxes: number;
-    triggerClassName?: string;
 };
 
 const formatMoney = (amount: number) => `MAD ${amount.toFixed(2)}`;
 
 export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
     
-    const takeawayMutation =  useMarkPaidTakeaway();
+    const takeawayMutation = useMarkPaidTakeaway();
     const dineInMutation = useMarkPaidDineIn();
+    const isTakeaway = props.orderType === "TAKEAWAY";
+    const canPay = props.orderStatus === "SERVED" || (isTakeaway && props.orderStatus === "PREPARED");
+    const payment = isTakeaway ? takeawayMutation : dineInMutation;
+    const triggerClassName = canPay
+        ? "bg-[#561B0B] py-4 text-white"
+        : "border border-[#C43E18] bg-white py-3 text-[#450C3F]";
+
     return (
         <Drawer swipeDirection="right">
-            <DrawerTrigger className={props.triggerClassName ?? "flex w-full items-center justify-center gap-2 rounded-lg bg-[#561B0B] px-3 py-4 text-white"}>
-                {props.children}
+            <DrawerTrigger
+                className={"flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-geist text-lg font-medium " + triggerClassName}
+            >
+                {canPay ? (
+                    <>
+                        <ReceiptText aria-hidden="true" />
+                        <span>Record payment</span>
+                    </>
+                ) : (
+                    <>
+                        <span>View bill</span>
+                        <ArrowUpRight aria-hidden="true" className="size-5" />
+                    </>
+                )}
             </DrawerTrigger>
             <DrawerContent className="bg-white xl:w-[30%]">
                 <DrawerHeader className=" border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
@@ -61,7 +81,16 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                     ))}
                 </div>
                 <DrawerFooter className="bg-[#F8F4EE] p-5">
-                <h2 className="font-geist text-amber-800 text-base "> {takeawayMutation.isError || dineInMutation.isError ? "Failed to process the payment. Please try again" : ""}</h2>
+                {payment.isError && (
+                    <p role="alert" className="font-geist text-base text-amber-800">
+                        Failed to process the payment. Please try again.
+                    </p>
+                )}
+                {!canPay && (
+                    <p className="font-geist text-sm text-[#526D82]">
+                        Mark this order as served before recording its payment.
+                    </p>
+                )}
                 <div className="flex flex-col gap-3 font-space-mono text-[#5A6A76]">    
                   <div className="flex items-center justify-between">
                     <span>Subtotal</span>
@@ -86,12 +115,15 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                         paymentTaxes={props.paymentTaxes}
                         totalPrice={(props.paymentSubtotal + props.paymentTaxes)}
                         />
-                        <button 
-                        type="button"
-                        disabled={takeawayMutation.isPending || dineInMutation.isPending}
-                        onClick={() => (props.orderType === "TAKEAWAY" ? takeawayMutation.mutate(props.orderId) : dineInMutation.mutate(props.orderId) )}
-                        className={`cursor-pointer  rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white w-full ${takeawayMutation.isPending || dineInMutation.isPending ? "opacity-50 cursor-not-allowed" : ""}`}>
-                            Mark paid & close 
+                        <button
+                            type="button"
+                            disabled={!canPay || payment.isPending}
+                            onClick={() => {
+                                if (canPay) payment.mutate(props.orderId);
+                            }}
+                            className="w-full cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {payment.isPending ? "Recording payment…" : "Mark paid & close"}
                         </button>
                 </div>
                 </DrawerFooter>
