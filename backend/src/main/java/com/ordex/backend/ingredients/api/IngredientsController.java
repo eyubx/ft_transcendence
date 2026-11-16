@@ -6,7 +6,10 @@ import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
 import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
-import com.ordex.backend.ingredients.service.ingredientsService;
+import com.ordex.backend.ingredients.service.IngredientService;
+import com.ordex.backend.stockmovement.api.dto.IngredientMovementResponse;
+import com.ordex.backend.stockmovement.api.dto.RecordMovementRequest;
+import com.ordex.backend.stockmovement.service.IngredientMovementService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -24,6 +27,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,11 +37,13 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 @RequestMapping("/api/stock")
 @RequiredArgsConstructor
+@PreAuthorize("hasAuthority('MANAGER')")
 public class IngredientsController {
 
     private static final int MAX_PAGE_SIZE = 100;
 
-    private final ingredientsService stockService;
+    private final IngredientService stockService;
+    private final IngredientMovementService movementService;
 
     // ============================================================
     // GET INGREDIENTS
@@ -102,10 +110,11 @@ public class IngredientsController {
 
     @PostMapping("/ingredients")
     public ResponseEntity<IngredientResponse> createIngredient(
-            @Valid @RequestBody CreateIngredientRequest request) {
+            @Valid @RequestBody CreateIngredientRequest request,
+            @AuthenticationPrincipal Long actorId) {
 
         IngredientResponse ingredient =
-                stockService.createIngredient(request);
+                stockService.createIngredient(request, actorId);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -122,10 +131,12 @@ public class IngredientsController {
             @Positive(message = "Ingredient ID must be positive")
             Long id,
 
-            @Valid @RequestBody UpdateIngredientRequest request) {
+            @Valid @RequestBody UpdateIngredientRequest request,
+
+            @AuthenticationPrincipal Long actorId) {
 
         return ResponseEntity.ok(
-                stockService.updateIngredient(id, request)
+                stockService.updateIngredient(id, request, actorId)
         );
     }
 
@@ -142,6 +153,26 @@ public class IngredientsController {
         stockService.deleteIngredient(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    // ============================================================
+    // RECORD A MOVEMENT (usage / waste / adjustment)
+    // Stock is never written directly: every change is an auditable entry.
+    // ============================================================
+
+    @PostMapping("/ingredients/{id}/movements")
+    public ResponseEntity<IngredientMovementResponse> recordMovement(
+            @PathVariable
+            @Positive(message = "Ingredient ID must be positive")
+            Long id,
+
+            @Valid @RequestBody RecordMovementRequest request,
+
+            @AuthenticationPrincipal Long actorId) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(movementService.recordMovement(id, request, actorId));
     }
 
     // ============================================================

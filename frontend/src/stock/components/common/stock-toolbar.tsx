@@ -158,7 +158,7 @@ export function StockToolbar({
           >
             {isFetching ? (
               <>
-                <span className="size-1.5 animate-pulse rounded-md bg-[#F54E1E]" />
+                <span />
                 Updating...
               </>
             ) : (

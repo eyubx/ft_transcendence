@@ -1,6 +1,6 @@
 package com.ordex.backend.common.sse.service;
 
-import com.ordex.backend.common.entity.User;
+import com.ordex.backend.common.enums.EventType;
 import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.UserRepository;
@@ -25,12 +25,14 @@ public class SseService {
                            SseEmitter emitter){}
     private final Map<Long, Map<String, Client>> emitters = new ConcurrentHashMap<>();
     private final UserRepository userRepository;
+
     public SseEmitter connectService(long userId) {
 
-        User user = userRepository.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND , "USER_NOT_FOUND"));
+        UserRole role = userRepository.findRoleByUserId(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND"));
         String connectionId = UUID.randomUUID().toString();
         SseEmitter emitter = new SseEmitter(0L);
-        Client client = new Client(connectionId, user.getStaffAccount().getRole(), emitter);
+        Client client = new Client(connectionId, role, emitter);
 
         emitter.onCompletion(() -> removeConnection(userId, client));
         emitter.onTimeout(() -> removeConnection(userId, client));
@@ -47,20 +49,26 @@ public class SseService {
             connectionMap.put(connectionId, client);
             return connectionMap;
         });
+
+        try {
+            emitter.send(SseEmitter.event().comment("connected"));
+        } catch (IOException | IllegalStateException e) {
+            removeConnection(userId, client);
+        }
         return emitter;
     }
 
-    public void sendEvent(Long userId, List<UserRole> role , String eventName, Object dataEvent) {
+    public void sendEvent(Long userId, List<UserRole> role , EventType eventName, Object dataEvent) {
 
         emitters.forEach( (id, connectionMap) -> {
-                if (userId.equals(id))
+                if (id.equals(userId))
                     return;
                 connectionMap.forEach((connectionId, client) -> {
                     if (!role.contains(client.role))
                         return;
                    try {
                        client.emitter.send(
-                               SseEmitter.event().name(eventName).data(dataEvent, MediaType.APPLICATION_JSON)
+                               SseEmitter.event().name(eventName.name()).data(dataEvent, MediaType.APPLICATION_JSON)
                        );
                    }
                    catch (IOException | IllegalStateException e) {

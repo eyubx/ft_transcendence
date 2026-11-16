@@ -1,6 +1,7 @@
 package com.ordex.backend.cashier.service;
 
 import com.ordex.backend.cashier.dto.*;
+import com.ordex.backend.common.enums.EventType;
 import com.ordex.backend.cashier.mappingDto.OrdersMapping;
 import com.ordex.backend.cashier.mappingDto.PaymentAmounts;
 import com.ordex.backend.common.entity.*;
@@ -38,9 +39,7 @@ public class CashierServiceImpl implements CashierService{
     private final SessionRepository sessionRepository;
     private final OrdersMapping ordersMapping;
     private final StaffAccountRepository staffAccountRepository;
-    private final NotificationRepository notificationRepository;
     private final ApplicationEventPublisher eventPublisher;
-    
     private void recordOrderAmount(Order order) {
         BigDecimal subtotal = ordersMapping.calculateOrderTotal(List.of(order.getId())).get(order.getId());
         order.setPaidAmount(PaymentAmounts.total(subtotal));
@@ -165,7 +164,7 @@ public class CashierServiceImpl implements CashierService{
 
         eventPublisher.publishEvent(new SseEvent(cashierId,
                 roles,
-                "order status changed",
+                EventType.ORDER_STATUS_UPDATE,
                 new SseOrderStatusChanged(
                         sessionId,
                         orderStatusAndIds
@@ -174,13 +173,13 @@ public class CashierServiceImpl implements CashierService{
         eventPublisher.publishEvent(new SseEvent(
                 cashierId,
                 roles,
-                "table status changed",
+                EventType.TABLE_STATUS_CHANGED,
                 new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())
         ));
         eventPublisher.publishEvent(new SseEvent(
                 cashierId,
                 roles,
-                "session closed",
+                EventType.SESSION_CLOSED,
                 new SseSessionClose(sessionId, LocalDateTime.now())
         ));
 
@@ -251,13 +250,13 @@ public class CashierServiceImpl implements CashierService{
 
             eventPublisher.publishEvent( new SseEvent(cashierId,
                     roles ,
-                    "order status changed",
+                    EventType.ORDER_STATUS_UPDATE,
                     new SseOrderStatusChanged(order.getSession().getId(),
                             List.of(new OrderStatusAndId(order.getId(), OrderStatus.PAID)))));
             eventPublisher.publishEvent(new SseEvent(
                     cashierId,
                     roles,
-                    "session closed",
+                    EventType.SESSION_CLOSED,
                     new SseSessionClose(session.getId(), LocalDateTime.now())
             ));
 
@@ -298,7 +297,7 @@ public class CashierServiceImpl implements CashierService{
                 eventPublisher.publishEvent( new SseEvent(
                         cashierId,
                         roles,
-                        "table status changed",
+                        EventType.TABLE_STATUS_CHANGED,
                         new RestaurantTableInfo(
                                 table.getId(),
                                 table.getName(),
@@ -309,7 +308,7 @@ public class CashierServiceImpl implements CashierService{
                 eventPublisher.publishEvent(new SseEvent(
                         cashierId,
                         roles,
-                        "session closed",
+                        EventType.SESSION_CLOSED,
                         new SseSessionClose(session.getId(), LocalDateTime.now())
                 ));
             }
@@ -319,7 +318,7 @@ public class CashierServiceImpl implements CashierService{
 
             eventPublisher.publishEvent( new SseEvent(cashierId,
                     roles ,
-                    "order status changed",
+                    EventType.ORDER_STATUS_UPDATE,
                     new SseOrderStatusChanged(order.getSession().getId(),
                             List.of(new OrderStatusAndId(order.getId(), OrderStatus.PAID)))));
 
@@ -329,34 +328,19 @@ public class CashierServiceImpl implements CashierService{
 
     @Override
     public RestaurantTableInfo setTablesAttentionService(Long cashierId , long tableId) {
-        RestaurantTable table = restaurantTableRepository.findByIdForUpdate(tableId).orElseThrow(() ->  new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
+        RestaurantTable table = restaurantTableRepository.findByIdForUpdate(tableId).orElseThrow(() ->  
+            new ApiException(HttpStatus.NOT_FOUND, "TABLE_NOT_FOUND"));
+        boolean changed = Boolean.TRUE.equals(table.getNeedAttention());
         table.setNeedAttention(false);
 
-
-        List<UserRole>  roles = new  ArrayList<>();
-        roles.add(UserRole.CASHIER);
-        roles.add(UserRole.MANAGER);
-        roles.add(UserRole.WAITER);
-        RestaurantTableInfo restaurantTableInfo = new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention());
-        eventPublisher.publishEvent(new SseEvent(cashierId, roles, "table attention changed", restaurantTableInfo));
+        RestaurantTableInfo restaurantTableInfo = new RestaurantTableInfo(
+                table.getId(), table.getName(), table.getStatus(), false);
+        if (changed) {
+            List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
+            eventPublisher.publishEvent(new SseEvent(cashierId, roles, EventType.TABLE_ATTENTION_CHANGED,
+                    restaurantTableInfo));
+        }
         return restaurantTableInfo;
-    }
-
-    @Override
-    public List<NotificationResponse> getNotification(){
-
-        LocalDate today = LocalDate.now();
-        LocalDateTime start = today.atStartOfDay();
-        LocalDateTime end = today.plusDays(1).atStartOfDay();
-
-        List<Notification> notifications = notificationRepository.findByCreatedAtGreaterThanEqualAndCreatedAtLessThanAndRoleOrderByCreatedAtDescIdDesc(start, end , UserRole.CASHIER);
-
-        return notifications.stream().map((not -> new NotificationResponse(
-                not.getId(),
-                not.getTitle(),
-                not.getType(),
-                not.getCreatedAt()
-        ))).toList();
     }
 
     @Override
@@ -378,7 +362,7 @@ public class CashierServiceImpl implements CashierService{
 
         eventPublisher.publishEvent(new SseEvent(cashierId,
                 roles,
-                "order status changed",
+                EventType.ORDER_STATUS_UPDATE,
                 new SseOrderStatusChanged(order.getSession().getId(),
                         List.of(new OrderStatusAndId(order.getId(),OrderStatus.SERVED)))));
 

@@ -1,14 +1,14 @@
 import {useQuery, type UseQueryResult} from "@tanstack/react-query";
 import {api} from "@/app/lib/http";
-import type {ShiftSummaryResponse} from "@/cashier/interface/dailySalesSummary";
+import type { ReportDateRange, ShiftSummaryResponse } from "@/cashier/interface/dailySalesSummary";
 
 
-export const useDailySalesSummary = (): UseQueryResult<ShiftSummaryResponse , Error> => {
+export const useDailySalesSummary = (dateRange: ReportDateRange): UseQueryResult<ShiftSummaryResponse , Error> => {
 
     const query = useQuery({
-        queryKey: ["Cashier", "Reports"],
+        queryKey: ["cashier", "reports", dateRange],
         queryFn : async () => {
-            const response = await api.get("cashier/reports/shift-summary");
+            const response = await api.get<ShiftSummaryResponse>("cashier/reports/shift-summary", { params: dateRange });
             return response.data;
         }
     });

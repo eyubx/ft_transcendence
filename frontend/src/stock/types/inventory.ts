@@ -12,9 +12,9 @@ export type Ingredient = {
   category: string;
   supplier: string;
   quantity: number | null;
-  price: number;
+  price: number | null;
   minimumStock: number | null;
-  unit: IngredientUnit;
+  unit: IngredientUnit | null;
   expirationDate: string | null;
   stockStatus: StockStatus;
 };

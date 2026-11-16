@@ -1,5 +1,7 @@
-
 package com.ordex.backend.stockmovement.service;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 import com.ordex.backend.common.entity.Ingredient;
 import com.ordex.backend.common.entity.IngredientMovement;
@@ -8,25 +10,29 @@ import com.ordex.backend.common.enums.MovementType;
 import com.ordex.backend.common.exception.ResourceNotFoundException;
 import com.ordex.backend.common.repository.IngredientMovementRepository;
 import com.ordex.backend.common.repository.IngredientRepository;
+import com.ordex.backend.common.repository.UserRepository;
+import com.ordex.backend.common.repository.projection.MovementStatsProjection;
 import com.ordex.backend.stockmovement.api.dto.IngredientMovementResponse;
 import com.ordex.backend.stockmovement.api.dto.MovementStatsResponse;
+import com.ordex.backend.stockmovement.api.dto.RecordMovementRequest;
 
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class IngredientMovementServiceImpl
-        implements IngredientMovementService {
+public class IngredientMovementServiceImpl implements IngredientMovementService {
+
+    private static final BigDecimal ZERO = BigDecimal.ZERO;
 
     private final IngredientMovementRepository ingredientMovementRepository;
     private final IngredientRepository ingredientRepository;
+    private final UserRepository userRepository;
 
     // ============================================================
     // GET MOVEMENTS
@@ -39,8 +45,7 @@ public class IngredientMovementServiceImpl
             String search,
             MovementType movementType) {
 
-        String normalizedSearch =
-                search == null ? "" : search.trim();
+        String normalizedSearch = search == null ? "" : search.trim();
 
         return ingredientMovementRepository
                 .findMovements(normalizedSearch, movementType, pageable)
@@ -54,31 +59,14 @@ public class IngredientMovementServiceImpl
     @Override
     public MovementStatsResponse getMovementStats() {
 
-        long totalMovements =
-                ingredientMovementRepository.count();
-
-        long purchases =
-                ingredientMovementRepository
-                        .countByMovementType(MovementType.PURCHASE);
-
-        long usage =
-                ingredientMovementRepository
-                        .countByMovementType(MovementType.USAGE);
-
-        long waste =
-                ingredientMovementRepository
-                        .countByMovementType(MovementType.WASTE);
-
-        long adjustments =
-                ingredientMovementRepository
-                        .countByMovementType(MovementType.ADJUSTMENT);
+        MovementStatsProjection stats = ingredientMovementRepository.findMovementStats();
 
         return MovementStatsResponse.builder()
-                .totalMovements(totalMovements)
-                .purchases(purchases)
-                .usage(usage)
-                .waste(waste)
-                .adjustments(adjustments)
+                .totalMovements(stats.getTotalMovements())
+                .purchases(stats.getPurchases())
+                .usage(stats.getUsage())
+                .waste(stats.getWaste())
+                .adjustments(stats.getAdjustments())
                 .build();
     }
 
@@ -87,15 +75,62 @@ public class IngredientMovementServiceImpl
     // ============================================================
 
     @Override
-    public List<IngredientMovementResponse> getMovementsByIngredient(
-            Long ingredientId
-    ) {
+    public List<IngredientMovementResponse> getMovementsByIngredient(Long ingredientId) {
 
         return ingredientMovementRepository
                 .findByIngredientIdOrderByCreatedAtDesc(ingredientId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    // ============================================================
+    // RECORD A MOVEMENT (public use case)
+    // ============================================================
+
+    @Override
+    @Transactional
+    public IngredientMovementResponse recordMovement(
+            Long ingredientId,
+            RecordMovementRequest request,
+            Long actorId) {
+
+        Ingredient ingredient = ingredientRepository.findById(ingredientId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Ingredient not found: " + ingredientId));
+
+        if (!Boolean.TRUE.equals(ingredient.getActive())) {
+            throw new IllegalArgumentException(
+                    "Cannot record movements for an archived ingredient");
+        }
+
+        MovementType type = request.getMovementType();
+
+        if (type == MovementType.PURCHASE) {
+            throw new IllegalArgumentException(
+                    "Purchases are recorded by creating or restocking an ingredient");
+        }
+
+        BigDecimal quantity = request.getQuantity();
+
+        BigDecimal change = (type == MovementType.USAGE || type == MovementType.WASTE)
+                ? quantity.negate()
+                : quantity;
+
+        String reason = request.getReason() == null || request.getReason().isBlank()
+                ? type.name().charAt(0) + type.name().substring(1).toLowerCase()
+                : request.getReason().trim();
+
+        IngredientMovement movement = persistMovement(
+                ingredient,
+                type,
+                change,
+                request.getPrice(),
+                reason,
+                null,
+                actorId);
+
+        return toResponse(movement);
     }
 
     // ============================================================
@@ -107,71 +142,70 @@ public class IngredientMovementServiceImpl
     public void createMovement(
             Ingredient ingredient,
             MovementType movementType,
-            Double quantityChange,
-            Double price,
+            BigDecimal quantityChange,
+            BigDecimal price,
             String reason,
-            Order order
-    ) {
+            Order order,
+            Long actorId) {
+
+        persistMovement(ingredient, movementType, quantityChange, price, reason, order, actorId);
+    }
+
+    /**
+     * Single write path for stock: validates the direction, locks the row,
+     * applies the delta and stores the audit record.
+     */
+    private IngredientMovement persistMovement(
+            Ingredient ingredient,
+            MovementType movementType,
+            BigDecimal quantityChange,
+            BigDecimal price,
+            String reason,
+            Order order,
+            Long actorId) {
 
         if (ingredient == null || ingredient.getId() == null) {
-            throw new IllegalArgumentException(
-                    "A persisted ingredient is required"
-            );
+            throw new IllegalArgumentException("A persisted ingredient is required");
         }
 
         if (movementType == null) {
-            throw new IllegalArgumentException(
-                    "Movement type is required"
-            );
+            throw new IllegalArgumentException("Movement type is required");
         }
 
-        if (quantityChange == null || !Double.isFinite(quantityChange)
-                || quantityChange == 0) {
-            throw new IllegalArgumentException(
-                    "Movement quantity must be a finite, non-zero value"
-            );
+        if (quantityChange == null || quantityChange.signum() == 0) {
+            throw new IllegalArgumentException("Movement quantity must be a non-zero value");
         }
 
-        // Validate movement direction
-        if (movementType == MovementType.PURCHASE && quantityChange < 0) {
-            throw new IllegalArgumentException(
-                    "Purchase quantity must be positive"
-            );
+        if (movementType == MovementType.PURCHASE && quantityChange.signum() < 0) {
+            throw new IllegalArgumentException("Purchase quantity must be positive");
         }
 
-        if ((movementType == MovementType.USAGE
-                || movementType == MovementType.WASTE)
-                && quantityChange > 0) {
+        if ((movementType == MovementType.USAGE || movementType == MovementType.WASTE)
+                && quantityChange.signum() > 0) {
             throw new IllegalArgumentException(
-                    "Usage and waste quantities must be negative"
-            );
+                    "Usage and waste quantities must be negative");
         }
 
-        // Reload ingredient to use the current database quantity
+        // SELECT ... FOR UPDATE: serialises concurrent stock changes on the
+        // same row so two movements cannot compute the same new quantity.
         Ingredient managedIngredient = ingredientRepository
-                .findById(ingredient.getId())
+                .findByIdForUpdate(ingredient.getId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Ingredient not found: " + ingredient.getId()
-                ));
+                        "Ingredient not found: " + ingredient.getId()));
 
-        double currentQuantity =
-                managedIngredient.getAvailableQuantity() != null
-                        ? managedIngredient.getAvailableQuantity()
-                        : 0.0;
+        BigDecimal currentQuantity = managedIngredient.getAvailableQuantity() == null
+                ? ZERO
+                : managedIngredient.getAvailableQuantity();
 
-        double newQuantity = currentQuantity + quantityChange;
+        BigDecimal newQuantity = currentQuantity.add(quantityChange);
 
-        if (newQuantity < 0) {
+        if (newQuantity.signum() < 0) {
             throw new IllegalArgumentException(
-                    "Insufficient stock for ingredient: "
-                            + managedIngredient.getName()
-            );
+                    "Insufficient stock for ingredient: " + managedIngredient.getName());
         }
 
-        // Update stock quantity
         managedIngredient.setAvailableQuantity(newQuantity);
 
-        // Create movement record
         IngredientMovement movement = IngredientMovement.builder()
                 .ingredient(managedIngredient)
                 .movementType(movementType)
@@ -179,35 +213,49 @@ public class IngredientMovementServiceImpl
                 .price(price)
                 .reason(reason)
                 .order(order)
+                .createdBy(actor(actorId))
                 .build();
 
         ingredientRepository.save(managedIngredient);
-        ingredientMovementRepository.save(movement);
+        return ingredientMovementRepository.save(movement);
+    }
+
+    /**
+     * The authenticated caller, as a lazy reference so no extra SELECT is
+     * issued just to store the foreign key.
+     */
+    private com.ordex.backend.common.entity.User actor(Long actorId) {
+
+        return actorId == null ? null : userRepository.getReferenceById(actorId);
     }
 
     // ============================================================
     // RESPONSE MAPPING
     // ============================================================
 
-    private IngredientMovementResponse toResponse(
-            IngredientMovement movement
-    ) {
+    /** numeric columns come back as -3.000; keep the API values plain. */
+    private BigDecimal plain(BigDecimal value) {
 
-        Long orderId = null;
+        return value == null ? null : new BigDecimal(value.stripTrailingZeros().toPlainString());
+    }
 
-        if (movement.getOrder() != null) {
-            orderId = movement.getOrder().getId();
-        }
+    private IngredientMovementResponse toResponse(IngredientMovement movement) {
+
+        Long orderId = movement.getOrder() != null ? movement.getOrder().getId() : null;
 
         return IngredientMovementResponse.builder()
                 .id(movement.getId())
                 .ingredientId(movement.getIngredient().getId())
                 .ingredientName(movement.getIngredient().getName())
                 .movementType(movement.getMovementType())
-                .quantityChange(movement.getQuantityChange())
-                .price(movement.getPrice())
+                .quantityChange(plain(movement.getQuantityChange()))
+                .price(plain(movement.getPrice()))
                 .reason(movement.getReason())
                 .orderId(orderId)
+                .createdById(movement.getCreatedBy() != null ? movement.getCreatedBy().getId() : null)
+                .createdByUsername(movement.getCreatedBy() != null
+                        ? movement.getCreatedBy().getUsername()
+                        : null)
                 .createdAt(movement.getCreatedAt())
                 .build();
     }

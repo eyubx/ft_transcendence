@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { usePageRecentOrdersList } from "../hooks/usePageRecentOrdersList";
+import type { ReportDateRange } from "../interface/dailySalesSummary";
 import type { RecentOrdersResponse } from "../interface/recentOrders";
 
 
@@ -24,13 +25,13 @@ function TableRowData(orderInfo: RecentOrdersResponse) {
   );
 }
 
-export default function TableReportOrder() {
+export default function TableReportOrder({ dateRange }: { dateRange: ReportDateRange }) {
 
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(8);
+  const size = 8;
+  const [type , setType] = useState<"ALL" | "DINE_IN" | "TAKEAWAY">("ALL");
 
-
-  const pagesRecent = usePageRecentOrdersList(page, size);
+  const pagesRecent = usePageRecentOrdersList(page, size, dateRange);
   if (pagesRecent.isLoading) {
     return <div>Loading...</div>
   }
@@ -43,19 +44,51 @@ export default function TableReportOrder() {
     if (page - 1 < 0)
       return;
     setPage(page - 1);
-  }
+  };
   const goToNext = () => {
     const totalPages = data?.page.totalPages ?? 0;
     if (page + 1 >= totalPages)
       return;
     setPage(page + 1);
-  }
+  };
+
+  const handleTypeChange = (newType: "ALL" | "DINE_IN" | "TAKEAWAY") => {
+    setType(newType);
+    setPage(0); // Reset to the first page when changing the type
+  };
+
+const filteredData = data?.content.filter(order => {const isDineIn = order.type === "DINE_IN";
+  const isTakeaway = order.type === "TAKEAWAY";
+  return type === "ALL" || (type === "DINE_IN" && isDineIn) || (type === "TAKEAWAY" && isTakeaway);
+});
 
   return (
     <div className="w-full rounded-lg bg-white">
-      <section className="m-4 flex flex-row justify-between">
-        <h3 className="font-geist text-xl font-semibold text-[#16232F]">Recent Shift Orders</h3>
-        {/* {Adding filter of Takway and Dine-in orders} */}
+      <section className="m-4 flex flex-row justify-between items-center">
+        <h3 className="font-geist text-xl font-semibold text-[#16232F]">Recent paid orders</h3>
+        <div  className="flex flex-row gap-2   py-2 px-3 rounded-lg">
+          <button
+            className={`rounded-lg border px-5 py-2  font-geist text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+            // disabled={page === 0}
+            onClick={() => handleTypeChange("ALL")}
+          >
+            All
+          </button>
+          <button
+             className={`rounded-lg border px-5 py-2 font-geist  text-base font-medium text-[#1D2430] cursor-pointer ${type === "TAKEAWAY" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+            // disabled={page === 0}
+            onClick={() => handleTypeChange("TAKEAWAY")}
+          >
+            TAKEAWAY
+          </button>
+          <button
+             className={`rounded-lg border px-5 py-2 font-geist  text-base font-medium text-[#1D2430] cursor-pointer  ${type === "DINE_IN" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+            // disabled={page === 0}
+            onClick={() => handleTypeChange("DINE_IN")}
+          >
+            DINE_IN
+          </button>
+        </div>
       </section>
       <div className="overflow-x-auto ml-2">
         <table className="w-full table-fixed border-collapse">
@@ -68,14 +101,14 @@ export default function TableReportOrder() {
             </tr>
           </thead>
           <tbody>
-            {data?.content.map((order) => (
+            {filteredData?.map((order) => (
               <TableRowData key={order.orderId} {...order} />
             ))}
           </tbody>
         </table>
         <div className="flex flex-col items-stretch justify-between gap-3 border-t border-[#E2E2E2] px-4 py-4 sm:flex-row sm:items-center sm:px-5">
           <div className="text-left font-geist text-sm font-medium text-[#58606A] sm:text-[0.95rem]">
-            Page {data?.page.number ? data?.page.number + 1 : 1} of {data?.page.totalPages}
+            {data?.page.totalPages ? `Page ${data.page.number + 1} of ${data.page.totalPages}` : "No paid orders in this date range"}
           </div>
 
           <div className="flex items-center justify-center gap-3">
@@ -91,7 +124,7 @@ export default function TableReportOrder() {
             <button
               type="button"
               onClick={goToNext}
-              disabled={page + 1 === data?.page.totalPages}
+              disabled={page + 1 >= (data?.page.totalPages ?? 0)}
               className="w-full rounded-lg bg-[#FF5A36] p-4 font-geist text-base font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto "
             >
               Next

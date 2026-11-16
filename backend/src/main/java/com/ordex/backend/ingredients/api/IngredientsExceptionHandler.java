@@ -4,12 +4,14 @@ package com.ordex.backend.ingredients.api;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.ordex.backend.common.exception.ConflictException;
 import com.ordex.backend.common.exception.ResourceNotFoundException;
 
 import jakarta.validation.ConstraintViolationException;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -32,6 +34,35 @@ public class IngredientsExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(Map.of("message", ex.getMessage()));
+    }
+
+    // ============================================================
+    // 409 - STATE CONFLICT (already archived, duplicate name, ...)
+    // ============================================================
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, String>> handleConflict(
+            ConflictException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+    // ============================================================
+    // 409 - CONCURRENT EDIT
+    // ============================================================
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> handleOptimisticLock(
+            ObjectOptimisticLockingFailureException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "message",
+                        "This ingredient was changed by someone else. Reload and try again."
+                ));
     }
 
     // ============================================================

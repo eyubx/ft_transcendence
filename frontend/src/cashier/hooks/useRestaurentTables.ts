@@ -11,7 +11,7 @@ export const useRestaurentTables = (): UseQueryResult<RestaurantTables, Error> =
     
     const query = useQuery({ queryKey:['cashier', 'tables'],
     queryFn: fetchRestaurentTable, 
-    staleTime : 1000 * 60 * 10
     });
+
     return query;
 }

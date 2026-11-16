@@ -7,9 +7,9 @@ export default function useMarkPaidDineIn() {
     return useMutation({
         mutationFn: (orderId: number) => api.patch(`cashier/table/order/${orderId}/pay`),
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-            void queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-            void queryClient.invalidateQueries({ queryKey: ["cashier", "table"] });
+            queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
+            queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+            queryClient.invalidateQueries({ queryKey: ["cashier", "table"] });
         },
     });
 }

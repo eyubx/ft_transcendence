@@ -1,31 +1,32 @@
 package com.ordex.backend.common.repository;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import java.util.Optional;
 
 import com.ordex.backend.common.entity.Ingredient;
+import com.ordex.backend.common.repository.projection.InventoryStatsProjection;
+
+import jakarta.persistence.LockModeType;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface IngredientRepository
         extends JpaRepository<Ingredient, Long> {
 
     // ============================================================
-    // ARCHIVED INGREDIENTS
-    // ============================================================
-
-    Page<Ingredient> findByActiveFalse(Pageable pageable);
-
-    Page<Ingredient> findByActiveFalseAndNameContainingIgnoreCase(
-            String search,
-            Pageable pageable);
-
-    // ============================================================
     // ACTIVE INGREDIENTS
     // Search + Status + Pagination
+    //
+    // @EntityGraph loads category and supplier in the same query, so the
+    // response mapper no longer triggers two extra SELECTs per row (N+1).
     // ============================================================
 
+    @EntityGraph(attributePaths = { "category", "supplier" })
     @Query("""
             SELECT i
             FROM Ingredient i
@@ -88,46 +89,51 @@ public interface IngredientRepository
             Pageable pageable);
 
     // ============================================================
-    // INVENTORY STATISTICS
+    // LOCKED READ FOR STOCK CHANGES
+    //
+    // SELECT ... FOR UPDATE: the row is locked until the transaction ends, so
+    // two concurrent movements can no longer read the same quantity and
+    // overwrite each other (lost update).
     // ============================================================
 
-    long countByActiveTrue();
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT i FROM Ingredient i WHERE i.id = :id")
+    Optional<Ingredient> findByIdForUpdate(@Param("id") Long id);
 
-    @Query("""
-            SELECT COUNT(i)
-            FROM Ingredient i
-            WHERE i.active = true
-              AND (
-                    i.expirationDate IS NULL
-                    OR i.expirationDate >= CURRENT_DATE
-                  )
-              AND i.availableQuantity > 0
-              AND i.minimumStock IS NOT NULL
-              AND i.availableQuantity <= i.minimumStock
-            """)
-    long countActiveLowStock();
+    // ============================================================
+    // DUPLICATE NAME GUARD
+    // ============================================================
 
-    @Query("""
-            SELECT COUNT(i)
-            FROM Ingredient i
-            WHERE i.active = true
-              AND (
-                    i.expirationDate IS NULL
-                    OR i.expirationDate >= CURRENT_DATE
-                  )
-              AND (
-                    i.availableQuantity IS NULL
-                    OR i.availableQuantity <= 0
-                  )
-            """)
-    long countActiveOutOfStock();
+    boolean existsByActiveTrueAndNameIgnoreCase(String name);
 
-    @Query("""
-            SELECT COUNT(i)
-            FROM Ingredient i
-            WHERE i.active = true
-              AND i.expirationDate IS NOT NULL
-              AND i.expirationDate < CURRENT_DATE
-            """)
-    long countActiveExpired();
+    boolean existsByActiveTrueAndNameIgnoreCaseAndIdNot(String name, Long id);
+
+    // ============================================================
+    // INVENTORY STATISTICS
+    //
+    // One aggregate instead of five queries. The predicates mirror the
+    // status rules used by findActiveIngredients so the list and the counters
+    // can never disagree.
+    // ============================================================
+
+    @Query(value = """
+            SELECT COUNT(*) AS "totalIngredients",
+                   COUNT(*) FILTER (
+                       WHERE (expiration_date IS NULL OR expiration_date >= CURRENT_DATE)
+                         AND available_quantity > 0
+                         AND minimum_stock IS NOT NULL
+                         AND available_quantity <= minimum_stock
+                     ) AS "lowStock",
+                   COUNT(*) FILTER (
+                       WHERE (expiration_date IS NULL OR expiration_date >= CURRENT_DATE)
+                         AND (available_quantity IS NULL OR available_quantity <= 0)
+                     ) AS "outOfStock",
+                   COUNT(*) FILTER (
+                       WHERE expiration_date IS NOT NULL
+                         AND expiration_date < CURRENT_DATE
+                     ) AS "expired"
+            FROM ingredients
+            WHERE active = true
+            """, nativeQuery = true)
+    InventoryStatsProjection findInventoryStats();
 }
