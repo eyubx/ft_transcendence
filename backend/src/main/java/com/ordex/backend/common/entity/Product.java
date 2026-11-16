@@ -26,6 +26,9 @@ public class Product {
 
     private String image;
 
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
     @Builder.Default
     private BigDecimal price = BigDecimal.ZERO;
 

@@ -7,7 +7,6 @@ const login = async (payload: LoginPayload) => {
         "/auth/login", payload, {
             withCredentials: true
         });
-    console.log("api.ts login", res);
     return res.data;
 }
 
@@ -21,25 +20,16 @@ const validateOnboarding = async (token: string) => {
     const res = await publicApi.post<OnboardingVerification>("/auth/onboarding/verify", {
         token: token,
     }, { withCredentials: true});
-    console.log("api.ts validateOnboarding", res);
     return res.data;
 }
 
 const completeOnboarding = async (payload: OnboardingPayload) => {
     const res = await publicApi.post<AuthResponse>("/auth/onboarding/complete", payload);
-    console.log("api.ts completeOnboarding", res);
     return res.data;
 }
 const lock = async () => {
-    try {
-        const res = await api.post("/auth/lock");
-        console.log("rest lockScreen api.ts ", res);
-        return res.data;
-    } catch (e) {
-        console.log("api.ts:lockScreen ", e)
-        throw e
-    }
-    
+    const res = await api.post("/auth/lock");
+    return res.data;
 }
 const unlock = async (pin: string) => {
     await api.post("/auth/unlock", {pin});

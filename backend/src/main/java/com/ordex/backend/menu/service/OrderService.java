@@ -35,6 +35,7 @@ public class OrderService {
             OrderItem orderItem = new OrderItem();
 
             Product product = productRepository.findById(item.id())
+                    .filter(value -> value.getDeletedAt() == null)
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, " not found"));
 
             totalPrice.add(product.getPrice());
