@@ -86,7 +86,7 @@ const filteredData = data?.content.filter(order => {const isDineIn = order.type 
             // disabled={page === 0}
             onClick={() => handleTypeChange("DINE_IN")}
           >
-            DINE_IN
+            DINE-IN
           </button>
         </div>
       </section>
