@@ -24,13 +24,13 @@ function TableActivity() {
       console.log(error);
     }
   }
-  const fetchtables = async () => {
-    const res = await api.get("/menu/tables/");
-    return res.data;
-  }
+
   const { data, error, isLoading } = useQuery<ResponseTable[]>({
     queryKey: ["tables"],
-    queryFn: fetchtables,
+    queryFn: async () => {
+      const res = await api.get("/menu/tables/");
+      return res.data;
+    },
 
   });
 

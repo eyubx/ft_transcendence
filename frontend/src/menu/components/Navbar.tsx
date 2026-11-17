@@ -57,15 +57,15 @@ function Navbar() {
   const callWaiter = async (tableId: number) => {
     if (cooldown > 0) return;
     try {
-
+      // check about use mutation in the coull down 
       const res = await api.put(`/menu/tables/needattention/${tableId}`);
-       console.log("status : " + res.status); 
-       console.log("headers : " + res.headers); 
-       console.log("data : " + res.data); 
+      console.log("status : " + res.status);
+      console.log("headers : " + res.headers);
+      console.log("data : " + res.data);
     } catch (error) {
       console.error(error);
-    } 
-    
+    }
+
     setCooldown(30);
     setShowing(true);
     setTimeout(() => {
@@ -78,22 +78,22 @@ function Navbar() {
 
 
 
-  const verifyPin = true;
-useEffect(() => {
+  const verifyPin = false;
+  useEffect(() => {
 
-  if (verifyPin && block.state === "blocked") {
-    block.proceed();
-  }
-}, [verifyPin])
+    if (verifyPin && block.state === "blocked") {
+      block.proceed();
+    }
+  }, [verifyPin])
 
   const closeSession = async () => {
     // close the sessio the client 
-  try {
-    const res = await api.delete(`/menu/tables/${tableId}/session`);
-    console.log(res.status);
-  } catch (error ) {
-    console.error(error)
-  }
+    try {
+      const res = await api.delete(`/menu/tables/${tableId}/session`);
+      console.log(res.status);
+    } catch (error) {
+      console.error(error)
+    }
     verifyPin ? navigate("/menu") : null;
   }
 
@@ -122,7 +122,7 @@ useEffect(() => {
                 <Bell className="h-12 w-7 rounded-full" />
               </button>
               <DialogTrigger>
-              <ItemsNumber />
+                <ItemsNumber />
               </DialogTrigger>
               <div className="bg-white border border-[#ddcfc4] active:shadow transition active:border-orange-600 rounded-full p-3 active:scale-95">
                 < PowerCircleIcon
