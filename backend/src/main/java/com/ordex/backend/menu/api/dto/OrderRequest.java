@@ -1,5 +1,6 @@
 package com.ordex.backend.menu.api.dto;
 
-import  java.util.*;
-import com.ordex.backend.common.enums.OrderType;
-public record OrderRequest(Long table,OrderType type,  List<OrderItemRequest> items) {}
+import java.util.*;
+
+public record OrderRequest(Long table, String type,Long sessionId, List<OrderItemRequest> items) {
+}

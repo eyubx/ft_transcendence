@@ -1,4 +1,5 @@
 package com.ordex.backend.menu.service;
+
 import org.springframework.stereotype.Service;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.ProductRepository;
@@ -17,28 +18,26 @@ import java.math.BigDecimal;
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor 
+@RequiredArgsConstructor
 public class OrderService {
     private final ProductRepository productRepository;
     private final SupplementProductRepository supplementProductRepository;
     private final OrderRepository orderRepository;
     private final SessionRepository sessionRepository;
-    private final SSEService sseService;
     private final RestaurantTableRepository restaurantTableRepository;
 
     @Transactional
-    public void createOrder(OrderRequest order) {
+    public void createOrder(Long waiterId, OrderRequest order) {
+
         Order orderEntity = new Order();
         List<OrderItem> newOrderItem = new ArrayList<>();
+
         for (OrderItemRequest item : order.items()) {
             BigDecimal totalPrice = BigDecimal.ZERO;
             OrderItem orderItem = new OrderItem();
-
             Product product = productRepository.findById(item.id())
-                    .filter(value -> value.getDeletedAt() == null)
-                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, " not found"));
-
-            totalPrice.add(product.getPrice());
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
+            totalPrice = totalPrice.add(product.getPrice());
 
             orderItem.setProduct(product);
             orderItem.setNote(item.note());
@@ -51,9 +50,10 @@ public class OrderService {
                 SupplementProduct SP = supplementProductRepository
                         .findByProductIdAndSupplementId(product.getId(), Supp.id())
                         .orElseThrow(
-                                () -> new RuntimeException("Supplement not available for this product"));
+                                () -> new ApiException(HttpStatus.NOT_FOUND,
+                                        "Supplement not available for this product"));
                 orderItemSupplement.setOrderItem(orderItem);
-                totalPrice.add(SP.getPrice());
+                totalPrice = totalPrice.add(SP.getPrice());
                 orderItemSupplement.setSupplementProduct(SP);
 
                 supplemetsItem.add(orderItemSupplement);
@@ -63,21 +63,19 @@ public class OrderService {
             orderItem.setPrice(totalPrice);
             newOrderItem.add(orderItem);
         }
-        Session session = sessionRepository.findById(3L)
-                .orElseThrow(() -> new RuntimeException("Session not found"));
-
-        orderEntity.setSession(session);
         orderEntity.setItems(newOrderItem);
-        orderEntity.setType(order.type());
 
-        if (order.type() == OrderType.DINE_IN) {
-
-            RestaurantTable table = restaurantTableRepository.findById(order.table())
-                    .orElseThrow(() -> new RuntimeException("table not found"));
+        RestaurantTable table = restaurantTableRepository.findById(order.table())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
+        System.out.println("order->sessionId-> : " + order.sessionId());
+                Session session = sessionRepository.findById(order.sessionId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
+        orderEntity.setSession(session);
+        orderEntity.setType(order.type() == "DINE_IN" ? OrderType.DINE_IN : OrderType.TAKEAWAY);
+        if (orderEntity.getType() == OrderType.DINE_IN)
             orderEntity.setTable(table);
-        } else
+        else
             orderEntity.setTable(null);
         orderRepository.save(orderEntity);
-        sseService.sendOrder(orderEntity.getId());
     }
 }

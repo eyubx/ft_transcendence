@@ -4,15 +4,7 @@ import { Menubar } from "@base-ui/react";
 import {
   useQuery,
 } from '@tanstack/react-query'
-
-type Category = {
-  id: number;
-  title: string;
-  avatar: string;
-};
-type CategoriesProps = {
-  setSid: (id: number) => void;
-};
+import type { Category, CategoriesProps } from "../types/types";
 
 
 function MenuBar({ setSid }: CategoriesProps) {

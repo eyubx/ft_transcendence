@@ -10,15 +10,22 @@ import com.ordex.backend.menu.service.RestaurantTableService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
-@RestController 
-@RequiredArgsConstructor 
-@RequestMapping("/api/menu")
-public class ReturantTableController {
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/menu/tables")
+public class RestaurantTableController {
     private final RestaurantTableService restaurantTableService;
 
-    @GetMapping("/tables")
+    @GetMapping("/")
     public List<ResturantTableProjection> getTable() {
-        return  restaurantTableService.getTable();
+        return restaurantTableService.getTable();
+    }
+
+    @PutMapping("/needattention/{id}")
+    public void updateNeedAttention(@PathVariable Long id) {
+        restaurantTableService.setNeddAttention(id);
     }
 }

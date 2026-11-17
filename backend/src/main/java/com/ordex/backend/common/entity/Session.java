@@ -25,10 +25,6 @@ public class Session {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
-    // @ManyToOne(fetch = FetchType.LAZY)
-    // @JoinColumn(name = "waiter_id", nullable = false)
-    // private User waiter;
-
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn(name = "waiter_staff_account_id", nullable = false)
     private StaffAccount waiterStaffAccount;

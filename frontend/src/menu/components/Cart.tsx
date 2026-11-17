@@ -1,27 +1,21 @@
 
 import { Trash2 } from "lucide-react";
-import { useOrderItem } from "./store/countstore";
+import { useOrder } from "../store/useOrder";
 import { Button } from "@base-ui/react";
+import type { orderitem } from "../types/types";
 
-function Cart({setOpen}) {
-  const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrderItem();
 
-  const handlerAdd = (c) =>  hanleCartAdd(c) ;
-  const handlerMin = (c) => hanleCartMin(c);
-  const handlerDelete = (c) => remouveItem(c);
- const hanlesubmit = async () => {
-  try {
-    await submit(setOpen);
-  } 
-  catch {
-    console.error(Error);
-  }
- }
+function Cart({setOpen  } :  {setOpen : React.Dispatch<React.SetStateAction<boolean>>}) {
+  const { items, hanleCartAdd,remouveItem,total, hanleCartMin, submit } = useOrder();
+  
+  const handlerAdd = (c : orderitem) =>  hanleCartAdd(c) ;
+  const handlerMin = (c : orderitem) => hanleCartMin(c);
+  const handlerDelete = (c : orderitem) => remouveItem(c);
+
   return (
     <div className="flex h-[min(620px,80dvh)] flex-col gap-3 text-[#241b16]">
       <div className="flex items-center justify-center rounded-xl mt-5 bg-[#f05b0b] px-4 py-3 text-white">
         <h1 className="text-xl font-semibold">My cart</h1>
-        {/* <span className="text-xs text-[#5d5957]">{items.length} items</span> */}
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
         {
@@ -30,7 +24,7 @@ function Cart({setOpen}) {
               Your cart is empty. Add something delicious.
             </div>
           ) : items.map((c) => (
-            <div key={c.cartId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-2xl border border-[#eadfd4] bg-white p-3">
+            <div key={c.cartId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3  rounded-2xl border border-[#eadfd4] bg-white p-3">
 
               <img src={c.image} className="size-16 rounded-xl object-cover sm:size-20" alt={c.name || "Food item"} />
               <div className="flex min-w-0 flex-col justify-between gap-2">
@@ -57,7 +51,7 @@ function Cart({setOpen}) {
           <h1>Total</h1>
           <p>{total}MAD</p>
         </div>
-        <Button onClick={hanlesubmit} className="min-h-11 rounded-xl bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</Button>
+        <Button onClick={() => submit(setOpen)} className="min-h-11 rounded-xl bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</Button>
       </div>
     </div>
   );
