@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/menu/tables")
-public class RetaurantTableController {
+public class RestaurantTableController {
     private final RestaurantTableService restaurantTableService;
 
     @GetMapping("/")
