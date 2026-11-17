@@ -13,6 +13,7 @@ import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
 import PrintBill from "../components/printBill";
+import { cn } from "cn";
 
 type RecordPaymentDrawerProps = {
     orderId: number;
@@ -40,7 +41,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
     return (
         <Drawer swipeDirection="right">
             <DrawerTrigger
-                className={"flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-geist text-lg font-medium " + triggerClassName}
+                className={cn("flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-geist text-lg font-medium " , triggerClassName)}
             >
                 {canPay ? (
                     <>

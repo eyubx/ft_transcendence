@@ -25,9 +25,11 @@ export default function useSseCashier() {
                         break;
                     case "ORDER_STATUS_UPDATE":
                         queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"]});
                         break;
-                    case "TABLE_ATTENTION_CHANGED": {
+                    case "TABLE_ATTENTION_SOLVED": 
+                    case "TABLE_NEEDS_ATTENTION":
+                    {
                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
                         let tableId: unknown;
                         try {
@@ -56,8 +58,8 @@ export default function useSseCashier() {
                         break;
                     }
                     case "SESSION_CLOSED":
+                    case "ORDER_PAID":
                         queryClient.invalidateQueries({ queryKey: ["cashier"] });
-                        queryClient.invalidateQueries({ queryKey: ["Cashier", "Reports"] });
                         break;
                 }
             },

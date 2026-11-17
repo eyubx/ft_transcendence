@@ -169,7 +169,7 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.PREPARING);
         orderStatuses.add(OrderStatus.SERVED);
         
-        List<Order> orders = orderRepository.findByStatus(orderStatuses); //data db
+        List<Order> orders = orderRepository.findByStatus(orderStatuses);
         if (orders.isEmpty()) {
             return List.of();
         }
