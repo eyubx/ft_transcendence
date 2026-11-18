@@ -18,11 +18,13 @@ import com.ordex.backend.account.dto.profile.ProfileResponse;
 import com.ordex.backend.account.dto.profile.PeopleSearchResponse;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.entity.User;
+import com.ordex.backend.common.entity.UserProfile;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.exception.ApiValidationException;
 import com.ordex.backend.common.repository.UserRepository;
 import com.ordex.backend.common.service.LocalUploadService;
 
+@Transactional
 @Service
 public class ProfileService {
 
@@ -38,10 +40,12 @@ public class ProfileService {
         this.localUploadService = localUploadService;
     }
 
+    @Transactional(readOnly = true)
     public ProfileResponse getPublicProfile(Long userId) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-        String fullAvatarUrl = LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath());
+        UserProfile profile = user.getUserProfile();
+        String fullAvatarUrl = LocalUploadService.buildPublicUrl("avatars", profile.getAvatarPath());
         boolean isOnline = user.isOnline(jwtDuration);
         return new ProfileResponse(
                 user.getId(),
@@ -49,8 +53,8 @@ public class ProfileService {
                 user.getEmail(),
                 user.getStaffAccount().getRole(),
                 fullAvatarUrl,
-                user.getUserProfile().getFirstName(),
-                user.getUserProfile().getLastName(),
+                profile.getFirstName(),
+                profile.getLastName(),
                 isOnline
 
         );
@@ -75,7 +79,7 @@ public class ProfileService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
         if (!encoder.matches(request.oldPassword(), user.getPassword())) {
-            throw new ApiValidationException(Map.of("oldPassword", "Old password is incorrect"));
+            throw new ApiValidationException(Map.of("oldPassword", "Current password is incorrect"));
         }
 
         user.setPassword(encoder.encode(request.password()));
