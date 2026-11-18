@@ -2,7 +2,7 @@ import { Utensils, ClipboardClock, Check } from "lucide-react";
 import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import RecordPaymentDrawer from "@/cashier/orders/recordPaymentDrawer";
 import { formatTimeAgo } from "../utils/timeAgo";
-import { groupItemsByTitle } from "../utils/OrderUtils";
+import { countOrderItems } from "../utils/OrderUtils";
 import {useMarkServed} from "@/cashier/hooks/useMarkServed"
 
 export default function BoxOrder(order: LiveOrder) {
@@ -34,14 +34,14 @@ export default function BoxOrder(order: LiveOrder) {
                     #{order.orderId}
                 </h3>
                 <span className="font-geist text-base font-normal text-[#526D82]">
-                    {order.items.length} items
+                    {countOrderItems(order.items)} items
                 </span>
             </div>
 
             <div className="flex flex-col ">
-                {groupItemsByTitle(order.items).map((item) => (
+                {order.items.map((item) => (
                     <div
-                        key={`${item.quantity}-${item.title}`}
+                        key={item.orderItemId}
                         className="flex items-center  font-geist text-[1.15rem] font-normal text-[#29465C]">
                         <span className="mr-3 shrink-0  text-[#526D82]">
                             {item.quantity}×

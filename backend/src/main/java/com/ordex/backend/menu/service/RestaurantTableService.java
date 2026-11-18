@@ -4,7 +4,6 @@ import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-import  com.ordex.backend.common.sse.*;
 import java.util.*;
 
 import com.ordex.backend.menu.projection.ResturantTableProjection;

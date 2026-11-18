@@ -6,7 +6,7 @@ import type { PageRecentOrdersList } from "../interface/pageRecentOrdersList";
 export const usePageRecentOrdersList = (page: number, size: number, dateRange: ReportDateRange) :UseQueryResult<PageRecentOrdersList, Error> => {
 
     const query = useQuery({
-        queryKey: ["Cashier", "Reports", dateRange, page, size],
+        queryKey: ["cashier", "reports", "orders", dateRange, page, size],
         queryFn: async () => {
             const response = await api.get<PageRecentOrdersList>("cashier/reports/recentOrders", { params: { ...dateRange, page, size } });
             return response.data;
