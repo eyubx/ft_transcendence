@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePageRecentOrdersList } from "../hooks/usePageRecentOrdersList";
 import type { ReportDateRange } from "../interface/dailySalesSummary";
-import type { RecentOrdersResponse } from "../interface/recentOrders";
+import type { RecentOrdersResponse, ReportOrderType } from "../interface/recentOrders";
 
 
 function TableRowData(orderInfo: RecentOrdersResponse) {
@@ -29,9 +29,9 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
 
   const [page, setPage] = useState(0);
   const size = 8;
-  const [type , setType] = useState<"ALL" | "DINE_IN" | "TAKEAWAY">("ALL");
+  const [type , setType] = useState<ReportOrderType>("ALL");
 
-  const pagesRecent = usePageRecentOrdersList(page, size, dateRange);
+  const pagesRecent = usePageRecentOrdersList(page, size, dateRange, type);
   if (pagesRecent.isLoading) {
     return <div>Loading...</div>
   }
@@ -52,15 +52,10 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
     setPage(page + 1);
   };
 
-  const handleTypeChange = (newType: "ALL" | "DINE_IN" | "TAKEAWAY") => {
+  const handleTypeChange = (newType: ReportOrderType) => {
     setType(newType);
     setPage(0); // Reset to the first page when changing the type
   };
-
-const filteredData = data?.content.filter(order => {const isDineIn = order.type === "DINE_IN";
-  const isTakeaway = order.type === "TAKEAWAY";
-  return type === "ALL" || (type === "DINE_IN" && isDineIn) || (type === "TAKEAWAY" && isTakeaway);
-});
 
   return (
     <div className="w-full rounded-lg bg-white">
@@ -101,7 +96,7 @@ const filteredData = data?.content.filter(order => {const isDineIn = order.type 
             </tr>
           </thead>
           <tbody>
-            {filteredData?.map((order) => (
+            {data?.content.map((order) => (
               <TableRowData key={order.orderId} {...order} />
             ))}
           </tbody>

@@ -3,6 +3,7 @@ package com.ordex.backend.cashier.api;
 import com.ordex.backend.cashier.dto.*;
 import com.ordex.backend.cashier.service.CashierService;
 import com.ordex.backend.cashier.service.DailySalesReportService;
+import com.ordex.backend.common.enums.OrderType;
 import lombok.RequiredArgsConstructor;
 
 import java.nio.charset.StandardCharsets;
@@ -83,8 +84,9 @@ public class CashierController {
     @PreAuthorize ("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<Page<RecentOrdersResponse>> recentOrders(@AuthenticationPrincipal Long cashierId,
             @RequestParam(defaultValue = "0") Integer page, @RequestParam(defaultValue = "10") Integer size,
-            @RequestParam(defaultValue = "") String startDate, @RequestParam(defaultValue = "") String endDate) {
-        return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size, startDate, endDate));
+            @RequestParam(defaultValue = "") String startDate, @RequestParam(defaultValue = "") String endDate,
+            @RequestParam(name = "type", required = false) OrderType type) {
+        return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size, startDate, endDate, type));
     }
     
     // Order part
