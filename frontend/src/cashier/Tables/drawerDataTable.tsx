@@ -55,7 +55,7 @@ export function OrderDetails(orderItem: OrderItem) {
 
  function DrawerDataTable({orders}: {orders: OrdersInfo[]}) {
   return (
-    <Accordion multiple className="min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain"  defaultValue={orders.map((item) => (item.orderId))}>
+    <Accordion multiple className="min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain">
       {orders.map((order) => (
         <AccordionItem key={order.orderId} value={order.orderId} className="shrink-0">
           <AccordionTrigger >
