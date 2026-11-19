@@ -34,12 +34,10 @@ public class StaffAccount {
     private UserRole role;
 
     @Getter
-    @Setter
     @OneToOne(mappedBy = "staffAccount")
     private User user;
 
     @Getter
-    @Setter
     @OneToOne(mappedBy = "staffAccount", cascade = CascadeType.ALL, orphanRemoval = true)
     private UserProfile userProfile;
 
