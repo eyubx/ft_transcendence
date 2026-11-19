@@ -61,7 +61,7 @@ public class SseService {
     public void sendEvent(Long userId, List<UserRole> role , EventType eventName, Object dataEvent) {
 
         emitters.forEach( (id, connectionMap) -> {
-                if (id.equals(userId))
+                if (id.equals(userId) && eventName == EventType.TABLE_NEEDS_ATTENTION)
                     return;
                 connectionMap.forEach((connectionId, client) -> {
                     if (!role.contains(client.role))

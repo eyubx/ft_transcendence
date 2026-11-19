@@ -26,13 +26,14 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<OrderItem> findWithSupplementsByOrderIds(@Param("orderIds") List<Long> orderIds);
 
     @Query("""
-        select item.order.id as orderId, sum(item.price) as amount from OrderItem item
+        select item.order.id as orderId, sum(item.price * item.quantity) as amount 
+               from OrderItem item
                where item.order.id in :orderIds group by orderId
        """)
     List<OrderAmount> sumOrderItem(@Param("orderIds") List<Long> orderIds);
 
     @Query(""" 
-             select supp.orderItem.order.id as orderId, sum(supp.price) as amount
+             select supp.orderItem.order.id as orderId, sum(supp.price * supp.orderItem.quantity) as amount
              from OrderItemSupplement supp
              where  supp.orderItem.order.id in :orderIds
              group by  supp.orderItem.order.id

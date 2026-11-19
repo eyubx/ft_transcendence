@@ -39,8 +39,8 @@ public class OrderItem {
     BigDecimal price = BigDecimal.ZERO;
 
     @Builder.Default
-    @JoinColumn(name = "quantity")
-    BigDecimal quantity = BigDecimal.ZERO;
+    @Column(name = "quantity", nullable = false)
+    long quantity = 1;
 
     @Builder.Default
     @OneToMany(mappedBy = "orderItem", cascade = CascadeType.ALL, orphanRemoval = true)

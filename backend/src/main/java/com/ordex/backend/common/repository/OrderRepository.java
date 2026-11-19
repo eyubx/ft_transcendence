@@ -2,6 +2,7 @@ package com.ordex.backend.common.repository;
 import com.ordex.backend.cashier.interfaces.OrderSalesTotals;
 import com.ordex.backend.common.entity.Order;
 import com.ordex.backend.common.enums.OrderStatus;
+import com.ordex.backend.common.enums.OrderType;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -31,12 +32,26 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                                        @Param("end") LocalDateTime end,
                                        Pageable pageable);
 
+    @Query("""
+            select o from Order o
+            where o.cashierAccount.user.id = :cashierId and o.status = :status
+              and o.paidAt >= :start and o.paidAt < :end
+              and o.type = :type
+            """)
+    Page<Order> findPaidOrdersForPeriodAndType(@Param("cashierId") long cashierId,
+                                              @Param("status") OrderStatus status,
+                                              @Param("start") LocalDateTime start,
+                                              @Param("end") LocalDateTime end,
+                                              @Param("type") OrderType type,
+                                              Pageable pageable);
+
 
 
     @Query("""
         select o from Order o
         left join fetch o.table
         where o.status in :statuses
+        and o.session.endedAt is null
         order by o.createdAt asc , o.id asc
 """)
     List<Order> findByStatus(@Param("statuses") List<OrderStatus> statuses);

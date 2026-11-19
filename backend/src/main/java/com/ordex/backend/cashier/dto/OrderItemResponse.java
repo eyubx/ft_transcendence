@@ -8,6 +8,7 @@ public record OrderItemResponse(
         long productId,
         String title,
         BigDecimal price,
+        long quantity,
         String orderNote,
         List<SupplementResponse> supplements,
         BigDecimal supplementationPrice

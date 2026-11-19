@@ -7,7 +7,8 @@ import useSseCashier from "./hooks/useSseCashier";
 import { useRestaurentTables } from "./hooks/useRestaurentTables";
 import { useControleTable } from "./hooks/useControleTable";
 
-export default function TerminalLayout() {
+export default function TerminalLayout()
+{
   useSseCashier();
   const { data } = useRestaurentTables();
   const setNeedAttentionTables = useControleTable((state) => state.setNeedAttentionTables);
