@@ -39,7 +39,7 @@ public class OrderItem {
     BigDecimal price = BigDecimal.ZERO;
 
     @Builder.Default
-    @JoinColumn(name = "quantity", nullable = false)
+    @Column(name = "quantity", nullable = false)
     long quantity = 1;
 
     @Builder.Default
