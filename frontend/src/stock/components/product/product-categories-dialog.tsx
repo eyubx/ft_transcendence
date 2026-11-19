@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isAxiosError } from "axios";
 import { Check, Folder, Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
@@ -28,7 +28,7 @@ export function ProductCategoriesDialog({ onClose, onDeleted }: ProductCategorie
   const [editingId, setEditingId] = useState<number>();
   const [deletingId, setDeletingId] = useState<number>();
   const [error, setError] = useState("");
-  const { register, control, handleSubmit, reset, setError: setFieldError, clearErrors, formState: { errors } } = useForm<CategoryFormValues>({
+  const { control, handleSubmit, reset, setError: setFieldError, clearErrors, formState: { errors } } = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
     defaultValues: { title: "" },
   });
@@ -43,11 +43,13 @@ export function ProductCategoriesDialog({ onClose, onDeleted }: ProductCategorie
   const saveMutation = useMutation({
     mutationFn: ({ id, title }: { id?: number; title: string }) => id === undefined
       ? productCategoryApi.create(title) : productCategoryApi.update(id, title),
-    onSuccess: async () => {
-      await refreshCategories();
+    onSuccess: category => {
+      queryClient.setQueryData<ProductCategory[]>(productCategoriesQuery.queryKey, current =>
+        [...(current ?? []).filter(item => item.id !== category.id), category].sort((first, second) => first.title.localeCompare(second.title)));
       reset({ title: "" });
       setEditingId(undefined);
       setError("");
+      void refreshCategories();
     },
     onError: error => {
       if (isAxiosError<{ title?: string }>(error) && error.response?.status === 400 && typeof error.response.data?.title === "string") {
@@ -57,11 +59,12 @@ export function ProductCategoriesDialog({ onClose, onDeleted }: ProductCategorie
   });
   const deleteMutation = useMutation({
     mutationFn: productCategoryApi.delete,
-    onSuccess: async (_, id) => {
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<ProductCategory[]>(productCategoriesQuery.queryKey, current => current?.filter(item => item.id !== id));
       onDeleted(id);
-      await refreshCategories();
       setDeletingId(undefined);
       setError("");
+      void refreshCategories();
     },
     onError: error => setError(getApiErrorMessage(error, "Unable to delete product category. Try again.")),
   });
@@ -87,7 +90,9 @@ export function ProductCategoriesDialog({ onClose, onDeleted }: ProductCategorie
           })}>
             <div className="min-w-0 flex-1">
               <label htmlFor="product-category-title" className={LABEL_CLASS}>Category name</label>
-              <Input id="product-category-title" className={INPUT_CLASS} placeholder="Enter category name" maxLength={100} disabled={busy} aria-invalid={!!errors.title} {...register("title")} />
+              <Controller control={control} name="title" render={({ field }) => (
+                <Input {...field} value={field.value ?? ""} id="product-category-title" className={INPUT_CLASS} placeholder="Enter category name" maxLength={100} disabled={busy} aria-invalid={!!errors.title} />
+              )} />
               <FieldError message={errors.title?.message} />
             </div>
             <div className="flex shrink-0 items-center gap-1 pt-[22px]">

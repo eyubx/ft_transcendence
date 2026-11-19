@@ -4,6 +4,8 @@ import type { PageMetadata } from "@/stock/types/inventory";
 
 export type ProductCategory = { id: number; title: string };
 export type RecipeIngredient = { ingredientId: number; name: string; unit: string; requiredAmount: number };
+export type SupplementOption = { id: number; title: string; type: string | null; price: number | null };
+export type ProductSupplement = { supplementId: number; title: string; type: string | null; basePrice: number; price: number };
 export type Product = {
   id: number;
   title: string;
@@ -12,6 +14,7 @@ export type Product = {
   image: string | null;
   category: ProductCategory;
   ingredients: RecipeIngredient[];
+  supplements: ProductSupplement[];
 };
 export type ProductPayload = {
   title: string;
@@ -19,6 +22,7 @@ export type ProductPayload = {
   price: number;
   categoryId: number;
   ingredients: { ingredientId: number; requiredAmount: number }[];
+  supplements: { supplementId: number; price: number }[];
 };
 export type ProductListParams = { page: number; size: number; search: string; categoryId?: number };
 export type ProductPage = { content: Product[]; page: PageMetadata };
@@ -26,6 +30,10 @@ export type ProductPage = { content: Product[]; page: PageMetadata };
 const url = "/stock/products";
 const categoriesUrl = `${url}/categories`;
 export const productsKey = ["stock", "products"] as const;
+export const productSupplementOptionsQuery = queryOptions({
+  queryKey: ["stock", "product-supplements"],
+  queryFn: async () => (await api.get<SupplementOption[]>(`${url}/supplements`)).data,
+});
 export const productCategoriesQuery = queryOptions({
   queryKey: ["stock", "product-categories"],
   queryFn: async () => (await api.get<ProductCategory[]>(categoriesUrl)).data,

@@ -13,6 +13,7 @@ import { FieldError, INPUT_CLASS, LABEL_CLASS, SELECT_CLASS } from "@/stock/comp
 import { getApiErrorMessage } from "@/stock/utils/api-error";
 import { productApi, productCategoriesQuery, productsKey, type Product } from "./product-api";
 import { ProductRecipe } from "./product-recipe";
+import { ProductSupplements } from "./product-supplements";
 import { productSchema, type ProductFormValues } from "./product-schema";
 
 export function ProductFormDialog({ productId, onClose, onSaved }: { productId?: number; onClose: () => void; onSaved: () => void }) {
@@ -47,13 +48,14 @@ function ProductForm({ product, onClose, onSaved }: { product?: Product; onClose
     resolver: zodResolver(productSchema),
     defaultValues: {
       title: product?.title ?? "", description: product?.description ?? "", price: product?.price ?? 0,
-      categoryId: product?.category.id ?? 0, ingredients: product?.ingredients ?? [],
+      categoryId: product?.category.id ?? 0, ingredients: product?.ingredients ?? [], supplements: product?.supplements ?? [],
     },
   });
   const mutation = useMutation({
     mutationFn: (values: ProductFormValues) => productApi.save({
       ...values,
       ingredients: values.ingredients.map(({ ingredientId, requiredAmount }) => ({ ingredientId, requiredAmount })),
+      supplements: values.supplements.map(({ supplementId, price }) => ({ supplementId, price })),
     }, image, product?.id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: productsKey });
@@ -66,7 +68,7 @@ function ProductForm({ product, onClose, onSaved }: { product?: Product; onClose
           && Object.values(fields).every(value => typeof value === "string") && !("error" in fields)) {
           for (const [name, message] of Object.entries(fields)) {
             if (name === "image") setError("root.image", { message });
-            else if (/^(title|description|price|categoryId|ingredients)(\[|\.|$)/.test(name)) {
+            else if (/^(title|description|price|categoryId|ingredients|supplements)(\[|\.|$)/.test(name)) {
               setError(name.replace(/\[(\d+)\]/g, ".$1") as Path<ProductFormValues>, { message });
             } else setError("root.server", { message });
           }
@@ -81,7 +83,7 @@ function ProductForm({ product, onClose, onSaved }: { product?: Product; onClose
   return (
     <Dialog open onOpenChange={open => { if (!open && !disabled) onClose(); }}>
       <DialogContent className={`${DIALOG_CONTENT_CLASS} sm:max-w-[560px]`} showCloseButton={!disabled}>
-        <StockDialogHeader icon={Package} title={product ? "Edit product" : "Add product"} description="Set product details, image, and optional recipe." />
+        <StockDialogHeader icon={Package} title={product ? "Edit product" : "Add product"} description="Set product details, recipe, and available supplements." />
         <form noValidate className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit(values => { if (!disabled) { clearErrors(); mutation.mutate(values); } })}>
           <div className={DIALOG_BODY_CLASS}>
             <fieldset disabled={disabled} className="space-y-4">
@@ -134,6 +136,7 @@ function ProductForm({ product, onClose, onSaved }: { product?: Product; onClose
                 <FieldError message={errors.root?.image?.message} />
               </div>
               <ProductRecipe control={control} register={register} errors={errors} disabled={disabled} />
+              <ProductSupplements control={control} errors={errors} disabled={disabled} />
             </fieldset>
             <FieldError message={errors.root?.server?.message} />
           </div>

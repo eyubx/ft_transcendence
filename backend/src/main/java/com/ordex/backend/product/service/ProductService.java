@@ -21,19 +21,24 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ordex.backend.common.entity.IngredientProduct;
 import com.ordex.backend.common.entity.Product;
+import com.ordex.backend.common.entity.SupplementProduct;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.exception.ApiValidationException;
 import com.ordex.backend.common.repository.CategoryRepository;
 import com.ordex.backend.common.repository.IngredientProductRepository;
 import com.ordex.backend.common.repository.IngredientRepository;
 import com.ordex.backend.common.repository.ProductRepository;
+import com.ordex.backend.common.repository.SupplementRepository;
+import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.service.LocalUploadService;
 import com.ordex.backend.product.dto.ProductRequest;
 import com.ordex.backend.product.dto.ProductResponse;
+import com.ordex.backend.menu.projection.SupplementProjection;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
@@ -41,6 +46,13 @@ public class ProductService {
     private final IngredientRepository ingredientRepository;
     private final IngredientProductRepository recipeRepository;
     private final LocalUploadService uploadService;
+    private final SupplementRepository supplementRepository;
+    private final SupplementProductRepository supplementProductRepository;
+
+    @Transactional(readOnly = true)
+    public List<SupplementProjection> getSupplementOptions() {
+        return supplementRepository.findSupplementBy();
+    }
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> getProducts(int page, int size, String search, Long categoryId) {
@@ -57,25 +69,27 @@ public class ProductService {
         var recipes = ids.isEmpty() ? Map.<Long, List<IngredientProduct>>of()
                 : recipeRepository.findByProductIdIn(ids).stream()
                         .collect(Collectors.groupingBy(link -> link.getProduct().getId()));
-        return products.map(product -> ProductResponse.from(product, recipes.getOrDefault(product.getId(), List.of())));
+        var supplements = ids.isEmpty() ? Map.<Long, List<SupplementProduct>>of()
+                : supplementProductRepository.findByProductIdIn(ids).stream()
+                        .collect(Collectors.groupingBy(item -> item.getProduct().getId()));
+        return products.map(product -> ProductResponse.from(product, recipes.getOrDefault(product.getId(), List.of()),
+                supplements.getOrDefault(product.getId(), List.of())));
     }
 
     @Transactional(readOnly = true)
     public ProductResponse getProduct(Long id) {
-        return ProductResponse.from(findActiveProduct(id), recipeRepository.findByProductId(id));
+        return ProductResponse.from(findActiveProduct(id), recipeRepository.findByProductId(id),
+                supplementProductRepository.findByProductId(id));
     }
 
-    @Transactional
     public ProductResponse createProduct(ProductRequest request, MultipartFile image) {
         return saveProduct(new Product(), request, image);
     }
 
-    @Transactional
     public ProductResponse updateProduct(Long id, ProductRequest request, MultipartFile image) {
         return saveProduct(findActiveProduct(id), request, image);
     }
 
-    @Transactional
     public void deleteProduct(Long id) {
         var product = productRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
@@ -105,6 +119,7 @@ public class ProductService {
                     .requiredAmount(entry.requiredAmount()).build());
         }
 
+        var supplements = prepareSupplements(product, request.supplements());
         product.setTitle(request.title());
         product.setDescription(request.description());
         product.setPrice(request.price());
@@ -113,7 +128,36 @@ public class ProductService {
         if (product.getId() != null) recipeRepository.deleteAll(recipeRepository.findByProductId(product.getId()));
         productRepository.save(product);
         recipeRepository.saveAll(recipe);
-        return ProductResponse.from(product, recipe);
+        if (request.supplements() != null) supplementProductRepository.saveAll(supplements);
+        return ProductResponse.from(product, recipe, supplements);
+    }
+
+    private List<SupplementProduct> prepareSupplements(Product product,
+            List<ProductRequest.ProductSupplementRequest> requested) {
+        var links = new ArrayList<SupplementProduct>(product.getId() == null ? List.of()
+                : supplementProductRepository.findByProductId(product.getId()));
+        if (requested == null) return links;
+        var selectedIds = new HashSet<Long>();
+        for (int index = 0; index < requested.size(); index++) {
+            var entry = requested.get(index);
+            String field = "supplements[" + index + "].supplementId";
+            if (!selectedIds.add(entry.supplementId())) {
+                throw new ApiValidationException(Map.of(field, "This supplement is already selected."));
+            }
+            var supplement = supplementRepository.findById(entry.supplementId())
+                    .orElseThrow(() -> new ApiValidationException(Map.of(field, "Supplement not found.")));
+            var link = links.stream().filter(item -> item.getSupplement().getId().equals(entry.supplementId()))
+                    .findFirst().orElseGet(() -> {
+                        var added = SupplementProduct.builder().product(product).supplement(supplement).build();
+                        links.add(added);
+                        return added;
+                    });
+            link.setStatus(true);
+            link.setPrice(entry.price());
+        }
+        links.stream().filter(item -> !selectedIds.contains(item.getSupplement().getId()))
+                .forEach(item -> item.setStatus(false));
+        return links;
     }
 
     private void replaceImage(Product product, MultipartFile image) {

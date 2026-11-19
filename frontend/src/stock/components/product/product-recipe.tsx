@@ -57,7 +57,7 @@ export function ProductRecipe({ control, register, errors, disabled }: ProductRe
                 <ul className="divide-y divide-neutral-100 rounded-md bg-white">
                   {ingredients.data.content.map(ingredient => {
                     const selected = fields.some(field => field.ingredientId === ingredient.id);
-                    return <li key={ingredient.id}><button type="button" disabled={disabled || selected || ingredients.isFetching} className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs hover:bg-orange-50 disabled:opacity-50" onClick={() => append({ ingredientId: ingredient.id, name: ingredient.name, unit: ingredient.unit, requiredAmount: 1 })}><span>{ingredient.name} <span className="text-neutral-500">({ingredient.unit})</span></span><span>{selected ? "Added" : "Add"}</span></button></li>;
+                    return <li key={ingredient.id}><button type="button" disabled={disabled || selected || ingredients.isFetching} className="flex w-full items-center justify-between gap-2 px-2 py-2 text-left text-xs hover:bg-orange-50 disabled:opacity-50" onClick={() => append({ ingredientId: ingredient.id, name: ingredient.name, unit: ingredient.unit ?? "", requiredAmount: 1 })}><span>{ingredient.name} <span className="text-neutral-500">({ingredient.unit})</span></span><span>{selected ? "Added" : "Add"}</span></button></li>;
                   })}
                 </ul>
                 {!ingredients.data.content.length && <p className="py-2 text-xs text-neutral-500">No ingredients found.</p>}
