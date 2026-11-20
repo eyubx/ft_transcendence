@@ -30,7 +30,7 @@ export function NewAction({ order }: OrderElmProps) {
 	return (
 		<DialogFooter>
 			<div className="flex w-full items-center gap-1.5 p-1">
-				<Button onClick={() => mutation.mutate()}
+				<Button disabled={mutation.isPending} onClick={() => mutation.mutate()}
 					className="flex-1 h-10 bg-green-500 hover:bg-green-500 hover:opacity-80 cursor-pointer">
 					Confirm
 				</Button>

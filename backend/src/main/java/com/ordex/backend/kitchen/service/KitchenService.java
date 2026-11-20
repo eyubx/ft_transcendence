@@ -2,7 +2,6 @@ package com.ordex.backend.kitchen.service;
 
 import lombok.RequiredArgsConstructor;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.transaction.annotation.Transactional;
@@ -15,8 +14,14 @@ import com.ordex.backend.common.entity.StaffAccount;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.enums.UserRole;
+import com.ordex.backend.common.enums.EventType;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.UserRepository;
+import com.ordex.backend.common.sse.dto.OrderStatusAndId;
+import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
+import com.ordex.backend.common.sse.event.SseEvent;
+
+import org.springframework.context.ApplicationEventPublisher;
 
 import com.ordex.backend.kitchen.api.dto.ItemDto;
 import com.ordex.backend.kitchen.api.dto.OrderDto;
@@ -27,7 +32,7 @@ import com.ordex.backend.kitchen.api.dto.UpdateOrderStatusDto;
 public class KitchenService {
 	private final OrderRepository orderRepository;
 	private final UserRepository userRepository;
-	
+	private final ApplicationEventPublisher applicationEventPublisher;
 
 	@Transactional(readOnly = true)
 	public List<OrderDto> getOrders() {
@@ -100,6 +105,19 @@ public class KitchenService {
 
 		order.setStatus(OrderStatus.PREPARING);
 		order.setChefAccount(chef);
+
+		//SSE
+		applicationEventPublisher.publishEvent(new SseEvent(
+				userId,
+				List.of(UserRole.CHEF, UserRole.MANAGER),
+				EventType.ORDER_STATUS_UPDATE,
+				new SseOrderStatusChanged(
+						order.getSession().getId(),
+						List.of(new OrderStatusAndId(order.getId(), order.getStatus()))
+					)
+				)
+			);
+
 	}
 
 	@Transactional
@@ -127,5 +145,17 @@ public class KitchenService {
 		}
 
 		order.setStatus(status);
+
+		//SSE
+		applicationEventPublisher.publishEvent(new SseEvent(
+				userId,
+				List.of(UserRole.CHEF, UserRole.MANAGER),
+				EventType.ORDER_STATUS_UPDATE,
+				new SseOrderStatusChanged(
+						order.getSession().getId(),
+						List.of(new OrderStatusAndId(order.getId(), order.getStatus()))
+					)
+				)
+			);
 	}
 }

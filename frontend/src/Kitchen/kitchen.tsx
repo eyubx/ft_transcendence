@@ -1,6 +1,7 @@
 import DigitalClock from "./header/digital-clock";
 import OrdexLogo from "./header/ordex-logo";
 import {OrderTabs} from "./order-tabs"
+import useSseKitchen from "./sse/useSseKitchen";
 
 // interface Supplement {
 // 	name:string
@@ -22,7 +23,7 @@ export interface Order {
 
 
 export function Kitchen() {
-
+	useSseKitchen();
 	return (
 		<>
 		
