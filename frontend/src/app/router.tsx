@@ -19,6 +19,7 @@ import Users from "@/stock/pages/Users";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
+import { Kitchen } from "@/Kitchen/kitchen";
 import ProductManager from "@/stock/pages/ProductManager";
 
 const router = createBrowserRouter([
@@ -100,6 +101,11 @@ const router = createBrowserRouter([
           //   element: <Settings />,
           // },
         ],
+      },
+      {
+          path: "kitchen",
+          loader: requireRole(["MANAGER", "CHEF"]),
+          element: <Kitchen />
       },
     ]
   }]);
