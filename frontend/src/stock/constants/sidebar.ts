@@ -1,42 +1,33 @@
 import {
   ArrowLeftRight,
   FilePenLine,
-  Home,
   LayoutGrid,
   Package,
   Users,
 } from "lucide-react";
 
-import type { SidebarItem } from "../types/sidebar";
+import type { SidebarNavGroup } from "../types/sidebar";
 
-export const managementItems: SidebarItem[] = [
-  { title: "Users", url: "/stock/users", icon: Users },
-];
-
-export const workspaceItems: SidebarItem[] = [
+export const stockNavGroups: SidebarNavGroup[] = [
   {
-    title: "Dashboard",
-    url: "/stock/dashboard",
-    icon: Home,
+    label: "Workspace",
+    items: [
+      { label: "Dashboard", href: "/stock/dashboard", icon: LayoutGrid },
+      { label: "Inventory", href: "/stock/inventory", icon: Package },
+      {
+        label: "Movements",
+        href: "/stock/movements",
+        icon: ArrowLeftRight,
+      },
+      {
+        label: "Products",
+        href: "/stock/products",
+        icon: FilePenLine,
+      },
+    ],
   },
   {
-    title: "Inventory",
-    url: "/stock/inventory",
-    icon: LayoutGrid,
-  },
-  {
-    title: "Products",
-    url: "/stock/products",
-    icon: Package,
-  },
-  {
-    title: "Stock Movements",
-    url: "/stock/movements",
-    icon: ArrowLeftRight,
-  },
-  {
-    title: "Reports & Analytics",
-    url: "/stock/analytics",
-    icon: FilePenLine,
+    label: "Management",
+    items: [{ label: "Users", href: "/stock/users", icon: Users }],
   },
 ];

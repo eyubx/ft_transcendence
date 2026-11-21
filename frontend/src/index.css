@@ -43,6 +43,7 @@
    --sidebar-accent-foreground: oklch(0.205 0 0);
    --sidebar-border: oklch(0.922 0 0);
    --sidebar-ring: oklch(0.708 0 0);
+  --stock-mobile-nav-offset: 6.5rem;
 }
 html, body, #root {
   margin: 0;
@@ -113,6 +114,16 @@ body {
    --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@theme inline {
+  --color-stock-surface: #000000;
+  --color-stock-raised: #111111;
+  --color-stock-hover: #1a1a1a;
+  --color-stock-fg: #ffffff;
+  --color-stock-muted: #a1a1a6;
+  --color-stock-subtle: #6e6e73;
+  --color-stock-accent: #f54e1e;
+}
+
 .dark {
    --background: oklch(0.145 0 0);
    --foreground: oklch(0.985 0 0);
@@ -157,4 +168,14 @@ body {
   html {
     @apply font-sans;
    }
+}
+
+/* Mobile: the navigation panel opens below the fixed header at full page width. */
+[data-slot="sidebar"][data-mobile="true"] {
+  top: var(--stock-mobile-nav-offset);
+  height: calc(100svh - var(--stock-mobile-nav-offset));
+  width: 100%;
+  max-width: 100%;
+  border-right-width: 0;
+  background-color: var(--color-stock-surface);
 }

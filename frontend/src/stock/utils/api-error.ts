@@ -39,12 +39,7 @@ export function getApiErrorMessage(
   return fallback;
 }
 
-/**
- * The API answers a failed validation with
- * `{ "message": "Validation failed", "errors": { "name": "Name is required" } }`.
- * The generic message alone tells the user nothing, so the per-field entries
- * are extracted here and pushed back into react-hook-form.
- */
+
 export function getApiFieldErrors(error: unknown): ApiFieldErrors {
   if (!axios.isAxiosError(error)) {
     return {};

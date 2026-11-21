@@ -1,6 +1,3 @@
-// Intl formatters are relatively expensive to construct. Building them per
-// render (once per table row) was measurable, so they are created once here.
-
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
   month: "short",

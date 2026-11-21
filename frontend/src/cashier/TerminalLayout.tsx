@@ -30,10 +30,17 @@ export default function TerminalLayout()
         </div>
       </div>
 
-      <div className="hidden h-screen min-w-3xl w-full flex-col overflow-hidden bg-[#F4EDE3] md:flex">
+      <div className="hidden h-screen min-w-3xl w-full flex-col overflow-hidden md:flex">
         <div className="flex w-full flex-row">
-          <div className="flex h-auto w-28  shrink-0 items-center justify-center overflow-hidden rounded-tr-lg bg-black ">
-            <img src="/images/images-Cashier/logoPOS.svg" alt="Ordex POS" className="h-full w-full object-contain p-2" />
+          <div className="flex h-auto w-30  shrink-0 items-center justify-center overflow-hidden bg-black px-2">
+           <div
+			className="text-[2rem] font-bold leading-5 tracking-tight text-stock-fg pt-5"
+        >
+          Orde<span className="font-extralight text-stock-fg">x</span>{" "}
+          <span className="text-sm tracking-tight font-light text-stock-accent">
+            Cashier
+          </span>
+		</div>
           </div>
           <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-[#F4EDE3]">
           <HeaderLayout /> 
@@ -41,7 +48,7 @@ export default function TerminalLayout()
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-row">
-          <nav className="order-1 flex h-full w-28  shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden rounded-br-lg bg-black ">
+          <nav className="order-1 flex h-full w-30  shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden bg-black ">
           <ButtonDashboard />
           <ButtonExit />
           </nav>

@@ -6,8 +6,7 @@ import {
 } from "@/app/components/ui/dialog";
 
 export const DIALOG_CONTENT_CLASS =
-  "flex max-h-[90dvh] w-[calc(100%-24px)] max-w-[440px] flex-col gap-0 overflow-hidden rounded-md border border-neutral-200 bg-white p-0";
-
+  "mt-15 lg:mt-0 flex max-h-[80dvh] lg:max-h-[90dvh] w-[calc(100%-24px)] max-w-[440px] flex-col gap-0 overflow-hidden rounded-md bg-white p-0 transition-all data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95";
 export const DIALOG_BODY_CLASS =
   "flex-1 space-y-4 overflow-y-auto px-5 py-4";
 
