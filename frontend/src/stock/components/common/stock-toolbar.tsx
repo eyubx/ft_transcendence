@@ -35,16 +35,16 @@ type StockToolbarProps = {
 };
 
 const DROPDOWN_CLASS =
-  "z-50 min-w-[180px] max-h-[280px] overflow-y-auto rounded-md border border-[#E5E7EB] bg-white p-1.5 shadow-[0_8px_24px_rgba(15,23,42,0.10)]";
+  "z-50 min-w-[180px] max-h-[280px] overflow-y-auto rounded-md bg-white p-1.5";
 
 const OPTION_CLASS =
   "flex h-9 cursor-pointer items-center rounded-md py-0 pl-3 pr-9 text-[13px] font-medium leading-5 text-[#475569] outline-none transition-colors focus:bg-[#F8FAFC] focus:text-[#0F172A] data-[selected]:bg-[#FFF4F0] data-[selected]:text-[#E34419]";
 
 const TRIGGER_CLASS =
-  "!h-10 min-w-0 flex-1 rounded-md !border-[#E5E7EB] !bg-[#F8FAFC] px-3 !text-[13px] !font-medium !text-[#475569] shadow-none transition-colors hover:!bg-white focus:!border-[#E5E7EB] focus:!ring-0 focus-visible:!border-[#E5E7EB] focus-visible:!ring-0 focus-visible:!ring-offset-0 data-[state=open]:!border-[#E5E7EB]";
+  "!h-10 min-w-0 flex-1 rounded-md px-3 !text-[13px] !font-medium !text-[#475569] shadow-none transition-colors hover:!bg-white focus:!border-[#E5E7EB] focus:!ring-0 focus-visible:!border-[#E5E7EB] focus-visible:!ring-0 focus-visible:!ring-offset-0 data-[state=open]:!border-[#E5E7EB]";
 
 const SEARCH_INPUT_CLASS =
-  "h-10 w-full rounded-md border border-[#E5E7EB] bg-[#F8FAFC] pl-10 pr-10 text-[13px] text-[#0F172A] shadow-none placeholder:text-[#94A3B8] transition-colors focus-visible:border-[#F54E1E] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
+  "h-10 w-full rounded-md bg-[#F8FAFC] pl-10 pr-10 text-[13px] text-[#0F172A] shadow-none placeholder:text-[#94A3B8] transition-colors focus-visible:border-[#F54E1E] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#F54E1E]/10";
 
 export function StockToolbar({
   search,
