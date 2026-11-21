@@ -18,4 +18,10 @@ public interface SupplementProductRepository extends JpaRepository<SupplementPro
     List<SupplementProductProjection> findByProductIdAndStatusTrue(Long productId);
 
     Optional<SupplementProduct> findByProductIdAndSupplementId(Long productId, Long supplementxId);
+
+    @EntityGraph(attributePaths = "supplement")
+    List<SupplementProduct> findByProductId(Long productId);
+
+    @EntityGraph(attributePaths = "supplement")
+    List<SupplementProduct> findByProductIdIn(List<Long> productIds);
 }

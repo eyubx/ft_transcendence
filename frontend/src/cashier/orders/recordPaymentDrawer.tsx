@@ -13,6 +13,8 @@ import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
 import PrintBill from "../components/printBill";
+import { countOrderItems } from "../utils/OrderUtils";
+import { cn } from "cn";
 
 type RecordPaymentDrawerProps = {
     orderId: number;
@@ -40,7 +42,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
     return (
         <Drawer swipeDirection="right">
             <DrawerTrigger
-                className={"flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-geist text-lg font-medium " + triggerClassName}
+                className={cn("flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-geist text-lg font-medium " , triggerClassName)}
             >
                 {canPay ? (
                     <>
@@ -58,7 +60,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                 <DrawerHeader className=" border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
                     <DrawerTitle className="font-geist text-2xl font-bold text-white">Order #{props.orderId}</DrawerTitle>
                     <DrawerDescription className="font-geist text-base text-[#c4bdb4]">
-                        {props.tableName} · {props.items.length} items
+                        {props.tableName} · {countOrderItems(props.items)} items
                     </DrawerDescription>
                 </DrawerHeader>
                 <div className="min-h-0 flex-1 overflow-y-auto p-5 font-geist">
@@ -68,13 +70,13 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                     ) : props.items.map((item) => (
                         <div key={item.orderItemId} className="border-b border-[#E4EAF0] py-3">
                             <div className="flex justify-between gap-4 font-medium font-giest text-[1.25rem] text-[#162B3A]">
-                                <span>{item.title}</span>
-                                <span className="shrink-0">{formatMoney(item.price)}</span>
+                                <span>{item.quantity}× {item.title}</span>
+                                <span className="shrink-0">{formatMoney(item.price * item.quantity)}</span>
                             </div>
                             {item.supplements.map((supplement) => (
                                 <div key={supplement.supplementId} className="mt-2 flex justify-between gap-4 pl-4 text-[#526D82]">
-                                    <span>+ {supplement.title}</span>
-                                    <span className="shrink-0">{formatMoney(supplement.price)}</span>
+                                    <span>+ {item.quantity}× {supplement.title}</span>
+                                    <span className="shrink-0">{formatMoney(supplement.price * item.quantity)}</span>
                                 </div>
                             ))}
                         </div>

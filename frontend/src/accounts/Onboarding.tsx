@@ -19,6 +19,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/app/components/ui/f
 const OnboardingForm = ({ token }: { token: string }) => {
     const [verified, setVerified] = useState(false);
     const navigate = useNavigate();
+    const { confirmOnboarding } = useAuthStore.getState();
     const { register, handleSubmit, setError, setValue, formState: { errors } } = useForm<OnboardingPayload>({
         resolver: zodResolver(onboardingSchema),
         defaultValues: {
@@ -30,7 +31,7 @@ const OnboardingForm = ({ token }: { token: string }) => {
 
     const { mutate, isPending } = useMutation<AuthResponse, AxiosError<ApiError>, OnboardingPayload>({
         mutationKey: ["completeOnboarding"],
-        mutationFn: useAuthStore.getState().confirmOnboarding,
+        mutationFn: confirmOnboarding,
         onSuccess: (data: AuthResponse) => {
             navigate(defaultRoute(data.role), { replace: true });
         },

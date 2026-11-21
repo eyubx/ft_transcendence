@@ -1,10 +1,6 @@
 import { useState } from "react";
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check,
@@ -57,10 +53,7 @@ type SaveSupplierVariables = {
   name: string;
 };
 
-export function SuppliersDialog({
-  open,
-  onOpenChange,
-}: SuppliersDialogProps) {
+export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState("");
@@ -72,7 +65,7 @@ export function SuppliersDialog({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
@@ -83,7 +76,7 @@ export function SuppliersDialog({
     reValidateMode: "onChange",
   });
 
-  const name = watch("name");
+  const name = useWatch({ control, name: "name" });
 
   const {
     data: suppliers = [],
@@ -106,9 +99,7 @@ export function SuppliersDialog({
 
   const saveMutation = useMutation({
     mutationFn: ({ id, name }: SaveSupplierVariables) =>
-      id !== null
-        ? updateSupplier(id, name)
-        : createSupplier(name),
+      id !== null ? updateSupplier(id, name) : createSupplier(name),
 
     onSuccess: async () => {
       await refreshSuppliers();
@@ -118,9 +109,7 @@ export function SuppliersDialog({
     },
 
     onError: (err) => {
-      setError(
-        err instanceof Error ? err.message : "Unable to save supplier.",
-      );
+      setError(err instanceof Error ? err.message : "Unable to save supplier.");
     },
   });
 
@@ -199,10 +188,7 @@ export function SuppliersDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        showCloseButton={!isBusy}
-        className={DIALOG_CONTENT_CLASS}
-      >
+      <DialogContent showCloseButton={!isBusy} className={DIALOG_CONTENT_CLASS}>
         <StockDialogHeader
           icon={Truck}
           title="Manage suppliers"
@@ -336,9 +322,7 @@ export function SuppliersDialog({
 
                   {deletingId === supplier.id ? (
                     <div className="flex shrink-0 items-center gap-1">
-                      <span className="mr-1 text-xs text-red-600">
-                        Delete?
-                      </span>
+                      <span className="mr-1 text-xs text-red-600">Delete?</span>
 
                       <Button
                         type="button"

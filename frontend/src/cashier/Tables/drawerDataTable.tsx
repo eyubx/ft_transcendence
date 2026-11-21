@@ -1,4 +1,3 @@
-// import { Clock3 } from "lucide-react";
 import {
     Drawer, DrawerClose,
     DrawerContent,
@@ -18,30 +17,35 @@ import {
 import type {OrdersInfo} from "@/cashier/interface/ordersInfo";
 import {BellRing, Check, X} from "lucide-react";
 import { useSessionBill } from "@/cashier/hooks/useSessionBill";
-import type {GroupedItem} from "@/cashier/type/GroupedItem";
-import { groupItemsByTitle } from "../utils/OrderUtils";
+import type { OrderItem } from "@/cashier/interface/orderItem";
+import { countOrderItems } from "../utils/OrderUtils";
 import type {TablesProps} from "@/cashier/type/TablesProps";
 import { useState } from "react";
 import { formatTimeAgo } from "@/cashier/utils/timeAgo";
 import useTablesAttention from "../hooks/useTablesAttention";
 import { useMakeTablePaid } from "../hooks/useMakeTablePaid";
 
-export function OrderDetails(orderItems: GroupedItem ) {
+export function OrderDetails(orderItem: OrderItem) {
     return (
         <section className="grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 px-6 py-4 sm:px-9">
             <span className="flex size-8 items-center justify-center rounded-lg bg-(--color-background) font-space-mono text-sm font-bold text-[#16232F]">
-                {orderItems.quantity}x
+                {orderItem.quantity}x
             </span>
             <div className="flex min-w-0 flex-col items-start gap-1">
                 <p className="w-full wrap-break-word font-geist text-base leading-5 font-semibold text-[#16232F]">
-                    {orderItems.title}
+                    {orderItem.title}
                 </p>
                 <p className="font-space-mono text-xs leading-4 font-normal text-[#5A6A76]">
-                   {orderItems.onePriceItem?.toFixed(2)}MAD each
+                   {orderItem.price.toFixed(2)} MAD each
                 </p>
+                {orderItem.supplements.map((supplement, index) => (
+                    <p key={`${supplement.supplementId}-${index}`} className="font-space-mono text-xs leading-4 text-[#5A6A76]">
+                        + {supplement.title} · {supplement.price.toFixed(2)} MAD each
+                    </p>
+                ))}
             </div>
             <p className="text-right font-space-mono text-base leading-5 font-bold whitespace-nowrap text-[#16232F]">
-                {orderItems.totalPrice?.toFixed(2)} MAD
+                {((orderItem.price + orderItem.supplementationPrice) * orderItem.quantity).toFixed(2)} MAD
             </p>
         </section>
         
@@ -51,20 +55,20 @@ export function OrderDetails(orderItems: GroupedItem ) {
 
  function DrawerDataTable({orders}: {orders: OrdersInfo[]}) {
   return (
-    <Accordion multiple className="min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain"  defaultValue={orders.map((item) => (item.orderId))}>
+    <Accordion multiple className="min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain">
       {orders.map((order) => (
         <AccordionItem key={order.orderId} value={order.orderId} className="shrink-0">
           <AccordionTrigger >
                 <div className="cursor-pointer m-2 flex w-full flex-row items-center justify-between gap-2 text-[#5A6A76]">
                   <p className="font-space-mono text-lg font-bold">ORDER #{order.orderId}</p>
                     <span className="font-space-mono text-base font-bold">
-                    {order.items.length}-ITEMS
+                    {countOrderItems(order.items)}-ITEMS
                     </span>
                 </div>
            </AccordionTrigger>
           <AccordionContent className="[&_p:not(:last-child)]:mb-0">
-            {groupItemsByTitle(order.items).map((item) => (
-                <OrderDetails key={item.title} {...item} />))}
+            {order.items.map((item) => (
+                <OrderDetails key={item.orderItemId} {...item} />))}
           </AccordionContent>   
             
         </AccordionItem>
@@ -82,7 +86,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
   const query = useSessionBill(props.table.id ,   isOpen && props.table.status);
   const sessionBill = props.table.status ? query.data : undefined;
   const unpaidOrders = sessionBill?.orders.filter(
-    ({ status }) => status !== "PAID" && status !== "FAILED",
+    ({ status }) => status !== "PAID" && status !== "FAILED" && status !== "UNKNOWN",
   ) ?? [];
   const total = (sessionBill?.paymentSubtotal ?? 0) + (sessionBill?.paymentTaxes ?? 0);
   const attationMutation = useTablesAttention();
@@ -98,7 +102,6 @@ export default function DrawerTableBoxOrder(props : TablesProps)
             <DrawerTrigger 
             disabled={!props.table.status}
             className="w-full">
-              {/* {props.children ? props.children : <TableBox {...props} />} */}
               {props.children}
             </DrawerTrigger>
             <DrawerContent className="flex h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white xl:w-[30%]">

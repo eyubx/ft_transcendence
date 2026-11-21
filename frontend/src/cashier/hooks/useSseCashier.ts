@@ -25,14 +25,19 @@ export default function useSseCashier() {
                         break;
                     case "ORDER_STATUS_UPDATE":
                         queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"]});
                         break;
-                    case "TABLE_ATTENTION_CHANGED": {
+                    case "TABLE_ATTENTION_SOLVED": 
+                    case "TABLE_NEEDS_ATTENTION":
+                    {
                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
                         let tableId: unknown;
                         try {
                             tableId = JSON.parse(event.data)?.id;
                         } catch {
+                            void queryClient.invalidateQueries({
+                                queryKey: ["cashier", "table"],
+                            });
                         }
                         if (typeof tableId === "number") {
                             void queryClient.invalidateQueries({
@@ -47,6 +52,9 @@ export default function useSseCashier() {
                         try {
                             tableId = JSON.parse(event.data)?.id;
                         } catch {
+                            void queryClient.invalidateQueries({
+                                queryKey: ["cashier", "table"]
+                            });
                         }
                         if (typeof tableId === "number") {
                             void queryClient.invalidateQueries({
@@ -56,17 +64,28 @@ export default function useSseCashier() {
                         break;
                     }
                     case "SESSION_CLOSED":
+                    case "ORDER_PAID":
                         queryClient.invalidateQueries({ queryKey: ["cashier"] });
-                        queryClient.invalidateQueries({ queryKey: ["Cashier", "Reports"] });
                         break;
                 }
             },
-            // for debugging purposes, you can log errors to the console (ktabtaha ana ayoub machi AI )
-            async onopen() {
-                console.log("SSE connection opened");
+            async onopen(response) {
+                const contentType = response.headers.get("content-type");
+            
+                if (!response.ok || !contentType?.startsWith("text/event-stream")) {
+                    throw new Error("Invalid SSE response");
+                }
+            
+                void queryClient.invalidateQueries({
+                    queryKey: ["cashier"],
+                });
+            },
+            onclose() {
+                throw new Error("SSE connection closed unexpectedly");
             },
             onerror(err) {
                 console.error("SSE error:", err);
+                return 3000;
             }
         })
         return () => {

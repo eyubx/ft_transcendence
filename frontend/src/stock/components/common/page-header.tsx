@@ -36,7 +36,7 @@ export function PageHeader({
         gap-4
         sm:gap-5
         lg:flex-row
-        lg:items-start
+        lg:items-center
         lg:justify-between
         lg:gap-6
       "

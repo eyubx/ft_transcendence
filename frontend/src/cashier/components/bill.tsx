@@ -9,16 +9,16 @@ function OrderDetails({ orders }: { orders: RestaurantBill["orders"] }) {
             <Fragment key={item.orderItemId}>
                 <tr className="align-top">
                     <td className="pt-3 pr-1 font-space-mono text-[11px] font-medium">{item.title}</td>
-                    <td className="pt-3 text-center font-space-mono text-[11px] text-[#64727d]">1</td>
+                    <td className="pt-3 text-center font-space-mono text-[11px] text-[#64727d]">{item.quantity}</td>
                     <td className="pt-3 text-right font-space-mono text-[11px] font-medium">
-                        {formatMoney(item.price)}
+                        {formatMoney(item.price * item.quantity)}
                     </td>
                 </tr>
                 {item.supplements.map((supplement, index) => (
                     <tr key={`${supplement.supplementId}-${index}`} className="align-top text-[#64727d]">
                         <td className="pl-2 pr-1 font-space-mono text-[10px]">+ {supplement.title}</td>
-                        <td className="text-center font-space-mono text-[10px]">1</td>
-                        <td className="text-right font-space-mono text-[10px]">{formatMoney(supplement.price)}</td>
+                        <td className="text-center font-space-mono text-[10px]">{item.quantity}</td>
+                        <td className="text-right font-space-mono text-[10px]">{formatMoney(supplement.price * item.quantity)}</td>
                     </tr>
                 ))}
             </Fragment>
@@ -66,7 +66,7 @@ export default function Bill(props: RestaurantBill) {
                                 Qty
                             </th>
                             <th className="pb-2 text-right font-space-mono text-[10px] font-semibold uppercase tracking-wider text-[#64727d]">
-                                Price
+                                Amount
                             </th>
                         </tr>
                     </thead>

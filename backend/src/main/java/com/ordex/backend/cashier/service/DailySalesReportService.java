@@ -38,7 +38,7 @@ public class DailySalesReportService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Page<RecentOrdersResponse> getRecentOrders(long cashierId, int page, int size,
-            String startDate, String endDate) {
+            String startDate, String endDate, OrderType type) {
         if (page == Integer.MAX_VALUE || page < 0 || size < 1 || size > 20) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PAGE_SIZE");
         }
@@ -53,8 +53,14 @@ public class DailySalesReportService {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "paidAt", "id"));
 
         ReportPeriod period = resolvePeriod(startDate, endDate);
-        Page<Order> orderPage = orderRepository.findPaidOrdersForPeriod(
-                cashierId, OrderStatus.PAID, period.start(), period.endExclusive(), pageable);
+        Page<Order> orderPage;
+        if (type == null) {
+            orderPage = orderRepository.findPaidOrdersForPeriod(
+                    cashierId, OrderStatus.PAID, period.start(), period.endExclusive(), pageable);
+        } else {
+            orderPage = orderRepository.findPaidOrdersForPeriodAndType(
+                    cashierId, OrderStatus.PAID, period.start(), period.endExclusive(), type, pageable);
+        }
 
         return (orderPage.map(order -> new RecentOrdersResponse(
                 order.getId(),

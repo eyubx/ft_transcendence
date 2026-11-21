@@ -60,6 +60,7 @@ public class OrdersMapping {
                 product.getId(),
                 product.getTitle(),
                 validatePrice(orderItem.getPrice()),
+                orderItem.getQuantity(),
                 orderItem.getNote(),
                 supplementResponse,
                 totalSupplements);
@@ -106,10 +107,10 @@ public class OrdersMapping {
         List<Long> orderIds = order.stream().map(Order::getId).toList();
         List<OrderItem> allItems = loadAndValidateOrderItems(orderIds);
 
-        return order.stream().map((orderTemp) -> new OrdersInfoResponse(
-                orderTemp.getId(),
-                orderTemp.getStatus(),
-                getOrderItemList(orderTemp, allItems)
+        return order.stream().map((orderTmp) -> new OrdersInfoResponse(
+                orderTmp.getId(),
+                orderTmp.getStatus(),
+                getOrderItemList(orderTmp, allItems)
         )).toList();
     }
 
@@ -169,7 +170,7 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.PREPARING);
         orderStatuses.add(OrderStatus.SERVED);
         
-        List<Order> orders = orderRepository.findByStatus(orderStatuses); //data db
+        List<Order> orders = orderRepository.findByStatus(orderStatuses);
         if (orders.isEmpty()) {
             return List.of();
         }
@@ -182,7 +183,6 @@ public class OrdersMapping {
         for (Order order : orders) {
             BigDecimal subTotalSupp = subTotalsSupplement.getOrDefault(order.getId(), BigDecimal.ZERO);
             BigDecimal subTotalItem = subTotalsItem.getOrDefault(order.getId(), BigDecimal.ZERO);
-            if (subTotalItem == null || subTotalSupp == null) { throw  new ApiException(HttpStatus.CONFLICT, "ORDER_PRICE_IS_NULL");}
 
             LiveOrder liveOrderTemp = new LiveOrder(
                     order.getId(),
