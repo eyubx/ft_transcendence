@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check,
@@ -72,7 +72,7 @@ export function SuppliersDialog({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
@@ -83,7 +83,7 @@ export function SuppliersDialog({
     reValidateMode: "onChange",
   });
 
-  const name = watch("name");
+  const name = useWatch({ control, name: "name" });
 
   const {
     data: suppliers = [],

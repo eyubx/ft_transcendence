@@ -7,8 +7,8 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from "@/app/components/ui/sidebar";
+import { useSidebar } from "@/app/hooks/use-sidebar";
 import { TooltipProvider } from "@/app/components/ui/tooltip";
 import { cn } from "cn";
 

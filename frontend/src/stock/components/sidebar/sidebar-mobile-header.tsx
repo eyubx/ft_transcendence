@@ -1,7 +1,7 @@
 import { Menu, X } from "lucide-react";
 import { Link } from "react-router";
 
-import { useSidebar } from "@/app/components/ui/sidebar";
+import { useSidebar } from "@/app/hooks/use-sidebar";
 
 import { SidebarBrand } from "./sidebar-brand";
 
