@@ -15,7 +15,7 @@ export const stockNavGroups: SidebarNavGroup[] = [
       { label: "Dashboard", href: "/stock/dashboard", icon: LayoutGrid },
       { label: "Inventory", href: "/stock/inventory", icon: Package },
       {
-        label: "Stock Movements",
+        label: "Movements",
         href: "/stock/movements",
         icon: ArrowLeftRight,
       },
