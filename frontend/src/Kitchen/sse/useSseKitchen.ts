@@ -24,7 +24,7 @@ export default function useSseKitchen() {
                 if (event.event === "ORDER_CREATED" ||
                     event.event === "ORDER_STATUS_UPDATE") {
                     void Promise.all([
-                        queryClient.invalidateQueries({ queryKey: ["NewOrders"] }),
+                        queryClient.invalidateQueries({ queryKey: ["New Orders"] }),
                         queryClient.invalidateQueries({ queryKey: ["Accepted Orders"] }),
                         queryClient.invalidateQueries({ queryKey: ["Finished Orders"] }),
                     ]);

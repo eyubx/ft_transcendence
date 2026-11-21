@@ -13,7 +13,7 @@ export function NewOrders(){
                 const res = await api.get<Order[]>("/kitchen/orders/new");
                 return res.data
             },
-            queryKey : ["NewOrders"],
+            queryKey : ["New Orders"],
         })
 
     console.log(orders);
