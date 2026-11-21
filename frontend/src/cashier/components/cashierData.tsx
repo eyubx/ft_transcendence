@@ -7,7 +7,7 @@ import {
   DialogTrigger,
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
-import { useControleTable } from "@/cashier/hooks/useControleTable";
+import { useControleTable } from "@/cashier/store/useControleTable";
 import { useIsMobile } from "@/app/hooks/use-mobile";
 import { Bell, RefreshCw, UserLock } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
