@@ -1,27 +1,31 @@
 import { LogOut } from "lucide-react";
 import { Link } from "react-router";
 
-import { cn } from "cn";
-import type { SidebarUser as SidebarUserType } from "@/stock/types/sidebar";
+import type { SidebarUser } from "@/stock/types/sidebar";
 
 type Props = {
-  user: SidebarUserType;
+  user: SidebarUser;
   onLogout: () => void;
 };
 
 function getInitials(name: string) {
-  return name
+  const initials = name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+
+  return initials || "?";
 }
 
-export function SidebarUser({
-  user,
-  onLogout,
-}: Props) {
+function formatRole(role: string) {
+  if (!role) return "Member";
+
+  return role.charAt(0) + role.slice(1).toLowerCase();
+}
+
+export function SidebarUser({ user, onLogout }: Props) {
   return (
     <div
       className="
@@ -34,14 +38,14 @@ export function SidebarUser({
         py-2
         transition-colors
         duration-150
-        hover:bg-[#111111]
-        group-data-[collapsible=icon]:min-h-0
         group-data-[collapsible=icon]:justify-center
         group-data-[collapsible=icon]:gap-0
         group-data-[collapsible=icon]:px-0
       "
     >
-      <div
+      <Link
+        to="/profile"
+        aria-label="View profile"
         aria-hidden="true"
         className="
           flex
@@ -49,77 +53,63 @@ export function SidebarUser({
           shrink-0
           items-center
           justify-center
-          rounded-md
-          bg-[#F54E1E]
-          text-[10px]
-          font-bold
+          rounded-full
+          bg-stock-accent
+          text-xs
+          font-semibold
           tracking-[0.02em]
-          text-white
-          group-data-[collapsible=icon]:size-[40px]
-          group-data-[collapsible=icon]:rounded-md
-          transition-all
-          duration-100
+          text-stock-fg
+          group-data-[collapsible=icon]:size-10
         "
       >
         {getInitials(user.name)}
-      </div>
+      </Link>
 
-      <div
+      <Link
+        to="/profile"
         className="
           min-w-0
           flex-1
+          rounded-md
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-stock-accent/70
           group-data-[collapsible=icon]:hidden
         "
       >
-        <Link to="/profile" className="block">
-          <p
-            className="
-              truncate
-              text-[12px]
-              font-medium
-            leading-[17px]
-            text-white
-          "
-        >
-          {user.name}
+        <p className="truncate text-xs font-medium leading-[17px] text-stock-fg">
+          {user.name || "Unknown user"}
         </p>
 
-        <p
-          className="
-            truncate
-            text-[10px]
-            leading-[15px]
-            text-[#6E6E73]
-          "
-        >
-          {user.email}
+        <p className="truncate text-[0.625rem] leading-[15px] text-stock-subtle">
+          {formatRole(user.role)}
         </p>
-        </Link>
-      </div>
+      </Link>
 
       <button
         type="button"
         onClick={onLogout}
-        aria-label="Log out"
-        className={cn(
-          "flex size-8 shrink-0 items-center justify-center",
-          "rounded-md",
-          "text-[#6E6E73]",
-          "transition-all duration-150",
-          "hover:bg-[#1C1C1E] hover:text-white",
-          "active:scale-95",
-          "focus:outline-none",
-          "focus-visible:ring-2",
-          "focus-visible:ring-[#F54E1E]/70",
-          "focus-visible:ring-offset-1",
-          "focus-visible:ring-offset-black",
-          "group-data-[collapsible=icon]:hidden",
-        )}
+        aria-label={`Log out ${user.name || "user"}`}
+        className="
+          flex
+          size-8
+          shrink-0
+          items-center
+          justify-center
+          rounded-md
+          text-stock-subtle
+          transition-colors
+          duration-150
+          hover:bg-stock-hover
+          hover:text-stock-fg
+          active:scale-95
+          focus-visible:outline-none
+          focus-visible:ring-2
+          focus-visible:ring-stock-accent/70
+          group-data-[collapsible=icon]:hidden
+        "
       >
-        <LogOut
-          aria-hidden="true"
-          className="size-[15px] stroke-[1.8]"
-        />
+        <LogOut aria-hidden="true" className="size-4 stroke-[1.75]" />
       </button>
     </div>
   );

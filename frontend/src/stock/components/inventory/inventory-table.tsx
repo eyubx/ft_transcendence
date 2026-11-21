@@ -96,10 +96,9 @@ export function InventoryTable({
             <TableBody>
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-36 text-center">
-                  <p className="text-sm font-medium text-[#0F172A]">
+                  <p className="py-12 text-center text-sm text-[#64748B]">
                     {hasFilters ? "No ingredients match these filters." : "No ingredients recorded yet."}
                   </p>
-                  {hasFilters && <p className="mt-1 text-xs text-[#94A3B8]">Try changing your search or stock status.</p>}
                 </TableCell>
               </TableRow>
             </TableBody>

@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check,
@@ -72,7 +72,7 @@ export function CategoriesDialog({
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
@@ -83,7 +83,7 @@ export function CategoriesDialog({
     reValidateMode: "onChange",
   });
 
-  const title = watch("title");
+  const title = useWatch({ control, name: "title" });
 
   const {
     data: categories = [],

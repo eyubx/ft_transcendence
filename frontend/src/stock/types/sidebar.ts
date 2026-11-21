@@ -1,12 +1,17 @@
 import type { LucideIcon } from "lucide-react";
 
-export type SidebarItem = {
-  title: string;
-  url: string;
+export type SidebarNavItem = {
+  label: string;
+  href: string;
   icon: LucideIcon;
+};
+
+export type SidebarNavGroup = {
+  label: string;
+  items: SidebarNavItem[];
 };
 
 export type SidebarUser = {
   name: string;
-  email: string;
+  role: string;
 };

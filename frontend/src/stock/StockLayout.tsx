@@ -1,3 +1,4 @@
+import { useState, type CSSProperties } from "react";
 import { Outlet, useNavigate } from "react-router";
 
 import {
@@ -7,11 +8,24 @@ import {
 import { useAuthStore } from "@/accounts/authStore";
 
 import { StockSidebar } from "@/stock/components/sidebar/sidebar";
+import { SidebarMobileHeader } from "@/stock/components/sidebar/sidebar-mobile-header";
+
+const SIDEBAR_STATE_COOKIE = "sidebar_state";
+
+function readSidebarOpen() {
+  const stored = document.cookie
+    .split("; ")
+    .find((entry) => entry.startsWith(`${SIDEBAR_STATE_COOKIE}=`))
+    ?.split("=")[1];
+
+  return stored === undefined ? true : stored === "true";
+}
 
 export default function StockLayout() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const [sidebarDefaultOpen] = useState(readSidebarOpen);
 
   const userName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
@@ -27,16 +41,27 @@ export default function StockLayout() {
   };
 
   return (
-    <SidebarProvider className="min-h-svh bg-[#F8FAFC]">
+    <SidebarProvider
+      defaultOpen={sidebarDefaultOpen}
+      className="min-h-svh bg-[#F8FAFC]"
+      style={
+        {
+          "--sidebar-width": "17rem",
+          "--sidebar-width-icon": "5rem",
+        } as CSSProperties
+      }
+    >
       <StockSidebar
         user={{
           name: userName,
-          email: user?.email ?? "",
+          role: user?.role ?? "",
         }}
         onLogout={() => void handleLogout()}
       />
 
       <SidebarInset className="relative flex h-svh min-h-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
+        <SidebarMobileHeader />
+
         <main
           className="
             min-h-0

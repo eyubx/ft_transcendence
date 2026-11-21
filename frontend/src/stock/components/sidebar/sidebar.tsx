@@ -5,126 +5,64 @@ import {
   SidebarHeader,
   SidebarTrigger,
 } from "@/app/components/ui/sidebar";
+import { cn } from "cn";
 
 import type { SidebarUser } from "@/stock/types/sidebar";
 
+import { SidebarBrand } from "./sidebar-brand";
 import { SidebarNavigation } from "./sidebar-navigation";
-import { SidebarUser as SidebarUserComponent } from "./sidebar-user";
+import { SidebarUser as SidebarUserFooter } from "./sidebar-user";
 
 type Props = {
   user: SidebarUser;
   onLogout: () => void;
 };
 
-export function StockSidebar({
-  user,
-  onLogout,
-}: Props) {
+export function StockSidebar({ user, onLogout }: Props) {
   return (
-    <Sidebar
-      collapsible="icon"
-      className="
-        border-white/[0.07]
-        bg-black
-        text-white
-      "
-    >
+    <Sidebar collapsible="icon" className="bg-stock-surface text-stock-fg">
       <SidebarHeader
         className="
-          h-[100px]
+          hidden
+          h-40
           shrink-0
-          bg-black
-          px-5
-          group-data-[collapsible=icon]:px-3
+          justify-center
+          bg-stock-surface
+          px-4
+          md:flex
+          group-data-[collapsible=icon]:px-2
         "
       >
-        <div className="flex h-full items-center">
-          <div
-            className="
-              mt-5
-              flex
-              min-w-0
-              flex-col
-              group-data-[collapsible=icon]:hidden
-            "
-          >
-            <span
-              className="
-                whitespace-nowrap
-                text-[40px]
-                font-bold
-                leading-[18px]
-                tracking-[-0.025em]
-                text-white
-              "
-            >
-              Orde
-              <span className="font-extralight">
-                x
-              </span>
-            </span>
-
-            <span
-              className="
-                mt-2
-                whitespace-nowrap
-                text-[14px]
-                font-normal
-                leading-[18px]
-                tracking-[-0.025em]
-                text-[#F54E1E]/90
-              "
-            >
-              Stock Manager
-            </span>
-          </div>
+        <div className="flex w-full items-center gap-2">
+          <SidebarBrand className="group-data-[collapsible=icon]:hidden" />
 
           <SidebarTrigger
-            className="
-              ml-auto
-              flex
-              size-8
-              shrink-0
-              items-center
-              justify-center
-              rounded-md
-              border
-              border-white/[0.08]
-              bg-[#111111]
-              text-[#6E6E73]
-              hover:border-white/[0.14]
-              hover:bg-[#1C1C1C]
-              hover:text-white
-              active:scale-95
-              focus:outline-none
-              focus-visible:ring-2
-              focus-visible:ring-[#F54E1E]/70
-              group-data-[collapsible=icon]:ml-0
-              group-data-[collapsible=icon]:size-10
-              group-data-[collapsible=icon]:rounded-md
-            "
+            aria-label="Toggle sidebar"
+            className={cn(
+              "ml-auto size-8 rounded-md text-stock-subtle",
+              "transition-colors duration-150",
+              "hover:bg-stock-hover hover:text-stock-fg",
+              "active:scale-95",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stock-accent/70",
+              "group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9",
+            )}
           />
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="bg-black">
+      <SidebarContent className="bg-stock-surface">
         <SidebarNavigation />
       </SidebarContent>
 
       <SidebarFooter
         className="
           shrink-0
-          border-t
-          border-white/[0.07]
-          bg-black
+          bg-stock-surface
           p-3
           group-data-[collapsible=icon]:p-2
         "
       >
-        <SidebarUserComponent
-          user={user}
-          onLogout={onLogout}
-        />
+        <SidebarUserFooter user={user} onLogout={onLogout} />
       </SidebarFooter>
     </Sidebar>
   );
