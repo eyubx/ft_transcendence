@@ -16,7 +16,6 @@ export function NewOrders(){
             queryKey : ["New Orders"],
         })
 
-    console.log(orders);
     if (isPending) {
         return (
             <TabsContent value="New Orders" className={"mt-30 sm:mt-35 md:mt-40 lg:mt-40 xl:mt-40 flex flex-col justify-center items-center"}>
@@ -36,7 +35,7 @@ export function NewOrders(){
             </TabsContent>
         )
     }
-    console.log(orders);
+
     return(
         <>
         {
