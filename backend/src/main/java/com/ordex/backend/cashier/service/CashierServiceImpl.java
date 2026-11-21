@@ -19,6 +19,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -301,12 +302,16 @@ public class CashierServiceImpl implements CashierService{
                 new SseEvent(cashierId,
                     roles ,
                     EventType.ORDER_PAID,
-                    new OrderStatusAndId(
-                                    order.getId(), 
-                                    "Order paid successfully", 
-                                    OrderStatus.PAID, order.getType(), 
-                                    order.getTable().getName()
-                                )
+                    new SseOrderStatusChanged(
+                            order.getSession().getId(),
+                            List.of(new OrderStatusAndId(
+                                    order.getId(),
+                                    "Order is paid",
+                                    order.getStatus(),
+                                    order.getType(),
+                                    order.getTable() == null ? null : order.getTable().getName()
+                            ))
+                        )
                     )
             ); 
 
@@ -350,14 +355,19 @@ public class CashierServiceImpl implements CashierService{
         eventPublisher.publishEvent(new SseEvent(cashierId,
                 roles,
                 EventType.ORDER_STATUS_UPDATE,
-                    new OrderStatusAndId(
-                                order.getId(), 
-                                "Order served successfully",
-                                OrderStatus.SERVED, order.getType() ,
-                                order.getTable().getName()
-                            )
+                new SseOrderStatusChanged(
+                        order.getSession().getId(),
+                        List.of(new OrderStatusAndId(
+                                order.getId(),
+                                "Order is served",
+                                order.getStatus(),
+                                order.getType(),
+                                order.getTable() == null ? null : order.getTable().getName()
+                        ))
+                    )
                 )
         );
     }
 
 }
+ 

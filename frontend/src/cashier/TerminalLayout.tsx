@@ -42,7 +42,8 @@ export default function TerminalLayout()
 
     const currentIds = new Set(visibleToasts.map((notification) => notification.toastId));
     for (const id of displayedToastIds.current) {
-      if (!currentIds.has(id)) displayedToastIds.current.delete(id);
+      if (!currentIds.has(id)) 
+          displayedToastIds.current.delete(id);
     }
 
     visibleToasts.forEach((notification) => {
@@ -93,13 +94,13 @@ export default function TerminalLayout()
       <ToastContainer
         containerId={TOAST_CONTAINER_ID}
         position="bottom-center"
-        autoClose={7000}
+        autoClose={2000}
         limit={5}
         newestOnTop
         hideProgressBar
         toastStyle={{
           background: "#1F2937",
-          borderRadius: "12px",
+          borderRadius: "10px",
         }}
       />
     </>

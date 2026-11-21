@@ -109,11 +109,17 @@ public class KitchenService {
 		//SSE
 		applicationEventPublisher.publishEvent(new SseEvent(
 				userId,
-				List.of(UserRole.CHEF, UserRole.MANAGER),
+				List.of(UserRole.CHEF, UserRole.MANAGER, UserRole.WAITER , UserRole.CASHIER),
 				EventType.ORDER_STATUS_UPDATE,
 				new SseOrderStatusChanged(
 						order.getSession().getId(),
-						List.of(new OrderStatusAndId(order.getId(), order.getStatus()))
+						List.of(new OrderStatusAndId(
+								order.getId(),
+								"Order is preparing",
+								order.getStatus(),
+								order.getType(),
+								order.getTable() == null ? null : order.getTable().getName()
+						))
 					)
 				)
 			);
@@ -149,11 +155,17 @@ public class KitchenService {
 		//SSE
 		applicationEventPublisher.publishEvent(new SseEvent(
 				userId,
-				List.of(UserRole.CHEF, UserRole.MANAGER),
+				List.of(UserRole.CHEF, UserRole.MANAGER, UserRole.WAITER , UserRole.CASHIER),
 				EventType.ORDER_STATUS_UPDATE,
 				new SseOrderStatusChanged(
 						order.getSession().getId(),
-						List.of(new OrderStatusAndId(order.getId(), order.getStatus()))
+						List.of(new OrderStatusAndId(
+								order.getId(),
+								status == OrderStatus.PREPARED ? "Order is ready" : "Order failed",
+								order.getStatus(),
+								order.getType(),
+								order.getTable() == null ? null : order.getTable().getName()
+						))
 					)
 				)
 			);
