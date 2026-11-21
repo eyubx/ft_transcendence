@@ -6,8 +6,11 @@ import com.ordex.backend.common.repository.ProductRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.repository.SupplementProductRepository;
+import com.ordex.backend.common.sse.service.SseService;
 import com.ordex.backend.common.entity.*;
+import com.ordex.backend.common.enums.EventType;
 import com.ordex.backend.common.enums.OrderType;
+import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.menu.api.dto.*;
 import jakarta.transaction.Transactional;
@@ -24,6 +27,7 @@ public class OrderService {
         private final OrderRepository orderRepository;
         private final SessionRepository sessionRepository;
         private final RestaurantTableRepository restaurantTableRepository;
+        private final SseService sseService;
 
         @Transactional
         public void createOrder(Long waiterId, OrderRequest order) {
@@ -75,5 +79,9 @@ public class OrderService {
                 else
                         orderEntity.setTable(null);
                 orderRepository.save(orderEntity);
+                List<UserRole> roles = new ArrayList<>();
+                roles.add(UserRole.CHEF);
+                roles.add(UserRole.CASHIER);
+                sseService.sendEvent(waiterId, roles, EventType.ORDER_CREATED, orderEntity);
         }
 }

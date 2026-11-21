@@ -35,6 +35,7 @@ public class SessionService {
                 newSession.setWaiterStaffAccount(waiter);
                 newSession.setTable(table);
                 sessionRepository.save(newSession);
+                // table was reserved so i have to send and event ?
                 return newSession.getId();
         }
 

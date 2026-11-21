@@ -25,7 +25,6 @@ public class RestaurantTableService {
         RestaurantTable table = restaurantTableRepository.findById(tableid)
                 .orElseThrow(() -> new RuntimeException("faild to setNeddAtention"));
         table.setNeedAttention(false);
-        // sSEService.sendEvent()
         // i have to send and event to the waiter that the tables need an attentionor
     }
 }
