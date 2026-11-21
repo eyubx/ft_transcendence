@@ -38,13 +38,14 @@ export function SidebarUser({ user, onLogout }: Props) {
         py-2
         transition-colors
         duration-150
-        hover:bg-stock-raised
         group-data-[collapsible=icon]:justify-center
         group-data-[collapsible=icon]:gap-0
         group-data-[collapsible=icon]:px-0
       "
     >
-      <div
+      <Link
+        to="/profile"
+        aria-label="View profile"
         aria-hidden="true"
         className="
           flex
@@ -52,7 +53,7 @@ export function SidebarUser({ user, onLogout }: Props) {
           shrink-0
           items-center
           justify-center
-          rounded-md
+          rounded-full
           bg-stock-accent
           text-xs
           font-semibold
@@ -62,7 +63,7 @@ export function SidebarUser({ user, onLogout }: Props) {
         "
       >
         {getInitials(user.name)}
-      </div>
+      </Link>
 
       <Link
         to="/profile"
