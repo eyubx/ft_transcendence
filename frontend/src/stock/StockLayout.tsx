@@ -1,7 +1,4 @@
-<<<<<<< HEAD
 import { useState, type CSSProperties } from "react";
-=======
->>>>>>> refs/remotes/origin/stockFinalBranch
 import { Outlet, useNavigate } from "react-router";
 
 import {
@@ -28,10 +25,7 @@ export default function StockLayout() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-<<<<<<< HEAD
   const [sidebarDefaultOpen] = useState(readSidebarOpen);
-=======
->>>>>>> refs/remotes/origin/stockFinalBranch
 
   const userName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
@@ -60,11 +54,7 @@ export default function StockLayout() {
       <StockSidebar
         user={{
           name: userName,
-<<<<<<< HEAD
           role: user?.role ?? "",
-=======
-          email: user?.email ?? "",
->>>>>>> refs/remotes/origin/stockFinalBranch
         }}
         onLogout={() => void handleLogout()}
       />
