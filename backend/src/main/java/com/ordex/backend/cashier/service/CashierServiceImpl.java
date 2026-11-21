@@ -13,7 +13,6 @@ import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.sse.dto.OrderStatusAndId;
-import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
 import com.ordex.backend.common.sse.dto.SseSessionClose;
 import com.ordex.backend.common.sse.event.SseEvent;
 import jakarta.transaction.Transactional;
@@ -23,7 +22,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import com.ordex.backend.common.repository.StaffAccountRepository;
@@ -149,7 +147,6 @@ public class CashierServiceImpl implements CashierService{
 
         List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
 
-        List<OrderStatusAndId> orderStatusAndIds = new ArrayList<>();
         BigDecimal runningSubtotal = BigDecimal.ZERO;
         BigDecimal paymentTotal = BigDecimal.ZERO;
         LocalDateTime paidAt = LocalDateTime.now();
@@ -162,12 +159,9 @@ public class CashierServiceImpl implements CashierService{
             order.setStatus(OrderStatus.PAID);
             order.setPaidAt(paidAt);
             order.setCashierAccount(cashierStaffAccount);
-            orderStatusAndIds.add(new OrderStatusAndId(order.getId(), OrderStatus.PAID));
         }
 
         session.setEndedAt(paidAt);
-
-
         RestaurantTable table = session.getTable();
         table.setStatus(false);
         table.setNeedAttention(false);
@@ -303,15 +297,22 @@ public class CashierServiceImpl implements CashierService{
 
             recordOrderAmount(order);
 
-            eventPublisher.publishEvent( new SseEvent(cashierId,
+            eventPublisher.publishEvent(
+                new SseEvent(cashierId,
                     roles ,
                     EventType.ORDER_PAID,
-                    new SseOrderStatusChanged(order.getSession().getId(),
-                            List.of(new OrderStatusAndId(order.getId(), OrderStatus.PAID)))));
+                    new OrderStatusAndId(
+                                    order.getId(), 
+                                    "Order paid successfully", 
+                                    OrderStatus.PAID, order.getType(), 
+                                    order.getTable().getName()
+                                )
+                    )
+            ); 
 
         }
     }
-
+ 
     @Override
     public RestaurantTableInfo setTablesAttentionService(Long cashierId , long tableId) {
         RestaurantTable table = restaurantTableRepository.findByIdForUpdate(tableId).orElseThrow(() ->  
@@ -349,9 +350,14 @@ public class CashierServiceImpl implements CashierService{
         eventPublisher.publishEvent(new SseEvent(cashierId,
                 roles,
                 EventType.ORDER_STATUS_UPDATE,
-                new SseOrderStatusChanged(order.getSession().getId(),
-                        List.of(new OrderStatusAndId(order.getId(),OrderStatus.SERVED)))));
-
+                    new OrderStatusAndId(
+                                order.getId(), 
+                                "Order served successfully",
+                                OrderStatus.SERVED, order.getType() ,
+                                order.getTable().getName()
+                            )
+                )
+        );
     }
 
 }
