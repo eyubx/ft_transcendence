@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import com.ordex.backend.common.entity.StaffAccount;
-import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;

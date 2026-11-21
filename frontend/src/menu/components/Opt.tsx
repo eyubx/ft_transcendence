@@ -1,33 +1,34 @@
 
 import { api } from "@/app/lib/http";
-import { useEffect, useState } from "react";
+// import { useEffect, useState } from "react";
 import type { SupplementProduct, props } from "../types/types";
-
+import { useSupplement } from "../store/useSupplement";
+import { useQuery } from "@tanstack/react-query";
 
 export function Opt({
-  fid,
-  setselectedChoices
+  fid
 }: props) {
-  const [opt, setOpt] = useState<Record<string, SupplementProduct[]>>({});
 
-  useEffect(() => {
-    api.get(`/menu/products/${fid}/supplementproduct`).then(r => setOpt(r.data));
-  }, []);
+  const { toggleId } = useSupplement();
 
-  const toggleId = (option: SupplementProduct) => {
-    setselectedChoices(prev =>
-      prev.includes(option)
-        ? prev.filter(item => item !== option)
-        : [...prev, option]
-    );
-  };
+  const { data, error } = useQuery({
+    queryKey: ["supplemet", fid],
+    queryFn: async () => {
+
+      const res = await api.get<Record<string, SupplementProduct[]>>(`/menu/products/${fid}/supplementproduct`);
+      return res.data;
+    }
+  }
+  )
+  if (error) console.log("error");
+
 
   return (
-    <div className="flex flex-col max-h-100 overflow-y-auto overflow-x-hidden gap-5 ">
-      {Object.entries(opt).map(([type, supp]) => (
-        <div key={type} className="">
+    <div className="flex flex-col overflow-scroll h-50 gap-5 ">
+      {Object.entries(data ?? {}).map(([type, supp]) => (
+        <div key={type} className="  ">
 
-          <div key={type} className="flex flex-col gap-2  ">
+          <div key={type} className="flex flex-col gap-2   ">
             <h3 className="text-lg font-semibold">
               {type}
             </h3>

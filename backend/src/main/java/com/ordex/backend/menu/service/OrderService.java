@@ -53,8 +53,9 @@ public class OrderService {
                                 () -> new ApiException(HttpStatus.NOT_FOUND,
                                         "Supplement not available for this product"));
                 orderItemSupplement.setOrderItem(orderItem);
-                totalPrice = totalPrice.add(SP.getPrice());
+                orderItemSupplement.setPrice(SP.getPrice());
                 orderItemSupplement.setSupplementProduct(SP);
+                totalPrice = totalPrice.add(SP.getPrice());
 
                 supplemetsItem.add(orderItemSupplement);
             }
@@ -67,11 +68,11 @@ public class OrderService {
 
         RestaurantTable table = restaurantTableRepository.findById(order.table())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
-        System.out.println("order->sessionId-> : " + order.sessionId());
+        System.out.println("order->sessionId-> : " + order.type());
                 Session session = sessionRepository.findById(order.sessionId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
         orderEntity.setSession(session);
-        orderEntity.setType(order.type() == "DINE_IN" ? OrderType.DINE_IN : OrderType.TAKEAWAY);
+        orderEntity.setType(order.type());
         if (orderEntity.getType() == OrderType.DINE_IN)
             orderEntity.setTable(table);
         else
