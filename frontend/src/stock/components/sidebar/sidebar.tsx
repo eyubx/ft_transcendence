@@ -24,7 +24,7 @@ export function StockSidebar({ user, onLogout }: Props) {
       <SidebarHeader
         className="
           hidden
-          h-25
+          h-40
           shrink-0
           justify-center
           bg-stock-surface
