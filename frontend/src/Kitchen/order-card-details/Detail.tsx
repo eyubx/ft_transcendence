@@ -23,13 +23,11 @@ interface ItemSupplement {
 
 function SupplementList({ supplement }: ItemSupplement) {
     return (
-        <div className="flex gap-1">
-            <p className="text-sm text-muted-foreground">Supplement:</p>
-            <div>
+        <div className="flex flex-col text-sm text-muted-foreground gap-1">
+            <p>Supplement:</p>        
                 {supplement.map((supp, index) => (
-                    <p key={index} className="text-sm text-muted-foreground">{supp}</p>
+                    <div key={index} >+ {supp}</div>
                 ))}
-            </div>
         </div>
     );
 }
@@ -37,10 +35,10 @@ function SupplementList({ supplement }: ItemSupplement) {
 function DetailList({ items }: OrderListProps) {
     return (
         <div>
-            <Accordion multiple className=" mr-10" defaultValue={["notifications"]}>
+            <Accordion multiple >
                 {items.map((item, index) => (
                     <AccordionItem key={index} value={item.name}>
-                        <AccordionTrigger className="flex items-center gap-1">
+                        <AccordionTrigger className="flex items-center gap-1 cursor-pointer">
                             <div className="border rounded-sm w-8 h-8 flex items-center justify-center font-bold bg-muted">
                                 {item.quantity}x
                             </div>
@@ -48,11 +46,12 @@ function DetailList({ items }: OrderListProps) {
                         </AccordionTrigger>
                         <AccordionContent>
                             {item.note && (
-                                <p className="text-sm text-muted-foreground">
-                                    Note: {item.note}
-                                </p>
+                                <div className="text-sm text-muted-foreground">
+                                    <p>Note:</p>
+                                    <p className="mr-2">{item.note}</p>
+                                </div>
                             )}
-
+                            <br/>
                             {item.supplements.length > 0 &&
                                 <SupplementList supplement={item.supplements} />
                             }
