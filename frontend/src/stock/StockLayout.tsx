@@ -1,3 +1,4 @@
+
 import { useState, type CSSProperties } from "react";
 import { Outlet, useNavigate } from "react-router";
 
@@ -37,6 +38,7 @@ export default function StockLayout() {
     } catch {
       // The store clears the session even when the request fails.
     }
+
     navigate("/accounts/switch", { replace: true });
   };
 
@@ -74,32 +76,38 @@ export default function StockLayout() {
         >
           <div
             className="
+              flex
               min-h-full
               w-full
+              flex-col
               px-6
               py-6
-
               sm:px-7
               sm:py-7
-
               lg:px-8
               lg:py-8
-
               xl:px-10
               xl:py-9
-
               2xl:px-12
               2xl:py-10
             "
           >
-            <div
-              className="
-                mx-auto
-                w-full
-                max-w-[1600px]
-              "
-            >
-              <Outlet />
+            <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col">
+              <div className="flex-1">
+                <Outlet />
+              </div>
+
+              <footer className="mt-10 border-t border-neutral-200/80 pt-4">
+                <div className="flex flex-col items-center justify-between gap-2 text-[11px] text-neutral-400 sm:flex-row">
+                  <p>
+                    © {new Date().getFullYear()} Ordex Stock Manager.
+                  </p>
+
+                  <p>
+                    Inventory Management System
+                  </p>
+                </div>
+              </footer>
             </div>
           </div>
         </main>
