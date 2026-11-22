@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { CalendarDays, Check, ClipboardList, Download, ShoppingBag, Utensils, Wallet } from "lucide-react";
+import { CalendarDays, Check, ClipboardList, Download, Wallet } from "lucide-react";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/app/components/ui/popover";
 import TableReportOrder from "./tableReportOrder";
 import { useDailySalesSummary } from "../hooks/useDailySalesSummary";
 import { useExportOrdersCsv } from "../hooks/useExportOrdersCsv";
 import type { ReportDateRange } from "../interface/dailySalesSummary";
 import { useIsMobile } from "@/app/hooks/use-mobile";
+import SalesChart from "./selesChart";
 
 const TODAY_RANGE: ReportDateRange = { startDate: "", endDate: "" };
 
@@ -108,9 +109,6 @@ export function Reports() {
   const [dateRange, setDateRange] = useState<ReportDateRange>(TODAY_RANGE);
   const query = useDailySalesSummary(dateRange);
   const data = query.data;
-  const dineInPercent = data && data.totalSales > 0
-  ? Math.round((data.totalDineInSales / data.totalSales) * 100) : 0;
-  const TakeawayPercent = data && data.totalSales > 0 ? Math.round((data.totalTakeawaySales/ data.totalSales) * 100) : 0;
   
   if (query.isLoading) {
     return (<div className="flex flex-col items-center justify-center gap-6 h-full">
@@ -136,7 +134,7 @@ export function Reports() {
           <ExportButton dateRange={dateRange} />
         </div>
       </div>
-        <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-3 ">
+        <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-2 ">
           <section className="flex min-h-46 overflow-hidden rounded-lg  bg-[#561B0B] p-6 text-white ">
             <div className=" flex w-full flex-col justify-between">
               <div className="flex items-center justify-between">
@@ -161,36 +159,10 @@ export function Reports() {
             <p className="font-geist text-[2.6rem]  font-bold  text-[#162B3A]">{data?.totalOrders || 0}</p>
             <p className="font-geist text-sm text-[#365C7D]">{data?.countDineInOrders || 0} dine-in&nbsp;&nbsp;·&nbsp;&nbsp;{data?.countTakeawayOrders || 0} takeaway</p>
           </section>
-          <section className="flex min-h-46 flex-col justify-between rounded-[18px] border border-[#D5DEE5] bg-white p-[1.6rem]">
-            <div className="flex items-center gap-4">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#D8E3EA] bg-[#F1F5F9] text-[#526D82]">
-                <Utensils className="size-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-geist text-lg font-medium text-[#365C7D]">Dine-in</p>
-                <p className="font-geist text-base text-[#526D82]">{data?.countDineInOrders || 0} orders</p>
-              </div>
-              <p className="font-geist text-lg font-semibold text-[#163C5B]">{data?.totalDineInSales || 0} MAD</p>
-              <p className="w-12 text-right font-geist text-base text-[#526D82]">{dineInPercent}%</p>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-[#EAD9CF] bg-[#FCF5F0] text-[#C45B32]">
-                <ShoppingBag className="size-5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-geist text-lg font-medium text-[#365C7D]">Takeaway</p>
-                <p className="font-geist text-base text-[#526D82]">{data?.countTakeawayOrders || 0} orders</p>
-              </div>
-              <p className="font-geist text-lg font-semibold text-[#163C5B]">{data?.totalTakeawaySales} MAD</p>
-              <p className="w-12 text-right font-geist text-base text-[#526D82]">{TakeawayPercent}%</p>
-            </div>
-
-            <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#D4A184]">
-              <div className=" bg-[#45677C]"  style={{width: `${dineInPercent}%`}}/>
-            </div>
-          </section>
         </div>
+          <section className="flex min-h-46 flex-col justify-between rounded-[18px] border border-[#D5DEE5] bg-white p-[1.6rem]">
+            {data ? <SalesChart {...data} /> : <p className="font-geist text-base font-medium text-[#365C7D]">No sales data available for the selected period.</p>}
+          </section>
       <TableReportOrder key={`${dateRange.startDate}/${dateRange.endDate}`} dateRange={dateRange} />
     </div>
   );
