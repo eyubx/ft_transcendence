@@ -44,6 +44,7 @@ function TableActivity() {
   if (isLoading) console.log("Loading");
 
   const counts = data?.reduce((count, tables) => {
+    console.log("table->status : " + tables.status)
     tables.status ? count.occupied++ : count.available++;
     tables.needAttention ? count.needAttention++ : count.needAttention
 
@@ -74,7 +75,6 @@ function TableActivity() {
       <main className='p-4 flex flex-col gap-4'>
         <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 '>
           {data?.map((c) => (
-
             <div
               key={c.id}
               onClick={() => (setTable(c.id), update(c.id))}

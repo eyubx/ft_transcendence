@@ -126,13 +126,16 @@ function Navbar() {
         <div className="flex items-center justify-between">
           <Dialog open={open} onOpenChange={setOpen}>
             <div
-			className="text-[2.5rem] font-bold leading-5 tracking-tight text-stock-surface"
-        >
-          Orde<span className="font-extralight text-stock-accent">x</span>{" "}
-          <span className="text-sm tracking-tight font-light text-stock-accent">
-            Menu
-          </span>
-		</div>
+              className="text-[2.5rem] font-bold leading-5 tracking-tight text-stock-surface"
+            >
+              <h1>
+
+                Orde<span className="font-extralight text-stock-accent">x</span>{" "}
+              </h1>
+              <span className="text-sm tracking-tight font-light text-stock-accent">
+                Menu
+              </span>
+            </div>
             <DialogContent className={`bg-orange-50`}>
               <Cart setOpen={setOpen} />
             </DialogContent>

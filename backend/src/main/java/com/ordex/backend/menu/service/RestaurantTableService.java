@@ -30,7 +30,7 @@ public class RestaurantTableService {
     public void setNeddAttention(Long tableid , Long userId) {
         RestaurantTable table = restaurantTableRepository.findById(tableid)
                 .orElseThrow(() -> new RuntimeException("faild to setNeddAtention"));
-        table.setNeedAttention(false);
+        table.setNeedAttention(true);
 
         eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CASHIER , UserRole.WAITER,UserRole.MANAGER ), EventType.TABLE_NEEDS_ATTENTION, 
                 new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())));

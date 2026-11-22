@@ -60,7 +60,7 @@ export const useOrder = create<OrederActions>()(
                 console.log("items : " + useOrder.getState().items);
                 const isexist = useOrder.getState().items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
                 isexist != null ? useOrder.getState().updateItem(isexist, newordr.quantity) : useOrder.getState().addItem(newordr);
-                useCountNote.setState({counter : 0, note : ''});
+                useCountNote.setState({counter : 1, note : ''});
             },
             remouveItem: (wanted) => (
                 set((state) => ({
