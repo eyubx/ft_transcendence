@@ -51,7 +51,7 @@ export function MovementToolbar({
       }
       hasFilters={Boolean(search || movementType)}
       onReset={resetFilters}
-      resultsLabel="Stock movement results"
+      resultsLabel="Movement results"
       itemNoun="movement"
       totalElements={totalElements}
       isFetching={isFetching}
