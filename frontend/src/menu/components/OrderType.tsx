@@ -3,7 +3,9 @@ import { api } from '@/app/lib/http';
 import { Outlet, useNavigate } from "react-router";
 import { useOrder } from "../store/useOrder";
 import { useMutation } from "@tanstack/react-query";
+// import useMenu from "../Hooks/usemenu";
 function OrderType() {
+// useMenu();
     const { dinIn, takeAway } = useOrder();
     const navigate = useNavigate();
     const { mutateAsync } = useMutation({

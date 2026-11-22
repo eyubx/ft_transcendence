@@ -6,6 +6,9 @@ import com.ordex.backend.common.repository.ProductRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.repository.SupplementProductRepository;
+import com.ordex.backend.common.sse.dto.OrderStatusAndId;
+import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
+import com.ordex.backend.common.sse.event.SseEvent;
 import com.ordex.backend.common.sse.service.SseService;
 import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.EventType;
@@ -16,6 +19,7 @@ import com.ordex.backend.menu.api.dto.*;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import java.util.*;
 
@@ -28,6 +32,7 @@ public class OrderService {
         private final SessionRepository sessionRepository;
         private final RestaurantTableRepository restaurantTableRepository;
         private final SseService sseService;
+        private final ApplicationEventPublisher eventPublisher;
 
         @Transactional
         public void createOrder(Long waiterId, OrderRequest order) {
@@ -82,6 +87,19 @@ public class OrderService {
                 List<UserRole> roles = new ArrayList<>();
                 roles.add(UserRole.CHEF);
                 roles.add(UserRole.CASHIER);
-                sseService.sendEvent(waiterId, roles, EventType.ORDER_CREATED, orderEntity);
+                roles.add(UserRole.WAITER);
+                sseService.sendEvent(waiterId, roles, EventType.ORDER_CREATED,
+                                new SseOrderStatusChanged(
+                                                orderEntity.getSession().getId(),
+                                                List.of(new OrderStatusAndId(
+                                                                orderEntity.getId(),
+                                                                "Order is created",
+                                                                orderEntity.getStatus(),
+                                                                orderEntity.getType(),
+                                                                orderEntity.getTable() == null ? null
+                                                                                : orderEntity.getTable().getName()))));
+                eventPublisher.publishEvent(new SseEvent(waiterId,
+                                List.of(UserRole.CHEF, UserRole.CASHIER), EventType.ORDER_CREATED, roles));
+
         }
 }
