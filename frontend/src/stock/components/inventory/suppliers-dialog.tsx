@@ -1,28 +1,43 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  Controller,
+  useForm,
+  useWatch,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import {
   Check,
-  Truck,
   Loader2,
   Pencil,
   Plus,
   Search,
   Trash2,
+  Truck,
   X,
 } from "lucide-react";
 
 import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogContent } from "@/app/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+} from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
+
 import {
   DIALOG_ACTION_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_CONTENT_CLASS,
   DIALOG_FOOTER_CLASS,
+  DIALOG_PRIMARY_ACTION_CLASS,
   StockDialogHeader,
 } from "@/stock/components/common/dialog-parts";
+
 import {
   FieldError,
   INPUT_CLASS,
@@ -30,221 +45,264 @@ import {
 } from "@/stock/components/common/form-field";
 
 import {
-  createSupplier,
-  deleteSupplier,
-  updateSupplier,
-} from "@/stock/service/supplier.service";
-import { suppliersQuery } from "@/stock/queries/inventory-queries";
-import { invalidateStockQueries } from "@/stock/utils/invalidate-stock-queries";
-import type { Supplier } from "@/stock/types/supplier";
-
-import {
   supplierSchema,
   type SupplierFormValues,
 } from "@/stock/schemas/supplier.schema";
+
+import { getApiErrorMessage } from "@/stock/utils/api-error";
+
+import {
+  getSuppliers,
+  createSupplier,
+  updateSupplier,
+  deleteSupplier,
+} from "@/stock/service/supplier.service";
+
+import type { Supplier } from "@/stock/types/supplier";
+
+const suppliersKey = ["stock", "suppliers"] as const;
 
 type SuppliersDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-type SaveSupplierVariables = {
-  id: number | null;
-  name: string;
-};
-
-export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
+export function SuppliersDialog({
+  open,
+  onOpenChange,
+}: SuppliersDialogProps) {
   const queryClient = useQueryClient();
 
+  const suppliers = useQuery({
+    queryKey: suppliersKey,
+    queryFn: getSuppliers,
+  });
+
   const [search, setSearch] = useState("");
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number>();
+  const [deletingId, setDeletingId] = useState<number>();
   const [error, setError] = useState("");
 
   const {
-    register,
+    control,
     handleSubmit,
     reset,
-    control,
+    setError: setFieldError,
+    clearErrors,
     formState: { errors },
   } = useForm<SupplierFormValues>({
     resolver: zodResolver(supplierSchema),
     defaultValues: {
       name: "",
     },
-    mode: "onSubmit",
-    reValidateMode: "onChange",
   });
 
-  const name = useWatch({ control, name: "name" });
-
-  const {
-    data: suppliers = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
-    ...suppliersQuery(),
-    enabled: open,
-    retry: false,
+  const name = useWatch({
+    control,
+    name: "name",
   });
 
-  const refreshSuppliers = async () => {
-    await invalidateStockQueries(queryClient, {
-      suppliers: true,
-      ingredients: true,
-      stats: true,
-    });
-  };
+  const refreshSuppliers = () =>
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: suppliersKey,
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["stock", "ingredients"],
+      }),
+    ]);
 
   const saveMutation = useMutation({
-    mutationFn: ({ id, name }: SaveSupplierVariables) =>
-      id !== null ? updateSupplier(id, name) : createSupplier(name),
+    mutationFn: ({
+      id,
+      name,
+    }: {
+      id?: number;
+      name: string;
+    }) =>
+      id === undefined
+        ? createSupplier(name)
+        : updateSupplier(id, name),
 
-    onSuccess: async () => {
-      await refreshSuppliers();
+    onSuccess: (supplier) => {
+      queryClient.setQueryData<Supplier[]>(
+        suppliersKey,
+        (current) =>
+          [
+            ...(current ?? []).filter(
+              (item) => item.id !== supplier.id,
+            ),
+            supplier,
+          ].sort((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+      );
+
       reset({ name: "" });
-      setEditingId(null);
+      setEditingId(undefined);
       setError("");
+
+      void refreshSuppliers();
     },
 
-    onError: (err) => {
-      setError(err instanceof Error ? err.message : "Unable to save supplier.");
+    onError: (error) => {
+      if (
+        isAxiosError<{ name?: string }>(error) &&
+        error.response?.status === 400 &&
+        typeof error.response.data?.name === "string"
+      ) {
+        setFieldError("name", {
+          message: error.response.data.name,
+        });
+      } else {
+        setError(
+          getApiErrorMessage(
+            error,
+            "Unable to save supplier. Try again.",
+          ),
+        );
+      }
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteSupplier,
 
-    onSuccess: async () => {
-      await refreshSuppliers();
-      setDeletingId(null);
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<Supplier[]>(
+        suppliersKey,
+        (current) =>
+          current?.filter((item) => item.id !== id),
+      );
+
+      setDeletingId(undefined);
       setError("");
+
+      void refreshSuppliers();
     },
 
-    onError: (err) => {
+    onError: (error) => {
       setError(
-        err instanceof Error ? err.message : "Unable to delete supplier.",
+        getApiErrorMessage(
+          error,
+          "Unable to delete supplier. Try again.",
+        ),
       );
     },
   });
 
-  const isBusy = saveMutation.isPending || deleteMutation.isPending;
+  const busy =
+    saveMutation.isPending || deleteMutation.isPending;
 
-  const searchTerm = search.trim().toLowerCase();
-  const filteredSuppliers = searchTerm
-    ? suppliers.filter((supplier) =>
-        supplier.name.toLowerCase().includes(searchTerm),
-      )
-    : suppliers;
-
-  const resetForm = () => {
-    reset({ name: "" });
-    setSearch("");
-    setEditingId(null);
-    setDeletingId(null);
-    setError("");
-  };
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (isBusy) return;
-
-    if (!nextOpen) {
-      resetForm();
-    }
-
-    onOpenChange(nextOpen);
-  };
+  const filtered = (suppliers.data ?? []).filter(
+    (supplier) =>
+      supplier.name
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
 
   const startEditing = (supplier: Supplier) => {
     setEditingId(supplier.id);
-    setDeletingId(null);
+    setDeletingId(undefined);
     setError("");
-
-    reset({
-      name: supplier.name,
-    });
+    clearErrors();
+    reset({ name: supplier.name });
   };
 
   const cancelEditing = () => {
-    setEditingId(null);
+    setEditingId(undefined);
     setError("");
+    clearErrors();
     reset({ name: "" });
   };
 
-  const onSubmit = (values: SupplierFormValues) => {
-    setError("");
-
-    saveMutation.mutate({
-      id: editingId,
-      name: values.name.trim(),
-    });
-  };
-
-  const handleDelete = (id: number) => {
-    setError("");
-    deleteMutation.mutate(id);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent showCloseButton={!isBusy} className={DIALOG_CONTENT_CLASS}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!busy) onOpenChange(nextOpen);
+      }}
+    >
+      <DialogContent
+        className={DIALOG_CONTENT_CLASS}
+        showCloseButton={!busy}
+      >
         <StockDialogHeader
           icon={Truck}
           title="Manage suppliers"
-          description="Manage your inventory suppliers."
+          description="Manage your ingredient suppliers."
         />
 
         <div className={DIALOG_BODY_CLASS}>
           <form
-            onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="flex items-start gap-2"
+            onSubmit={handleSubmit((values) => {
+              if (busy) return;
+
+              setError("");
+              clearErrors();
+
+              saveMutation.mutate({
+                id: editingId,
+                name: values.name.trim(),
+              });
+            })}
           >
             <div className="min-w-0 flex-1">
-              <label htmlFor="supplier-name" className={LABEL_CLASS}>
+              <label
+                htmlFor="supplier-name"
+                className={LABEL_CLASS}
+              >
                 Supplier name
               </label>
 
-              <Input
-                id="supplier-name"
-                {...register("name")}
-                placeholder="Enter supplier name"
-                maxLength={100}
-                disabled={isBusy}
-                aria-invalid={Boolean(errors.name)}
-                className={INPUT_CLASS}
+              <Controller
+                control={control}
+                name="name"
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    value={field.value ?? ""}
+                    id="supplier-name"
+                    className={INPUT_CLASS}
+                    placeholder="Enter supplier name"
+                    maxLength={100}
+                    disabled={busy}
+                    aria-invalid={!!errors.name}
+                  />
+                )}
               />
 
               <FieldError message={errors.name?.message} />
             </div>
 
-            <div className="flex shrink-0 items-center gap-1 pt-[22px]">
+            <div className="flex shrink-0 items-center gap-1 pt-5.5">
               <Button
                 type="submit"
-                disabled={isBusy || !name?.trim()}
-                className="h-9 rounded-md bg-[#F54E1E] px-3 text-xs text-white hover:bg-[#E34419]"
+                className={`${DIALOG_PRIMARY_ACTION_CLASS} px-3`}
+                disabled={busy || !name?.trim()}
               >
                 {saveMutation.isPending ? (
                   <Loader2 className="size-4 animate-spin" />
-                ) : editingId !== null ? (
-                  <Check className="size-4" />
-                ) : (
+                ) : editingId === undefined ? (
                   <Plus className="size-4" />
+                ) : (
+                  <Check className="size-4" />
                 )}
 
-                {editingId !== null ? "Save" : "Add"}
+                {editingId === undefined ? "Add" : "Save"}
               </Button>
 
-              {editingId !== null && (
+              {editingId !== undefined && (
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
                   className="size-9 rounded-md"
-                  disabled={isBusy}
-                  onClick={cancelEditing}
+                  disabled={busy}
                   aria-label="Cancel editing"
+                  onClick={cancelEditing}
                 >
                   <X className="size-4" />
                 </Button>
@@ -259,7 +317,11 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
           )}
 
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+            <Search
+              aria-hidden
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+            />
+
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -269,23 +331,32 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
             />
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-700">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-neutral-700">
               All suppliers
             </span>
-            <span className="text-xs text-neutral-400">
-              {suppliers.length} total
+
+            <span className="text-neutral-400">
+              {suppliers.data?.length ?? 0} total
             </span>
           </div>
 
-          <div className="divide-y divide-neutral-100 overflow-hidden rounded-md border border-neutral-200">
-            {isLoading ? (
-              <div className="flex items-center justify-center gap-2 p-8 text-xs text-neutral-500">
-                <Loader2 className="size-4 animate-spin" />
+          <div
+            aria-busy={suppliers.isFetching}
+            className="divide-y divide-neutral-100 overflow-hidden rounded-md border border-neutral-200"
+          >
+            {suppliers.isPending ? (
+              <p
+                role="status"
+                className="p-8 text-center text-xs text-neutral-500"
+              >
                 Loading suppliers...
-              </div>
-            ) : isError ? (
-              <div className="space-y-3 p-6 text-center">
+              </p>
+            ) : suppliers.isError ? (
+              <div
+                role="alert"
+                className="space-y-3 p-6 text-center"
+              >
                 <p className="text-xs text-red-600">
                   Unable to load suppliers.
                 </p>
@@ -294,24 +365,28 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => void refetch()}
-                  className="h-9 rounded-md px-4 text-xs"
+                  onClick={() => void suppliers.refetch()}
                 >
                   Try again
                 </Button>
               </div>
-            ) : filteredSuppliers.length === 0 ? (
+            ) : filtered.length === 0 ? (
               <div className="p-8 text-center">
-                <Truck className="mx-auto mb-2 size-6 text-neutral-300" />
+                <Truck
+                  aria-hidden
+                  className="mx-auto mb-2 size-6 text-neutral-300"
+                />
+
                 <p className="text-sm font-medium text-neutral-700">
                   No suppliers found
                 </p>
+
                 <p className="mt-1 text-xs text-neutral-400">
                   Add a supplier or try another search.
                 </p>
               </div>
             ) : (
-              filteredSuppliers.map((supplier) => (
+              filtered.map((supplier) => (
                 <div
                   key={supplier.id}
                   className="flex min-h-12 items-center justify-between gap-3 px-3 py-2"
@@ -326,11 +401,16 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
 
                       <Button
                         type="button"
-                        size="sm"
                         variant="destructive"
+                        size="sm"
                         className="h-7 rounded-md px-2 text-xs"
-                        disabled={isBusy}
-                        onClick={() => handleDelete(supplier.id)}
+                        disabled={busy}
+                        onClick={() => {
+                          if (!busy) {
+                            setError("");
+                            deleteMutation.mutate(supplier.id);
+                          }
+                        }}
                       >
                         {deleteMutation.isPending ? (
                           <Loader2 className="size-3 animate-spin" />
@@ -341,12 +421,15 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
 
                       <Button
                         type="button"
-                        size="icon"
                         variant="ghost"
-                        className="size-7 rounded-md"
-                        disabled={isBusy}
-                        onClick={() => setDeletingId(null)}
+                        size="icon"
+                        className="size-7"
+                        disabled={busy}
                         aria-label="Cancel deletion"
+                        onClick={() => {
+                          setDeletingId(undefined);
+                          setError("");
+                        }}
                       >
                         <X className="size-3.5" />
                       </Button>
@@ -355,29 +438,30 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
                     <div className="flex shrink-0 items-center gap-1">
                       <Button
                         type="button"
-                        size="icon"
                         variant="ghost"
-                        className="size-8 rounded-md text-neutral-500 hover:text-neutral-900"
-                        disabled={isBusy}
-                        onClick={() => startEditing(supplier)}
+                        size="icon"
+                        className="size-8 text-neutral-500"
+                        disabled={busy}
                         aria-label={`Edit ${supplier.name}`}
+                        onClick={() => startEditing(supplier)}
                       >
                         <Pencil className="size-3.5" />
                       </Button>
 
                       <Button
                         type="button"
-                        size="icon"
                         variant="ghost"
-                        className="size-8 rounded-md text-neutral-400 hover:bg-red-50 hover:text-red-600"
-                        disabled={isBusy}
+                        size="icon"
+                        className="size-8 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                        disabled={busy}
+                        aria-label={`Delete ${supplier.name}`}
                         onClick={() => {
                           setDeletingId(supplier.id);
-                          setEditingId(null);
-                          reset({ name: "" });
+                          setEditingId(undefined);
                           setError("");
+                          clearErrors();
+                          reset({ name: "" });
                         }}
-                        aria-label={`Delete ${supplier.name}`}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
@@ -387,6 +471,10 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
               ))
             )}
           </div>
+          <p className="text-xs text-neutral-500">
+            Suppliers assigned to existing ingredients may not be
+            deleted.
+          </p>
         </div>
 
         <div className={DIALOG_FOOTER_CLASS}>
@@ -394,8 +482,8 @@ export function SuppliersDialog({ open, onOpenChange }: SuppliersDialogProps) {
             type="button"
             variant="outline"
             className={DIALOG_ACTION_CLASS}
-            onClick={() => handleOpenChange(false)}
-            disabled={isBusy}
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
           >
             Close
           </Button>

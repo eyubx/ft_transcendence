@@ -4,8 +4,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  useWatch,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import {
   Check,
   Folder,
@@ -18,15 +23,21 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/app/components/ui/button";
-import { Dialog, DialogContent } from "@/app/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+} from "@/app/components/ui/dialog";
 import { Input } from "@/app/components/ui/input";
+
 import {
   DIALOG_ACTION_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_CONTENT_CLASS,
   DIALOG_FOOTER_CLASS,
+  DIALOG_PRIMARY_ACTION_CLASS,
   StockDialogHeader,
 } from "@/stock/components/common/dialog-parts";
+
 import {
   FieldError,
   INPUT_CLASS,
@@ -34,231 +45,267 @@ import {
 } from "@/stock/components/common/form-field";
 
 import {
-  createCategory,
-  deleteCategory,
-  updateCategory,
-} from "@/stock/service/category.service";
-import { categoriesQuery } from "@/stock/queries/inventory-queries";
-import { invalidateStockQueries } from "@/stock/utils/invalidate-stock-queries";
-import type { Category } from "@/stock/types/category";
-
-import {
   categorySchema,
   type CategoryFormValues,
 } from "@/stock/schemas/category.schema";
 
+import { getApiErrorMessage } from "@/stock/utils/api-error";
+
+import {
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from "@/stock/service/category.service";
+
+import type { Category } from "@/stock/types/category";
+
+const categoriesKey = ["stock", "ingredient-categories"] as const;
+
 type CategoriesDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-};
-
-type SaveCategoryVariables = {
-  id: number | null;
-  title: string;
+  onDeleted?: (id: number) => void;
 };
 
 export function CategoriesDialog({
   open,
   onOpenChange,
+  onDeleted,
 }: CategoriesDialogProps) {
   const queryClient = useQueryClient();
 
+  const categories = useQuery({
+    queryKey: categoriesKey,
+    queryFn: getCategories,
+  });
+
   const [search, setSearch] = useState("");
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number>();
+  const [deletingId, setDeletingId] = useState<number>();
   const [error, setError] = useState("");
 
   const {
-    register,
+    control,
     handleSubmit,
     reset,
-    control,
+    setError: setFieldError,
+    clearErrors,
     formState: { errors },
   } = useForm<CategoryFormValues>({
     resolver: zodResolver(categorySchema),
     defaultValues: {
       title: "",
     },
-    mode: "onSubmit",
-    reValidateMode: "onChange",
   });
 
-  const title = useWatch({ control, name: "title" });
-
-  const {
-    data: categories = [],
-    isLoading,
-    isError,
-    refetch,
-  } = useQuery({
-    ...categoriesQuery(),
-    enabled: open,
-    retry: false,
+  const title = useWatch({
+    control,
+    name: "title",
   });
 
-  const refreshCategories = async () => {
-    await invalidateStockQueries(queryClient, {
-      categories: true,
-      ingredients: true,
-      stats: true,
-    });
-  };
+  const refreshCategories = () =>
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: categoriesKey,
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["stock", "ingredients"],
+      }),
+    ]);
 
   const saveMutation = useMutation({
-    mutationFn: ({ id, title }: SaveCategoryVariables) =>
-      id !== null
-        ? updateCategory(id, title)
-        : createCategory(title),
+    mutationFn: ({
+      id,
+      title,
+    }: {
+      id?: number;
+      title: string;
+    }) =>
+      id === undefined
+        ? createCategory(title)
+        : updateCategory(id, title),
 
-    onSuccess: async () => {
-      await refreshCategories();
+    onSuccess: (category) => {
+      queryClient.setQueryData<Category[]>(
+        categoriesKey,
+        (current) =>
+          [
+            ...(current ?? []).filter(
+              (item) => item.id !== category.id,
+            ),
+            category,
+          ].sort((a, b) =>
+            a.title.localeCompare(b.title),
+          ),
+      );
+
       reset({ title: "" });
-      setEditingId(null);
+      setEditingId(undefined);
       setError("");
+
+      void refreshCategories();
     },
 
-    onError: (err) => {
-      setError(
-        err instanceof Error ? err.message : "Unable to save category.",
-      );
+    onError: (error) => {
+      if (
+        isAxiosError<{ title?: string }>(error) &&
+        error.response?.status === 400 &&
+        typeof error.response.data?.title === "string"
+      ) {
+        setFieldError("title", {
+          message: error.response.data.title,
+        });
+      } else {
+        setError(
+          getApiErrorMessage(
+            error,
+            "Unable to save ingredient category. Try again.",
+          ),
+        );
+      }
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteCategory,
 
-    onSuccess: async () => {
-      await refreshCategories();
-      setDeletingId(null);
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<Category[]>(
+        categoriesKey,
+        (current) =>
+          current?.filter((item) => item.id !== id),
+      );
+
+      onDeleted?.(id);
+      setDeletingId(undefined);
       setError("");
+
+      void refreshCategories();
     },
 
-    onError: (err) => {
+    onError: (error) => {
       setError(
-        err instanceof Error ? err.message : "Unable to delete category.",
+        getApiErrorMessage(
+          error,
+          "Unable to delete ingredient category. Try again.",
+        ),
       );
     },
   });
 
-  const isBusy = saveMutation.isPending || deleteMutation.isPending;
+  const busy =
+    saveMutation.isPending || deleteMutation.isPending;
 
-  const searchTerm = search.trim().toLowerCase();
-  const filteredCategories = searchTerm
-    ? categories.filter((category) =>
-        category.title.toLowerCase().includes(searchTerm),
-      )
-    : categories;
-
-  const resetForm = () => {
-    reset({ title: "" });
-    setSearch("");
-    setEditingId(null);
-    setDeletingId(null);
-    setError("");
-  };
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (isBusy) return;
-
-    if (!nextOpen) {
-      resetForm();
-    }
-
-    onOpenChange(nextOpen);
-  };
+  const filtered = (categories.data ?? []).filter(
+    (category) =>
+      category.title
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  );
 
   const startEditing = (category: Category) => {
     setEditingId(category.id);
-    setDeletingId(null);
+    setDeletingId(undefined);
     setError("");
-
-    reset({
-      title: category.title,
-    });
+    clearErrors();
+    reset({ title: category.title });
   };
 
   const cancelEditing = () => {
-    setEditingId(null);
+    setEditingId(undefined);
     setError("");
+    clearErrors();
     reset({ title: "" });
   };
 
-  const onSubmit = (values: CategoryFormValues) => {
-    setError("");
-
-    saveMutation.mutate({
-      id: editingId,
-      title: values.title.trim(),
-    });
-  };
-
-  const handleDelete = (id: number) => {
-    setError("");
-    deleteMutation.mutate(id);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!busy) onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent
-        showCloseButton={!isBusy}
         className={DIALOG_CONTENT_CLASS}
+        showCloseButton={!busy}
       >
         <StockDialogHeader
           icon={Folder}
           title="Manage categories"
-          description="Organize your inventory categories."
+          description="Organize your ingredient categories."
         />
 
         <div className={DIALOG_BODY_CLASS}>
           <form
-            onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="flex items-start gap-2"
+            onSubmit={handleSubmit((values) => {
+              if (busy) return;
+
+              setError("");
+              clearErrors();
+
+              saveMutation.mutate({
+                id: editingId,
+                title: values.title.trim(),
+              });
+            })}
           >
             <div className="min-w-0 flex-1">
-              <label htmlFor="category-title" className={LABEL_CLASS}>
+              <label
+                htmlFor="ingredient-category-title"
+                className={LABEL_CLASS}
+              >
                 Category name
               </label>
 
-              <Input
-                id="category-title"
-                {...register("title")}
-                placeholder="Enter category name"
-                maxLength={100}
-                disabled={isBusy}
-                aria-invalid={Boolean(errors.title)}
-                className={INPUT_CLASS}
+              <Controller
+                control={control}
+                name="title"
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    value={field.value ?? ""}
+                    id="ingredient-category-title"
+                    className={INPUT_CLASS}
+                    placeholder="Enter category name"
+                    maxLength={100}
+                    disabled={busy}
+                    aria-invalid={!!errors.title}
+                  />
+                )}
               />
 
               <FieldError message={errors.title?.message} />
             </div>
 
-            <div className="flex shrink-0 items-center gap-1 pt-[22px]">
+            <div className="flex shrink-0 items-center gap-1 pt-5.5">
               <Button
                 type="submit"
-                disabled={isBusy || !title?.trim()}
-                className="h-9 rounded-md bg-[#F54E1E] px-3 text-xs text-white hover:bg-[#E34419]"
+                className={`${DIALOG_PRIMARY_ACTION_CLASS} px-3`}
+                disabled={busy || !title?.trim()}
               >
                 {saveMutation.isPending ? (
                   <Loader2 className="size-4 animate-spin" />
-                ) : editingId !== null ? (
-                  <Check className="size-4" />
-                ) : (
+                ) : editingId === undefined ? (
                   <Plus className="size-4" />
+                ) : (
+                  <Check className="size-4" />
                 )}
 
-                {editingId !== null ? "Save" : "Add"}
+                {editingId === undefined ? "Add" : "Save"}
               </Button>
 
-              {editingId !== null && (
+              {editingId !== undefined && (
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
                   className="size-9 rounded-md"
-                  disabled={isBusy}
-                  onClick={cancelEditing}
+                  disabled={busy}
                   aria-label="Cancel editing"
+                  onClick={cancelEditing}
                 >
                   <X className="size-4" />
                 </Button>
@@ -273,59 +320,76 @@ export function CategoriesDialog({
           )}
 
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+            <Search
+              aria-hidden
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+            />
+
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search categories..."
-              aria-label="Search categories"
+              aria-label="Search ingredient categories"
               className={`${INPUT_CLASS} pl-9`}
             />
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-neutral-700">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-neutral-700">
               All categories
             </span>
-            <span className="text-xs text-neutral-400">
-              {categories.length} total
+
+            <span className="text-neutral-400">
+              {categories.data?.length ?? 0} total
             </span>
           </div>
 
-          <div className="divide-y divide-neutral-100 overflow-hidden rounded-md border border-neutral-200">
-            {isLoading ? (
-              <div className="flex items-center justify-center gap-2 p-8 text-xs text-neutral-500">
-                <Loader2 className="size-4 animate-spin" />
+          <div
+            aria-busy={categories.isFetching}
+            className="divide-y divide-neutral-100 overflow-hidden rounded-md border border-neutral-200"
+          >
+            {categories.isPending ? (
+              <p
+                role="status"
+                className="p-8 text-center text-xs text-neutral-500"
+              >
                 Loading categories...
-              </div>
-            ) : isError ? (
-              <div className="space-y-3 p-6 text-center">
+              </p>
+            ) : categories.isError ? (
+              <div
+                role="alert"
+                className="space-y-3 p-6 text-center"
+              >
                 <p className="text-xs text-red-600">
-                  Unable to load categories.
+                  Unable to load ingredient categories.
                 </p>
 
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => void refetch()}
-                  className="h-9 rounded-md px-4 text-xs"
+                  onClick={() => void categories.refetch()}
                 >
                   Try again
                 </Button>
               </div>
-            ) : filteredCategories.length === 0 ? (
+            ) : filtered.length === 0 ? (
               <div className="p-8 text-center">
-                <Folder className="mx-auto mb-2 size-6 text-neutral-300" />
+                <Folder
+                  aria-hidden
+                  className="mx-auto mb-2 size-6 text-neutral-300"
+                />
+
                 <p className="text-sm font-medium text-neutral-700">
                   No categories found
                 </p>
+
                 <p className="mt-1 text-xs text-neutral-400">
                   Add a category or try another search.
                 </p>
               </div>
             ) : (
-              filteredCategories.map((category) => (
+              filtered.map((category) => (
                 <div
                   key={category.id}
                   className="flex min-h-12 items-center justify-between gap-3 px-3 py-2"
@@ -342,11 +406,16 @@ export function CategoriesDialog({
 
                       <Button
                         type="button"
-                        size="sm"
                         variant="destructive"
+                        size="sm"
                         className="h-7 rounded-md px-2 text-xs"
-                        disabled={isBusy}
-                        onClick={() => handleDelete(category.id)}
+                        disabled={busy}
+                        onClick={() => {
+                          if (!busy) {
+                            setError("");
+                            deleteMutation.mutate(category.id);
+                          }
+                        }}
                       >
                         {deleteMutation.isPending ? (
                           <Loader2 className="size-3 animate-spin" />
@@ -357,12 +426,15 @@ export function CategoriesDialog({
 
                       <Button
                         type="button"
-                        size="icon"
                         variant="ghost"
-                        className="size-7 rounded-md"
-                        disabled={isBusy}
-                        onClick={() => setDeletingId(null)}
+                        size="icon"
+                        className="size-7"
+                        disabled={busy}
                         aria-label="Cancel deletion"
+                        onClick={() => {
+                          setDeletingId(undefined);
+                          setError("");
+                        }}
                       >
                         <X className="size-3.5" />
                       </Button>
@@ -371,29 +443,30 @@ export function CategoriesDialog({
                     <div className="flex shrink-0 items-center gap-1">
                       <Button
                         type="button"
-                        size="icon"
                         variant="ghost"
-                        className="size-8 rounded-md text-neutral-500 hover:text-neutral-900"
-                        disabled={isBusy}
-                        onClick={() => startEditing(category)}
+                        size="icon"
+                        className="size-8 text-neutral-500"
+                        disabled={busy}
                         aria-label={`Edit ${category.title}`}
+                        onClick={() => startEditing(category)}
                       >
                         <Pencil className="size-3.5" />
                       </Button>
 
                       <Button
                         type="button"
-                        size="icon"
                         variant="ghost"
-                        className="size-8 rounded-md text-neutral-400 hover:bg-red-50 hover:text-red-600"
-                        disabled={isBusy}
+                        size="icon"
+                        className="size-8 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                        disabled={busy}
+                        aria-label={`Delete ${category.title}`}
                         onClick={() => {
                           setDeletingId(category.id);
-                          setEditingId(null);
-                          reset({ title: "" });
+                          setEditingId(undefined);
                           setError("");
+                          clearErrors();
+                          reset({ title: "" });
                         }}
-                        aria-label={`Delete ${category.title}`}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>
@@ -403,6 +476,11 @@ export function CategoriesDialog({
               ))
             )}
           </div>
+
+          <p className="text-xs text-neutral-500">
+            Categories assigned to existing ingredients may not be
+            deleted.
+          </p>
         </div>
 
         <div className={DIALOG_FOOTER_CLASS}>
@@ -410,8 +488,8 @@ export function CategoriesDialog({
             type="button"
             variant="outline"
             className={DIALOG_ACTION_CLASS}
-            onClick={() => handleOpenChange(false)}
-            disabled={isBusy}
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
           >
             Close
           </Button>

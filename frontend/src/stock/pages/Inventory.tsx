@@ -1,3 +1,4 @@
+
 import { useInventoryStore } from "@/stock/stores/inventory";
 
 import InventoryHeader from "@/stock/components/inventory/inventory-header";
@@ -22,21 +23,48 @@ export default function Inventory() {
   const setPage = useInventoryStore((state) => state.setPage);
   const setPageSize = useInventoryStore((state) => state.setPageSize);
 
-  const isAddIngredientOpen = useInventoryStore((state) => state.isAddIngredientOpen);
-  const isCategoriesOpen = useInventoryStore((state) => state.isCategoriesOpen);
-  const isSuppliersOpen = useInventoryStore((state) => state.isSuppliersOpen);
-  const isEditIngredientOpen = useInventoryStore((state) => state.isEditIngredientOpen);
-  const isArchiveIngredientOpen = useInventoryStore((state) => state.isArchiveIngredientOpen);
-  const selectedIngredient = useInventoryStore((state) => state.selectedIngredient);
+  const isAddIngredientOpen = useInventoryStore(
+    (state) => state.isAddIngredientOpen,
+  );
+  const isCategoriesOpen = useInventoryStore(
+    (state) => state.isCategoriesOpen,
+  );
+  const isSuppliersOpen = useInventoryStore(
+    (state) => state.isSuppliersOpen,
+  );
+  const isEditIngredientOpen = useInventoryStore(
+    (state) => state.isEditIngredientOpen,
+  );
+  const isArchiveIngredientOpen = useInventoryStore(
+    (state) => state.isArchiveIngredientOpen,
+  );
 
-  const setAddIngredientOpen = useInventoryStore((state) => state.setAddIngredientOpen);
-  const setCategoriesOpen = useInventoryStore((state) => state.setCategoriesOpen);
-  const setSuppliersOpen = useInventoryStore((state) => state.setSuppliersOpen);
+  const selectedIngredient = useInventoryStore(
+    (state) => state.selectedIngredient,
+  );
 
-  const openEditIngredient = useInventoryStore((state) => state.openEditIngredient);
-  const openArchiveIngredient = useInventoryStore((state) => state.openArchiveIngredient);
-  const closeEditIngredient = useInventoryStore((state) => state.closeEditIngredient);
-  const closeArchiveIngredient = useInventoryStore((state) => state.closeArchiveIngredient);
+  const setAddIngredientOpen = useInventoryStore(
+    (state) => state.setAddIngredientOpen,
+  );
+  const setCategoriesOpen = useInventoryStore(
+    (state) => state.setCategoriesOpen,
+  );
+  const setSuppliersOpen = useInventoryStore(
+    (state) => state.setSuppliersOpen,
+  );
+
+  const openEditIngredient = useInventoryStore(
+    (state) => state.openEditIngredient,
+  );
+  const openArchiveIngredient = useInventoryStore(
+    (state) => state.openArchiveIngredient,
+  );
+  const closeEditIngredient = useInventoryStore(
+    (state) => state.closeEditIngredient,
+  );
+  const closeArchiveIngredient = useInventoryStore(
+    (state) => state.closeArchiveIngredient,
+  );
 
   const trimmedSearch = useDebouncedValue(search, 400).trim();
 
@@ -46,7 +74,14 @@ export default function Inventory() {
     ...(trimmedSearch && { search: trimmedSearch }),
     ...(status && { status }),
   };
-  const { data, isLoading, isFetching, isError, refetch } = useInventory(queryParams);
+
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = useInventory(queryParams);
 
   const hasFilters = Boolean(trimmedSearch || status);
 
