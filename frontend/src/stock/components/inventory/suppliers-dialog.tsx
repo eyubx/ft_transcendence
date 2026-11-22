@@ -471,6 +471,10 @@ export function SuppliersDialog({
               ))
             )}
           </div>
+          <p className="text-xs text-neutral-500">
+            Suppliers assigned to existing ingredients may not be
+            deleted.
+          </p>
         </div>
 
         <div className={DIALOG_FOOTER_CLASS}>
