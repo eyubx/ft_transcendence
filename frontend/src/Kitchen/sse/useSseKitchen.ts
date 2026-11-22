@@ -6,10 +6,10 @@ import { api } from "@/app/lib/http";
 
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
+    const token = useAuthStore.getState().accessToken;
 
     useEffect(() => {
         const controller = new AbortController();
-        const token = useAuthStore.getState().accessToken;
 
         if (!token) return;
 
@@ -33,5 +33,5 @@ export default function useSseKitchen() {
         });
 
         return () => controller.abort();
-    }, [queryClient]);
+    }, [queryClient, token]);
 }
