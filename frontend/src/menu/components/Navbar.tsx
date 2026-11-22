@@ -10,6 +10,7 @@ import {
 import Cart from "./Cart";
 import { useOrder } from "../store/useOrder";
 import { useBlocker, useNavigate, useNavigationType } from "react-router";
+import { useMutation } from "@tanstack/react-query";
 
 
 
@@ -54,24 +55,42 @@ function Navbar() {
     return () => clearTimeout(time);
   }, [cooldown]);
 
-  const callWaiter = async (tableId: number) => {
-    if (cooldown > 0) return;
-    try {
-      // check about use mutation in the coull down 
+  const { mutate: callWaiter } = useMutation({
+    mutationFn: async (tableId: number) => {
+      if (cooldown > 0) return;
+
       const res = await api.put(`/menu/tables/needattention/${tableId}`);
-      console.log("status : " + res.status);
-      console.log("headers : " + res.headers);
-      console.log("data : " + res.data);
-    } catch (error) {
-      console.error(error);
+      return res.data;
+
+    },
+    onSuccess: () => {
+      setCooldown(30);
+      setShowing(true);
+      setTimeout(() => {
+        setShowing(false);
+      }, 1000);
     }
 
-    setCooldown(30);
-    setShowing(true);
-    setTimeout(() => {
-      setShowing(false);
-    }, 1000);
-  }
+  })
+
+  // const callWaiter = async (tableId: number) => {
+  //   if (cooldown > 0) return;
+  //   try {
+  //     // check about use mutation in the coull down 
+  //     const res = await api.put(`/menu/tables/needattention/${tableId}`);
+  //     console.log("status : " + res.status);
+  //     console.log("headers : " + res.headers);
+  //     console.log("data : " + res.data);
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+
+  //   setCooldown(30);
+  //   setShowing(true);
+  //   setTimeout(() => {
+  //     setShowing(false);
+  //   }, 1000);
+  // }
   const navigate = useNavigate();
   const action = useNavigationType();
   const block = useBlocker(() => action === "POP");
@@ -86,20 +105,20 @@ function Navbar() {
     }
   }, [verifyPin])
 
-  const closeSession = async () => {
-    // close the sessio the client 
-    try {
+  const { mutate } = useMutation({
+    mutationFn: async (tableId: number) => {
+
       const res = await api.delete(`/menu/tables/${tableId}/session`);
+      // close the sessio the client 
+
       console.log(res.status);
-    } catch (error) {
-      console.error(error)
     }
-    verifyPin ? navigate("/menu") : null;
-  }
+  })
+  verifyPin ? navigate("/menu") : null;
 
 
   return (
-    <nav className="sticky top-0 z-50 mx-auto w-full max-w-7xl mb-6 border-b border-[#eadfd4] bg-[#f7f3ed]/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
+    <nav className="sticky top-0 z-50 mx-auto w-full max-w-7xl mb-6 border-b border-[#eadfd4] bg-[#F8FAFC] px-4 py-4  sm:px-6 lg:px-8">
       <div>
         <div className="flex flex-col">
           {showing && <Notify />}
@@ -131,7 +150,7 @@ function Navbar() {
               </DialogTrigger>
               <div className="bg-white border border-[#ddcfc4] active:shadow transition active:border-orange-600 rounded-full p-3 active:scale-95">
                 < PowerCircleIcon
-                  onClick={closeSession}
+                  onClick={() => mutate(tableId)}
                   className="text-[#f74812] size-8 " />
               </div>
             </div>

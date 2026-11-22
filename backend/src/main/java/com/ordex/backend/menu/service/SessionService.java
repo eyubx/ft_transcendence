@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import com.ordex.backend.common.entity.StaffAccount;
-import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
@@ -36,6 +35,7 @@ public class SessionService {
                 newSession.setWaiterStaffAccount(waiter);
                 newSession.setTable(table);
                 sessionRepository.save(newSession);
+                // table was reserved so i have to send and event ?
                 return newSession.getId();
         }
 

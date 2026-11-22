@@ -9,6 +9,8 @@ import com.ordex.backend.menu.projection.ResturantTableProjection;
 import com.ordex.backend.menu.service.RestaurantTableService;
 
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,7 +27,7 @@ public class RestaurantTableController {
     }
 
     @PutMapping("/needattention/{id}")
-    public void updateNeedAttention(@PathVariable Long id) {
-        restaurantTableService.setNeddAttention(id);
+    public void updateNeedAttention(@AuthenticationPrincipal Long waiterId, @PathVariable Long id) {
+        restaurantTableService.setNeddAttention(id, waiterId);
     }
 }

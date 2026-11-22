@@ -1,7 +1,5 @@
-import { useState } from "react";
 import { MdAdd } from "react-icons/md";
-import { useCount } from "../store/useCount";
-import { isEqual, omit } from "lodash";
+import { useCountNote } from "../store/useCountNote";
 import { useOrder } from "../store/useOrder";
 import {
   useQuery
@@ -15,15 +13,11 @@ import {
   DialogClose
 } from "@/app/components/ui/dialog";
 import { api } from "@/app/lib/http";
-import type { Choicespros, SupplementProduct, orderitem } from "../types/types";
-type Product = { id: number, image: string, price: number, description: string, title: string }
+import type { Choicespros, Product } from "../types/types";
 function Products({ sid, setFid }: Choicespros) {
 
-  const { counter, increment, decrement } = useCount();
-  const [suppprice] = useState(0)
-  const { items, addItem, updateItem } = useOrder();
-  const [note, setNote] = useState('');
-  const [selectedChoices, setselectedChoices] = useState<SupplementProduct[]>([]);
+  const { counter, setNote, increment, decrement } = useCountNote();
+  const { createOrderItem } = useOrder();
 
   const { data, error, isLoading } = useQuery<Product[]>({
     queryKey: ["product", sid],
@@ -31,32 +25,13 @@ function Products({ sid, setFid }: Choicespros) {
       const res = await api.get(`/menu/${sid}/products`)
       return res.data;
     },
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 10,
   });
   if (error) console.log("error");
   if (isLoading) console.log("loading");
 
-
-  const handleAdd = (c: Product) => {
-    const newordr: orderitem = {
-      cartId: crypto.randomUUID(),
-      foodId: c.id,
-      name: c.title,
-      quantity: counter,
-      note: note,
-      image: c.image,
-      price: c.price + suppprice,
-      total: (suppprice + c.price) * counter,
-      options: selectedChoices,
-    }
-
-    const isexist = items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
-    isexist != null ? updateItem(isexist, newordr.quantity) : addItem(newordr);
-    setNote('');
-  }
+// i have to reset the order status to display it in the front 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
+    <div className="grid rounded-2xl grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
       {data?.map((c) => (
         <div
           key={c.id}
@@ -154,7 +129,6 @@ function Products({ sid, setFid }: Choicespros) {
 
                   <Opt
                     fid={c.id}
-                    setselectedChoices={setselectedChoices}
                   />
 
                   <div className="flex flex-col gap-2">
@@ -163,7 +137,6 @@ function Products({ sid, setFid }: Choicespros) {
                     </label>
 
                     <textarea
-                      value={note}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Add a note..."
                       rows={3}
@@ -176,7 +149,7 @@ function Products({ sid, setFid }: Choicespros) {
                   </div>
                   <DialogClose render={
                     <Button
-                      onClick={() => handleAdd(c)}
+                      onClick={() => createOrderItem(c)}
                       className="
                     h-12 w-full rounded-lg
                     bg-[#e85d2a] text-base font-bold text-white
@@ -185,7 +158,7 @@ function Products({ sid, setFid }: Choicespros) {
                     >
                       Add to Order
                     </Button>
-                  }/>
+                  } />
                 </div>
               </DialogContent>
             </Dialog>
