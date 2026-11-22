@@ -10,7 +10,7 @@ export function Menu() {
   const [sid, setSid] = useState(1);
   const [fid, setFid] = useState(1);
   return (
-    <div className="min-h-screen  bg-[#f7f3ed] text-[#241b16]">
+    <div className="min-h-screen  bg-[#F8FAFC] text-[#241b16]">
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">

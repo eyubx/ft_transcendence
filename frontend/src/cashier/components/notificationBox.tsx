@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { DialogClose, DialogDescription, DialogTitle } from "@/app/components/ui/dialog";
 import NotificationRowBox from "@/cashier/components/notificationRowBox";
-import { useControleTable } from "@/cashier/hooks/useControleTable";
+import { useControleTable } from "@/cashier/store/useControleTable";
 
 export default function NotificationBox() {
   const tables = useControleTable((state) => state.attentionTables);

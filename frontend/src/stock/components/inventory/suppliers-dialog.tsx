@@ -397,9 +397,7 @@ export function SuppliersDialog({
 
                   {deletingId === supplier.id ? (
                     <div className="flex shrink-0 items-center gap-1">
-                      <span className="mr-1 text-xs text-red-600">
-                        Delete?
-                      </span>
+                      <span className="mr-1 text-xs text-red-600">Delete?</span>
 
                       <Button
                         type="button"

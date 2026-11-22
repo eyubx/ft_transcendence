@@ -39,7 +39,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                 AND NOT EXISTS(
                     SELECT ip FROM IngredientProduct ip
                     WHERE ip.product = p
-                    AND ip.ingredient.availableQuantity >= requiredAmount
+                    AND ip.ingredient.availableQuantity < requiredAmount
                     )
             """)
     List<ProductProjection> findAvialableProducts(@Param("id") Long id);

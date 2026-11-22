@@ -3,25 +3,32 @@ import { useOrder } from '../store/useOrder';
 import { useNavigate } from 'react-router';
 import { api } from '@/app/lib/http';
 import { ForkKnife } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ResponseTable } from '../types/types';
-
 
 function TableActivity() {
   const navigate = useNavigate();
   const { setTable } = useOrder();
 
+  const { mutateAsync, error: sessionError } = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await api.post(`/menu/tables/${id}/session`);
+      localStorage.setItem('sessionId', res.data);
+      return res.data;
+    }
+  })
+
+  console.log(sessionError)
   const update = async (id: number) => {
     try {
 
-      const res = await api.post(`/menu/tables/${id}/session`);
-      localStorage.setItem('sessionId', res.data);
+      const sessionID = await mutateAsync(id)
+      console.log("session : " + sessionID);
+      console.log("session->localstorage : " + localStorage.getItem("sessionId"));
       navigate("/menu/products");
-      console.log("status : " + res.status);
-      return res.data;
-    }
-    catch (error) {
-      console.log(error);
+    } catch (error) {
+      console.error(error);
+
     }
   }
 
@@ -31,7 +38,6 @@ function TableActivity() {
       const res = await api.get("/menu/tables/");
       return res.data;
     },
-
   });
 
   if (error) console.log("error");

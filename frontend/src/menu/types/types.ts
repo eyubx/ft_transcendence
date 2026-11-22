@@ -11,8 +11,9 @@ export type SupplementProduct = {
 
 export type props = {
   fid: number,
-  setselectedChoices: React.Dispatch<React.SetStateAction<SupplementProduct[]>>
 }
+
+export type Product = { id: number, image: string, price: number, description: string, title: string }
 
 export type Choicespros = {
   sid: number;
@@ -29,22 +30,24 @@ export type CategoriesProps = {
 };
 
 export type orderitem = {
-    cartId: string,
-    foodId: number,
-    image: string,
-    name: string
-    quantity: number,
-    price: number,
-    options: SupplementProduct[],
-    note: string,
-    total: number,
+  cartId: string,
+  foodId: number,
+  image: string,
+  name: string
+  quantity: number,
+  price: number,
+  options: SupplementProduct[],
+  note: string,
+  total: number,
 }
 
 export type countActions = {
-    counter: number;
-    increment: () => void;
-    decrement: () => void;
-    reset: () => void;
+  counter: number;
+  note: string;
+  setNote: (val: string) => void;
+  increment: () => void;
+  decrement: () => void;
+  reset: () => void;
 };
 
 export type chat = {
@@ -60,17 +63,19 @@ export type ResponseTable = {
   needAttention: boolean,
 }
 export type OrederActions = {
-    total: number;
-    items: orderitem[];
-    tableId: number;
-    addItem: (item: orderitem) => void;
-    remouveItem: (wanted: orderitem) => void;
-    hanleCartAdd: (item: orderitem) => void;
-    hanleCartMin: (item: orderitem) => void;
-    updateItem: (item: orderitem, num: number) => void;
-    submit: (setOpen: React.Dispatch<React.SetStateAction<boolean>>) => void;
-    setTable: (id: number) => void;
-    dinIn: () => void;
-    takeAway: () => void;
-    type: string;
+  total: number;
+  items: orderitem[];
+  tableId: number;
+  addItem: (item: orderitem) => void;
+  remouveItem: (wanted: orderitem) => void;
+  updateItem: (item: orderitem, num: number) => void;
+
+  createOrderItem: (c: Product) => void;
+  setTable: (id: number) => void;
+  hanleCartAdd: (item: orderitem) => void;
+  hanleCartMin: (item: orderitem) => void;
+  submit: (setOpen: React.Dispatch<React.SetStateAction<boolean>>) => void;
+  dinIn: () => void;
+  takeAway: () => void;
+  type: string;
 }

@@ -2,14 +2,15 @@ import { api } from "@/app/lib/http";
 import { create } from "zustand";
 import { persist } from "zustand/middleware"
 import type { orderitem, OrederActions } from "../types/types";
-
-
-
+import type { Product } from "../types/types";
+import { useCountNote } from "./useCountNote";
+import { useSupplementPrice } from "./useSupplementPrice";
+import { useSupplement } from "./useSupplement";
+import { omit, isEqual } from "lodash";
 export const useOrder = create<OrederActions>()(
     persist(
 
         (set, get) => ({
-
             items: [],
             total: 0,
             type: "",
@@ -18,7 +19,7 @@ export const useOrder = create<OrederActions>()(
                 set({ type: "DINE_IN" })
             ),
             takeAway: () => (
-                set({ type: "TAKE_AWAY" })
+                set({ type: "TAKEAWAY" })
             ),
             setTable: (id: number) => (
                 set((state) => ({
@@ -44,13 +45,30 @@ export const useOrder = create<OrederActions>()(
                     })))
 
             },
+            createOrderItem: (c: Product) => {
+                const newordr: orderitem = {
+                    cartId: crypto.randomUUID(),
+                    foodId: c.id,
+                    name: c.title,
+                    quantity: useCountNote.getState().counter,
+                    note: useCountNote.getState().note,
+                    image: c.image,
+                    price: c.price + useSupplementPrice.getState().SuppPrice,
+                    total: (useSupplementPrice.getState().SuppPrice + c.price) * useCountNote.getState().counter,
+                    options: useSupplement.getState().supplements,
+                }
+                console.log("items : " + useOrder.getState().items);
+                const isexist = useOrder.getState().items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
+                isexist != null ? useOrder.getState().updateItem(isexist, newordr.quantity) : useOrder.getState().addItem(newordr);
+                useCountNote.setState({counter : 0, note : ''});
+            },
             remouveItem: (wanted) => (
                 set((state) => ({
                     items: state.items.filter((item) => wanted.cartId !== item.cartId),
                     total: state.total - wanted.total,
                 }))),
 
-            hanleCartAdd: (item) =>
+            hanleCartAdd: (item: orderitem) =>
                 set((state) => {
                     return {
                         items: state.items.map((c) =>
@@ -92,7 +110,7 @@ export const useOrder = create<OrederActions>()(
                 const Send = async (order: any) => {
                     try {
                         await api.post("/menu/orders", order);
-                    } catch(error) {
+                    } catch (error) {
                         console.log(error)
                     }
                 }
