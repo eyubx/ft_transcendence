@@ -6,8 +6,6 @@ export type MovementType =
   | "WASTE"
   | "ADJUSTMENT";
 
-// Mirrors IngredientMovementResponse: price/reason/orderId and the audit fields
-// are nullable columns on the backend.
 export interface StockMovement {
   id: number;
   ingredientId: number;
@@ -15,9 +13,6 @@ export interface StockMovement {
   movementType: MovementType;
   quantityChange: number;
   price: number | null;
-  reason: string | null;
-  orderId: number | null;
-  createdById: number | null;
   createdByUsername: string | null;
   createdAt: string;
 }
