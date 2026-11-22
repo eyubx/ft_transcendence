@@ -30,7 +30,7 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
         </div>
         <div className="col-start-2 row-span-2 min-w-0">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h3 className="min-w-0 text-medium font-semibold text-[#0F172A] [overflow-wrap:anywhere]">
+            <h3 className="min-w-0 text-sm font-semibold text-[#0F172A] [overflow-wrap:anywhere]">
               {movement.ingredientName}
             </h3>
           </div>
