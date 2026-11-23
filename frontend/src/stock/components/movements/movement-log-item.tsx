@@ -33,20 +33,10 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
             <h3 className="min-w-0 text-sm font-semibold text-[#0F172A] [overflow-wrap:anywhere]">
               {movement.ingredientName}
             </h3>
-            <span className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${config.background} ${config.border} ${config.color}`}>
-              {config.label}
-            </span>
           </div>
-          {(movement.createdByUsername || movement.orderId !== null) && (
-            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-5 text-[#64748B]">
-              {movement.createdByUsername && (
-                <span className="min-w-0 truncate">
-                  by {movement.createdByUsername}
-                </span>
-              )}
-              {movement.orderId !== null && <span>Order #{movement.orderId}</span>}
-            </div>
-          )}
+          <span className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${config.background} ${config.border} ${config.color}`}>
+              {config.label} @{movement.createdByUsername.charAt(0).toUpperCase() + movement.createdByUsername.slice(1)}
+          </span>
         </div>
         <div className="col-start-3 row-span-2 text-right">
           <p aria-label={`Quantity change: ${change}`} className={`whitespace-nowrap text-base font-semibold tabular-nums ${quantityColor}`}>
