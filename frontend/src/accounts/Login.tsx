@@ -69,7 +69,7 @@ const Login = (): JSX.Element => {
                             <Field orientation="horizontal">
                                 <Checkbox id="login-remember" {...register("rememberMe")} name="remember" />
                                 <FieldLabel htmlFor="login-remember" className="font-normal">
-                                    Remember me
+                                    Remember me for the next 30 days?
                                 </FieldLabel>
                             </Field>
                             <Field>
