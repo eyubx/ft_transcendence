@@ -7,12 +7,14 @@ import { useAuthStore } from "./authStore";
 import type { ApiError, AuthResponse, OnboardingPayload } from "./types";
 import { onboardingSchema } from "./schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/app/components/ui/card";
 import { defaultRoute } from "@/app/guards/requireRole";
 import { apiValidationErrors } from "@/app/errors/apiValidationErrors";
 import type { AxiosError } from "axios";
 import PasswordInput from "@/app/components/ui/PasswordInput";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/app/components/ui/input-otp";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/app/components/ui/field";
 
 
@@ -20,12 +22,14 @@ const OnboardingForm = ({ token }: { token: string }) => {
     const [verified, setVerified] = useState(false);
     const navigate = useNavigate();
     const { confirmOnboarding } = useAuthStore.getState();
-    const { register, handleSubmit, setError, setValue, formState: { errors } } = useForm<OnboardingPayload>({
+    const { control, register, handleSubmit, setError, setValue, formState: { errors } } = useForm<OnboardingPayload>({
         resolver: zodResolver(onboardingSchema),
         defaultValues: {
             token: "",
             password: "",
-            confirmPassword: ""
+            confirmPassword: "",
+            pin: "",
+            confirmPin: ""
         }
     });
 
@@ -81,7 +85,7 @@ const OnboardingForm = ({ token }: { token: string }) => {
                     <CardHeader>
                         <CardTitle className="p-4">Account onboarding</CardTitle>
                         <CardDescription className="px-4">
-                            Enter your password to complete account setup
+                            Set your password and 4-digit PIN to complete account setup
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -99,6 +103,34 @@ const OnboardingForm = ({ token }: { token: string }) => {
                                 <PasswordInput {...register('confirmPassword')} id="confirmPassword" type="password" aria-invalid={!!errors.confirmPassword} placeholder="Confirm your password" className="bg-white py-6 px-4" />
                                 {errors.confirmPassword && <FieldError errors={[errors.confirmPassword]} />}
                             </Field>
+                            {([
+                                { name: "pin", label: "PIN" },
+                                { name: "confirmPin", label: "Confirm PIN" }
+                            ] as const).map(({ name, label }) => (
+                                <Field key={name} data-invalid={!!errors[name]}>
+                                    <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                                    <Controller control={control} name={name} render={({ field }) => (
+                                        <InputOTP
+                                            {...field}
+                                            id={name}
+                                            maxLength={4}
+                                            pattern={REGEXP_ONLY_DIGITS}
+                                            inputMode="numeric"
+                                            autoComplete="off"
+                                            disabled={isPending}
+                                            aria-invalid={!!errors[name]}
+                                            aria-describedby={errors[name] ? name + "-error" : undefined}
+                                        >
+                                            <InputOTPGroup>
+                                                {[0, 1, 2, 3].map(index => (
+                                                    <InputOTPSlot key={index} index={index} className="size-12 text-lg" aria-invalid={!!errors[name]} />
+                                                ))}
+                                            </InputOTPGroup>
+                                        </InputOTP>
+                                    )} />
+                                    {errors[name] && <FieldError id={name + "-error"} errors={[errors[name]]} />}
+                                </Field>
+                            ))}
                         </FieldGroup>
                     </CardContent>
                     <CardFooter className="p-6">

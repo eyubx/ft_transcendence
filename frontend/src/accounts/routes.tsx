@@ -4,6 +4,7 @@ import Index from "./Index";
 import ProfileLayout, { Profile, Settings } from "./Profile";
 import Friends from "./Friends";
 import Login from "./Login";
+import Signup from "./Signup";
 import LockScreen from "./LockScreen";
 import Onboarding from "./Onboarding";
 import { requireRole } from "@/app/guards/requireRole";
@@ -17,6 +18,7 @@ const accountsRoutes: RouteObject[] = [
         children: [
             { index: true, element: <>Account HOME PAGE</> },
             { path: "login", element: <Login /> },
+            { path: "signup", element: <Signup /> },
             { path: "switch", element: <AccountSwitcher /> },
             {
                 path: ":id/unlock", element: <LockScreen />, loader: async () => {

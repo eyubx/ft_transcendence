@@ -48,7 +48,6 @@ public class AuthService {
 
     private void verifyPin(User user, String pin) {
         if (!user.isRequiresPin()) {
-            System.out.println("User does not require a PIN or is not locked");
             return;
         }
         if (user.getFailedPinAttempts() >= MAX_PIN_ATTEMPTS) {
@@ -56,6 +55,9 @@ public class AuthService {
         }
         if (pin == null || !encoder.matches(pin, user.getPin())) {
             user.setFailedPinAttempts(user.getFailedPinAttempts() + 1);
+            if (user.getFailedPinAttempts() >= MAX_PIN_ATTEMPTS) {
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "ACCOUNT_LOCKED");
+            }
             throw new ApiException(HttpStatus.UNAUTHORIZED, "PIN_ERROR");
         }
         user.setFailedPinAttempts(0);
@@ -68,7 +70,7 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
         StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
-        if (!staffAccount.isEnabled()) {
+        if (user.isPendingApproval() || !staffAccount.isEnabled() || staffAccount.getRole() == null) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
         }
         String hash = (user.getPassword() != null) ? user.getPassword() : dummyHash;
@@ -80,7 +82,7 @@ public class AuthService {
         return getTokenResponse(user);
     }
 
-    @Transactional 
+    @Transactional
     public LoginResponse refresh(String refreshToken, Long userId) {
         User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getStaffAccount().getRole());
@@ -103,43 +105,42 @@ public class AuthService {
         refreshTokenService.invalidateToken(refreshToken);
     }
 
+    @Transactional(readOnly = true)
     public VerifyOnboardingResponse verifyOnboarding(String token) {
-        String hashedToken = secureTokenService.hash(token);
-        // System.out.println("hashedToken " + hashedToken + " token " + token);
-        User user = userRepo.findBySetupToken(hashedToken)
+        User user = userRepo.findBySetupToken(secureTokenService.hash(token))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN"));
-
-        System.out.println("expiresAt " + user.getSetupTokenExpiresAt() + " now " + Instant.now());
-        if (user.isOnboarded())
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
-
-        if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
-        }
-
-        return new VerifyOnboardingResponse(
-                token);
+        validateSetupLink(user);
+        return new VerifyOnboardingResponse(token);
     }
 
     @Transactional
     public TokenResponse completeOnboarding(CompleteOnboardingRequest request) {
         String hashedToken = secureTokenService.hash(request.token());
-        User user = userRepo.findBySetupToken(hashedToken)
+        User user = userRepo.findBySetupTokenForUpdate(hashedToken)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS"));
-        StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_ACCOUNT"));
-        if (!staffAccount.isEnabled()) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
-        }
-        if (user.getSetupTokenExpiresAt().isBefore(Instant.now())) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
-        }
+        validateSetupLink(user);
         user.setPassword(encoder.encode(request.password()));
+        user.setPin(encoder.encode(request.pin()));
+        user.setRequiresPin(true);
         user.setFailedPinAttempts(0);
         user.setSetupToken(null);
         user.setSetupTokenExpiresAt(null);
 
         return getTokenResponse(user);
+    }
+
+    private void validateSetupLink(User user) {
+        StaffAccount staffAccount = user.getStaffAccount();
+        if (user.isPendingApproval() || !staffAccount.isEnabled() || staffAccount.getRole() == null) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
+        }
+        if (user.isOnboarded()) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED");
+        }
+        Instant expiresAt = user.getSetupTokenExpiresAt();
+        if (expiresAt == null || !expiresAt.isAfter(Instant.now())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "INVALID_TOKEN");
+        }
     }
 
     @NonNull

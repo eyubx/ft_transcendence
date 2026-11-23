@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
 import { useNavigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
@@ -30,7 +30,7 @@ const AccountCard = ({ account, onRemove, className, ...props }: AccountCardProp
                 aria-label={`Remove ${account.username} from the account switcher`}
                 onClick={onRemove}
             >
-                <Trash2 />
+                <X />
             </Button>
         </div>
     )

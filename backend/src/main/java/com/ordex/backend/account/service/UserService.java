@@ -13,8 +13,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.ordex.backend.account.dto.admin.CreateUserRequest;
+import com.ordex.backend.account.dto.auth.SignupRequest;
+import com.ordex.backend.account.dto.auth.SignupResponse;
 import com.ordex.backend.common.entity.StaffAccount;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.entity.UserProfile;
@@ -24,7 +28,7 @@ import com.ordex.backend.common.repository.StaffAccountRepository;
 import com.ordex.backend.common.repository.UserProfileRepository;
 import com.ordex.backend.common.repository.UserRepository;
 
-@Service 
+@Service
 public class UserService {
     private final UserRepository userRepo;
     private final UserProfileRepository userProfileRepo;
@@ -40,54 +44,89 @@ public class UserService {
         this.emailService = emailService;
     }
 
+    @Transactional
+    public SignupResponse signup(SignupRequest request) {
+        validateIdentity(request.username(), request.email(), null);
+
+        boolean firstUser = userRepo.count() == 0;
+        User user = createAccount(request.username(), request.email(), request.firstname(), request.lastname(),
+                firstUser ? UserRole.MANAGER : null);
+        if (firstUser) {
+            issueSetupLink(user);
+        }
+        return new SignupResponse(user.isPendingApproval());
+    }
+
     @PreAuthorize("hasAuthority('MANAGER')")
     @Transactional
     public void createUser(CreateUserRequest req) {
-        validateIdentity(req, null);
+        validateIdentity(req.username(), req.email(), null);
+        User user = createAccount(req.username(), req.email(), req.firstname(), req.lastname(), req.role());
+        issueSetupLink(user);
+    }
 
+    private User createAccount(String username, String email, String firstname, String lastname, UserRole role) {
+        boolean pendingApproval = role == null;
         StaffAccount staffAccount = new StaffAccount();
-        staffAccount.setRole(req.role());
+        staffAccount.setRole(role);
+        staffAccount.setEnabled(!pendingApproval);
         staffAccountRepo.save(staffAccount);
 
         User user = new User();
-        user.setEmail(req.email());
-        user.setUsername(req.username());
-        String onboardingToken = secureTokenService.generate();
-        user.setSetupToken(secureTokenService.hash(onboardingToken));
-        user.setSetupTokenExpiresAt(
-            Instant.now().plus(Duration.ofHours(48))
-        );
-        user.setStaffAccount(staffAccount);
+        user.setEmail(email);
+        user.setUsername(username);
+        user.setPendingApproval(pendingApproval);
+        staffAccount.setUser(user);
         userRepo.save(user);
 
-        UserProfile userProfile = new UserProfile();
-        userProfile.setFirstName(req.firstname());
-        userProfile.setLastName(req.lastname());
-        userProfile.setStaffAccount(staffAccount);
-        userProfileRepo.save(userProfile);
-
-        staffAccount.setUser(user);
-        staffAccount.setUserProfile(userProfile);
-
-
-        emailService.sendOnboardingLink(user.getEmail(), user.getUsername(), onboardingToken);
+        UserProfile profile = new UserProfile();
+        profile.setFirstName(firstname);
+        profile.setLastName(lastname);
+        staffAccount.setUserProfile(profile);
+        userProfileRepo.save(profile);
+        return user;
     }
 
+    @PreAuthorize("hasAuthority('MANAGER')")
+    @Transactional
+    public ManagedUserResponse approveAccount(Long userId, UserRole role) {
+        User user = findUserForUpdate(userId);
+        if (!user.isPendingApproval()) {
+            throw new ApiException(HttpStatus.CONFLICT, "This account no longer needs approval.");
+        }
+        user.getStaffAccount().setRole(role);
+        user.getStaffAccount().setEnabled(true);
+        user.setPendingApproval(false);
+        issueSetupLink(user);
+        return ManagedUserResponse.from(user);
+    }
 
     @PreAuthorize("hasAuthority('MANAGER')")
     @Transactional
     public void onboardAccount(Long userId) {
-        User user = userRepo.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
-        String onboardingToken = secureTokenService.generate();
-        user.setSetupToken(secureTokenService.hash(onboardingToken));
-        user.setSetupTokenExpiresAt(
-            Instant.now().plus(Duration.ofHours(48))
-        );
+        User user = findUserForUpdate(userId);
+        requireApproval(user);
         user.setPassword(null);
         user.setPin(null);
         user.setRequiresPin(false);
         user.setPinLocked(false);
-        emailService.sendOnboardingLink(user.getEmail(), user.getUsername(), onboardingToken);
+        user.clearTokens();
+        issueSetupLink(user);
+    }
+
+    private void issueSetupLink(User user) {
+        String token = secureTokenService.generate();
+        user.setSetupToken(secureTokenService.hash(token));
+        user.setSetupTokenExpiresAt(Instant.now().plus(Duration.ofHours(48)));
+
+        String email = user.getEmail();
+        String username = user.getUsername();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                emailService.sendOnboardingLink(email, username, token);
+            }
+        });
     }
 
     @PreAuthorize("hasAuthority('MANAGER')")
@@ -96,10 +135,10 @@ public class UserService {
         if (userId.equals(actorId)) {
             throw new ApiException(HttpStatus.CONFLICT, "You cannot delete your own account.");
         }
-        StaffAccount staffAccount = staffAccountRepo.findByUserId(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found account not found"));
-        // Retain the staff record and profile used by historical orders and sessions.
+        User user = findUserForUpdate(userId);
+        StaffAccount staffAccount = user.getStaffAccount();
         staffAccount.setEnabled(false);
-        userRepo.deleteById(userId);
+        userRepo.delete(user);
         staffAccount.setUser(null);
     }
 
@@ -118,11 +157,12 @@ public class UserService {
     @PreAuthorize("hasAuthority('MANAGER')")
     @Transactional
     public ManagedUserResponse updateAccount(Long userId, CreateUserRequest req, Long actorId) {
-        User user = findUser(userId);
+        User user = findUserForUpdate(userId);
+        requireApproval(user);
         if (userId.equals(actorId) && req.role() != UserRole.MANAGER) {
             throw new ApiException(HttpStatus.CONFLICT, "You cannot change your own manager role.");
         }
-        validateIdentity(req, userId);
+        validateIdentity(req.username(), req.email(), userId);
         user.setEmail(req.email());
         user.setUsername(req.username());
         user.getStaffAccount().setRole(req.role());
@@ -141,12 +181,24 @@ public class UserService {
         return userRepo.findById(userId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
-    private void validateIdentity(CreateUserRequest req, Long userId) {
+    private User findUserForUpdate(Long userId) {
+        return userRepo.findByIdForUpdate(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
+    private void requireApproval(User user) {
+        if (user.isPendingApproval()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Approve this account before managing its setup or details.");
+        }
+    }
+
+    private void validateIdentity(String username, String email, Long userId) {
+        long excludedId = userId == null ? -1L : userId;
         Map<String, String> errors = new HashMap<>();
-        if (userRepo.existsByUsernameIgnoreCaseAndIdNot(req.username(), userId == null ? -1L : userId)) {
+        if (userRepo.existsByUsernameIgnoreCaseAndIdNot(username, excludedId)) {
             errors.put("username", "This username is already in use.");
         }
-        if (userRepo.existsByEmailIgnoreCaseAndIdNot(req.email(), userId == null ? -1L : userId)) {
+        if (userRepo.existsByEmailIgnoreCaseAndIdNot(email, excludedId)) {
             errors.put("email", "This email is already in use.");
         }
         if (!errors.isEmpty()) throw new ApiValidationException(errors);
