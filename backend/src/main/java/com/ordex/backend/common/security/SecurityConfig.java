@@ -5,6 +5,7 @@ import java.io.IOException;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,10 +17,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher;
 
 import com.ordex.backend.account.service.JwtService;
 import com.ordex.backend.common.repository.UserRepository;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
@@ -43,6 +48,10 @@ public class SecurityConfig {
                         // .anyRequest().permitAll()
                 .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
                 .requestMatchers("/api/auth/unlock").authenticated()
+                .requestMatchers(new AndRequestMatcher(
+                    new DispatcherTypeRequestMatcher(DispatcherType.ASYNC),
+                    PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/ai/chat")
+                )).permitAll()
                 .anyRequest().access((authentication, context) -> new AuthorizationDecision(
                         authentication.get().isAuthenticated()
                                 && authentication.get().getPrincipal() instanceof Long userId
