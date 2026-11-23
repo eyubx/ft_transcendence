@@ -3,7 +3,7 @@ export interface ReportDateRange {
     endDate: string;
 }
 
-export interface ShiftSummaryResponse {
+export interface DailySalesSummary {
     date: string,
     totalSales: number,
     totalOrders: number,

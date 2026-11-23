@@ -13,6 +13,7 @@ import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.repository.StaffAccountRepository;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -22,6 +23,7 @@ public class SessionService {
         private final RestaurantTableRepository restaurantTableRepository;
         private final StaffAccountRepository staffAccountRepository;
 
+        @Transactional 
         public Long dinInSession(Long waiterId, Long tableid) {
                 Session newSession = new Session();
 
@@ -30,10 +32,10 @@ public class SessionService {
                 RestaurantTable table = restaurantTableRepository.findById(tableid)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Table not found"));
 
-                newSession.setStartedAt(LocalDateTime.now());
-                table.setStatus(false);
-                newSession.setWaiterStaffAccount(waiter);
+                table.setStatus(true);
                 newSession.setTable(table);
+                newSession.setStartedAt(LocalDateTime.now());
+                newSession.setWaiterStaffAccount(waiter);
                 sessionRepository.save(newSession);
                 // table was reserved so i have to send and event ?
                 return newSession.getId();

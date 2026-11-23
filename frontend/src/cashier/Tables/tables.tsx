@@ -24,7 +24,7 @@ export function TableBox(table : RestaurantTablesInfo) {
       className={`${table.status || table.needAttention ? "cursor-pointer" : "cursor-not-allowed"} flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
     >
       <div className="flex items-center justify-between">
-        <h3 className="text-2xl font-bold">{table.name}</h3>
+        <h3 className="text-2xl font-bold">{table.name.slice(0,20)}</h3>
         <span className="text-xs font-semibold uppercase opacity-80 font-giest">
           {table.needAttention
             ? "Need Attention"
