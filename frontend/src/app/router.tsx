@@ -21,7 +21,7 @@ import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
 import { Kitchen } from "@/Kitchen/kitchen";
 import ProductManager from "@/stock/pages/ProductManager";
-import PrivacyPolicyTermsOfService from "@/privacy-policy-terms-of-service/privacy-policy-terms-of-service";
+import PrivacyPolicyTermsOfService from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
 
 
