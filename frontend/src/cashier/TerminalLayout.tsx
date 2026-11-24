@@ -84,8 +84,10 @@ export default function TerminalLayout() {
             <ButtonDashboard />
             <ButtonExit />
           </nav>
-          <main id="cashier-content" className="max-md:overflow-y-auto max-md:[&>*]:overflow-y-visible order-2 min-h-0 min-w-0 flex-1  *:overflow-y-auto overflow-x-hidden  bg-[#F4EDE3] ">
-            <Outlet />
+          <main id="cashier-content" className="overflow-y-auto md:overflow-y-visible order-2 min-h-0 min-w-0 flex-1   overflow-x-hidden  bg-[#F4EDE3] ">
+            <div className="min-h-full overflow-y-visible md:h-full md:overflow-y-auto">
+              <Outlet />
+            </div>
           </main>
         </div>
 
@@ -95,7 +97,7 @@ export default function TerminalLayout() {
         </nav>
       </div>
       <ToastContainer
-        className="max-md:bottom-20!"
+        className="bottom-20! md:bottom-4!"
         containerId={TOAST_CONTAINER_ID}
         position="bottom-center"
         autoClose={2000}
