@@ -21,7 +21,7 @@ import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
 import { Kitchen } from "@/Kitchen/kitchen";
 import ProductManager from "@/stock/pages/ProductManager";
-import PrivacyPolicyTermsOfService from "@/privacy-policy/privacy-policy";
+import PrivacyPolicy from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
 
 
@@ -112,7 +112,7 @@ const router = createBrowserRouter([
       },
       {
         path: "privacy-and-policy",
-        element: <PrivacyPolicyTermsOfService />
+        element: <PrivacyPolicy />
       },
       {
         path: "terms-of-service",
