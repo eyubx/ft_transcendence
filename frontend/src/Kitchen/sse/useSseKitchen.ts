@@ -6,7 +6,7 @@ import { api } from "@/app/lib/http";
 
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
-    const token = useAuthStore.getState().accessToken;
+    const token = useAuthStore((state) => state.accessToken);
 
     useEffect(() => {
         const controller = new AbortController();
