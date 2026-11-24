@@ -3,9 +3,7 @@ import { api } from '@/app/lib/http';
 import { Outlet, useNavigate } from "react-router";
 import { useOrder } from "../store/useOrder";
 import { useMutation } from "@tanstack/react-query";
-// import useMenu from "../Hooks/usemenu";
 function OrderType() {
-// useMenu();
     const { dinIn, takeAway } = useOrder();
     const navigate = useNavigate();
     const { mutateAsync } = useMutation({
@@ -16,10 +14,15 @@ function OrderType() {
     })
 
     const takeAwaySession = async () => {
-        const sessionId = await mutateAsync();
-        localStorage.setItem('sessionId', sessionId);
-        navigate("/menu/products");
-        takeAway();
+        try {
+            const sessionId = await mutateAsync();
+
+            localStorage.setItem('sessionId', sessionId);
+            navigate("/menu/products");
+            takeAway();
+        } catch (error) {
+            console.log(error);
+        }
     }
     return (
         <div className="w-screen h-screen bg-orange-50 flex items-center sm:text-xl md:text-2xl lg:text-4xl justify-center  gap-10">

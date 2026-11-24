@@ -57,10 +57,12 @@ export const useOrder = create<OrederActions>()(
                     total: (useSupplementPrice.getState().SuppPrice + c.price) * useCountNote.getState().counter,
                     options: useSupplement.getState().supplements,
                 }
-                console.log("items : " + useOrder.getState().items);
+
                 const isexist = useOrder.getState().items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
                 isexist != null ? useOrder.getState().updateItem(isexist, newordr.quantity) : useOrder.getState().addItem(newordr);
-                useCountNote.setState({counter : 1, note : ''});
+                useCountNote.setState({ counter: 1, note: '' });
+                useSupplement.setState({ supplements: [] });
+                useSupplementPrice.setState({ SuppPrice: 0 });
             },
             remouveItem: (wanted) => (
                 set((state) => ({
@@ -85,11 +87,17 @@ export const useOrder = create<OrederActions>()(
                         total: state.total + item.price
                     };
                 }),
-
+            resetorder: () => {
+                set((state) => ({
+                    items: state.items = [],
+                    total: state.total = 0,
+                    type: state.type = "",
+                    tableId: state.tableId = 0,
+                }
+                ))
+            },
             hanleCartMin: (item: orderitem) =>
                 set((state) => {
-                    if (item.quantity >= 10)
-                        return state;
 
                     return {
                         items: state.items.map((c) =>
@@ -104,16 +112,10 @@ export const useOrder = create<OrederActions>()(
                         total: item.quantity > 1 ? state.total - item.price : state.total,
                     };
                 }),
-            submit: (setOpen) => {
+            submit: async (setOpen) => {
                 if (get().items.length === 0)
                     return;
-                const Send = async (order: any) => {
-                    try {
-                        await api.post("/menu/orders", order);
-                    } catch (error) {
-                        console.log(error)
-                    }
-                }
+
                 const order =
                 {
                     table: get().tableId,
@@ -129,9 +131,15 @@ export const useOrder = create<OrederActions>()(
                     }))
                 }
                 if (order.items.length !== 0) {
-                    Send(order);
-                    setOpen(false);
-                    set({ items: [], total: 0 })
+                    try {
+                        await api.post("/menu/orders", order);
+                        setOpen(false);
+                        set({ items: [], total: 0 })
+
+
+                    } catch (error) {
+                        console.log(error);
+                    }
                 }
             },
         })

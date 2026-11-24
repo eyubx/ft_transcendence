@@ -5,6 +5,7 @@ import { api } from "@/app/lib/http";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useToastNotification } from "../store/useToastNotification";
 import type { OrderStatusAndId } from "../interface/orderStatusAndId";
+import { da } from "zod/v4/locales";
 
 const orderStatuses = new Set(["IDLE", "PREPARING", "FAILED", "PREPARED", "SERVED", "PAID", "UNKNOWN"]);
 
@@ -72,6 +73,7 @@ export default function useSseCashier() {
                         queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
                         queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
                         readOrderNotifications(event.data).forEach(addToast);
+                         console.log("data : " + event.data)
                         break;
                     case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_NEEDS_ATTENTION":

@@ -77,7 +77,7 @@ function TableActivity() {
           {data?.map((c) => (
             <div
               key={c.id}
-              onClick={() => (setTable(c.id), update(c.id))}
+              onClick={() => (!c.status ?  (setTable(c.id), update(c.id)) : null)}
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
