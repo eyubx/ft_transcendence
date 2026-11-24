@@ -1,6 +1,6 @@
 import OrdexLogo from "./ordex-logo";
 
-export default function PrivacyPolicyTermsOfService() {
+export default function PrivacyPolicy() {
 	return (
 		<>
 			<header className="mx-auto max-w-4xl">
