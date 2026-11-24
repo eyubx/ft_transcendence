@@ -1,15 +1,17 @@
 package com.ordex.backend.supplier.service;
 
-import com.ordex.backend.supplier.api.dto.CreateSupplierRequest;
-import com.ordex.backend.supplier.api.dto.SupplierResponse;
-import com.ordex.backend.supplier.api.dto.UpdateSupplierRequest;
-
 import java.util.List;
 
+import com.ordex.backend.supplier.api.dto.SupplierRequest;
+import com.ordex.backend.supplier.api.dto.SupplierResponse;
+
 public interface SupplierService {
+
     List<SupplierResponse> getSuppliers();
-    SupplierResponse getSupplier(Long id);
-    SupplierResponse createSupplier(CreateSupplierRequest request);
-    SupplierResponse updateSupplier(Long id, UpdateSupplierRequest request);
+
+    SupplierResponse createSupplier(SupplierRequest request);
+
+    SupplierResponse updateSupplier(Long id, SupplierRequest request);
+
     void deleteSupplier(Long id);
 }

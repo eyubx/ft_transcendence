@@ -11,20 +11,13 @@ import org.springframework.data.domain.Pageable;
 
 public interface IngredientService {
 
-    Page<IngredientResponse> getIngredients(
-            Pageable pageable,
-            String search,
-            StockStatus status);
+    Page<IngredientResponse> getIngredients(Pageable pageable, String search, StockStatus status);
 
-    IngredientResponse getIngredient(Long id);
+    InventoryStatsResponse getInventoryStats();
 
     IngredientResponse createIngredient(CreateIngredientRequest request, Long actorId);
 
     IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request, Long actorId);
 
     void deleteIngredient(Long id);
-
-    void restoreIngredient(Long id);
-
-    InventoryStatsResponse getInventoryStats();
 }

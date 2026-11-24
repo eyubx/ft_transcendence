@@ -8,10 +8,7 @@ import lombok.Getter;
 public class InventoryStatsResponse {
 
     private long totalIngredients;
-
     private long lowStock;
-
     private long outOfStock;
-
     private long expired;
 }
