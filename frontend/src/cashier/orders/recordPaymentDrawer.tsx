@@ -1,6 +1,6 @@
 import useMarkPaidDineIn from "@/cashier/hooks/useMarkPaidDineIn"
 import {
-    Drawer,
+    Drawer, DrawerClose,
     DrawerContent,
     DrawerDescription,
     DrawerFooter,
@@ -8,7 +8,7 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/app/components/ui/drawer";
-import { ArrowUpRight, ReceiptText } from "lucide-react";
+import { ArrowUpRight, ReceiptText, X } from "lucide-react";
 import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
@@ -56,25 +56,27 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                     </>
                 )}
             </DrawerTrigger>
-            <DrawerContent className="bg-white xl:w-[30%]">
-                <DrawerHeader className=" border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
+            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! h-dvh md:h-(--drawer-content-height) bg-white xl:w-[30%]">
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:contents">
+                <DrawerHeader className="relative  border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
+                    <DrawerClose aria-label="Close order bill" className="absolute right-2 top-2 flex size-11 items-center justify-center text-white md:hidden"><X aria-hidden="true" /></DrawerClose>
                     <DrawerTitle className="font-geist text-2xl font-bold text-white">Order #{props.orderId}</DrawerTitle>
                     <DrawerDescription className="font-geist text-base text-[#c4bdb4]">
                         {props.tableName} · {countOrderItems(props.items)} items
                     </DrawerDescription>
                 </DrawerHeader>
-                <div className="min-h-0 flex-1 overflow-y-auto p-5 font-geist">
+                <div className="min-h-0 flex-none md:flex-1 overflow-y-auto p-5 font-geist">
                     <h3 className="mb-4 text-base font-semibold text-[#162B3A]">Order details</h3>
                     {props.items.length === 0 ? (
                         <p className="text-[#526D82]">No items in this order.</p>
                     ) : props.items.map((item) => (
                         <div key={item.orderItemId} className="border-b border-[#E4EAF0] py-3">
-                            <div className="flex justify-between gap-4 font-medium font-giest text-[1.25rem] text-[#162B3A]">
+                            <div className="flex flex-col justify-between gap-1 md:flex-row md:gap-4 font-medium font-giest text-[1.25rem] text-[#162B3A]">
                                 <span>{item.quantity}× {item.title}</span>
                                 <span className="shrink-0">{formatMoney(item.price * item.quantity)}</span>
                             </div>
                             {item.supplements.map((supplement) => (
-                                <div key={supplement.supplementId} className="mt-2 flex justify-between gap-4 pl-4 text-[#526D82]">
+                                <div key={supplement.supplementId} className="mt-2 flex flex-col justify-between gap-1 md:flex-row md:gap-4 pl-4 text-[#526D82]">
                                     <span>+ {item.quantity}× {supplement.title}</span>
                                     <span className="shrink-0">{formatMoney(supplement.price * item.quantity)}</span>
                                 </div>
@@ -108,7 +110,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                     <span>{(props.paymentSubtotal + props.paymentTaxes).toFixed(2)} MAD</span>
                   </div>
                 </div>
-                <div className="flex flex-row gap-1 items-center justify-between w-full ">
+                <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-1 justify-between w-full ">
                         <PrintBill 
                         name={props.tableName}
                         orderType={props.orderType}
@@ -129,6 +131,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                         </button>
                 </div>
                 </DrawerFooter>
+                </div>
             </DrawerContent>
         </Drawer>
     );
