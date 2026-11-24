@@ -42,9 +42,5 @@ public class UpdateIngredientRequest {
     @NotNull(message = "Unit is required")
     private IngredientUnit unit;
 
-    /**
-     * Optional: when omitted the current expiration date is kept. Previously
-     * the field could only be set at creation and never corrected.
-     */
     private LocalDate expirationDate;
 }

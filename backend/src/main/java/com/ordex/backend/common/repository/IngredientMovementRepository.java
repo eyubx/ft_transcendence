@@ -10,13 +10,8 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
-import java.util.List;
-
-@Repository
-public interface IngredientMovementRepository
-        extends JpaRepository<IngredientMovement, Long> {
+public interface IngredientMovementRepository extends JpaRepository<IngredientMovement, Long> {
 
     @EntityGraph(attributePaths = { "ingredient", "createdBy" })
     @Query("""
@@ -24,8 +19,7 @@ public interface IngredientMovementRepository
             FROM IngredientMovement m
             WHERE (
                     :search = ''
-                    OR LOWER(m.ingredient.name)
-                       LIKE LOWER(CONCAT('%', :search, '%'))
+                    OR LOWER(m.ingredient.name) LIKE LOWER(CONCAT('%', :search, '%'))
                   )
               AND (
                     :movementType IS NULL
@@ -37,14 +31,6 @@ public interface IngredientMovementRepository
             @Param("movementType") MovementType movementType,
             Pageable pageable);
 
-    @EntityGraph(attributePaths = { "ingredient", "createdBy" })
-    List<IngredientMovement> findByIngredientIdOrderByCreatedAtDesc(
-            Long ingredientId
-    );
-
-    /**
-     * One aggregate instead of five queries (total + one per type).
-     */
     @Query(value = """
             SELECT COUNT(*) AS "totalMovements",
                    COUNT(*) FILTER (WHERE movement_type = 'PURCHASE')   AS "purchases",
