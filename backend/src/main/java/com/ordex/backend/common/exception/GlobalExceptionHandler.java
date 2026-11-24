@@ -58,18 +58,14 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException e) {
+    public ResponseEntity<Map<String, String>> handleValidationErrors(MethodArgumentNotValidException e) {
         Map<String, String> errors = new HashMap<>();
 
         e.getBindingResult().getFieldErrors().forEach(error -> errors.putIfAbsent(
                 error.getField(),
                 error.getDefaultMessage() == null ? "Invalid value" : error.getDefaultMessage()));
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("message", "Validation failed");
-        body.put("errors", errors);
-
-        return ResponseEntity.badRequest().body(body);
+        return ResponseEntity.badRequest().body(errors);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
