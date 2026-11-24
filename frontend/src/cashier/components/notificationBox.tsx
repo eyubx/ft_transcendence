@@ -7,7 +7,7 @@ export default function NotificationBox() {
   const tables = useControleTable((state) => state.attentionTables);
 
   return (
-    <section className="w-full bg-white p-5 font-sans text-[#1c3040] sm:p-9">
+    <section className="max-md:p-4 max-md:[&_h2]:text-xl w-full bg-white p-5 font-sans text-[#1c3040] sm:p-9">
       <header>
         <div className="flex items-center justify-between gap-4">
           <DialogTitle className="text-[26px] leading-10 font-bold tracking-tight sm:text-[32px]">

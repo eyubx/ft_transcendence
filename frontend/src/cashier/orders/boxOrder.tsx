@@ -14,7 +14,7 @@ export default function BoxOrder(order: LiveOrder) {
     
     return (
         <article className="flex w-full flex-col gap-3 rounded-lg border border-[#E4EAF0] bg-white p-4 ">
-            <div className="flex items-start justify-between ">
+            <div className="max-md:flex-wrap max-md:gap-2 flex items-start justify-between ">
                 <div className={`flex items-center gap-1 rounded-lg px-2 py-2 ${isTakeaway ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
                     <Utensils className="h-3 w-3 shrink-0 text-white" strokeWidth={2.2} />
                     <span className="font-geist text-[0.90rem] text-white font-semibold">
@@ -46,7 +46,7 @@ export default function BoxOrder(order: LiveOrder) {
                         <span className="mr-3 shrink-0  text-[#526D82]">
                             {item.quantity}×
                         </span>
-                        <span>{item.title}</span>
+                        <span className="max-md:min-w-0 max-md:wrap-anywhere">{item.title}</span>
                     </div>
                 ))} 
             </div>

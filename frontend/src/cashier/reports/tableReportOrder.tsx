@@ -59,9 +59,9 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
 
   return (
     <div className="w-full rounded-lg bg-white">
-      <section className="m-4 flex flex-row justify-between items-center">
+      <section className="max-md:m-3 max-md:flex-col max-md:items-stretch m-4 flex flex-row justify-between items-center">
         <h3 className="font-geist text-xl font-semibold text-[#16232F]">Recent paid orders</h3>
-        <div  className="flex flex-row gap-2   py-2 px-3 rounded-lg">
+        <div  className="max-md:grid max-md:grid-cols-3 max-md:px-0 max-md:[&>button]:px-2 max-md:[&>button]:text-xs max-md:[&>button]:min-h-11 flex flex-row gap-2   py-2 px-3 rounded-lg">
           <button
             className={`rounded-lg border px-5 py-2  font-geist text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
@@ -85,8 +85,8 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
           </button>
         </div>
       </section>
-      <div className="overflow-x-auto ml-2">
-        <table className="w-full table-fixed border-collapse">
+      <div role="region" aria-label="Paid orders table, scroll for more columns" tabIndex={0} className="max-md:mr-2 max-md:max-w-full overflow-x-auto ml-2">
+        <table className="max-md:min-w-[640px] w-full table-fixed border-collapse">
           <thead>
             <tr className="border-b border-[#e5e9ec] bg-[#F9FAFB]">
               <th className="w-1/4 p-4 text-left font-geist text-base font-medium text-[#9CA3AF]">Order</th>

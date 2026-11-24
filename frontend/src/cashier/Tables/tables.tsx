@@ -23,7 +23,7 @@ export function TableBox(table : RestaurantTablesInfo) {
       key={table.id}
       className={`${table.status || table.needAttention ? "cursor-pointer" : "cursor-not-allowed"} flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
     >
-      <div className="flex items-center justify-between">
+      <div className="max-md:flex-wrap max-md:gap-2 flex items-center justify-between">
         <h3 className="text-2xl font-bold">{table.name.slice(0,20)}</h3>
         <span className="text-xs font-semibold uppercase opacity-80 font-giest">
           {table.needAttention
@@ -40,7 +40,7 @@ export function TableBox(table : RestaurantTablesInfo) {
           className={`size-25 shrink-0 object-contain ${table.status || table.needAttention ? "invert" : ""}`}
         />
       </div>
-      <div className="flex items-center justify-between text-sm">
+      <div className="max-md:flex-wrap max-md:gap-2 flex items-center justify-between text-sm">
         
       </div>
     </div>
@@ -55,7 +55,7 @@ export default function Tables() {
   if (tablesQuery.isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-6">
-        <img src="/images/images-Cashier/full-table-loading.gif" alt="Loading" className="h-100 w-120" />
+        <img src="/images/images-Cashier/full-table-loading.gif" alt="Loading" className="max-md:h-auto max-md:max-w-full h-100 w-120" />
         <p className="font-geist font-semibold text-4xl text-[#1E293B]">Loading...</p>
       </div>
     )
@@ -63,7 +63,7 @@ export default function Tables() {
   if (tablesQuery.isError) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-6">
-        <img src="/images/images-Cashier/leftover-dishes-error.gif" alt="Loading" className="h-100 w-120" />
+        <img src="/images/images-Cashier/leftover-dishes-error.gif" alt="Loading" className="max-md:h-auto max-md:max-w-full h-100 w-120" />
         <h1 className="font-geist font-semibold text-4xl text-[#1E293B]">Error loading tables : {tablesQuery.error.message}</h1>
       </div>
     )
@@ -99,17 +99,17 @@ export default function Tables() {
   });
 
   return (
-    <div className="flex h-full flex-col  md:p-4 lg:p:7 gap-4">
+    <div className="max-md:h-auto max-md:p-3 max-md:min-w-0 flex h-full flex-col  md:p-4 lg:p:7 gap-4">
       <div className="flex w-full flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col shrink-0 items-start justify-start ">
-          <h2 className="font-geist font-bold  text-4xl text-[#1e293b] ">
+        <div className="max-md:shrink max-md:min-w-0 flex flex-col shrink-0 items-start justify-start ">
+          <h2 className="font-geist font-bold  max-md:text-2xl text-4xl text-[#1e293b] ">
             Table Management
           </h2>
           <p className="font-geist font-regular text-base text-[#64748B]">
             Main Dining Room floor plan and statuses.
           </p>
         </div>
-        <div  className="flex flex-wrap items-center justify-end gap-2">
+        <div  className="max-md:grid max-md:w-full max-md:grid-cols-2 max-md:[&_button]:px-2 max-md:[&_button]:text-sm flex flex-wrap items-center justify-end gap-2">
           {filters.map((filter) => {
             const isActive = activeFilter === filter.value;
             return (
@@ -133,7 +133,7 @@ export default function Tables() {
           })}
         </div>
       </div>
-      <div className="grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="max-md:grid-cols-1 grid grid-cols-2 content-start gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {filteredTables.map((table) => (
 
           <DrawerTableBoxOrder

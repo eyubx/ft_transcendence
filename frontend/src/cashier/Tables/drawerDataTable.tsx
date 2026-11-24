@@ -27,7 +27,7 @@ import { useMakeTablePaid } from "../hooks/useMakeTablePaid";
 
 export function OrderDetails(orderItem: OrderItem) {
     return (
-        <section className="grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 px-6 py-4 sm:px-9">
+        <section className="max-md:grid-cols-[2rem_minmax(0,1fr)] max-md:px-4 max-md:gap-y-2 max-md:[&>p]:col-start-2 max-md:[&>p]:text-left grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-4 px-6 py-4 sm:px-9">
             <span className="flex size-8 items-center justify-center rounded-lg bg-(--color-background) font-space-mono text-sm font-bold text-[#16232F]">
                 {orderItem.quantity}x
             </span>
@@ -55,7 +55,7 @@ export function OrderDetails(orderItem: OrderItem) {
 
  function DrawerDataTable({orders}: {orders: OrdersInfo[]}) {
   return (
-    <Accordion multiple className="min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain">
+    <Accordion multiple className="max-md:flex-none min-h-0 w-full max-w-none flex-1 overflow-y-auto overscroll-contain">
       {orders.map((order) => (
         <AccordionItem key={order.orderId} value={order.orderId} className="shrink-0">
           <AccordionTrigger >
@@ -101,10 +101,10 @@ export default function DrawerTableBoxOrder(props : TablesProps)
         <Drawer open={isOpen} onOpenChange={(Open) => setIsOpen(Open)} swipeDirection="right" key={props.table.id}>
             <DrawerTrigger 
             disabled={!props.table.status}
-            className="w-full">
+            aria-label={`View bill for ${props.table.name}`} className="w-full">
               {props.children}
             </DrawerTrigger>
-            <DrawerContent className="flex h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white xl:w-[30%]">
+            <DrawerContent className="max-md:w-full! max-md:h-dvh max-md:[&>[data-slot=drawer-content]]:overflow-y-auto max-md:[&>[data-slot=drawer-content]>div]:shrink-0 flex h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white xl:w-[30%]">
               <DrawerHeader className="m-0 flex flex-col items-stretch gap-0 bg-[#561B0B] px-6 py-7 text-left sm:px-10">
                 <DrawerTitle className="flex flex-col gap-5">
                   <div className="flex w-full items-start justify-between gap-4">
@@ -128,7 +128,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                     </DrawerClose>
                   </div>
                   <hr className="w-full border-[#34434E]" />
-                  <div className="grid grid-cols-3 gap-3 pt-1">
+                  <div className="max-md:grid-cols-2 grid grid-cols-3 gap-3 pt-1">
                     <div className="flex flex-col gap-2">
                       <span className="font-space-mono text-xs font-normal tracking-wide text-[#8D979F]">
                         ORDERS
@@ -145,7 +145,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                         {formatTimeAgo(sessionBill?.startedAt ?? "")}
                       </p>
                     </div>
-                    <div className="flex min-w-0 flex-col gap-2 border border-[#1688D3] px-4 py-1">
+                    <div className="max-md:col-span-2 flex min-w-0 flex-col gap-2 border border-[#1688D3] px-4 py-1">
                       <span className="font-space-mono text-xs font-normal tracking-wide text-[#8D979F]">
                         WAITER
                       </span>
@@ -210,7 +210,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                     <span>{total.toFixed(2)} MAD</span>
                   </div>
                 </div>
-                    <div className="flex flex-row gap-1 items-center justify-between w-full ">
+                    <div className="max-md:flex-col max-md:items-stretch max-md:gap-2 flex flex-row gap-1 items-center justify-between w-full ">
                         <PrintBill
                           name={props.table.name}
                           orderType="DINE_IN"
