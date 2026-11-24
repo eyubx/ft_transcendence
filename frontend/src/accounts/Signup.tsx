@@ -76,7 +76,7 @@ export default function Signup() {
                         })}
                         {errors.root && <FieldError errors={[errors.root]} />}
                         <Button className="p-6 text-lg rounded-md uppercase" type="submit" disabled={isPending}>
-                            {isPending ? "Submitting..." : "Submit request"}
+                            {isPending ? "Submitting..." : "Sign Up"}
                         </Button>
                     </FieldGroup>
                 </form>

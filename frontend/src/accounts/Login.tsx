@@ -70,7 +70,7 @@ const Login = (): JSX.Element => {
                     </Field>
                     <Field>
                         <Button className="p-6 text-lg rounded-md uppercase" type="submit" disabled={isPending}>
-                            {isPending ? "Signing in..." : "Login"}
+                            {isPending ? "Signing in..." : "Sign In"}
                         </Button>
                     </Field>
                 </FieldGroup>
