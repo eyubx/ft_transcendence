@@ -36,183 +36,21 @@ public class IngredientServiceImpl implements IngredientService {
 
     private final IngredientRepository ingredientRepository;
     private final SupplierRepository supplierRepository;
-    private final IngredientCategoryRepository ingredientCategoryRepository;
-    private final IngredientMovementService ingredientMovementService;
-
-    // ============================================================
-    // GET ACTIVE INGREDIENTS
-    // Search + Status + Pagination
-    // ============================================================
+    private final IngredientCategoryRepository categoryRepository;
+    private final IngredientMovementService movementService;
 
     @Override
-    public Page<IngredientResponse> getIngredients(
-            Pageable pageable,
-            String search,
-            StockStatus status) {
-
-        String normalizedSearch = search == null ? "" : search.trim();
-        String normalizedStatus = status == null ? "" : status.name();
+    public Page<IngredientResponse> getIngredients(Pageable pageable, String search, StockStatus status) {
+        String query = search == null ? "" : search.trim();
+        String stockStatus = status == null ? "" : status.name();
 
         return ingredientRepository
-                .findActiveIngredients(normalizedSearch, normalizedStatus, pageable)
+                .findActiveIngredients(query, stockStatus, pageable)
                 .map(this::toResponse);
     }
 
-    // ============================================================
-    // GET INGREDIENT
-    // ============================================================
-
-    @Override
-    public IngredientResponse getIngredient(Long id) {
-
-        return toResponse(findIngredientById(id));
-    }
-
-    // ============================================================
-    // CREATE INGREDIENT
-    // Initial quantity > 0, recorded as the first PURCHASE movement.
-    // ============================================================
-
-    @Override
-    @Transactional
-    public IngredientResponse createIngredient(CreateIngredientRequest request, Long actorId) {
-
-        requirePositiveStock(request.getQuantity(), "Initial stock quantity must be greater than zero");
-
-        String name = request.getName().trim();
-
-        if (ingredientRepository.existsByActiveTrueAndNameIgnoreCase(name)) {
-            throw new ConflictException("An active ingredient named '" + name + "' already exists");
-        }
-
-        IngredientCategory category = findCategory(request.getCategoryId());
-        Supplier supplier = findSupplier(request.getSupplierId());
-
-        Ingredient ingredient = Ingredient.builder()
-                .name(name)
-                .category(category)
-                .supplier(supplier)
-                .availableQuantity(ZERO)
-                .minimumStock(request.getMinimumStock())
-                .price(request.getPrice())
-                .unit(request.getUnit())
-                .expirationDate(request.getExpirationDate())
-                .active(true)
-                .build();
-
-        Ingredient savedIngredient = ingredientRepository.save(ingredient);
-
-        // The movement service owns the quantity and records the audit trail.
-        ingredientMovementService.createMovement(
-                savedIngredient,
-                MovementType.PURCHASE,
-                request.getQuantity(),
-                request.getPrice(),
-                "Initial stock",
-                null,
-                actorId);
-
-        return toResponse(savedIngredient);
-    }
-
-    // ============================================================
-    // UPDATE INGREDIENT
-    // A quantity change becomes an ADJUSTMENT movement; metadata edits do not.
-    // ============================================================
-
-    @Override
-    @Transactional
-    public IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request, Long actorId) {
-
-        Ingredient ingredient = findIngredientById(id);
-
-        if (!Boolean.TRUE.equals(ingredient.getActive())) {
-            throw new ConflictException(
-                    "Archived ingredients cannot be updated. Restore the ingredient first.");
-        }
-
-        requireNonNegativeStock(request.getQuantity(), "Stock quantity must be zero or greater");
-
-        String name = request.getName().trim();
-
-        if (ingredientRepository.existsByActiveTrueAndNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ConflictException("An active ingredient named '" + name + "' already exists");
-        }
-
-        IngredientCategory category = findCategory(request.getCategoryId());
-        Supplier supplier = findSupplier(request.getSupplierId());
-
-        BigDecimal previousQuantity = nullSafe(ingredient.getAvailableQuantity());
-
-        ingredient.setName(name);
-        ingredient.setCategory(category);
-        ingredient.setSupplier(supplier);
-        ingredient.setMinimumStock(request.getMinimumStock());
-        ingredient.setPrice(request.getPrice());
-        ingredient.setUnit(request.getUnit());
-
-        if (request.getExpirationDate() != null) {
-            ingredient.setExpirationDate(request.getExpirationDate());
-        }
-
-        Ingredient savedIngredient = ingredientRepository.save(ingredient);
-
-        BigDecimal difference = request.getQuantity().subtract(previousQuantity);
-
-        if (difference.signum() != 0) {
-            ingredientMovementService.createMovement(
-                    savedIngredient,
-                    MovementType.ADJUSTMENT,
-                    difference,
-                    savedIngredient.getPrice(),
-                    "Stock adjustment",
-                    null,
-                    actorId);
-        }
-
-        return toResponse(savedIngredient);
-    }
-
-    // ============================================================
-    // ARCHIVE / RESTORE
-    // Soft delete: movement history is preserved.
-    // ============================================================
-
-    @Override
-    @Transactional
-    public void deleteIngredient(Long id) {
-
-        Ingredient ingredient = findIngredientById(id);
-
-        if (!Boolean.TRUE.equals(ingredient.getActive())) {
-            throw new ConflictException("Ingredient is already archived");
-        }
-
-        ingredient.setActive(false);
-        ingredientRepository.save(ingredient);
-    }
-
-    @Override
-    @Transactional
-    public void restoreIngredient(Long id) {
-
-        Ingredient ingredient = findIngredientById(id);
-
-        if (Boolean.TRUE.equals(ingredient.getActive())) {
-            throw new ConflictException("Ingredient is already active");
-        }
-
-        ingredient.setActive(true);
-        ingredientRepository.save(ingredient);
-    }
-
-    // ============================================================
-    // INVENTORY STATISTICS
-    // ============================================================
-
     @Override
     public InventoryStatsResponse getInventoryStats() {
-
         InventoryStatsProjection stats = ingredientRepository.findInventoryStats();
 
         return InventoryStatsResponse.builder()
@@ -223,62 +61,103 @@ public class IngredientServiceImpl implements IngredientService {
                 .build();
     }
 
-    // ============================================================
-    // LOOKUPS / VALIDATION
-    // ============================================================
+    @Override
+    @Transactional
+    public IngredientResponse createIngredient(CreateIngredientRequest request, Long actorId) {
+        String name = request.getName().trim();
 
-    private Ingredient findIngredientById(Long id) {
+        if (ingredientRepository.existsByActiveTrueAndNameIgnoreCase(name)) {
+            throw new ConflictException("An active ingredient named '" + name + "' already exists");
+        }
 
+        Ingredient ingredient = Ingredient.builder()
+                .name(name)
+                .category(findCategory(request.getCategoryId()))
+                .supplier(findSupplier(request.getSupplierId()))
+                .availableQuantity(ZERO)
+                .minimumStock(request.getMinimumStock())
+                .price(request.getPrice())
+                .unit(request.getUnit())
+                .expirationDate(request.getExpirationDate())
+                .active(true)
+                .build();
+
+        Ingredient saved = ingredientRepository.save(ingredient);
+
+        movementService.recordMovement(saved.getId(), MovementType.PURCHASE, request.getQuantity(), actorId);
+
+        return toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public IngredientResponse updateIngredient(Long id, UpdateIngredientRequest request, Long actorId) {
+        Ingredient ingredient = findIngredient(id);
+
+        if (!Boolean.TRUE.equals(ingredient.getActive())) {
+            throw new ConflictException("Archived ingredients cannot be updated");
+        }
+
+        String name = request.getName().trim();
+
+        if (ingredientRepository.existsByActiveTrueAndNameIgnoreCaseAndIdNot(name, id)) {
+            throw new ConflictException("An active ingredient named '" + name + "' already exists");
+        }
+
+        BigDecimal previousQuantity = ingredient.getAvailableQuantity() == null
+                ? ZERO
+                : ingredient.getAvailableQuantity();
+
+        ingredient.setName(name);
+        ingredient.setCategory(findCategory(request.getCategoryId()));
+        ingredient.setSupplier(findSupplier(request.getSupplierId()));
+        ingredient.setMinimumStock(request.getMinimumStock());
+        ingredient.setPrice(request.getPrice());
+        ingredient.setUnit(request.getUnit());
+
+        if (request.getExpirationDate() != null) {
+            ingredient.setExpirationDate(request.getExpirationDate());
+        }
+
+        Ingredient saved = ingredientRepository.save(ingredient);
+        BigDecimal difference = request.getQuantity().subtract(previousQuantity);
+
+        if (difference.signum() != 0) {
+            movementService.recordMovement(saved.getId(), MovementType.ADJUSTMENT, difference, actorId);
+        }
+
+        return toResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public void deleteIngredient(Long id) {
+        Ingredient ingredient = findIngredient(id);
+
+        if (!Boolean.TRUE.equals(ingredient.getActive())) {
+            throw new ConflictException("Ingredient is already archived");
+        }
+
+        ingredient.setActive(false);
+        ingredientRepository.save(ingredient);
+    }
+
+    private Ingredient findIngredient(Long id) {
         return ingredientRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ingredient not found: " + id));
     }
 
-    private IngredientCategory findCategory(Long categoryId) {
-
-        return ingredientCategoryRepository.findById(categoryId)
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + categoryId));
+    private IngredientCategory findCategory(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + id));
     }
 
-    private Supplier findSupplier(Long supplierId) {
-
-        return supplierRepository.findById(supplierId)
-                .orElseThrow(() -> new ResourceNotFoundException("Supplier not found: " + supplierId));
+    private Supplier findSupplier(Long id) {
+        return supplierRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Supplier not found: " + id));
     }
 
-    private void requirePositiveStock(BigDecimal quantity, String message) {
-
-        if (quantity == null || quantity.signum() <= 0) {
-            throw new IllegalArgumentException(message);
-        }
-    }
-
-    private void requireNonNegativeStock(BigDecimal quantity, String message) {
-
-        if (quantity == null || quantity.signum() < 0) {
-            throw new IllegalArgumentException(message);
-        }
-    }
-
-    private BigDecimal nullSafe(BigDecimal value) {
-
-        return value == null ? ZERO : value;
-    }
-
-    /**
-     * numeric columns come back as 20.000; the UI expects a plain 20.
-     * toPlainString avoids the 2E+1 that stripTrailingZeros would produce.
-     */
-    private BigDecimal plain(BigDecimal value) {
-
-        return value == null ? null : new BigDecimal(value.stripTrailingZeros().toPlainString());
-    }
-
-    // ============================================================
-    // STOCK STATUS
-    // ============================================================
-
-    private StockStatus calculateStockStatus(Ingredient ingredient) {
-
+    private StockStatus stockStatusOf(Ingredient ingredient) {
         LocalDate expirationDate = ingredient.getExpirationDate();
         BigDecimal quantity = ingredient.getAvailableQuantity();
         BigDecimal minimumStock = ingredient.getMinimumStock();
@@ -298,12 +177,7 @@ public class IngredientServiceImpl implements IngredientService {
         return StockStatus.IN_STOCK;
     }
 
-    // ============================================================
-    // RESPONSE MAPPING
-    // ============================================================
-
     private IngredientResponse toResponse(Ingredient ingredient) {
-
         return IngredientResponse.builder()
                 .id(ingredient.getId())
                 .name(ingredient.getName())
@@ -313,8 +187,12 @@ public class IngredientServiceImpl implements IngredientService {
                 .minimumStock(plain(ingredient.getMinimumStock()))
                 .unit(ingredient.getUnit())
                 .expirationDate(ingredient.getExpirationDate())
-                .stockStatus(calculateStockStatus(ingredient))
+                .stockStatus(stockStatusOf(ingredient))
                 .supplier(ingredient.getSupplier().getName())
                 .build();
+    }
+
+    private BigDecimal plain(BigDecimal value) {
+        return value == null ? null : new BigDecimal(value.stripTrailingZeros().toPlainString());
     }
 }

@@ -52,22 +52,10 @@ public class IngredientMovement {
     @Column(precision = 12, scale = 2)
     private BigDecimal price;
 
-    @Column(length = 255)
-    private String reason;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "ingredient_id", nullable = false)
     private Ingredient ingredient;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "order_id")
-    private Order order;
-
-    /**
-     * The account that performed the movement. Without this the stock log
-     * cannot answer "who changed this?", which is the whole point of an audit
-     * trail.
-     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by_user_id")
     private User createdBy;

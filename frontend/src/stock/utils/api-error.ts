@@ -2,10 +2,7 @@ import axios from "axios";
 
 export type ApiFieldErrors = Record<string, string>;
 
-export function getApiErrorMessage(
-  error: unknown,
-  fallback: string,
-): string {
+export function getApiErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       return "Cannot reach the server. Check your connection and try again.";
@@ -39,33 +36,31 @@ export function getApiErrorMessage(
   return fallback;
 }
 
-
 export function getApiFieldErrors(error: unknown): ApiFieldErrors {
-  if (!axios.isAxiosError(error)) {
+  if (!axios.isAxiosError(error) || error.response?.status !== 400) {
     return {};
   }
 
   const data: unknown = error.response?.data;
 
-  if (!data || typeof data !== "object") {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    "message" in data ||
+    "error" in data
+  ) {
     return {};
   }
 
-  const rawErrors = (data as Record<string, unknown>).errors;
-
-  if (!rawErrors || typeof rawErrors !== "object") {
+  const entries = Object.entries(data);
+  if (
+    !entries.every(
+      ([, message]) => typeof message === "string" && message.trim(),
+    )
+  ) {
     return {};
   }
 
-  const fieldErrors: ApiFieldErrors = {};
-
-  for (const [field, message] of Object.entries(
-    rawErrors as Record<string, unknown>,
-  )) {
-    if (typeof message === "string" && message.trim()) {
-      fieldErrors[field] = message;
-    }
-  }
-
-  return fieldErrors;
+  return Object.fromEntries(entries);
 }

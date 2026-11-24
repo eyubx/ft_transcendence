@@ -14,71 +14,72 @@ import {
 } from "@/app/components/ui/dialog";
 import { api } from "@/app/lib/http";
 import type { Choicespros, Product } from "../types/types";
-  function Products({ sid, setFid }: Choicespros) {
+function Products({ sid, setFid }: Choicespros) {
 
-    const { counter, setNote, increment, reset, decrement } = useCountNote();
-    const { createOrderItem } = useOrder();
+  const { counter, setNote, increment, reset, decrement } = useCountNote();
+  const { createOrderItem } = useOrder();
 
-    const { data, error, isLoading } = useQuery<Product[]>({
-      queryKey: ["product", sid],
-      queryFn: async () => {
-        const res = await api.get(`/menu/${sid}/products`)
-        return res.data;
-      },
-    });
-    if (error) console.log("error");
-    if (isLoading) console.log("loading");
+  const { data, error, isLoading } = useQuery<Product[]>({
+    queryKey: ["product", sid],
+    queryFn: async () => {
+      const res = await api.get(`/menu/${sid}/products`)
+      return res.data;
+    },
+  });
+  if (error) console.log("error");
+  if (isLoading) console.log("loading");
 
-    // i have to reset the order status to display it in the front 
-    return (
-      <div className="grid rounded-2xl grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
-        {data?.map((c) => (
-          <div
-            key={c.id}
-            className="
+
+  // i have to reset the order status to display it in the front 
+  return (
+    <div className="grid rounded-2xl grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
+      {data?.map((c) => (
+        <div
+          key={c.id}
+          className="
         flex min-w-0 flex-col overflow-hidden
         rounded-2xl border border-[#eadfd4]
         bg-white shadow-[0_8px_24px_rgba(68,42,25,0.05)]
         transition-all duration-200
       "
-          >
-            <div className="overflow-hidden">
-              <img
-                src="/images/cousous.jpeg"
-                alt={c.title}
-                className="aspect-4/3  w-full object-cover transition-transform duration-300 hover:scale-105"
-              />
+        >
+          <div className="overflow-hidden">
+            <img
+              src="/images/cousous.jpeg"
+              alt={c.title}
+              className="aspect-4/3  w-full object-cover transition-transform duration-300 hover:scale-105"
+            />
+          </div>
+
+          <div className="flex flex-1 flex-col gap-3 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="min-w-0 text-lg font-bold leading-tight text-[#241b16]">
+                {c.title}
+              </h2>
+
+              <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#e85d2a]">
+                {c.price} MAD
+              </span>
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="min-w-0 text-lg font-bold leading-tight text-[#241b16]">
-                  {c.title}
-                </h2>
+            <p className="line-clamp-2 text-sm leading-relaxed text-gray-500">
+              {c.description}
+            </p>
 
-                <span className="shrink-0 whitespace-nowrap text-sm font-bold text-[#e85d2a]">
-                  {c.price} MAD
-                </span>
-              </div>
-
-              <p className="line-clamp-2 text-sm leading-relaxed text-gray-500">
-                {c.description}
-              </p>
-
-              <Dialog>
-                <DialogTrigger
-                  render={
-                    <Button
-                      onClick={() => (setFid(c.id), reset()) }
-                className="
+            <Dialog>
+              <DialogTrigger
+                render={
+                  <Button
+                    onClick={() => (setFid(c.id), reset())}
+                    className="
                 mt-auto h-11 w-full rounded-lg
                 bg-orange-600 font-semibold text-white
                 hover:bg-orange-700
                 "
                   >
-                <MdAdd className="size-5" />
-                Add Item
-              </Button>
+                    <MdAdd className="size-5" />
+                    Add Item
+                  </Button>
                 }
               />
 
@@ -164,8 +165,8 @@ import type { Choicespros, Product } from "../types/types";
             </Dialog>
           </div>
         </div>
-    ))
-  }
+      ))
+      }
     </div >
   );
 }

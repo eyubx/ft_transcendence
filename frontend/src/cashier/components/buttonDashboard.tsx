@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
-import { NavLink} from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { useAuthStore } from "@/accounts/authStore";
 
 type Link = {
   to: string;
@@ -58,8 +59,24 @@ export default function ButtonDashboard() {
 
 export function ButtonExit()
 {
+  const logout = useAuthStore((state) => state.logout);
+  const navigate = useNavigate();
+
+const handleLogout = async () => {
+  try {
+    await logout();
+  } catch {
+    navigate("/accounts/switch", {
+      replace: true,
+    });
+    return;
+  }
+
+  navigate("/accounts/switch", { replace: true });
+};
+
   return (
-      <button className="mb-3 flex min-h-20 flex-col items-center justify-center rounded-2xl bg-[#B83B17] md:w-full lg:w-[86%]"> 
+      <button className="mb-3 flex min-h-20 flex-col items-center justify-center rounded-2xl bg-[#B83B17] md:w-full lg:w-[86%]" onClick={() => void handleLogout()}> 
            <LogOut className="text-white " />
       </button>
   );

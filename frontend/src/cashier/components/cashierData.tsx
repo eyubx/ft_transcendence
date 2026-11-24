@@ -9,7 +9,7 @@ import {
 import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
 import { useIsMobile } from "@/app/hooks/use-mobile";
-import { Bell, RefreshCw, UserLock } from "lucide-react";
+import { Bell, RefreshCw, UserLock, ArrowLeftRight, CircleUserRound } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 import { useNavigate } from "react-router";
 
@@ -58,6 +58,29 @@ export function ButtonsHeader() {
         aria-hidden="true"
         className="mx-1 h-11 shrink-0 border-l border-[#6F625C]"
       />
+
+      <button
+        type="button"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        aria-label="Refresh terminal"
+        title="Refresh terminal"
+        onClick={() => {
+          navigate("/accounts/switch");
+        }}
+      >
+        <ArrowLeftRight  strokeWidth={2} />
+      </button>
+        <button
+        onClick={() => {
+          navigate("/profile");
+        }}
+        type="button"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        aria-label="Refresh terminal"
+        title="Refresh terminal"
+      >
+        <CircleUserRound  strokeWidth={2} />
+      </button>
 
       <button
         type="button"

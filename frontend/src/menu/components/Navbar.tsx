@@ -109,6 +109,7 @@ function Navbar() {
               <DialogContent className={`bg-orange-50`}>
                 <Cart setOpen={setOpen} />
               </DialogContent>
+
               <DialogTrigger>
                 <ItemsNumber />
               </DialogTrigger>

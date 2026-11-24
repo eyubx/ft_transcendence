@@ -1,19 +1,21 @@
 package com.ordex.backend.supplier.service;
 
+import java.util.List;
+
 import com.ordex.backend.common.entity.Supplier;
 import com.ordex.backend.common.exception.ResourceNotFoundException;
 import com.ordex.backend.common.repository.SupplierRepository;
-import com.ordex.backend.supplier.api.dto.CreateSupplierRequest;
+import com.ordex.backend.supplier.api.dto.SupplierRequest;
 import com.ordex.backend.supplier.api.dto.SupplierResponse;
-import com.ordex.backend.supplier.api.dto.UpdateSupplierRequest;
 
-import lombok.*;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
-
-import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class SupplierServiceImpl implements SupplierService {
 
     private final SupplierRepository supplierRepository;
@@ -27,61 +29,34 @@ public class SupplierServiceImpl implements SupplierService {
     }
 
     @Override
-    public SupplierResponse getSupplier(Long id) {
-
-        Supplier supplier = supplierRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Supplier not found: " + id
-                        )
-                );
-
-        return toResponse(supplier);
-    }
-
-    @Override
-    public SupplierResponse createSupplier(
-            CreateSupplierRequest request) {
-
+    @Transactional
+    public SupplierResponse createSupplier(SupplierRequest request) {
         Supplier supplier = Supplier.builder()
-        .name(request.getName())
-        .build();
+                .name(request.getName().trim())
+                .build();
 
-        Supplier savedSupplier = supplierRepository.save(supplier);
-
-        return toResponse(savedSupplier);
+        return toResponse(supplierRepository.save(supplier));
     }
 
     @Override
-    public SupplierResponse updateSupplier(
-            Long id,
-            UpdateSupplierRequest request) {
+    @Transactional
+    public SupplierResponse updateSupplier(Long id, SupplierRequest request) {
+        Supplier supplier = findSupplier(id);
 
-        Supplier supplier = supplierRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Supplier not found: " + id
-                        )
-                );
+        supplier.setName(request.getName().trim());
 
-        supplier.setName(request.getName());
-
-        Supplier savedSupplier = supplierRepository.save(supplier);
-
-        return toResponse(savedSupplier);
+        return toResponse(supplierRepository.save(supplier));
     }
 
     @Override
+    @Transactional
     public void deleteSupplier(Long id) {
+        supplierRepository.delete(findSupplier(id));
+    }
 
-        Supplier supplier = supplierRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Supplier not found: " + id
-                        )
-                );
-
-        supplierRepository.delete(supplier);
+    private Supplier findSupplier(Long id) {
+        return supplierRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Supplier not found: " + id));
     }
 
     private SupplierResponse toResponse(Supplier supplier) {

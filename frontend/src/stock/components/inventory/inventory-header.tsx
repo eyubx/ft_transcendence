@@ -36,7 +36,7 @@ export default function InventoryHeader({
           variant: "outline",
         },
         {
-          label: "Add Product",
+          label: "Add Ingredient",
           icon: <Plus className="size-[15px] stroke-[2]" />,
           onClick: onAddProduct,
         },

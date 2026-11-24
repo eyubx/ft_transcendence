@@ -14,22 +14,13 @@ import lombok.Getter;
 public class IngredientResponse {
 
     private Long id;
-
     private String name;
-
     private String category;
-
     private BigDecimal quantity;
-
     private BigDecimal price;
-
     private BigDecimal minimumStock;
-
     private IngredientUnit unit;
-
     private LocalDate expirationDate;
-
     private StockStatus stockStatus;
-
     private String supplier;
 }
