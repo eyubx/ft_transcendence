@@ -1,20 +1,17 @@
 package com.ordex.backend.category.service;
 
-import com.ordex.backend.category.api.dto.CategoryResponse;
-import com.ordex.backend.category.api.dto.CreateCategoryRequest;
-import com.ordex.backend.category.api.dto.UpdateCategoryRequest;
-
 import java.util.List;
+
+import com.ordex.backend.category.api.dto.CategoryRequest;
+import com.ordex.backend.category.api.dto.CategoryResponse;
 
 public interface CategoryService {
 
     List<CategoryResponse> getCategories();
 
-    CategoryResponse getCategory(Long id);
+    CategoryResponse createCategory(CategoryRequest request);
 
-    CategoryResponse createCategory(CreateCategoryRequest request);
-
-    CategoryResponse updateCategory(Long id, UpdateCategoryRequest request);
+    CategoryResponse updateCategory(Long id, CategoryRequest request);
 
     void deleteCategory(Long id);
 }
