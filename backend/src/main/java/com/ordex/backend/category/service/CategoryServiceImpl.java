@@ -1,18 +1,21 @@
 package com.ordex.backend.category.service;
 
+import java.util.List;
+
+import com.ordex.backend.category.api.dto.CategoryRequest;
+import com.ordex.backend.category.api.dto.CategoryResponse;
 import com.ordex.backend.common.entity.IngredientCategory;
 import com.ordex.backend.common.exception.ResourceNotFoundException;
 import com.ordex.backend.common.repository.IngredientCategoryRepository;
-import com.ordex.backend.category.api.dto.CategoryResponse;
-import com.ordex.backend.category.api.dto.CreateCategoryRequest;
-import com.ordex.backend.category.api.dto.UpdateCategoryRequest;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 
-import java.util.List;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CategoryServiceImpl implements CategoryService {
 
     private final IngredientCategoryRepository categoryRepository;
@@ -26,59 +29,34 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public CategoryResponse getCategory(Long id) {
-        IngredientCategory category = categoryRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Category not found: " + id
-                        )
-                );
-
-        return toResponse(category);
-    }
-
-    @Override
-    public CategoryResponse createCategory(CreateCategoryRequest request) {
-
+    @Transactional
+    public CategoryResponse createCategory(CategoryRequest request) {
         IngredientCategory category = IngredientCategory.builder()
-                .title(request.getTitle())
+                .title(request.getTitle().trim())
                 .build();
 
-        IngredientCategory saved = categoryRepository.save(category);
-
-        return toResponse(saved);
+        return toResponse(categoryRepository.save(category));
     }
 
     @Override
-    public CategoryResponse updateCategory(
-            Long id,
-            UpdateCategoryRequest request) {
+    @Transactional
+    public CategoryResponse updateCategory(Long id, CategoryRequest request) {
+        IngredientCategory category = findCategory(id);
 
-        IngredientCategory category = categoryRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Category not found: " + id
-                        )
-                );
+        category.setTitle(request.getTitle().trim());
 
-        category.setTitle(request.getTitle());
-
-        IngredientCategory saved = categoryRepository.save(category);
-
-        return toResponse(saved);
+        return toResponse(categoryRepository.save(category));
     }
 
     @Override
+    @Transactional
     public void deleteCategory(Long id) {
+        categoryRepository.delete(findCategory(id));
+    }
 
-        IngredientCategory category = categoryRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Category not found: " + id
-                        )
-                );
-
-        categoryRepository.delete(category);
+    private IngredientCategory findCategory(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + id));
     }
 
     private CategoryResponse toResponse(IngredientCategory category) {

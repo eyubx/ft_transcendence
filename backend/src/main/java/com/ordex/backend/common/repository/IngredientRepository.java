@@ -15,16 +15,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface IngredientRepository
-        extends JpaRepository<Ingredient, Long> {
-
-    // ============================================================
-    // ACTIVE INGREDIENTS
-    // Search + Status + Pagination
-    //
-    // @EntityGraph loads category and supplier in the same query, so the
-    // response mapper no longer triggers two extra SELECTs per row (N+1).
-    // ============================================================
+public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
 
     @EntityGraph(attributePaths = { "category", "supplier" })
     @Query("""
@@ -88,33 +79,13 @@ public interface IngredientRepository
             @Param("status") String status,
             Pageable pageable);
 
-    // ============================================================
-    // LOCKED READ FOR STOCK CHANGES
-    //
-    // SELECT ... FOR UPDATE: the row is locked until the transaction ends, so
-    // two concurrent movements can no longer read the same quantity and
-    // overwrite each other (lost update).
-    // ============================================================
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM Ingredient i WHERE i.id = :id")
     Optional<Ingredient> findByIdForUpdate(@Param("id") Long id);
 
-    // ============================================================
-    // DUPLICATE NAME GUARD
-    // ============================================================
-
     boolean existsByActiveTrueAndNameIgnoreCase(String name);
 
     boolean existsByActiveTrueAndNameIgnoreCaseAndIdNot(String name, Long id);
-
-    // ============================================================
-    // INVENTORY STATISTICS
-    //
-    // One aggregate instead of five queries. The predicates mirror the
-    // status rules used by findActiveIngredients so the list and the counters
-    // can never disagree.
-    // ============================================================
 
     @Query(value = """
             SELECT COUNT(*) AS "totalIngredients",
