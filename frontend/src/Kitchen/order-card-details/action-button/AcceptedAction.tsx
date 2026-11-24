@@ -41,10 +41,10 @@ export function AcceptedAction({ order }: OrderElmProps) {
 	});
 	return (
 		<DialogFooter>
-			<div className="flex flex-col w-full gap-1.5 p-2">
+			<div className="flex flex-col w-full gap-1.5 p-1">
 				<div className="flex w-full items-center gap-1.5">
 					<Button disabled={finishMutation.isPending} onClick={() => finishMutation.mutate()}
-						className="flex-1 h-10 bg-green-500 hover:bg-green-500 hover:opacity-80 cursor-pointer">
+						className="flex-2 h-10 bg-green-500 hover:bg-green-500 hover:opacity-80 cursor-pointer">
 						Finish
 					</Button>
 
