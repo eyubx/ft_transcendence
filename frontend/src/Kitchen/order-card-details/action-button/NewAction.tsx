@@ -19,7 +19,7 @@ export function NewAction({ order }: OrderElmProps) {
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: ["NewOrders"],
+				queryKey: ["New Orders"],
 			});
 			queryClient.invalidateQueries({
 				queryKey: ["Accepted Orders"],
@@ -31,7 +31,7 @@ export function NewAction({ order }: OrderElmProps) {
 		<DialogFooter>
 			<div className="flex w-full items-center gap-1.5 p-1">
 				<Button disabled={mutation.isPending} onClick={() => mutation.mutate()}
-					className="flex-1 h-10 bg-green-500 hover:bg-green-500 hover:opacity-80 cursor-pointer">
+					className="flex-1 h-10 hover:opacity-90 cursor-pointer">
 					Confirm
 				</Button>
 

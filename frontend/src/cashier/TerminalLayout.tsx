@@ -61,18 +61,10 @@ export default function TerminalLayout() {
 
   return (
     <>
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#F4EDE3] px-6 text-center md:hidden">
-        <div className="max-w-md">
-          <h1 className="font-geist text-2xl font-bold text-[#16232F]">Desktop Only</h1>
-          <p className="mt-3 font-geist text-base leading-relaxed text-[#64748B]">
-            Please access the POS system from a desktop, laptop, or tablet device.
-          </p>
-        </div>
-      </div>
 
-      <div className="hidden h-screen min-w-3xl w-full flex-col overflow-hidden md:flex">
+      <div className="flex h-dvh min-w-0 w-full flex-col overflow-hidden md:h-screen md:min-w-3xl">
         <div className="flex w-full flex-row">
-          <div className="flex h-auto w-30  shrink-0 items-center justify-center overflow-hidden bg-black px-2">
+          <div className="hidden h-auto w-30 md:flex  shrink-0 items-center justify-center overflow-hidden bg-black px-2">
             <div
               className="text-[2rem] font-bold leading-5 tracking-tight text-stock-fg pt-5"
             >
@@ -88,17 +80,24 @@ export default function TerminalLayout() {
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-row">
-          <nav className="order-1 flex h-full w-30  shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden bg-black ">
+          <nav aria-label="Cashier navigation" className="order-1 hidden md:flex h-full w-30  shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden bg-black ">
             <ButtonDashboard />
             <ButtonExit />
           </nav>
-          <main className="order-2 min-h-0 min-w-0 flex-1  *:overflow-y-auto overflow-x-hidden  bg-[#F4EDE3] ">
-            <Outlet />
+          <main id="cashier-content" className="overflow-y-auto md:overflow-y-visible order-2 min-h-0 min-w-0 flex-1   overflow-x-hidden  bg-[#F4EDE3] ">
+            <div className="min-h-full overflow-y-visible md:h-full md:overflow-y-auto">
+              <Outlet />
+            </div>
           </main>
         </div>
 
+        <nav aria-label="Mobile Cashier navigation" className="grid shrink-0 grid-cols-4 border-t border-[#D8C9BC] bg-black px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
+          <ButtonDashboard mobile />
+          <ButtonExit mobile />
+        </nav>
       </div>
       <ToastContainer
+        className="bottom-20! md:bottom-4!"
         containerId={TOAST_CONTAINER_ID}
         position="bottom-center"
         autoClose={2000}
