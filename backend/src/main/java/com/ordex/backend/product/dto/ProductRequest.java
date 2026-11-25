@@ -28,7 +28,8 @@ public record ProductRequest(
 
     public record RecipeIngredientRequest(
             @NotNull @Positive Long ingredientId,
-            @NotNull @DecimalMin(value = "0", inclusive = false) @DecimalMax("1000000000") Double requiredAmount) {}
+            @NotNull @DecimalMin(value = "0", inclusive = false) @DecimalMax("99999999.99")
+            @Digits(integer = 8, fraction = 2) BigDecimal requiredAmount) {}
 
     public record ProductSupplementRequest(
             @NotNull @Positive Long supplementId,
