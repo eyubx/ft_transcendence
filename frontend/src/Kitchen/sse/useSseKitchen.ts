@@ -7,7 +7,7 @@ import { api } from "@/app/lib/http";
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.accessToken);
-
+    
     useEffect(() => {
         const controller = new AbortController();
 
@@ -19,7 +19,7 @@ export default function useSseKitchen() {
                 Authorization: `Bearer ${token}`,
             },
             signal: controller.signal,
-
+            openWhenHidden: true, // hadi bash conniction dyal SSE ma tsadsh mali tkhraj men tab dyalik 
             onmessage(event) {
                 if (event.event === "ORDER_CREATED" ||
                     event.event === "ORDER_STATUS_UPDATE") {
@@ -30,6 +30,25 @@ export default function useSseKitchen() {
                     ]);
                 }
             },
+            async onopen(response) {
+                if (!response.ok)
+                {
+                    const data = await response.json().catch(() => null);
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED")
+                    {
+                        const newToken = await useAuthStore.getState().restoreSession();
+                        if(newToken)
+                        {
+                            // you do refetch like invalidate query ola li bkhayti  if you went you can remove him 
+                        }
+                        throw Error("TOKEN_EXPIRED");
+                    }
+                }
+            },
+            onerror(error)
+            {
+                return 1000;
+            }
         });
 
         return () => controller.abort();
