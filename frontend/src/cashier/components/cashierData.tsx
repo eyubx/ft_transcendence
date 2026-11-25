@@ -51,7 +51,6 @@ export function ButtonsHeader() {
         </DialogContent>
       </Dialog>
 
-
       <span
         aria-hidden="true"
         className="hidden md:block mx-1 h-11 shrink-0 border-l border-[#6F625C]"
