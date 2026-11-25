@@ -16,7 +16,7 @@ import { api } from "@/app/lib/http";
 import type { Choicespros, Product } from "../types/types";
 function Products({ sid, setFid }: Choicespros) {
 
-  const { counter, setNote, increment, decrement } = useCountNote();
+  const { counter, setNote, increment, reset, decrement } = useCountNote();
   const { createOrderItem } = useOrder();
 
   const { data, error, isLoading } = useQuery<Product[]>({
@@ -29,7 +29,7 @@ function Products({ sid, setFid }: Choicespros) {
   if (error) console.log("error");
   if (isLoading) console.log("loading");
 
-// i have to reset the order status to display it in the front 
+
   return (
     <div className="grid rounded-2xl grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
       {data?.map((c) => (
@@ -69,11 +69,11 @@ function Products({ sid, setFid }: Choicespros) {
               <DialogTrigger
                 render={
                   <Button
-                    onClick={() => setFid(c.id)}
+                    onClick={() => (setFid(c.id), reset())}
                     className="
-                  mt-auto h-11 w-full rounded-lg
-                  bg-orange-600 font-semibold text-white
-                  hover:bg-orange-700
+                mt-auto h-11 w-full rounded-lg
+                bg-orange-600 font-semibold text-white
+                hover:bg-orange-700
                 "
                   >
                     <MdAdd className="size-5" />
@@ -164,8 +164,9 @@ function Products({ sid, setFid }: Choicespros) {
             </Dialog>
           </div>
         </div>
-      ))}
-    </div>
+      ))
+      }
+    </div >
   );
 }
 

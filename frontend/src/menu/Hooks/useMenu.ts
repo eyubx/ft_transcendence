@@ -1,57 +1,98 @@
-// import { useAuthStore } from "@/accounts/authStore";
-// import { api } from "@/app/lib/http";
-// import { fetchEventSource } from "@microsoft/fetch-event-source";
-// import { useQueryClient } from "@tanstack/react-query";
-// import { useEffect, useId } from "react";
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/accounts/authStore";
+import { api } from "@/app/lib/http";
+import { fetchEventSource } from "@microsoft/fetch-event-source";
 
-// export default function useMenu() {
-//     const queryClient = useQueryClient();
-//     const token = useAuthStore((state) => state.accessToken);
-//     const userId = useAuthStore((state) => state.user?.id);
-//     useEffect(() => {
-//         if (!useId || !token) return;
+type OrderStatusEvent = {
+    sessionId: number;
+    orderStatusAndIds: OrderStatus[];
+};
 
-//         const ctrl = new AbortController();
-//         const isCurrentConnection = () => !ctrl.signal.aborted &&
-//             useAuthStore.getState().user?.id === userId &&
-//             useAuthStore.getState().accessToken === token;
-//         fetchEventSource(api.getUri({ url: "/sse/connect" }), {
+import { useOrderStatus, type OrderStatus } from "../store/useOrderStatus";
+import { useNavigate } from "react-router";
+import useOrder from "../store/useOrder";
 
-//             method: 'GET',
-//             headers: {
-//                 Accept: "text/event-stream",
-//                 Authorization: `Bearer ${token}`,
-//             },
-//             signal: ctrl.signal,
-//             openWhenHidden: true,
-//             onmessage(event) {
-//                 if (!isCurrentConnection()) return;
-//                 switch (event.event) {
-//                     case "ORDER_CREATED":
-//                         console.log("ORDER_CREATED")
-//                         break;
-//                     case "ORDER_STATUS_UPDATE":
-//                         queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-//                         queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-//                         break;
-//                     case "TABLE_ATTENTION_SOLVED": // i have to refetch from tables 
-//                         console.log("TABLE_ATTENTION_SOLVED")
-//                         break;
-//                     case "TABLE_STATUS_CHANGED": // i have refetch tables
-//                         console.log("TABLE_STATUS_CHANGED")
-//                         break;
-//                     case "SESSION_CLOSED": // i have to navigate to the login page
-//                         console.log("SESSION_CLOSED")
-//                         break;
-//                 }
-//             },
-//             onclose() {
-//                 throw new Error("SSE connection closed unexpectedly");
-//             },
-//             onerror(err) {
-//                 console.error("SSE error:", err);
-//                 return 3000;
-//             }
-//         }).catch((error) => console.error("SSE connection faild : ", error));
-//     })
-// }
+export default function useMenu() {
+    const queryClient = useQueryClient();
+    const token = useAuthStore((state) => state.accessToken);
+    const userId = useAuthStore((state) => state.user?.id);
+    const navigate = useNavigate();
+    useEffect(() => {
+        if (!token || !userId) return;
+
+        useOrderStatus.getState().setSession(localStorage.getItem("sessionId"));
+
+        const ctrl = new AbortController();
+        const isCurrentConnection = () => !ctrl.signal.aborted
+            && useAuthStore.getState().user?.id === userId
+            && useAuthStore.getState().accessToken === token;
+
+        fetchEventSource(api.getUri({ url: "sse/connect" }), {
+            method: 'GET',
+            headers: {
+                Accept: "text/event-stream",
+                Authorization: `Bearer ${token}`,
+            },
+            signal: ctrl.signal,
+            openWhenHidden: true,
+            onmessage(event) {
+                if (!isCurrentConnection()) return;
+
+                console.log("event.data" + event.data);
+                switch (event.event) {
+                    case "ORDER_CREATED":
+                    case "ORDER_STATUS_UPDATE": {
+                        const data: OrderStatusEvent = JSON.parse(event.data);
+                        if (String(data.sessionId) === useOrderStatus.getState().sessionId) {
+                            data.orderStatusAndIds.forEach(
+                                useOrderStatus.getState().updateOrders
+                            );
+                        }
+                        break;
+                    }
+                    case "TABLE_ATTENTION_SOLVED":
+                    case "TABLE_STATUS_CHANGED": {
+                        queryClient.invalidateQueries({ queryKey: ["tables"] });
+                        break;
+                    }
+                    case "SESSION_CLOSED": {
+                        const data: { sessionId: number } = JSON.parse(event.data);
+                        if (String(data.sessionId) !== useOrderStatus.getState().sessionId) break;
+
+                        useOrder.getState().resetorder();
+                        useOrderStatus.getState().clearOrders();
+                        useOrder.persist.clearStorage();
+                        useOrderStatus.persist.clearStorage();
+                        navigate("/accounts/switch");
+                        break;
+                    }
+                }
+            },
+            async onopen(response) {
+                if (!isCurrentConnection()) return;
+                const contentType = response.headers.get("content-type");
+
+                if (!response.ok || !contentType?.startsWith("text/event-stream")) {
+                    throw new Error("Invalid SSE response");
+                }
+
+                void queryClient.invalidateQueries({
+                    queryKey: ["cashier"],
+                });
+            },
+            onclose() {
+                throw new Error("SSE connection closed unexpectedly");
+            },
+            onerror(err) {
+                console.error("SSE error:", err);
+                return 3000;
+            }
+        }).catch((error) => {
+            if (isCurrentConnection()) console.error("SSE connection failed:", error);
+        });
+        return () => {
+            ctrl.abort();
+        };
+    }, [queryClient, token, userId, navigate]);
+}
