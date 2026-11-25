@@ -1,4 +1,4 @@
-function OrdexLogo(){
+function OrdexKitchenLogo(){
 
 	return(
 		<div className="text-[2.5rem] font-bold leading-5 tracking-tight text-stock-surface flex flex-col items-center justify-center align-bottom gap-2 mt-2">
@@ -10,4 +10,4 @@ function OrdexLogo(){
 	);
 }
 
-export default OrdexLogo
+export default OrdexKitchenLogo

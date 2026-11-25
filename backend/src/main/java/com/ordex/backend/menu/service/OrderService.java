@@ -31,12 +31,10 @@ public class OrderService {
         private final OrderRepository orderRepository;
         private final SessionRepository sessionRepository;
         private final RestaurantTableRepository restaurantTableRepository;
-        private final SseService sseService;
         private final ApplicationEventPublisher eventPublisher;
 
         @Transactional
         public void createOrder(Long waiterId, OrderRequest order) {
-
                 Order orderEntity = new Order();
                 List<OrderItem> newOrderItem = new ArrayList<>();
 
@@ -73,22 +71,24 @@ public class OrderService {
                 }
                 orderEntity.setItems(newOrderItem);
 
-                RestaurantTable table = restaurantTableRepository.findById(order.table())
-                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
                 Session session = sessionRepository.findById(order.sessionId())
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
                 orderEntity.setSession(session);
                 orderEntity.setType(order.type().equals(OrderType.DINE_IN) ? OrderType.DINE_IN : OrderType.TAKEAWAY);
-                if (orderEntity.getType() == OrderType.DINE_IN)
+                if (orderEntity.getType() == OrderType.DINE_IN) {
+                        RestaurantTable table = restaurantTableRepository.findById(order.table())
+                                        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "table not found"));
                         orderEntity.setTable(table);
-                else
+                } else
                         orderEntity.setTable(null);
                 orderRepository.save(orderEntity);
                 List<UserRole> roles = new ArrayList<>();
                 roles.add(UserRole.CHEF);
                 roles.add(UserRole.CASHIER);
                 roles.add(UserRole.WAITER);
-                sseService.sendEvent(waiterId, roles, EventType.ORDER_CREATED,
+
+                eventPublisher.publishEvent(new SseEvent(waiterId,
+                                List.of(UserRole.CHEF, UserRole.CASHIER, UserRole.WAITER), EventType.ORDER_CREATED,
                                 new SseOrderStatusChanged(
                                                 orderEntity.getSession().getId(),
                                                 List.of(new OrderStatusAndId(
@@ -97,9 +97,7 @@ public class OrderService {
                                                                 orderEntity.getStatus(),
                                                                 orderEntity.getType(),
                                                                 orderEntity.getTable() == null ? null
-                                                                                : orderEntity.getTable().getName()))));
-                eventPublisher.publishEvent(new SseEvent(waiterId,
-                                List.of(UserRole.CHEF, UserRole.CASHIER), EventType.ORDER_CREATED, roles));
+                                                                                : orderEntity.getTable().getName())))));
 
         }
 }

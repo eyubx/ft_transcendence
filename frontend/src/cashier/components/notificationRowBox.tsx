@@ -6,7 +6,7 @@ export default function NotificationRowBox({ table }: { table: RestaurantTablesI
   const acknowledge = useTablesAttention();
 
   return (
-    <div className="rounded-lg border border-[#e0e7ee] bg-[#f9f4f3] p-5">
+    <div className="wrap-anywhere rounded-lg border border-[#e0e7ee] bg-[#f9f4f3] p-3 md:wrap-normal md:p-5">
       <h3 className="text-2xl leading-8 font-bold">{table.name}</h3>
       <p className="mt-3 text-xl font-normal leading-7 text-[#59758d]">
         {table.name} is requesting a waiter

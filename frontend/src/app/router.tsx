@@ -21,6 +21,9 @@ import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
 import { Kitchen } from "@/Kitchen/kitchen";
 import ProductManager from "@/stock/pages/ProductManager";
+import MenuLayout from "@/menu/components/Menulayout";
+import PrivacyPolicy from "@/privacy-policy/privacy-policy";
+import TermsOfService from "@/terms-of-service/terms-of-service";
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -37,10 +40,12 @@ const router = createBrowserRouter([
       {
         path: "/menu",
         loader: requireRole(),
+        element: <MenuLayout/>,
         children: [
-          { index: true, Component: OrderType },
-          { path: "tables", Component: TableActivity },
-          { path: "products", Component: Menu }
+          { index: true, element: <OrderType /> },
+          { path: "tables", element: <TableActivity /> },
+          { path: "products", element: <Menu /> }
+
         ]
       },
       {
@@ -107,6 +112,14 @@ const router = createBrowserRouter([
           loader: requireRole(["MANAGER", "CHEF"]),
           element: <Kitchen />
       },
+      {
+        path: "privacy-and-policy",
+        element: <PrivacyPolicy />
+      },
+      {
+        path: "terms-of-service",
+        element: <TermsOfService />
+      }
     ]
   }]);
 

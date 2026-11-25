@@ -11,7 +11,8 @@ function Cart({setOpen  } :  {setOpen : React.Dispatch<React.SetStateAction<bool
   const handlerAdd = (c : orderitem) =>  hanleCartAdd(c) ;
   const handlerMin = (c : orderitem) => hanleCartMin(c);
   const handlerDelete = (c : orderitem) => remouveItem(c);
-
+  const vat = 0 * total;
+  const vatTotal = total +  vat;
   return (
     <div className="flex h-[min(620px,80dvh)] overflow-hidden flex-col gap-3 text-[#241b16]">
       <div className="flex items-center justify-center rounded-xl mt-5 bg-[#f05b0b] px-4 py-3 text-white">
@@ -49,7 +50,11 @@ function Cart({setOpen  } :  {setOpen : React.Dispatch<React.SetStateAction<bool
       <div className="flex flex-col gap-3 rounded-xl border border-[#eadfd4] bg-white p-3">
         <div className="flex justify-between rounded-lg border border-[#eadfd4] p-2">
           <h1>Total</h1>
-          <p>{total}MAD</p>
+          <p>{vatTotal}MAD </p>
+        </div>
+        <div className="flex justify-between rounded-lg border border-[#eadfd4] p-2">
+          <h1>VAT (10%)</h1>
+          <p>{vat}</p>
         </div>
         <Button onClick={() => submit(setOpen)} className="min-h-11 rounded-xl bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</Button>
       </div>

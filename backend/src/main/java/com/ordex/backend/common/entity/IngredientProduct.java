@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -27,8 +28,8 @@ public class IngredientProduct {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
-    @Column(name = "required_amount")
-    private Double requiredAmount;
+    @Column(name = "required_amount", precision = 10, scale = 2)
+    private BigDecimal requiredAmount;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
