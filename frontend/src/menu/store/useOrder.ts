@@ -8,6 +8,7 @@ import { useCountNote } from "./useCountNote";
 import { useSupplement } from "./useSupplement";
 import { omit, isEqual } from "lodash";
 import { toast } from "react-toastify";
+import { useOrderStatus } from "./useOrderStatus";
 export const useOrder = create<OrederActions>()(
     persist(
 
@@ -30,7 +31,7 @@ export const useOrder = create<OrederActions>()(
             addItem: (item) => (
                 console.log("item.price : " + item.price),
                 set((state) => ({
-                    total: state.total + item.total ,
+                    total: state.total + item.total,
                     items: [...state.items, item]
                 }))),
 
@@ -49,7 +50,7 @@ export const useOrder = create<OrederActions>()(
             },
             createOrderItem: async (c: Product) => {
 
-                const supptotal =  useSupplement.getState().supplements.reduce( (sum, supp) => sum + supp.price, 0);
+                const supptotal = useSupplement.getState().supplements.reduce((sum, supp) => sum + supp.price, 0);
                 const newordr: orderitem = {
                     cartId: crypto.randomUUID(),
                     foodId: c.id,
@@ -58,7 +59,7 @@ export const useOrder = create<OrederActions>()(
                     note: useCountNote.getState().note,
                     image: c.image,
                     price: c.price + supptotal,
-                    total:   (c.price + supptotal)* useCountNote.getState().counter,
+                    total: (c.price + supptotal) * useCountNote.getState().counter,
                     options: useSupplement.getState().supplements,
                 }
 
@@ -118,12 +119,12 @@ export const useOrder = create<OrederActions>()(
             submit: async (setOpen) => {
                 if (get().items.length === 0)
                     return;
-
+                console.log("useOrderStatus.getState().sessionId : ", useOrderStatus.getState().sessionId);
                 const order =
                 {
                     table: get().tableId,
                     type: get().type,
-                    sessionId: localStorage.getItem('sessionId'),
+                    sessionId: useOrderStatus.getState().sessionId,
                     items: get().items.map(item => ({
                         id: item.foodId,
                         note: item.note,

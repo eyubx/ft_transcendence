@@ -88,7 +88,7 @@ public class OrderService {
                 roles.add(UserRole.WAITER);
 
                 eventPublisher.publishEvent(new SseEvent(waiterId,
-                                List.of(UserRole.CHEF, UserRole.CASHIER), EventType.ORDER_CREATED,
+                                List.of(UserRole.CHEF, UserRole.CASHIER, UserRole.WAITER), EventType.ORDER_CREATED,
                                 new SseOrderStatusChanged(
                                                 orderEntity.getSession().getId(),
                                                 List.of(new OrderStatusAndId(

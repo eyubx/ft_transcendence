@@ -1,7 +1,8 @@
 import { Button } from '@/app/components/ui/button';
 import { api } from '@/app/lib/http';
-import { Outlet, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { useOrder } from "../store/useOrder";
+import { useOrderStatus } from "../store/useOrderStatus";
 import { useMutation } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { useAuthStore } from "@/accounts/authStore";
@@ -10,9 +11,8 @@ import { ArrowLeftRightIcon, LogOut, UserRound } from "lucide-react";
 function OrderType() {
     const logout = useAuthStore((state) => state.logout);
     const user = useAuthStore((state) => state.user);
-    const { dinIn, takeAway } = useOrder();
     const navigate = useNavigate();
-    const { mutateAsync } = useMutation({
+    const { mutateAsync, isPending } = useMutation({
         mutationFn: async () => {
             const res = await api.post(`/menu/tables/session`);
             return res.data;
@@ -30,12 +30,14 @@ function OrderType() {
         navigate("/accounts/switch", { replace: true });
     };
     const takeAwaySession = async () => {
+        if (isPending) return;
         try {
-            const sessionId = await mutateAsync();
+            const sessionId = String(await mutateAsync());
 
+            useOrderStatus.getState().setSession(sessionId);
+            useOrder.setState({ items: [], total: 0, type: "TAKEAWAY", tableId: 0 });
             localStorage.setItem('sessionId', sessionId);
             navigate("/menu/products");
-            takeAway();
         } catch (error) {
             console.log(error);
         }
@@ -63,8 +65,8 @@ function OrderType() {
                 </DropdownMenu>
             </div>
 
-            <button onClick={() => { navigate("/menu/tables"); dinIn(); }} className="border bg-orange-600 text-white  p-8 w-1/4 font-semibold rounded-2xl">Din In</button>
-            <button onClick={takeAwaySession} className="border text-white bg-orange-600 p-8 w-1/4 font-semibold rounded-2xl">Take Away</button>
+            <button disabled={isPending} onClick={() => navigate("/menu/tables")} className="border bg-orange-600 text-white  p-8 w-1/4 font-semibold rounded-2xl">Din In</button>
+            <button disabled={isPending} onClick={takeAwaySession} className="border text-white bg-orange-600 p-8 w-1/4 font-semibold rounded-2xl">Take Away</button>
         </div>
     );
 }

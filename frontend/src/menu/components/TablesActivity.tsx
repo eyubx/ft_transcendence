@@ -1,5 +1,6 @@
 import StatCard from '@/app/components/ui/statcard';
 import { useOrder } from '../store/useOrder';
+import { useOrderStatus } from '../store/useOrderStatus';
 import { useNavigate } from 'react-router';
 import { api } from '@/app/lib/http';
 import { ForkKnife } from 'lucide-react';
@@ -8,19 +9,22 @@ import type { ResponseTable } from '../types/types';
 
 function TableActivity() {
   const navigate = useNavigate();
-  const { setTable } = useOrder();
 
-  const { mutateAsync, error: sessionError } = useMutation({
+  const { mutateAsync, error: sessionError, isPending } = useMutation({
     mutationFn: async (id: number) => {
       const res = await api.post(`/menu/tables/${id}/session`);
-      localStorage.setItem('sessionId', res.data);
+      return res.data;
     }
   })
 
   console.log(sessionError)
   const update = async (id: number) => {
+    if (isPending) return;
     try {
-      await mutateAsync(id)
+      const sessionId = String(await mutateAsync(id));
+      console.log("sessionId : ", sessionId);
+      useOrderStatus.getState().setSession(sessionId);
+      useOrder.setState({ items: [], total: 0, type: "DINE_IN", tableId: id });
       navigate("/menu/products");
     } catch (error) {
       console.error(error);
@@ -40,8 +44,9 @@ function TableActivity() {
   if (isLoading) console.log("Loading");
 
   const counts = data?.reduce((count, tables) => {
-    tables.status ? count.occupied++ : count.available++;
-    tables.needAttention ? count.needAttention++ : count.needAttention
+    if (tables.status) count.occupied++;
+    else count.available++;
+    if (tables.needAttention) count.needAttention++;
 
     return count;
   },
@@ -72,7 +77,7 @@ function TableActivity() {
           {data?.map((c) => (
             <div
               key={c.id}
-              onClick={() => (!c.status ? (setTable(c.id), update(c.id)) : null)}
+              onClick={() => (!c.status && !isPending ? update(c.id) : null)}
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}

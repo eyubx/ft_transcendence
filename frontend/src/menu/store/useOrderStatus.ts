@@ -4,43 +4,37 @@ import { persist } from "zustand/middleware";
 export type OrderStatus = {
   orderId: number;
   status: string;
-  message?: string;
-  type?: string;
-  tableName?: string;
+  message: string;
+  type: string;
+  tableName: string | null;
 };
 
 type OrderStatusStore = {
+  sessionId: string | null;
   orders: OrderStatus[];
-  updateOrders: (orders: OrderStatus[]) => void;
+  setSession: (sessionId: string | null) => void;
+  updateOrders: (orders: OrderStatus) => void;
   clearOrders: () => void;
 };
 
 export const useOrderStatus = create<OrderStatusStore>()(
   persist(
     (set) => ({
+      sessionId: null,
       orders: [],
 
-      updateOrders: (newOrders) =>
-        set((state) => {
-          const orders = [...state.orders];
+      setSession: (sessionId) =>
+        set((state) =>
+          state.sessionId === sessionId ? state : { sessionId, orders: [] }
+        ),
 
-          newOrders.forEach((newOrder) => {
-            const index = orders.findIndex(
-              (order) => order.orderId === newOrder.orderId
-            );
-
-            if (index === -1) {
-              orders.push(newOrder);
-            } else {
-              orders[index] = {
-                ...orders[index],
-                ...newOrder,
-              };
-            }
-          });
-
-          return { orders };
-        }),
+      updateOrders: (newOrder) =>
+        set((state) => ({
+          orders: [
+            ...state.orders.filter((order) => order.orderId !== newOrder.orderId),
+            newOrder,
+          ],
+        })),
 
       clearOrders: () => set({ orders: [] }),
     }),

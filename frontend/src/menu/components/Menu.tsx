@@ -4,8 +4,7 @@ import MiniChat from "./MiniChat";
 import Navbar from "./Navbar";
 import Products from "./Products";
 import MenuBar from "./MenuBar";
-import { Clock3, CircleCheck, ChefHat, Utensils } from "lucide-react";
-import StatusOrder from "./StatusOrder";
+import { Clock3 } from "lucide-react";
 export function Menu() {
   const [sid, setSid] = useState(1);
   const [fid, setFid] = useState(1);

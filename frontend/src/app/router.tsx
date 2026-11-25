@@ -42,9 +42,9 @@ const router = createBrowserRouter([
         loader: requireRole(),
         element: <MenuLayout/>,
         children: [
-          { index: true, Component: OrderType },
-          { path: "tables", Component: TableActivity },
-          { path: "products", Component: Menu }
+          { index: true, element: <OrderType /> },
+          { path: "tables", element: <TableActivity /> },
+          { path: "products", element: <Menu /> }
 
         ]
       },
