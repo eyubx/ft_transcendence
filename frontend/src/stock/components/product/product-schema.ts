@@ -26,7 +26,11 @@ export const productSchema = z.object({
         requiredAmount: z
           .number({ error: "Enter a valid quantity." })
           .positive("Quantity must be positive.")
-          .max(1000000000),
+          .max(99999999.99)
+          .refine(
+            (value) => Math.abs(value * 100 - Math.round(value * 100)) < 0.0001,
+            "Use at most two decimal places.",
+          ),
       }),
     )
     .refine(

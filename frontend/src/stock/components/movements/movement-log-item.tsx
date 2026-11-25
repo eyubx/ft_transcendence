@@ -20,7 +20,13 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
     ? `+${movement.quantityChange}`
     : String(movement.quantityChange);
   const quantityColor = isIncoming ? "text-emerald-700" : "text-red-700";
-  const dateLabel = `${formatDateMovement(movement.createdAt)} at ${formatTime(movement.createdAt)}`;
+  const date = formatDateMovement(movement.createdAt);
+  const time = formatTime(movement.createdAt);
+  const dateLabel = `${date} at ${time}`;
+  // Movements recorded without a creator (automatic stock changes) have no user.
+  const triggeredBy = movement.createdByUsername
+    ? `@${movement.createdByUsername.charAt(0).toUpperCase()}${movement.createdByUsername.slice(1)}`
+    : "System";
 
   return (
     <li className="px-3 py-3 transition-colors hover:bg-[#FAFBFC] sm:px-4 sm:py-4">
@@ -35,7 +41,7 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
             </h3>
           </div>
           <span className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${config.background} ${config.border} ${config.color}`}>
-              {config.label} @{movement.createdByUsername.charAt(0).toUpperCase() + movement.createdByUsername.slice(1)}
+              {config.label} {triggeredBy}
           </span>
         </div>
         <div className="col-start-3 row-span-2 text-right">
@@ -47,9 +53,9 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
           </p>
         </div>
         <time dateTime={movement.createdAt} aria-label={dateLabel} className="col-span-3 flex items-center justify-end gap-1.5 border-t border-[#F1F5F9] pt-2 text-xs font-medium tabular-nums text-[#64748B] sm:col-span-1 sm:col-start-4 sm:row-span-2 sm:flex-col sm:items-end sm:justify-center sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-          <span>{formatDateMovement(movement.createdAt)}</span>
+          <span>{date}</span>
           <span aria-hidden="true" className="sm:hidden">·</span>
-          <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" className="size-3.5" />{formatTime(movement.createdAt)}</span>
+          <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" className="size-3.5" />{time}</span>
         </time>
       </div>
     </li>

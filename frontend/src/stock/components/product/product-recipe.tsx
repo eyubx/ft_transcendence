@@ -87,8 +87,8 @@ export function ProductRecipe({
               id={`recipe-amount-${field.id}`}
               type="number"
               min="0"
-              step="any"
-              max="1000000000"
+              step="0.01"
+              max="99999999.99"
               className={`${INPUT_CLASS} w-28`}
               aria-invalid={!!errors.ingredients?.[index]?.requiredAmount}
               {...register(`ingredients.${index}.requiredAmount`, {
