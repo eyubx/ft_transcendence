@@ -3,47 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/accounts/authStore";
 import { api } from "@/app/lib/http";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
-import { useToastNotification } from "../store/useToastNotification";
+import { toast } from "react-toastify";
+import ToasetNotification from "../components/toasetNotification";
 import type { OrderStatusAndId } from "../interface/orderStatusAndId";
-
-const orderStatuses = new Set(["IDLE", "PREPARING", "FAILED", "PREPARED", "SERVED", "PAID", "UNKNOWN"]);
-
-function readOrderNotification(order: unknown): OrderStatusAndId | null {
-    if (typeof order !== "object" || order === null
-        || !("orderId" in order) || typeof order.orderId !== "number"
-        || !Number.isSafeInteger(order.orderId) || order.orderId <= 0
-        || !("message" in order) || typeof order.message !== "string" || !order.message.trim()
-        || !("status" in order) || typeof order.status !== "string" || !orderStatuses.has(order.status)
-        || !("type" in order) || (order.type !== "DINE_IN" && order.type !== "TAKEAWAY")) {
-        return null;
-    }
-
-    return {
-        orderId: order.orderId,
-        message: order.message,
-        status: order.status as OrderStatusAndId["status"],
-        type: order.type,
-        tableName: "tableName" in order && typeof order.tableName === "string" ? order.tableName : null,
-    };
-}
-
-function readOrderNotifications(eventData: string): OrderStatusAndId[] {
-    try {
-        const payload: unknown = JSON.parse(eventData);
-        const orders: unknown[] = typeof payload === "object" && payload !== null
-            && "orderStatusAndIds" in payload && Array.isArray(payload.orderStatusAndIds)
-            ? payload.orderStatusAndIds
-            : [payload];
-
-        return orders.map(readOrderNotification).filter((order) => order !== null);
-    } catch {
-        return [];
-    }
-}
 
 export default function useSseCashier() {
     const queryClient = useQueryClient();
-    const addToast = useToastNotification((state) => state.addToast);
     const token = useAuthStore((state) => state.accessToken);
 
     useEffect(() => {
@@ -60,13 +25,13 @@ export default function useSseCashier() {
             signal: ctrl.signal,
             openWhenHidden: true,
             onmessage(event) {
+                if (ctrl.signal.aborted) return;
 
                 switch (event.event) {
                     case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE":
                         queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
                         queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-                        readOrderNotifications(event.data).forEach(addToast);
                         break;
                     case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_NEEDS_ATTENTION":
@@ -109,8 +74,22 @@ export default function useSseCashier() {
                         break;
                     case "ORDER_PAID":
                         queryClient.invalidateQueries({ queryKey: ["cashier"] });
-                        readOrderNotifications(event.data).forEach(addToast);
                         break;
+                }
+
+                if (["ORDER_CREATED", "ORDER_STATUS_UPDATE", "ORDER_PAID"].includes(event.event)) {
+                    try {
+                        const data = JSON.parse(event.data) as OrderStatusAndId | {
+                            orderStatusAndIds: OrderStatusAndId[];
+                        };
+                        const notifications = "orderStatusAndIds" in data ? data.orderStatusAndIds : [data];
+                        for (const notification of notifications)
+                        {
+                            toast(<ToasetNotification {...notification}/>,  {containerId: "cashier-orders"});
+                        }
+                    } catch {
+                        return;
+                    }
                 }
             },
             async onopen(response) {
@@ -141,6 +120,8 @@ export default function useSseCashier() {
         });
         return () => {
             ctrl.abort();
+            toast.clearWaitingQueue({ containerId: "cashier-orders" });
+            toast.dismiss({ containerId: "cashier-orders" });
         };
-    }, [queryClient, addToast, token]);
+    }, [queryClient, token]);
 }

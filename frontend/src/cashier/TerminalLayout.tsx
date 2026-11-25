@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Outlet } from "react-router";
 import ButtonDashboard from "@/cashier/components/buttonDashboard";
 import HeaderLayout from "@/cashier/components/Header";
@@ -6,10 +6,7 @@ import { ButtonExit } from "./components/buttonDashboard";
 import useSseCashier from "./hooks/useSseCashier";
 import { useRestaurentTables } from "./hooks/useRestaurentTables";
 import { useControleTable } from "./store/useControleTable";
-import { ToastContainer, toast } from "react-toastify";
-import { useToastNotification } from "./store/useToastNotification";
-import ToasetNotification from "./components/toasetNotification";
-import { useAuthStore } from "@/accounts/authStore";
+import { ToastContainer } from "react-toastify";
 
 const TOAST_CONTAINER_ID = "cashier-orders";
 export default function TerminalLayout() {
@@ -23,41 +20,6 @@ export default function TerminalLayout() {
       setNeedAttentionTables(data.tables.filter((table) => table.needAttention));
     }
   }, [data, setNeedAttentionTables]);
-
-  const visibleToasts = useToastNotification((state) => state.visibleToasts);
-  const removeToast = useToastNotification((state) => state.removeToast);
-  const clearToasts = useToastNotification((state) => state.clearToasts);
-  const cashierId = useAuthStore((state) => state.user?.id);
-  const displayedToastIds = useRef(new Set<string>());
-
-  useEffect(() => () => {
-    clearToasts();
-    toast.clearWaitingQueue({ containerId: TOAST_CONTAINER_ID });
-    toast.dismiss({ containerId: TOAST_CONTAINER_ID });
-    displayedToastIds.current.clear();
-  }, [cashierId, clearToasts]);
-
-  useEffect(() => {
-    if (useToastNotification.getState().visibleToasts !== visibleToasts)
-      return;
-
-    const currentIds = new Set(visibleToasts.map((notification) => notification.toastId));
-    for (const id of displayedToastIds.current) {
-      if (!currentIds.has(id))
-        displayedToastIds.current.delete(id);
-    }
-
-    visibleToasts.forEach((notification) => {
-      if (displayedToastIds.current.has(notification.toastId)) return;
-      displayedToastIds.current.add(notification.toastId);
-
-      toast(<ToasetNotification {...notification} />, {
-        containerId: TOAST_CONTAINER_ID,
-        toastId: notification.toastId,
-        onClose: () => removeToast(notification.toastId),
-      });
-    });
-  }, [visibleToasts, removeToast]);
 
   return (
     <>
