@@ -46,7 +46,7 @@ public class IngredientMovement {
     @Column(name = "movement_type", nullable = false, length = 30)
     private MovementType movementType;
 
-    @Column(name = "quantity_change", precision = 12, scale = 3)
+    @Column(name = "quantity_change", nullable = false, precision = 12, scale = 3)
     private BigDecimal quantityChange;
 
     @Column(precision = 12, scale = 2)
