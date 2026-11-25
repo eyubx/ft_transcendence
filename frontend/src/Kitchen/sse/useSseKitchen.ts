@@ -6,10 +6,10 @@ import { api } from "@/app/lib/http";
 
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
+    const token = useAuthStore((state) => state.accessToken);
 
     useEffect(() => {
         const controller = new AbortController();
-        const token = useAuthStore.getState().accessToken;
 
         if (!token) return;
 
@@ -24,7 +24,7 @@ export default function useSseKitchen() {
                 if (event.event === "ORDER_CREATED" ||
                     event.event === "ORDER_STATUS_UPDATE") {
                     void Promise.all([
-                        queryClient.invalidateQueries({ queryKey: ["NewOrders"] }),
+                        queryClient.invalidateQueries({ queryKey: ["New Orders"] }),
                         queryClient.invalidateQueries({ queryKey: ["Accepted Orders"] }),
                         queryClient.invalidateQueries({ queryKey: ["Finished Orders"] }),
                     ]);
@@ -33,5 +33,5 @@ export default function useSseKitchen() {
         });
 
         return () => controller.abort();
-    }, [queryClient]);
+    }, [queryClient, token]);
 }
