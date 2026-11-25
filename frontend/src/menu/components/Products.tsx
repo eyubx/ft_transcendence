@@ -30,7 +30,6 @@ function Products({ sid, setFid }: Choicespros) {
   if (isLoading) console.log("loading");
 
 
-  // i have to reset the order status to display it in the front 
   return (
     <div className="grid rounded-2xl grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
       {data?.map((c) => (

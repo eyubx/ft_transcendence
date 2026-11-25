@@ -15,12 +15,10 @@ type OrderStatusEvent = {
 };
 
 import { useOrderStatus } from "../store/useOrderStatus";
-import { useControleTable } from "@/cashier/store/useControleTable";
 import { useNavigate } from "react-router";
 import useOrder from "../store/useOrder";
 
 export default function useMenu() {
-    console.log("usemenu");
     const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.accessToken);
     const userId = useAuthStore((state) => state.user?.id);

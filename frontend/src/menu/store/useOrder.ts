@@ -4,9 +4,10 @@ import { persist } from "zustand/middleware"
 import type { orderitem, OrederActions } from "../types/types";
 import type { Product } from "../types/types";
 import { useCountNote } from "./useCountNote";
-import { useSupplementPrice } from "./useSupplementPrice";
+// import { useSupplementPrice } from "./useSupplementPrice";
 import { useSupplement } from "./useSupplement";
 import { omit, isEqual } from "lodash";
+import { toast } from "react-toastify";
 export const useOrder = create<OrederActions>()(
     persist(
 
@@ -27,8 +28,9 @@ export const useOrder = create<OrederActions>()(
                 }))
             ),
             addItem: (item) => (
+                console.log("item.price : " + item.price),
                 set((state) => ({
-                    total: state.total + item.total,
+                    total: state.total + item.total ,
                     items: [...state.items, item]
                 }))),
 
@@ -45,7 +47,9 @@ export const useOrder = create<OrederActions>()(
                     })))
 
             },
-            createOrderItem: (c: Product) => {
+            createOrderItem: async (c: Product) => {
+
+                const supptotal =  useSupplement.getState().supplements.reduce( (sum, supp) => sum + supp.price, 0);
                 const newordr: orderitem = {
                     cartId: crypto.randomUUID(),
                     foodId: c.id,
@@ -53,8 +57,8 @@ export const useOrder = create<OrederActions>()(
                     quantity: useCountNote.getState().counter,
                     note: useCountNote.getState().note,
                     image: c.image,
-                    price: c.price + useSupplementPrice.getState().SuppPrice,
-                    total: (useSupplementPrice.getState().SuppPrice + c.price) * useCountNote.getState().counter,
+                    price: c.price + supptotal,
+                    total:   (c.price + supptotal)* useCountNote.getState().counter,
                     options: useSupplement.getState().supplements,
                 }
 
@@ -62,7 +66,6 @@ export const useOrder = create<OrederActions>()(
                 isexist != null ? useOrder.getState().updateItem(isexist, newordr.quantity) : useOrder.getState().addItem(newordr);
                 useCountNote.setState({ counter: 1, note: '' });
                 useSupplement.setState({ supplements: [] });
-                useSupplementPrice.setState({ SuppPrice: 0 });
             },
             remouveItem: (wanted) => (
                 set((state) => ({

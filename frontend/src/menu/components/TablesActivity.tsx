@@ -14,17 +14,13 @@ function TableActivity() {
     mutationFn: async (id: number) => {
       const res = await api.post(`/menu/tables/${id}/session`);
       localStorage.setItem('sessionId', res.data);
-      return res.data;
     }
   })
 
   console.log(sessionError)
   const update = async (id: number) => {
     try {
-
-      const sessionID = await mutateAsync(id)
-      console.log("session : " + sessionID);
-      console.log("session->localstorage : " + localStorage.getItem("sessionId"));
+      await mutateAsync(id)
       navigate("/menu/products");
     } catch (error) {
       console.error(error);
@@ -44,7 +40,6 @@ function TableActivity() {
   if (isLoading) console.log("Loading");
 
   const counts = data?.reduce((count, tables) => {
-    console.log("table->status : " + tables.status)
     tables.status ? count.occupied++ : count.available++;
     tables.needAttention ? count.needAttention++ : count.needAttention
 
@@ -77,7 +72,7 @@ function TableActivity() {
           {data?.map((c) => (
             <div
               key={c.id}
-              onClick={() => (!c.status ?  (setTable(c.id), update(c.id)) : null)}
+              onClick={() => (!c.status ? (setTable(c.id), update(c.id)) : null)}
               className={`
               flex flex-col  gap-4 border rounded-lg p-4 px-6 
               ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}

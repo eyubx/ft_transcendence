@@ -35,7 +35,6 @@ public class OrderService {
 
         @Transactional
         public void createOrder(Long waiterId, OrderRequest order) {
-                System.out.println("\n\n\n\nhhhhh\n\n\n\n");
                 Order orderEntity = new Order();
                 List<OrderItem> newOrderItem = new ArrayList<>();
 

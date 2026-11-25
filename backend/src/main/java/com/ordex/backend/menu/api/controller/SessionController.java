@@ -19,13 +19,11 @@ public class SessionController {
 
     @PostMapping("/{id}/session")
     public Long dinInSession(@AuthenticationPrincipal Long waiterId,  @PathVariable Long id) {
-        System.out.println("dinInSession session was created");
         return sessionService.dinInSession(waiterId, id);
     }
 
     @PostMapping("/session")
     public Long takeAwaySession(@AuthenticationPrincipal Long waiterId) {
-        System.out.println("takeAwaySession session was created");
         return sessionService.takeAwaySession(waiterId);
     }
 

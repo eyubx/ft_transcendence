@@ -16,7 +16,7 @@ export default function StatusOrder() {
 
   return (
     <Dialog>
-      <DialogTrigger>
+      <DialogTrigger render={
         <button
           className="flex items-center justify-center gap-2 rounded-full border border-[#ddcfc4] bg-white px-3 text-md font-semibold transition active:scale-95 active:border-[#e85d2a] active:text-[#c94e20] sm:px-4"
         >
@@ -25,7 +25,7 @@ export default function StatusOrder() {
           </span>
           <ReceiptText className="h-12 w-7" />
         </button>
-      </DialogTrigger>
+      } />
 
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
@@ -63,8 +63,8 @@ export default function StatusOrder() {
 
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-medium ${isReady
-                            ? "bg-green-100 text-green-700"
-                            : "bg-orange-100 text-orange-700"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-orange-100 text-orange-700"
                           }`}
                       >
                         {order.status.replaceAll("_", " ")}
@@ -98,8 +98,8 @@ export default function StatusOrder() {
                           <div key={step} className="space-y-2">
                             <div
                               className={`h-1.5 rounded-full ${index <= currentStep
-                                  ? "bg-teal-600"
-                                  : "bg-gray-200"
+                                ? "bg-teal-600"
+                                : "bg-gray-200"
                                 }`}
                             />
                             <p className="text-center text-xs text-muted-foreground">
