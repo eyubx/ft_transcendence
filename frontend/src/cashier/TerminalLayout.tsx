@@ -59,10 +59,11 @@ export default function TerminalLayout() {
         </nav>
       </div>
       <ToastContainer
+        stacked
         className="bottom-20! md:bottom-4!"
         containerId={TOAST_CONTAINER_ID}
-        position="bottom-center"
-        autoClose={2000}
+        position="top-center"
+        autoClose={3000}
         limit={5}
         newestOnTop
         hideProgressBar
