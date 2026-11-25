@@ -101,15 +101,15 @@ export default function Orders() {
 
   if (query.isLoading){
     return (<div className="flex flex-col items-center justify-center h-full">
-      <img src="/images/images-Cashier/ramen-loading.gif" alt="Loading" className="h-100 w-120" />
-      <p className="font-geist font-semibold text-4xl text-[#1E293B]">Loading...</p>
+      <img src="/images/images-Cashier/ramen-loading.gif" alt="Loading" className="h-auto w-120 max-w-full md:h-100" />
+      <p className="font-geist font-semibold text-2xl wrap-anywhere md:text-4xl md:wrap-normal text-[#1E293B]">Loading...</p>
     </div>)
   
   }
   if (query.isError){
       return (<div className="flex flex-col items-center justify-center gap-6 h-full">
-        <img src="/images/images-Cashier/ramen-error.gif" alt="Loading" className="h-100 w-120" />
-        <p className="font-geist font-semibold text-4xl text-[#1E293B]">Error fetching orders: {query.error.message}</p>
+        <img src="/images/images-Cashier/ramen-error.gif" alt="Loading" className="h-auto w-120 max-w-full md:h-100" />
+        <p className="font-geist font-semibold text-2xl wrap-anywhere md:text-4xl md:wrap-normal text-[#1E293B]">Error fetching orders: {query.error.message}</p>
       </div>)
   }
   const data = query.data;
@@ -124,10 +124,10 @@ export default function Orders() {
   };
 
   return (
-    <div className="flex w-full min-h-full flex-col">
-      <div className="flex w-full flex-row justify-between items-center">
-        <div className="p-3 flex flex-col  ml-4 gap-1 ">
-          <h2 className="font-geist font-bold text-4xl text-[#1E293B]">
+    <div className="min-w-0 md:min-w-auto flex w-full min-h-full flex-col">
+      <div className="flex w-full flex-col items-stretch justify-between md:flex-row md:items-center">
+        <div className="ml-0 p-3 flex flex-col md:ml-4 gap-1 ">
+          <h2 className="font-geist font-bold text-2xl wrap-anywhere md:text-4xl md:wrap-normal text-[#1E293B]">
             Live Orders
           </h2>
           <p className="font-geist font-regular text-base text-[#64748B]">
@@ -179,7 +179,7 @@ export default function Orders() {
         ))}
       </div>
       {selectedStatus === "All" ? (
-        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mr-4 ml-4">
+        <div className="grid grid-cols-1 gap-4 p-3 lg:grid-cols-3 mx-0 md:mx-4">
           {statusOrder.map((item) => (
             <BoxOrdersStatus
               key={item.status}
@@ -190,8 +190,8 @@ export default function Orders() {
         </div>
       ) : 
       (
-        <div className="p-3 mr-4 ml-4">
-          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8F4EE] p-3 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="p-3 mx-0 md:mx-4">
+          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8F4EE] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
             {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
               data.liveOrders
                 .filter((order) => matchesStatus(order, selectedStatus))

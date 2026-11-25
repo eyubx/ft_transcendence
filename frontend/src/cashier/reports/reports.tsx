@@ -5,7 +5,6 @@ import TableReportOrder from "./tableReportOrder";
 import { useDailySalesSummary } from "../hooks/useDailySalesSummary";
 import { useExportOrdersCsv } from "../hooks/useExportOrdersCsv";
 import type { ReportDateRange } from "../interface/dailySalesSummary";
-import { useIsMobile } from "@/app/hooks/use-mobile";
 import SalesChart from "./selesChart";
 
 const TODAY_RANGE: ReportDateRange = { startDate: "", endDate: "" };
@@ -15,7 +14,6 @@ function ReportDatePicker({dateRange,onChange}: {
   onChange: (dateRange: ReportDateRange) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const isMobile = useIsMobile(); 
   const [draft, setDraft] = useState(dateRange);
   const invalidRange = Boolean(draft.startDate && draft.endDate && draft.endDate < draft.startDate);
   const canApply = Boolean(draft.startDate && draft.endDate && !invalidRange);
@@ -29,7 +27,7 @@ function ReportDatePicker({dateRange,onChange}: {
   }
 
   return (
-    <Popover open={open && !isMobile} onOpenChange={(nextOpen) => {
+    <Popover open={open} onOpenChange={(nextOpen) => {
       if (nextOpen) setDraft(dateRange);
       setOpen(nextOpen);
     }}>
@@ -40,7 +38,7 @@ function ReportDatePicker({dateRange,onChange}: {
         <CalendarDays className="size-5" aria-hidden="true" />
         <span>{label}</span>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] gap-3 p-4">
+      <PopoverContent align="end" className="max-h-[80dvh] overflow-y-auto md:max-h-none md:overflow-visible w-80 max-w-[calc(100vw-2rem)] gap-3 p-4">
         <PopoverTitle>Report date range</PopoverTitle>
         <form className="grid gap-3" onSubmit={(event) => {
           event.preventDefault();
@@ -112,21 +110,21 @@ export function Reports() {
   
   if (query.isLoading) {
     return (<div className="flex flex-col items-center justify-center gap-6 h-full">
-        <img src="/images/images-Cashier/restaurant-sales-loading.gif" alt="Loading" className="h-100 w-120" />
+        <img src="/images/images-Cashier/restaurant-sales-loading.gif" alt="Loading" className="h-auto w-120 max-w-full md:h-100" />
         <p className="font-geist font-semibold text-4xl text-[#1E293B]">Loading sales summary…</p>
       </div>)
   }
   if (query.isError) {
     return (<div className="flex flex-col items-center justify-center gap-6 h-full">
-        <img src="/images/images-Cashier/restaurant-report-error.gif" alt="Loading" className="h-100 w-120" />
+        <img src="/images/images-Cashier/restaurant-report-error.gif" alt="Loading" className="h-auto w-120 max-w-full md:h-100" />
         <p className="font-geist font-semibold text-4xl text-[#1E293B]">Error fetching Reports: {query.error.message}</p>
       </div>)
   }
   return (
-    <div className="flex h-full w-full flex-col gap-4 px-7">
+    <div className="flex h-auto w-full min-w-0 flex-col gap-4 px-3 pb-4 md:h-full md:min-w-auto md:px-7 md:pb-0">
       <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-4">
         <section className="flex flex-col items-start gap-1">
-          <h1 className="font-geist text-4xl font-semibold text-black">Sales &amp; Reports</h1>
+          <h1 className="wrap-anywhere font-geist text-2xl md:wrap-normal md:text-4xl font-semibold text-black">Sales &amp; Reports</h1>
           <p className="font-geist text-base font-normal text-[#64748B]">View your sales and reports</p>
         </section>
         <div className="flex flex-wrap items-start gap-2">
@@ -141,7 +139,7 @@ export function Reports() {
                 <h2 className="font-geist text-base font-semibold text-[#D8E5EF]">Total sales</h2>
                 <Wallet className="size-5 text-[#B9C9D4]" />
               </div>
-              <p className="font-geist text-[2.6rem] font-bold ">{data?.totalSales || 0} MAD</p>
+              <p className="font-geist text-3xl wrap-anywhere md:text-[2.6rem] md:wrap-normal font-bold ">{data?.totalSales || 0} MAD</p>
               <p className="flex items-center gap-2 font-geist text-sm text-[#D8E5EF]">
                 <span className="flex size-5 items-center justify-center rounded-full bg-[#355466]">
                   <Check className="size-3" />
@@ -156,11 +154,11 @@ export function Reports() {
               <h2 className="font-geist text-base font-medium text-[#365C7D]">Paid orders</h2>
               <ClipboardList className="size-5" />
             </div>
-            <p className="font-geist text-[2.6rem]  font-bold  text-[#162B3A]">{data?.totalOrders || 0}</p>
+            <p className="font-geist text-3xl wrap-anywhere md:text-[2.6rem] md:wrap-normal  font-bold  text-[#162B3A]">{data?.totalOrders || 0}</p>
             <p className="font-geist text-sm text-[#365C7D]">{data?.countDineInOrders || 0} dine-in&nbsp;&nbsp;·&nbsp;&nbsp;{data?.countTakeawayOrders || 0} takeaway</p>
           </section>
         </div>
-          <section className="flex min-h-46 flex-col justify-between rounded-[18px] border border-[#D5DEE5] bg-white p-[1.6rem]">
+          <section className="flex h-64 min-h-46 flex-col justify-between rounded-[18px] border border-[#D5DEE5] bg-white p-3 md:h-auto md:p-[1.6rem]">
             {data ? <SalesChart {...data} /> : <p className="font-geist text-base font-medium text-[#365C7D]">No sales data available for the selected period.</p>}
           </section>
       <TableReportOrder key={`${dateRange.startDate}/${dateRange.endDate}`} dateRange={dateRange} />

@@ -59,25 +59,25 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
 
   return (
     <div className="w-full rounded-lg bg-white">
-      <section className="m-4 flex flex-row justify-between items-center">
+      <section className="m-3 flex flex-col items-stretch justify-between md:m-4 md:flex-row md:items-center">
         <h3 className="font-geist text-xl font-semibold text-[#16232F]">Recent paid orders</h3>
-        <div  className="flex flex-row gap-2   py-2 px-3 rounded-lg">
+        <div  className="grid grid-cols-3 gap-2 py-2 px-0 md:flex md:flex-row md:px-3 rounded-lg">
           <button
-            className={`rounded-lg border px-5 py-2  font-geist text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+            className={`min-h-11 rounded-lg border px-2 py-2 md:min-h-0 md:px-5  font-geist text-xs md:text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
             onClick={() => handleTypeChange("ALL")}
           >
             All
           </button>
           <button
-             className={`rounded-lg border px-5 py-2 font-geist  text-base font-medium text-[#1D2430] cursor-pointer ${type === "TAKEAWAY" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+             className={`min-h-11 rounded-lg border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer ${type === "TAKEAWAY" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
             onClick={() => handleTypeChange("TAKEAWAY")}
           >
             TAKEAWAY
           </button>
           <button
-             className={`rounded-lg border px-5 py-2 font-geist  text-base font-medium text-[#1D2430] cursor-pointer  ${type === "DINE_IN" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+             className={`min-h-11 rounded-lg border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer  ${type === "DINE_IN" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
             onClick={() => handleTypeChange("DINE_IN")}
           >
@@ -85,8 +85,8 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
           </button>
         </div>
       </section>
-      <div className="overflow-x-auto ml-2">
-        <table className="w-full table-fixed border-collapse">
+      <div role="region" aria-label="Paid orders table, scroll for more columns" tabIndex={0} className="mr-2 max-w-full md:mr-0 md:max-w-none overflow-x-auto ml-2">
+        <table className="min-w-[640px] md:min-w-0 w-full table-fixed border-collapse">
           <thead>
             <tr className="border-b border-[#e5e9ec] bg-[#F9FAFB]">
               <th className="w-1/4 p-4 text-left font-geist text-base font-medium text-[#9CA3AF]">Order</th>
@@ -111,7 +111,7 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
               type="button"
               onClick={goToPrevious}
               disabled={page === 0}
-              className="w-full rounded-lg border border-[#D7D7D7] bg-white p-4 font-geist text-base font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              className="w-full rounded-lg border border-[#D7D7D7] bg-white p-4 font-geist text-xs md:text-base font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               Previous
             </button>

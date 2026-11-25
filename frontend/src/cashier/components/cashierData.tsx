@@ -8,7 +8,6 @@ import {
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
-import { useIsMobile } from "@/app/hooks/use-mobile";
 import { Bell, RefreshCw, UserLock, ArrowLeftRight, CircleUserRound } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 import { useNavigate } from "react-router";
@@ -21,7 +20,6 @@ export function ButtonsHeader() {
 
   const navigate = useNavigate();
   const { lock } = useAuthStore.getState();
-  const isMobile = useIsMobile();
   const isDialogOpen = useControleTable((state) => state.isDialogOpen);
   const setDialogOpen = useControleTable((state) => state.setDialogOpen);
 
@@ -32,22 +30,22 @@ export function ButtonsHeader() {
         type="button"
         aria-label="Refresh terminal"
         title="Refresh terminal"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
       >
         <RefreshCw strokeWidth={2} />
       </button>
 
-      <Dialog open={isDialogOpen && !isMobile} onOpenChange={setDialogOpen}>
+      <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogTrigger
           aria-label="Notifications"
           title="Notifications"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
         >
           <Bell strokeWidth={2} />
         </DialogTrigger>
         <DialogContent
           showCloseButton={false}
-          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[20px] border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 sm:max-w-181.5"
+          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100vw-1rem)] md:max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[20px] border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 md:max-w-181.5"
         >
           <NotificationBox />
         </DialogContent>
@@ -56,14 +54,14 @@ export function ButtonsHeader() {
 
       <span
         aria-hidden="true"
-        className="mx-1 h-11 shrink-0 border-l border-[#6F625C]"
+        className="hidden md:block mx-1 h-11 shrink-0 border-l border-[#6F625C]"
       />
 
       <button
         type="button"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
-        aria-label="Refresh terminal"
-        title="Refresh terminal"
+        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        aria-label="Switch account"
+        title="Switch account"
         onClick={() => {
           navigate("/accounts/switch");
         }}
@@ -75,9 +73,9 @@ export function ButtonsHeader() {
           navigate("/profile");
         }}
         type="button"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
-        aria-label="Refresh terminal"
-        title="Refresh terminal"
+        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        aria-label="Open profile"
+        title="Open profile"
       >
         <CircleUserRound  strokeWidth={2} />
       </button>
@@ -89,10 +87,10 @@ export function ButtonsHeader() {
           navigate("/accounts/switch");
         }}
         aria-label="Lock terminal"
-        className="flex h-12 shrink-0 items-center gap-1 rounded-lg border border-[#561B0B] bg-transparent px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
+        className="flex size-11 shrink-0 items-center justify-center gap-1 md:h-12 md:w-auto md:justify-normal rounded-lg border border-[#561B0B] bg-transparent px-0 md:px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
       >
         <UserLock className="size-5" strokeWidth="2.5"/>
-        <span className="font-geist text-sm font-bold">
+        <span className="hidden md:inline font-geist text-sm font-bold">
           Lock Terminal
         </span>
       </button>
@@ -133,7 +131,7 @@ export function ChaierName() {
           </h2>
         </div>
         <div className="h-5 border-l-2 border-[#A58477]"></div>
-        <h2 className="wrap-break-word font-momo text-[1.2375rem] font-semibold uppercase  tracking-wide text-[#561B0B] lg:text-[1.375rem]">
+        <h2 className="wrap-anywhere font-momo text-sm md:wrap-normal md:text-[1.2375rem] font-semibold uppercase  tracking-wide text-[#561B0B] lg:text-[1.375rem]">
           {user?.firstName} {user?.lastName}
         </h2>
       </div>
