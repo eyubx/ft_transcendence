@@ -113,8 +113,7 @@ export default function useSseCashier() {
                     queryKey: ["cashier"],
                 });
             },
-            onerror(err) {
-                console.error("SSE error:", err);
+            onerror() {
                 return 3000;
             }
         });
