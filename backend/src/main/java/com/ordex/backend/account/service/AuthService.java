@@ -27,7 +27,6 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final PasswordEncoder encoder;
     private final JwtService jwtService;
-    private final String dummyHash;
     private final SecureTokenService secureTokenService;
 
     public AuthService(
@@ -41,7 +40,6 @@ public class AuthService {
         this.staffAccountRepository = staffAccountRepository;
         this.refreshTokenService = refreshTokenService;
         this.encoder = encoder;
-        this.dummyHash = encoder.encode("/s/s/s/seee");
         this.jwtService = jwtService;
         this.secureTokenService = secureTokenService;
     }
@@ -67,14 +65,13 @@ public class AuthService {
     public TokenResponse login(LoginRequest req) {
         String identifier = req.username().trim();
         User user = userRepo.findByUsernameIgnoreCaseOrEmailIgnoreCase(identifier, identifier)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No user found with this informations!"));
         StaffAccount staffAccount = staffAccountRepository.findByUserId(user.getId())
-                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_NOT_FOUND"));
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "No active login exists."));
         if (user.isPendingApproval() || !staffAccount.isEnabled() || staffAccount.getRole() == null) {
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "INACTIVE_ACCOUNT");
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "No active account exists");
         }
-        String hash = (user.getPassword() != null) ? user.getPassword() : dummyHash;
-        boolean passwordOk = encoder.matches(req.password(), hash);
+        boolean passwordOk = encoder.matches(req.password(), user.getPassword());
         if (!passwordOk || !user.isOnboarded()) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
