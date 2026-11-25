@@ -1,4 +1,4 @@
-import { CheckCircle2Icon, PowerCircleIcon, ShoppingCartIcon } from "lucide-react";
+import { CheckCircle2Icon, ShoppingCartIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Bell } from 'lucide-react';
 import { api } from '@/app/lib/http';
@@ -9,8 +9,8 @@ import {
 } from "@/app/components/ui/dialog";
 import Cart from "./Cart";
 import { useOrder } from "../store/useOrder";
-import { useBlocker, useNavigate, useNavigationType } from "react-router";
 import { useMutation } from "@tanstack/react-query";
+import StatusOrder from "./StatusOrder";
 
 
 
@@ -73,50 +73,6 @@ function Navbar() {
 
   })
 
-  // const callWaiter = async (tableId: number) => {
-  //   if (cooldown > 0) return;
-  //   try {
-  //     // check about use mutation in the coull down 
-  //     const res = await api.put(`/menu/tables/needattention/${tableId}`);
-  //     console.log("status : " + res.status);
-  //     console.log("headers : " + res.headers);
-  //     console.log("data : " + res.data);
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-
-  //   setCooldown(30);
-  //   setShowing(true);
-  //   setTimeout(() => {
-  //     setShowing(false);
-  //   }, 1000);
-  // }
-  const navigate = useNavigate();
-  const action = useNavigationType();
-  const block = useBlocker(() => action === "POP");
-
-
-
-  const verifyPin = false;
-  useEffect(() => {
-
-    if (verifyPin && block.state === "blocked") {
-      block.proceed();
-    }
-  }, [verifyPin])
-
-  const { mutate } = useMutation({
-    mutationFn: async (tableId: number) => {
-
-      const res = await api.delete(`/menu/tables/${tableId}/session`);
-      // close the sessio the client 
-
-      console.log(res.status);
-    }
-  })
-  verifyPin ? navigate("/menu") : null;
-
-
   return (
     <nav className="sticky top-0 z-50 mx-auto w-full max-w-7xl mb-6 border-b border-[#eadfd4] bg-[#F8FAFC] px-4 py-4  sm:px-6 lg:px-8">
       <div>
@@ -124,40 +80,46 @@ function Navbar() {
           {showing && <Notify />}
         </div>
         <div className="flex items-center justify-between">
-          <Dialog open={open} onOpenChange={setOpen}>
-            <div
-              className="text-[2.5rem] font-bold leading-5 tracking-tight text-stock-surface"
-            >
-              <h1>
+          <div
+            className="text-[2.5rem] font-bold leading-5 tracking-tight text-stock-surface"
+          >
+            <h1>
+              Orde<span className="font-extralight text-stock-accent">x</span>{" "}
+            </h1>
+            <span className="text-sm tracking-tight font-light text-stock-accent">
+              Menu
+            </span>
+          </div>
 
-                Orde<span className="font-extralight text-stock-accent">x</span>{" "}
-              </h1>
-              <span className="text-sm tracking-tight font-light text-stock-accent">
-                Menu
-              </span>
-            </div>
-            <DialogContent className={`bg-orange-50`}>
-              <Cart setOpen={setOpen} />
-            </DialogContent>
-            <div className="flex items-center gap-2 sm:gap-3">
-              <button
-                onClick={() => !cooldown ? callWaiter(tableId) : null}
-                disabled={cooldown > 0}
-                className="flex  items-center  justify-center gap-2 rounded-full border border-[#ddcfc4] bg-white px-3 text-md font-semibold transition active:scale-95 active:border-[#e85d2a] active:text-[#c94e20] sm:px-4"
-              >
-                <span className="hidden md:flex text-xl p-4">Call waiter</span>
-                <Bell className="h-12 w-7 rounded-full" />
-              </button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <StatusOrder />
+            {
+              useOrder.getState().type === "DINE_IN" ?
+                <button
+                  onClick={() => !cooldown ? callWaiter(tableId) : null}
+                  disabled={cooldown > 0}
+                  className="flex  items-center  justify-center gap-2 rounded-full border border-[#ddcfc4] bg-white px-3 text-md font-semibold transition active:scale-95 active:border-[#e85d2a] active:text-[#c94e20] sm:px-4"
+                >
+                  <span className="hidden md:flex text-xl p-4">Call waiter</span>
+                  <Bell className="h-12 w-7 rounded-full" />
+                </button>
+                : null
+            }
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogContent className={`bg-orange-50`}>
+                <Cart setOpen={setOpen} />
+              </DialogContent>
+
               <DialogTrigger>
                 <ItemsNumber />
               </DialogTrigger>
-              <div className="bg-white border border-[#ddcfc4] active:shadow transition active:border-orange-600 rounded-full p-3 active:scale-95">
+            </Dialog>
+            {/* <div className="bg-white border border-[#ddcfc4] active:shadow transition active:border-orange-600 rounded-full p-3 active:scale-95">
                 < PowerCircleIcon
                   onClick={() => mutate(tableId)}
                   className="text-[#f74812] size-8 " />
-              </div>
-            </div>
-          </Dialog>
+              </div> */}
+          </div>
         </div>
       </div>
     </nav>

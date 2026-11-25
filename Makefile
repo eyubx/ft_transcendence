@@ -18,8 +18,7 @@ backend:
 
 clean :
 	backend/mvnw -f backend/ spring-boot:run clean compile
-mock:
-	./seed.sh
+
 
 frontend:
 	pnpm -C frontend run dev
