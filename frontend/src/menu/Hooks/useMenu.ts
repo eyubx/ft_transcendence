@@ -91,9 +91,7 @@ export default function useMenu() {
                     throw new Error("INVALID_CONTENT_TYPE");
                 }
 
-                void queryClient.invalidateQueries({
-                    queryKey: ["cashier"],
-                });
+                // invalidate queries to refresh data when the SSE connection is established (ila bkhayti za3ma o sf machi obligatoire)
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
