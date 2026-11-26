@@ -282,6 +282,13 @@ make frontend # pnpm -C frontend run dev
 make db
 ```
 
+On a fresh database, use **Request an account** on the login page to create the
+first manager. Open the setup email in Mailpit at http://localhost:8025 to set
+the manager password and PIN. Later signups need manager approval.
+
+Set `INITIAL_TABLE_COUNT` in `.env` before startup to create that many restaurant
+tables if the table list is empty. The default is zero and the maximum is 1000.
+
 ---
 
 ## 7. Definition of Done (per feature branch)

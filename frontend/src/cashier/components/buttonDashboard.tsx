@@ -43,9 +43,12 @@ export default function ButtonDashboard({ mobile = false }: { mobile?: boolean }
             <NavLink
               key={info.to}
               to={info.to}
-              className={({isActive}) => `flex ${mobile ? "min-h-14 gap-1 rounded-lg text-xs" : "min-h-24 rounded-2xl"} w-full flex-col items-center justify-center ${isActive ? "bg-[#c43d18] border-b-4 border-[#71250f]" : "" }` }
+              className={({isActive}) => 
+                  `flex ${mobile ? 
+                      "min-h-10 gap-1 rounded-lg text-xs" 
+                        : "min-h-24 rounded-2xl"} w-full flex-col items-center justify-center ${isActive ? "bg-[#c43d18] border-b-4 border-[#71250f]" : "" }` }
             >
-              <img src={info.icon} alt="" className={info.style_img}/>
+              <img src={info.icon} alt="{info.alt}" className={info.style_img}/>
               <p className={info.style_p}>
                 {info.to}
               </p>

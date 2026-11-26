@@ -57,6 +57,11 @@ public class User {
     private StaffAccount staffAccount;
 
     @Getter @Setter
+    @Column(name = "pending_approval", nullable = false)
+    @ColumnDefault("false")
+    private boolean pendingApproval;
+
+    @Getter @Setter
     @Column(name = "requires_pin", nullable = false)
     @ColumnDefault("false")
     private boolean requiresPin = false;
@@ -106,11 +111,18 @@ public class User {
         return staffAccount != null ? staffAccount.getUserProfile() : null;
     }
 
-
     @JsonIgnore
     public boolean isOnline(Duration window) {
         Instant since = Instant.now().minus(window);
-        return refreshTokens.stream().anyMatch(t ->
-            t.getRevokedAt() == null && t.getLastAccessedAt() != null && t.getLastAccessedAt().isAfter(since));
+        return refreshTokens.stream().anyMatch(token ->
+                token.getRevokedAt() == null && token.getLastAccessedAt() != null
+                        && token.getLastAccessedAt().isAfter(since));
+    }
+
+    public void clearTokens() {
+        Instant now = Instant.now();
+        refreshTokens.stream()
+                .filter(t -> t.getRevokedAt() == null)
+                .forEach(t -> t.setRevokedAt(now));
     }
 }

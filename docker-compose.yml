@@ -33,6 +33,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       RAG_BASE_URL: ${RAG_BASE_URL:-http://rag:9090}
       RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:-}
+      INITIAL_TABLE_COUNT: ${INITIAL_TABLE_COUNT:-0}
     depends_on:
       db:
         condition: service_healthy

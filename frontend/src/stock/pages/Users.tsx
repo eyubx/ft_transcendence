@@ -29,10 +29,11 @@ import {
   ALL_FILTER_VALUE,
   StockToolbar,
 } from "@/stock/components/common/stock-toolbar";
+import { ApproveUserDialog } from "@/stock/components/users/approve-user-dialog";
 import { DeleteUserDialog } from "@/stock/components/users/delete-user-dialog";
 import { UserDetailsDialog } from "@/stock/components/users/user-details-dialog";
 import { UserFormDialog } from "@/stock/components/users/user-form-dialog";
-import { roleLabels } from "@/stock/constants/user-roles";
+import { roleLabels, userStatus } from "@/stock/constants/user-roles";
 import { useDebouncedValue } from "@/stock/hooks/use-debounced-value";
 import {
   managedRolesQuery,
@@ -57,6 +58,7 @@ export default function Users() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [dialog, setDialog] = useState<UserDialogState>(null);
+  const [approvedEmail, setApprovedEmail] = useState<string | null>(null);
   const [sort, setSort] = useState<UserSort | null>(null);
   const ownId = useAuthStore((state) => state.user?.id);
   const query = useQuery(managedUsersQuery);
@@ -69,7 +71,7 @@ export default function Users() {
   });
 
   const handleResendOnboarding = (user: ManagedUser) => {
-    if (resendOnboarding.isPending || user.id === ownId) return;
+    if (resendOnboarding.isPending || user.id === ownId || user.pendingApproval) return;
     if (
       user.onboarded &&
       !window.confirm(
@@ -96,9 +98,9 @@ export default function Users() {
       case "Email":
         return user.email;
       case "Role":
-        return roleLabels[user.role];
+        return user.role ? roleLabels[user.role] : "Unassigned";
       case "Status":
-        return user.onboarded ? "Active" : "Pending onboarding";
+        return userStatus(user);
       default:
         return "";
     }
@@ -177,6 +179,11 @@ export default function Users() {
         totalElements={filtered.length}
         isFetching={query.isFetching}
       />
+      {approvedEmail && (
+        <p role="status" className="text-sm text-emerald-700">
+          Request approved. The setup link has been queued for {approvedEmail}.
+        </p>
+      )}
       {resendOnboarding.isSuccess && (
         <p role="status" className="text-sm text-emerald-700">
           A new setup link was sent to {resendOnboarding.variables.email}.
@@ -325,54 +332,66 @@ export default function Users() {
                     </TableCell>
                     <TableCell className="px-5">
                       <span className="rounded-md bg-[#F1F5F9] px-2 py-1 text-[11px] font-medium text-[#475569]">
-                        {roleLabels[user.role]}
+                        {user.role ? roleLabels[user.role] : "Unassigned"}
                       </span>
                     </TableCell>
                     <TableCell className="px-5">
                       <span
                         className={`rounded-md px-2 py-1 text-[11px] font-medium ${user.onboarded ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
                       >
-                        {user.onboarded ? "Active" : "Pending onboarding"}
+                        {userStatus(user)}
                       </span>
                     </TableCell>
                     <TableCell className="px-5">
                       <div className="flex justify-end gap-1">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 rounded-md border-[#E5E7EB] px-2.5 text-xs text-[#475569]"
-                          aria-label={`${resendOnboarding.isPending && resendOnboarding.variables.id === user.id ? "Sending setup link" : "Resend setup link"} for ${user.username}`}
-                          title={
-                            user.id === ownId
-                              ? "You cannot reset your own setup here"
-                              : "Resend setup link"
-                          }
-                          disabled={
-                            resendOnboarding.isPending || user.id === ownId
-                          }
-                          onClick={() => handleResendOnboarding(user)}
-                        >
-                          {resendOnboarding.isPending &&
-                          resendOnboarding.variables.id === user.id ? (
-                            <Loader2
-                              aria-hidden="true"
-                              className="size-3.5 animate-spin"
-                            />
-                          ) : (
-                            <Mail aria-hidden="true" className="size-3.5" />
-                          )}
-                          {resendOnboarding.isPending &&
-                          resendOnboarding.variables.id === user.id
-                            ? "Sending setup link..."
-                            : "Resend setup link"}
-                        </Button>
+                        {user.pendingApproval ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 rounded-md border-[#E5E7EB] px-2.5 text-xs"
+                            aria-label={"Approve " + user.username}
+                            onClick={() => setDialog({ mode: "approve", user })}
+                          >
+                            Approve
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 rounded-md border-[#E5E7EB] px-2.5 text-xs text-[#475569]"
+                            aria-label={`${resendOnboarding.isPending && resendOnboarding.variables.id === user.id ? "Sending setup link" : "Resend setup link"} for ${user.username}`}
+                            title={
+                              user.id === ownId
+                                ? "You cannot reset your own setup here"
+                                : "Resend setup link"
+                            }
+                            disabled={
+                              resendOnboarding.isPending || user.id === ownId
+                            }
+                            onClick={() => handleResendOnboarding(user)}
+                          >
+                            {resendOnboarding.isPending &&
+                            resendOnboarding.variables.id === user.id ? (
+                              <Loader2
+                                aria-hidden="true"
+                                className="size-3.5 animate-spin"
+                              />
+                            ) : (
+                              <Mail aria-hidden="true" className="size-3.5" />
+                            )}
+                            {resendOnboarding.isPending &&
+                            resendOnboarding.variables.id === user.id
+                              ? "Sending setup link..."
+                              : "Resend setup link"}
+                          </Button>
+                        )}
                         {(
                           [
                             { mode: "view", label: "View", Icon: Eye },
                             { mode: "edit", label: "Edit", Icon: Pencil },
                             { mode: "delete", label: "Delete", Icon: Trash2 },
                           ] as const
-                        ).map(({ mode, label, Icon }) => (
+                        ).filter(({ mode }) => mode !== "edit" || !user.pendingApproval).map(({ mode, label, Icon }) => (
                           <Button
                             key={mode}
                             variant="ghost"
@@ -427,6 +446,18 @@ export default function Users() {
           user={dialog.user}
           onClose={() => setDialog(null)}
           onEdit={() => setDialog({ mode: "edit", user: dialog.user })}
+          onApprove={() => setDialog({ mode: "approve", user: dialog.user })}
+        />
+      )}
+      {dialog?.mode === "approve" && (
+        <ApproveUserDialog
+          key={dialog.user.id}
+          user={dialog.user}
+          onClose={() => setDialog(null)}
+          onApproved={(updated) => {
+            setApprovedEmail(updated.email);
+            setDialog(null);
+          }}
         />
       )}
       {dialog?.mode === "delete" && (

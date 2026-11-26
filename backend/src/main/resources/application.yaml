@@ -41,6 +41,7 @@ springdoc:
   swagger-ui:
     path: /index.html
 app:
+  initial-table-count: ${INITIAL_TABLE_COUNT:0}
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
   jwt:
     secret: ${JWT_SECRET}

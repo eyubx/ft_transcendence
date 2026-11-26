@@ -19,7 +19,7 @@ export default function useSseKitchen() {
                 Authorization: `Bearer ${token}`,
             },
             signal: controller.signal,
-
+            openWhenHidden: true, // hadi bash conniction dyal SSE ma tsadsh mali tkhraj men tab dyalik 
             onmessage(event) {
                 if (event.event === "ORDER_CREATED" ||
                     event.event === "ORDER_STATUS_UPDATE") {
@@ -30,6 +30,46 @@ export default function useSseKitchen() {
                     ]);
                 }
             },
+            async onopen(response) {
+
+                if (!response.ok) {
+
+                    const data = await response.json().catch(() => null);
+
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED"
+                    ) {
+                        await useAuthStore.getState().restoreSession();
+
+                        throw new Error("TOKEN_EXPIRED");
+                    }
+
+                    throw new Error(`HTTP_ERROR_${response.status}`);
+                }
+
+                const contentType = response.headers.get("content-type");
+
+                if (contentType?.split(";")[0].trim() !== "text/event-stream") {
+                    throw new Error("INVALID_CONTENT_TYPE");
+                }
+
+                // invalidate queries to refresh data when the SSE connection is established (ila bkhayti za3ma o sf machi obligatoire)
+
+            },
+            onclose() {
+                throw new Error("SSE connection closed unexpectedly");
+            },
+            onerror(error) {
+                if (
+                    error.message === "HTTP_ERROR_401" ||
+                    error.message === "HTTP_ERROR_403" ||
+                    error.message === "INVALID_CONTENT_TYPE"
+                ) {
+                    throw error;
+                }
+
+                return 3000;
+            }
+
         });
 
         return () => controller.abort();

@@ -30,7 +30,7 @@ public class StaffAccount {
     @Setter
     @Getter
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column
     private UserRole role;
 
     @Getter
