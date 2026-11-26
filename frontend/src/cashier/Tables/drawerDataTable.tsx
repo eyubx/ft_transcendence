@@ -105,18 +105,18 @@ export default function DrawerTableBoxOrder(props : TablesProps)
               {props.children}
             </DrawerTrigger>
             <DrawerContent className="w-full! md:w-96! xl:w-[30%]! flex h-dvh md:h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white xl:w-[30%]">
-                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:contents">
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:contents">
               <DrawerHeader className="m-0 flex flex-col items-stretch gap-0 bg-[#561B0B] px-6 py-7 text-left sm:px-10">
                 <DrawerTitle className="flex flex-col gap-5">
                   <div className="flex w-full items-start justify-between gap-4">
                     <div className="flex flex-wrap items-center gap-3">
                       <h3 className="font-geist text-2xl font-extrabold tracking-tight text-white">
-                        {sessionBill?.restaurantTableInfo.name}
+                        {props.table.name}
                       </h3>
                       <span className="rounded-full bg-[#F04B41] px-3 py-1.5 font-geist text-xs font-bold leading-none text-white">
-                        {sessionBill?.restaurantTableInfo.needAttention
+                        {props.table.needAttention
                           ?"NEEDS ATTENTION"
-                          : sessionBill?.restaurantTableInfo.status
+                          : props.table.status
                             ?"OCCUPIED"
                             :"AVAILABLE"}
                       </span>
@@ -143,7 +143,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                         SEATED
                       </span>
                       <p className="font-geist text-lg font-bold text-white">
-                        {formatTimeAgo(sessionBill?.startedAt ??"")}
+                        { sessionBill?.startedAt ? formatTimeAgo(sessionBill?.startedAt) : "--" }
                       </p>
                     </div>
                     <div className="col-span-2 md:col-span-1 flex min-w-0 flex-col gap-2 border border-[#1688D3] px-4 py-1">
@@ -151,7 +151,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                         WAITER
                       </span>
                       <p className="truncate font-geist text-lg font-bold text-white">
-                        {sessionBill?.waiterName ??"--"}
+                        {sessionBill?.waiterName ?? "--"}
                       </p>
                     </div>
                   </div>
@@ -190,8 +190,10 @@ export default function DrawerTableBoxOrder(props : TablesProps)
               ) : props.table.status && query.isFetching ? (
                 <p role="status" className="px-6 py-4">Loading bill...</p>
               ) : null}
+
               <DrawerDataTable orders={sessionBill?.orders ?? []} />
-              <DrawerFooter className="gap-4 p-4 pt-0 bg-[#F8F4EE]">
+
+              <DrawerFooter className="gap-4 p-4 pt-0 bg-[#F8FAFC]">
               <h2 className="font-geist text-amber-800 text-base">
                 {tablePaidMutation.isError ?"Failed to process the payment. Please try again" :""}
                 </h2>
@@ -236,7 +238,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                         </button>
                     </div>
               </DrawerFooter>
-                </div>
+              </div>
             </DrawerContent>
         </Drawer>
         

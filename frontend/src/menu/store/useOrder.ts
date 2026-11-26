@@ -4,9 +4,11 @@ import { persist } from "zustand/middleware"
 import type { orderitem, OrederActions } from "../types/types";
 import type { Product } from "../types/types";
 import { useCountNote } from "./useCountNote";
-import { useSupplementPrice } from "./useSupplementPrice";
+// import { useSupplementPrice } from "./useSupplementPrice";
 import { useSupplement } from "./useSupplement";
 import { omit, isEqual } from "lodash";
+import { toast } from "react-toastify";
+import { useOrderStatus } from "./useOrderStatus";
 export const useOrder = create<OrederActions>()(
     persist(
 
@@ -27,6 +29,7 @@ export const useOrder = create<OrederActions>()(
                 }))
             ),
             addItem: (item) => (
+                console.log("item.price : " + item.price),
                 set((state) => ({
                     total: state.total + item.total,
                     items: [...state.items, item]
@@ -45,7 +48,9 @@ export const useOrder = create<OrederActions>()(
                     })))
 
             },
-            createOrderItem: (c: Product) => {
+            createOrderItem: async (c: Product) => {
+
+                const supptotal = useSupplement.getState().supplements.reduce((sum, supp) => sum + supp.price, 0);
                 const newordr: orderitem = {
                     cartId: crypto.randomUUID(),
                     foodId: c.id,
@@ -53,14 +58,15 @@ export const useOrder = create<OrederActions>()(
                     quantity: useCountNote.getState().counter,
                     note: useCountNote.getState().note,
                     image: c.image,
-                    price: c.price + useSupplementPrice.getState().SuppPrice,
-                    total: (useSupplementPrice.getState().SuppPrice + c.price) * useCountNote.getState().counter,
+                    price: c.price + supptotal,
+                    total: (c.price + supptotal) * useCountNote.getState().counter,
                     options: useSupplement.getState().supplements,
                 }
-                console.log("items : " + useOrder.getState().items);
+
                 const isexist = useOrder.getState().items.find(ords => isEqual(omit(ords, ["quantity", "total", "cartId"]), omit(newordr, ["total", "quantity", "cartId"])));
                 isexist != null ? useOrder.getState().updateItem(isexist, newordr.quantity) : useOrder.getState().addItem(newordr);
-                useCountNote.setState({counter : 1, note : ''});
+                useCountNote.setState({ counter: 1, note: '' });
+                useSupplement.setState({ supplements: [] });
             },
             remouveItem: (wanted) => (
                 set((state) => ({
@@ -85,11 +91,17 @@ export const useOrder = create<OrederActions>()(
                         total: state.total + item.price
                     };
                 }),
-
+            resetorder: () => {
+                set((state) => ({
+                    items: state.items = [],
+                    total: state.total = 0,
+                    type: state.type = "",
+                    tableId: state.tableId = 0,
+                }
+                ))
+            },
             hanleCartMin: (item: orderitem) =>
                 set((state) => {
-                    if (item.quantity >= 10)
-                        return state;
 
                     return {
                         items: state.items.map((c) =>
@@ -104,21 +116,15 @@ export const useOrder = create<OrederActions>()(
                         total: item.quantity > 1 ? state.total - item.price : state.total,
                     };
                 }),
-            submit: (setOpen) => {
+            submit: async (setOpen) => {
                 if (get().items.length === 0)
                     return;
-                const Send = async (order: any) => {
-                    try {
-                        await api.post("/menu/orders", order);
-                    } catch (error) {
-                        console.log(error)
-                    }
-                }
+                console.log("useOrderStatus.getState().sessionId : ", useOrderStatus.getState().sessionId);
                 const order =
                 {
                     table: get().tableId,
                     type: get().type,
-                    sessionId: localStorage.getItem('sessionId'),
+                    sessionId: useOrderStatus.getState().sessionId,
                     items: get().items.map(item => ({
                         id: item.foodId,
                         note: item.note,
@@ -129,9 +135,15 @@ export const useOrder = create<OrederActions>()(
                     }))
                 }
                 if (order.items.length !== 0) {
-                    Send(order);
-                    setOpen(false);
-                    set({ items: [], total: 0 })
+                    try {
+                        await api.post("/menu/orders", order);
+                        setOpen(false);
+                        set({ items: [], total: 0 })
+
+
+                    } catch (error) {
+                        console.log(error);
+                    }
                 }
             },
         })

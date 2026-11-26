@@ -21,9 +21,9 @@ import { useAuthStore } from "@/accounts/authStore";
 import { Reports } from "@/cashier/reports/reports";
 import { Kitchen } from "@/Kitchen/kitchen";
 import ProductManager from "@/stock/pages/ProductManager";
+import MenuLayout from "@/menu/components/Menulayout";
 import PrivacyPolicy from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
-
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -40,10 +40,12 @@ const router = createBrowserRouter([
       {
         path: "/menu",
         loader: requireRole(),
+        element: <MenuLayout/>,
         children: [
-          { index: true, Component: OrderType },
-          { path: "tables", Component: TableActivity },
-          { path: "products", Component: Menu }
+          { index: true, element: <OrderType /> },
+          { path: "tables", element: <TableActivity /> },
+          { path: "products", element: <Menu /> }
+
         ]
       },
       {
@@ -67,7 +69,7 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
-        loader: requireRole(["MANAGER", "CHEF"]),
+        loader: requireRole(["MANAGER"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
@@ -82,9 +84,9 @@ const router = createBrowserRouter([
           {
             path: "inventory",
             element: <Inventory />,
-          }, 
+          },
           {
-            path: "products", 
+            path: "products",
             element: <ProductManager />
           },
           {
@@ -95,9 +97,9 @@ const router = createBrowserRouter([
             path: "analytics",
             element: <Analytics />,
           },
-          { 
-            path: "users", 
-            element: <Users /> 
+          {
+            path: "users",
+            element: <Users />
           }
           // {
           //   path: "settings",

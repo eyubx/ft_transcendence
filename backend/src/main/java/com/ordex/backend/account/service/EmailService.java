@@ -7,6 +7,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 @Slf4j
 @Service
@@ -26,7 +27,7 @@ public class EmailService {
             String onboardingLink = frontendUrl + "/accounts/onboarding?token=" + token;
             String textBody = """
                     Hello %s,
-                    Your Ordex account is ready. Set your password here:
+                    Your Ordex account is ready. Set your password and PIN here:
                     %s
                     This link expires in 48 hours.
                     """.formatted(name, onboardingLink);
@@ -34,7 +35,7 @@ public class EmailService {
                     <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
                       <h2>Welcome to Ordex team</h2>
                       <p>Hello %s,</p>
-                      <p>Your account is ready. Click the button to set your password.</p>
+                      <p>Your account is ready. Click the button to set your password and PIN.</p>
                       <p>
                         <a href="%s"
                            style="background:#e85d04;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">
@@ -43,12 +44,13 @@ public class EmailService {
                       </p>
                       <p style="color:#666;font-size:13px">This link expires in 48 hours.</p>
                     </div>
-                    """.formatted(name, onboardingLink);
+                    """.formatted(HtmlUtils.htmlEscape(name), onboardingLink);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom("no-reply@ordex.local", "Ordex Team");
             helper.setTo(to);
-            helper.setSubject("Welcome to the Team, [" + name + "]! Complete your account setup");
+            String subjectName = name.replace("\r", "").replace("\n", "");
+            helper.setSubject("Welcome to the Team, [" + subjectName + "]! Complete your account setup");
             helper.setText(textBody, htmlBody);
             mailSender.send(message);
         } catch (Exception ex) {
