@@ -84,7 +84,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                         </div>
                     ))}
                 </div>
-                <DrawerFooter className="bg-[#F8F4EE] p-5">
+                <DrawerFooter className="bg-[#F8FAFC] p-5">
                 {payment.isError && (
                     <p role="alert" className="font-geist text-base text-amber-800">
                         Failed to process the payment. Please try again.

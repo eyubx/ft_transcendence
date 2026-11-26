@@ -193,7 +193,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
 
               <DrawerDataTable orders={sessionBill?.orders ?? []} />
 
-              <DrawerFooter className="gap-4 p-4 pt-0 bg-[#F8F4EE]">
+              <DrawerFooter className="gap-4 p-4 pt-0 bg-[#F8FAFC]">
               <h2 className="font-geist text-amber-800 text-base">
                 {tablePaidMutation.isError ?"Failed to process the payment. Please try again" :""}
                 </h2>

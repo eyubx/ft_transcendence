@@ -36,7 +36,7 @@ export default function TerminalLayout() {
               </span>
             </div>
           </div>
-          <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-[#F4EDE3]">
+          <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-white">
             <HeaderLayout />
           </header>
         </div>
@@ -46,7 +46,7 @@ export default function TerminalLayout() {
             <ButtonDashboard />
             <ButtonExit />
           </nav>
-          <main id="cashier-content" className="overflow-y-auto md:overflow-y-visible order-2 min-h-0 min-w-0 flex-1   overflow-x-hidden  bg-[#F4EDE3] ">
+          <main id="cashier-content" className="overflow-y-auto md:overflow-y-visible order-2 min-h-0 min-w-0 flex-1   overflow-x-hidden  bg-[#F8FAFC] ">
             <div className="min-h-full overflow-y-visible md:h-full md:overflow-y-auto">
               <Outlet />
             </div>

@@ -75,7 +75,7 @@ function OrderCard({ order }: { order: LiveOrder }) {
 }
 function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
   return (
-    <div className="flex flex-col gap-3 p-2 bg-[#F8F4EE] rounded-xl ">
+    <div className="flex flex-col gap-3 p-2 bg-[#F8FAFC] rounded-xl ">
       <div className="flex flex-row items-center justify-between gap-3 mr-2 ml-2">
         <div className="flex flex-row items-center gap-2 p-2">
           <img src={props.path} alt="" className="h-6 w-6 shrink-0" />
@@ -156,7 +156,7 @@ export default function Orders() {
             className={`cursor-pointer flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
               ? "border-[#C43E18] bg-[#98431f] text-white "
               : item.status === "Ready"
-                ? "border-[#C8DED3] bg-[#F8F4EE] text-[#3C715B] "
+                ? "border-[#C8DED3] bg-[#F8FAFC] text-[#3C715B] "
                 : "border-[#E2E8EE] bg-[white] text-[#29465C] "
               }`}
           >
@@ -191,7 +191,7 @@ export default function Orders() {
       ) : 
       (
         <div className="p-3 mx-0 md:mx-4">
-          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8F4EE] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8FAFC] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
             {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
               data.liveOrders
                 .filter((order) => matchesStatus(order, selectedStatus))
