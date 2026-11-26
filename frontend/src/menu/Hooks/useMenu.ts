@@ -70,27 +70,46 @@ export default function useMenu() {
                 }
             },
             async onopen(response) {
-                if (!response.ok){
-                    const data = await response.json().catch(()=>null)
-                    if (response.status === 401  && data?.error ===  "TOKEN_EXPIRED")
-                    {
-                        const newToken = await useAuthStore.getState().restoreSession();
-                        if (newToken) {
-                            void queryClient.invalidateQueries({
-                                queryKey: ["cashier"],
-                            });
-                        }
+
+                if (!response.ok) {
+
+                    const data = await response.json().catch(() => null);
+
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED"
+                    ) {
+                        await useAuthStore.getState().restoreSession();
+
                         throw new Error("TOKEN_EXPIRED");
                     }
+
+                    throw new Error(`HTTP_ERROR_${response.status}`);
                 }
-                // here invalidate the queries to fetch akhir updated data men menu machi cashier 
+
+                const contentType = response.headers.get("content-type");
+
+                if (contentType?.split(";")[0].trim() !== "text/event-stream") {
+                    throw new Error("INVALID_CONTENT_TYPE");
+                }
+
+                void queryClient.invalidateQueries({
+                    queryKey: ["cashier"],
+                });
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
             },
-            onerror() {
+            onerror(error) {
+                if (
+                    error.message === "HTTP_ERROR_401" ||
+                    error.message === "HTTP_ERROR_403" ||
+                    error.message === "INVALID_CONTENT_TYPE"
+                ) {
+                    throw error;
+                }
+
                 return 3000;
             }
+        
         }).catch((error) => {
             if (isCurrentConnection()) console.error("SSE connection failed:", error);
         });

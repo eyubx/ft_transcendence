@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/accounts/authStore";
 import { api } from "@/app/lib/http";
@@ -16,10 +16,10 @@ export default function useSseCashier() {
         const ctrl = new AbortController();
 
 
-        fetchEventSource(api.getUri({url: "sse/connect"}), {
-            method:'GET',
+        fetchEventSource(api.getUri({ url: "sse/connect" }), {
+            method: 'GET',
             headers: {
-                Accept:"text/event-stream",
+                Accept: "text/event-stream",
                 Authorization: `Bearer ${token}`,
             },
             signal: ctrl.signal,
@@ -35,23 +35,23 @@ export default function useSseCashier() {
                         break;
                     case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_NEEDS_ATTENTION":
-                    {
-                       queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-                        let tableId: unknown;
-                        try {
-                            tableId = JSON.parse(event.data)?.id;
-                        } catch {
-                            void queryClient.invalidateQueries({
-                                queryKey: ["cashier", "table"],
-                            });
+                        {
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                            let tableId: unknown;
+                            try {
+                                tableId = JSON.parse(event.data)?.id;
+                            } catch {
+                                void queryClient.invalidateQueries({
+                                    queryKey: ["cashier", "table"],
+                                });
+                            }
+                            if (typeof tableId === "number") {
+                                void queryClient.invalidateQueries({
+                                    queryKey: ["cashier", "table", tableId, "bill"],
+                                });
+                            }
+                            break;
                         }
-                        if (typeof tableId === "number") {
-                            void queryClient.invalidateQueries({
-                                queryKey: ["cashier", "table", tableId, "bill"],
-                            });
-                        }
-                        break;
-                    }
                     case "TABLE_STATUS_CHANGED": {
                         queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
                         let tableId: unknown;
@@ -83,9 +83,8 @@ export default function useSseCashier() {
                             orderStatusAndIds: OrderStatusAndId[];
                         };
                         const notifications = "orderStatusAndIds" in data ? data.orderStatusAndIds : [data];
-                        for (const notification of notifications)
-                        {
-                            toast(<ToasetNotification {...notification}/>,  {containerId: "cashier-orders"});
+                        for (const notification of notifications) {
+                            toast(<ToasetNotification {...notification} />, { containerId: "cashier-orders" });
                         }
                     } catch {
                         return;
@@ -94,19 +93,24 @@ export default function useSseCashier() {
             },
             async onopen(response) {
 
-                if (!response.ok){
-                    const data = await response.json().catch(()=>null)
-                    if (response.status === 401  && data?.error ===  "TOKEN_EXPIRED")
-                    {
-                        const newToken = await useAuthStore.getState().restoreSession();
-                        if (newToken) {
-                            void queryClient.invalidateQueries({
-                                queryKey: ["cashier"],
-                            });
-                        }
+                if (!response.ok) {
+
+                    const data = await response.json().catch(() => null);
+
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED"
+                    ) {
+                        await useAuthStore.getState().restoreSession();
+
                         throw new Error("TOKEN_EXPIRED");
                     }
 
+                    throw new Error(`HTTP_ERROR_${response.status}`);
+                }
+
+                const contentType = response.headers.get("content-type");
+
+                if (contentType?.split(";")[0].trim() !== "text/event-stream") {
+                    throw new Error("INVALID_CONTENT_TYPE");
                 }
 
                 void queryClient.invalidateQueries({
@@ -114,11 +118,19 @@ export default function useSseCashier() {
                 });
             },
             onclose() {
-                    throw new Error("SSE connection closed unexpectedly");
+                throw new Error("SSE connection closed unexpectedly");
             },
-            onerror() {
+            onerror(error) {
+                if (
+                    error.message === "HTTP_ERROR_401" ||
+                    error.message === "HTTP_ERROR_403" ||
+                    error.message === "INVALID_CONTENT_TYPE"
+                ) {
+                    throw error;
+                }
+
                 return 3000;
-            },
+            }
         });
         return () => {
             ctrl.abort();

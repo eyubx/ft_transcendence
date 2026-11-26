@@ -7,7 +7,7 @@ import { api } from "@/app/lib/http";
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.accessToken);
-    
+
     useEffect(() => {
         const controller = new AbortController();
 
@@ -31,27 +31,46 @@ export default function useSseKitchen() {
                 }
             },
             async onopen(response) {
-                if (!response.ok)
-                {
+
+                if (!response.ok) {
+
                     const data = await response.json().catch(() => null);
-                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED")
-                    {
-                        const newToken = await useAuthStore.getState().restoreSession();
-                        if(newToken)
-                        {
-                            // you do refetch like invalidate query ola li bkhayti  if you went you can remove him 
-                        }
-                        throw Error("TOKEN_EXPIRED");
+
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED"
+                    ) {
+                        await useAuthStore.getState().restoreSession();
+
+                        throw new Error("TOKEN_EXPIRED");
                     }
+
+                    throw new Error(`HTTP_ERROR_${response.status}`);
                 }
+
+                const contentType = response.headers.get("content-type");
+
+                if (contentType?.split(";")[0].trim() !== "text/event-stream") {
+                    throw new Error("INVALID_CONTENT_TYPE");
+                }
+
+                void queryClient.invalidateQueries({
+                    queryKey: ["cashier"],
+                });
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
             },
-            onerror()
-            {
-                return 1000;
+            onerror(error) {
+                if (
+                    error.message === "HTTP_ERROR_401" ||
+                    error.message === "HTTP_ERROR_403" ||
+                    error.message === "INVALID_CONTENT_TYPE"
+                ) {
+                    throw error;
+                }
+
+                return 3000;
             }
+
         });
 
         return () => controller.abort();
