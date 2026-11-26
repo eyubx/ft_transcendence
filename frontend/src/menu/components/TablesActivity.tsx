@@ -22,7 +22,7 @@ function TableActivity() {
     if (isPending) return;
     try {
       const sessionId = String(await mutateAsync(id));
-      console.log("sessionId : ", sessionId);
+      console.log("zakaria->sessionId : ", sessionId);
       useOrderStatus.getState().setSession(sessionId);
       useOrder.setState({ items: [], total: 0, type: "DINE_IN", tableId: id });
       navigate("/menu/products");

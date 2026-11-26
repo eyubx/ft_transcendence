@@ -24,13 +24,7 @@ import ProductManager from "@/stock/pages/ProductManager";
 import MenuLayout from "@/menu/components/Menulayout";
 import PrivacyPolicy from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
-import { useOrderStatus } from "@/menu/store/useOrderStatus";
 
-const stayOnProducts = () =>
-  console.log(useOrderStatus.getState().sessionId);
-useOrderStatus.getState().sessionId
-  ? redirect("/menu/products")
-  : null;
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -49,14 +43,10 @@ const router = createBrowserRouter([
         loader: requireRole(),
         element: <MenuLayout />,
         children: [
-          { index: true, element: <OrderType />, loader: stayOnProducts },
-          { path: "tables", element: <TableActivity />, loader: stayOnProducts },
+          { index: true, element: <OrderType />,  },
+          { path: "tables", element: <TableActivity />,  },
           {
-            path: "products", element: <Menu />, loader: () => {
-              useOrderStatus.getState().sessionId
-                ? null
-                : redirect("/accounts/switch");
-            }
+            path: "products", element: <Menu />, 
           }
 
         ]

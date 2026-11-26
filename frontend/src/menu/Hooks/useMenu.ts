@@ -22,8 +22,6 @@ export default function useMenu() {
     useEffect(() => {
         if (!token || !userId) return;
 
-        useOrderStatus.getState().setSession(localStorage.getItem("sessionId"));
-
         const ctrl = new AbortController();
         const isCurrentConnection = () => !ctrl.signal.aborted
             && useAuthStore.getState().user?.id === userId
@@ -38,9 +36,9 @@ export default function useMenu() {
             signal: ctrl.signal,
             openWhenHidden: true,
             onmessage(event) {
+
                 if (!isCurrentConnection()) return;
 
-                console.log("event.data" + event.data);
                 switch (event.event) {
                     case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE": {
@@ -58,7 +56,10 @@ export default function useMenu() {
                         break;
                     }
                     case "SESSION_CLOSED": {
+                        console.log("wash said")
                         const data: { sessionId: number } = JSON.parse(event.data);
+                        console.log("data.sessionId : " , data.sessionId);
+                        console.log("useOrderStatus.getState().sessionId : ", useOrderStatus.getState().sessionId);
                         if (String(data.sessionId) !== useOrderStatus.getState().sessionId) break;
 
                         useOrder.getState().resetorder();
