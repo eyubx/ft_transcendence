@@ -8,7 +8,7 @@ import {
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
-import { Bell, RefreshCw, UserLock, ArrowLeftRight, CircleUserRound } from "lucide-react";
+import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserPen } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 import { useNavigate } from "react-router";
 
@@ -39,18 +39,17 @@ export function ButtonsHeader() {
         <DialogTrigger
           aria-label="Notifications"
           title="Notifications"
-          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#1A1A1A] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-stock-hover bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
         >
           <Bell strokeWidth={2} />
         </DialogTrigger>
         <DialogContent
           showCloseButton={false}
-          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100vw-1rem)] md:max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-[20px] border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 md:max-w-181.5"
+          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100vw-1rem)]  gap-0 overflow-y-auto rounded-[20px] border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 md:max-w-181.5"
         >
           <NotificationBox />
         </DialogContent>
       </Dialog>
-
 
       <span
         aria-hidden="true"
@@ -77,7 +76,7 @@ export function ButtonsHeader() {
         aria-label="Open profile"
         title="Open profile"
       >
-        <CircleUserRound  strokeWidth={2} />
+        <UserPen  strokeWidth={2} />
       </button>
 
       <button

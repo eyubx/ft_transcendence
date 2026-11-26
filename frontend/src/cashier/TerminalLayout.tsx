@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Outlet } from "react-router";
 import ButtonDashboard from "@/cashier/components/buttonDashboard";
 import HeaderLayout from "@/cashier/components/Header";
@@ -6,10 +6,7 @@ import { ButtonExit } from "./components/buttonDashboard";
 import useSseCashier from "./hooks/useSseCashier";
 import { useRestaurentTables } from "./hooks/useRestaurentTables";
 import { useControleTable } from "./store/useControleTable";
-import { ToastContainer, toast } from "react-toastify";
-import { useToastNotification } from "./store/useToastNotification";
-import ToasetNotification from "./components/toasetNotification";
-import { useAuthStore } from "@/accounts/authStore";
+import { ToastContainer } from "react-toastify";
 
 const TOAST_CONTAINER_ID = "cashier-orders";
 export default function TerminalLayout() {
@@ -23,41 +20,6 @@ export default function TerminalLayout() {
       setNeedAttentionTables(data.tables.filter((table) => table.needAttention));
     }
   }, [data, setNeedAttentionTables]);
-
-  const visibleToasts = useToastNotification((state) => state.visibleToasts);
-  const removeToast = useToastNotification((state) => state.removeToast);
-  const clearToasts = useToastNotification((state) => state.clearToasts);
-  const cashierId = useAuthStore((state) => state.user?.id);
-  const displayedToastIds = useRef(new Set<string>());
-
-  useEffect(() => () => {
-    clearToasts();
-    toast.clearWaitingQueue({ containerId: TOAST_CONTAINER_ID });
-    toast.dismiss({ containerId: TOAST_CONTAINER_ID });
-    displayedToastIds.current.clear();
-  }, [cashierId, clearToasts]);
-
-  useEffect(() => {
-    if (useToastNotification.getState().visibleToasts !== visibleToasts)
-      return;
-
-    const currentIds = new Set(visibleToasts.map((notification) => notification.toastId));
-    for (const id of displayedToastIds.current) {
-      if (!currentIds.has(id))
-        displayedToastIds.current.delete(id);
-    }
-
-    visibleToasts.forEach((notification) => {
-      if (displayedToastIds.current.has(notification.toastId)) return;
-      displayedToastIds.current.add(notification.toastId);
-
-      toast(<ToasetNotification {...notification} />, {
-        containerId: TOAST_CONTAINER_ID,
-        toastId: notification.toastId,
-        onClose: () => removeToast(notification.toastId),
-      });
-    });
-  }, [visibleToasts, removeToast]);
 
   return (
     <>
@@ -74,7 +36,7 @@ export default function TerminalLayout() {
               </span>
             </div>
           </div>
-          <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-[#F4EDE3]">
+          <header className="min-w-0 flex-1 border-b border-[#D8C9BC] bg-white">
             <HeaderLayout />
           </header>
         </div>
@@ -84,7 +46,7 @@ export default function TerminalLayout() {
             <ButtonDashboard />
             <ButtonExit />
           </nav>
-          <main id="cashier-content" className="overflow-y-auto md:overflow-y-visible order-2 min-h-0 min-w-0 flex-1   overflow-x-hidden  bg-[#F4EDE3] ">
+          <main id="cashier-content" className="overflow-y-auto md:overflow-y-visible order-2 min-h-0 min-w-0 flex-1   overflow-x-hidden  bg-[#F8FAFC] ">
             <div className="min-h-full overflow-y-visible md:h-full md:overflow-y-auto">
               <Outlet />
             </div>
@@ -97,10 +59,11 @@ export default function TerminalLayout() {
         </nav>
       </div>
       <ToastContainer
+        stacked
         className="bottom-20! md:bottom-4!"
         containerId={TOAST_CONTAINER_ID}
-        position="bottom-center"
-        autoClose={2000}
+        position="top-center"
+        autoClose={3000}
         limit={5}
         newestOnTop
         hideProgressBar

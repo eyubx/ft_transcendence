@@ -11,14 +11,5 @@ export interface DailySalesSummary {
     countDineInOrders: number,
     totalTakeawaySales: number,
     totalDineInSales: number
-    // recentOrdersList: {
-    //     content: RecentOrdersResponse[],
-    //     page: {
-    //         size: number,
-    //         number: number,
-    //         totalElements: number,
-    //         totalPages: number,
-    //     },
-    // },
 
 }
