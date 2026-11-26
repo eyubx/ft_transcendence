@@ -8,7 +8,7 @@ import {
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
-import { Bell, RefreshCw, UserLock, ArrowLeftRight, User } from "lucide-react";
+import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserPen } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 import { useNavigate } from "react-router";
 
@@ -76,7 +76,7 @@ export function ButtonsHeader() {
         aria-label="Open profile"
         title="Open profile"
       >
-        <User  strokeWidth={2} />
+        <UserPen  strokeWidth={2} />
       </button>
 
       <button
