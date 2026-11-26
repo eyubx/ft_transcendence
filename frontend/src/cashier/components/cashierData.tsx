@@ -8,9 +8,10 @@ import {
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
-import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserPen } from "lucide-react";
+import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserCog } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 import { useNavigate } from "react-router";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 
 const handleRefresh = () => {
   window.location.reload();
@@ -67,7 +68,8 @@ export function ButtonsHeader() {
       >
         <ArrowLeftRight  strokeWidth={2} />
       </button>
-        <button
+      
+      {/* <button
         onClick={() => {
           navigate("/profile");
         }}
@@ -76,9 +78,29 @@ export function ButtonsHeader() {
         aria-label="Open profile"
         title="Open profile"
       >
-        <UserPen  strokeWidth={2} />
-      </button>
+        <UserCog  strokeWidth={2} />
+      </button> */}
+      <DropdownMenu>
+        <DropdownMenuTrigger render={
+        <button
 
+          type="button"
+          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+          aria-label="Open profile"
+          title="Open profile">
+            <UserCog  strokeWidth={2} />
+        </button>}/>
+
+        <DropdownMenuContent>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => navigate("/profile")}>Profile </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => navigate("/privacy-and-policy")}>Privacy Policy</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigate("/terms-of-service")}>Terms of Service</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <button
         type="button"
         onClick={() => {
