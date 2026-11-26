@@ -69,7 +69,7 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
-        loader: requireRole(["MANAGER", "CHEF"]),
+        loader: requireRole(["MANAGER"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
@@ -84,9 +84,9 @@ const router = createBrowserRouter([
           {
             path: "inventory",
             element: <Inventory />,
-          }, 
+          },
           {
-            path: "products", 
+            path: "products",
             element: <ProductManager />
           },
           {
@@ -97,9 +97,9 @@ const router = createBrowserRouter([
             path: "analytics",
             element: <Analytics />,
           },
-          { 
-            path: "users", 
-            element: <Users /> 
+          {
+            path: "users",
+            element: <Users />
           }
           // {
           //   path: "settings",

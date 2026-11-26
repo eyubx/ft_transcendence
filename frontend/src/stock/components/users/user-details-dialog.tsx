@@ -8,25 +8,27 @@ import {
   DIALOG_FOOTER_CLASS,
   StockDialogHeader,
 } from "@/stock/components/common/dialog-parts";
-import { roleLabels } from "@/stock/constants/user-roles";
+import { roleLabels, userStatus } from "@/stock/constants/user-roles";
 import type { ManagedUser } from "@/stock/types/user";
 
 export function UserDetailsDialog({
   user,
   onClose,
   onEdit,
+  onApprove,
 }: {
   user: ManagedUser;
   onClose: () => void;
   onEdit: () => void;
+  onApprove: () => void;
 }) {
   const details = [
     ["First name", user.firstname],
     ["Last name", user.lastname],
     ["Username", user.username],
     ["Email", user.email],
-    ["Role", roleLabels[user.role]],
-    ["Status", user.onboarded ? "Active" : "Pending onboarding"],
+    ["Role", user.role ? roleLabels[user.role] : "Unassigned"],
+    ["Status", userStatus(user)],
     ["Created", new Date(user.createdAt).toLocaleDateString()],
   ];
   return (
@@ -60,8 +62,8 @@ export function UserDetailsDialog({
           >
             Close
           </Button>
-          <Button className={DIALOG_ACTION_CLASS} onClick={onEdit}>
-            Edit user
+          <Button className={DIALOG_ACTION_CLASS} onClick={user.pendingApproval ? onApprove : onEdit}>
+            {user.pendingApproval ? "Approve" : "Edit user"}
           </Button>
         </div>
       </DialogContent>

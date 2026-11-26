@@ -1,5 +1,5 @@
 import { api, publicApi } from "@/app/lib/http"
-import type { AuthResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse, FriendResponse } from "./types";
+import type { AuthResponse, SignupPayload, SignupResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse, FriendResponse } from "./types";
 import type { LoginPayload } from "./types";
 
 const login = async (payload: LoginPayload) => {
@@ -16,6 +16,11 @@ const logout = async (userId: number) => {
     });
 }
 
+const signup = async (payload: SignupPayload) => {
+    const response = await publicApi.post<SignupResponse>("/auth/signup", payload);
+    return response.data;
+};
+
 const validateOnboarding = async (token: string) => {
     const res = await publicApi.post<OnboardingVerification>("/auth/onboarding/verify", {
         token: token,
@@ -24,7 +29,7 @@ const validateOnboarding = async (token: string) => {
 }
 
 const completeOnboarding = async (payload: OnboardingPayload) => {
-    const res = await publicApi.post<AuthResponse>("/auth/onboarding/complete", payload);
+    const res = await publicApi.post<AuthResponse>("/auth/onboarding/complete", payload, { withCredentials: true });
     return res.data;
 }
 const lock = async () => {
@@ -84,4 +89,4 @@ const removeFriend = async (userId: number) => {
     await api.delete(`/friends/${userId}`);
 };
 
-export { login, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, uploadAvatar, getFriends, requestFriend, acceptFriend, removeFriend };
+export { login, signup, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, uploadAvatar, getFriends, requestFriend, acceptFriend, removeFriend };

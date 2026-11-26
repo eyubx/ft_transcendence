@@ -8,6 +8,13 @@ const loginSchema = z.object({
     rememberMe: z.boolean()
 });
 
+const signupSchema = z.object({
+    firstname: z.string().trim().min(1, "First name is required").max(255),
+    lastname: z.string().trim().min(1, "Last name is required").max(255),
+    username: z.string().trim().min(1, "Username is required").max(255),
+    email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255)
+});
+
 const onboardingSchema = z.object({
     token: z.string().nonempty(),
     password: z.string().min(8, { message: 'Password must be at least 8 characters long' })
@@ -16,9 +23,14 @@ const onboardingSchema = z.object({
         .regex(/[0-9]/, { message: 'Password must contain at least one number' })
         .regex(/[^A-Za-z0-9]/, { message: 'Password must contain at least one special character' }),
     confirmPassword: z.string(),
+    pin: z.string().regex(/^[0-9]{4}$/, "PIN must contain exactly 4 digits"),
+    confirmPin: z.string().regex(/^[0-9]{4}$/, "Confirm your 4-digit PIN")
 }).refine((data) => data.password === data.confirmPassword, {
     error: "Passwords do not match",
     path: ["confirmPassword"]
+}).refine((data) => data.pin === data.confirmPin, {
+    error: "PINs do not match",
+    path: ["confirmPin"]
 });
 
 const changePasswordSchema = z.object({
@@ -49,4 +61,4 @@ const changePinSchema = z.discriminatedUnion("enablePin", [
     path: ["confirmPin"]
 });
 
-export { loginSchema, onboardingSchema, userRole, changePasswordSchema, changePinSchema }
+export { loginSchema, signupSchema, onboardingSchema, userRole, changePasswordSchema, changePinSchema }

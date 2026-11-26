@@ -1,5 +1,6 @@
 package com.ordex.backend.account.api;
 
+import com.ordex.backend.account.dto.admin.ApproveUserRequest;
 import com.ordex.backend.account.dto.admin.CreateUserRequest;
 import com.ordex.backend.account.dto.admin.ManagedUserResponse;
 import com.ordex.backend.common.enums.UserRole;
@@ -59,6 +60,12 @@ public class UserController {
     public ResponseEntity<?> createAccount(@RequestBody @Valid CreateUserRequest createUserRequest) {
         userService.createUser(createUserRequest);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{userId}/approve")
+    public ManagedUserResponse approveAccount(@PathVariable Long userId,
+            @Valid @RequestBody ApproveUserRequest request) {
+        return userService.approveAccount(userId, request.role());
     }
 
     @PostMapping("/{userId}/refresh-onboarding")
