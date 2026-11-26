@@ -12,6 +12,7 @@ type OrderStatusEvent = {
 import { useOrderStatus, type OrderStatus } from "../store/useOrderStatus";
 import { useNavigate } from "react-router";
 import useOrder from "../store/useOrder";
+import { useNavigationStore } from "../store/usenNavigationStore";
 
 export default function useMenu() {
     const queryClient = useQueryClient();
@@ -64,6 +65,8 @@ export default function useMenu() {
                         useOrderStatus.getState().clearOrders();
                         useOrder.persist.clearStorage();
                         useOrderStatus.persist.clearStorage();
+                        useNavigationStore.getState().unBlockNavigation();
+                        console.log("isBlocked : " , useNavigationStore.getState().isBlocked);
                         navigate("/accounts/switch");
                         break;
                     }

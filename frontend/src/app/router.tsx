@@ -1,5 +1,5 @@
 
-import { createBrowserRouter, Navigate, Outlet } from "react-router";
+import { createBrowserRouter, Navigate, Outlet, redirect } from "react-router";
 import { Menu } from "@/menu/components/Menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
@@ -24,6 +24,13 @@ import ProductManager from "@/stock/pages/ProductManager";
 import MenuLayout from "@/menu/components/Menulayout";
 import PrivacyPolicy from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
+import { useOrderStatus } from "@/menu/store/useOrderStatus";
+
+const stayOnProducts = () =>
+  console.log(useOrderStatus.getState().sessionId);
+useOrderStatus.getState().sessionId
+  ? redirect("/menu/products")
+  : null;
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -40,11 +47,17 @@ const router = createBrowserRouter([
       {
         path: "/menu",
         loader: requireRole(),
-        element: <MenuLayout/>,
+        element: <MenuLayout />,
         children: [
-          { index: true, element: <OrderType /> },
-          { path: "tables", element: <TableActivity /> },
-          { path: "products", element: <Menu /> }
+          { index: true, element: <OrderType />, loader: stayOnProducts },
+          { path: "tables", element: <TableActivity />, loader: stayOnProducts },
+          {
+            path: "products", element: <Menu />, loader: () => {
+              useOrderStatus.getState().sessionId
+                ? null
+                : redirect("/accounts/switch");
+            }
+          }
 
         ]
       },
@@ -54,7 +67,7 @@ const router = createBrowserRouter([
         loader: requireRole(["MANAGER", "CASHIER"]),
         errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
-          {index: true, element: <Navigate to="orders" replace />},
+          { index: true, element: <Navigate to="orders" replace /> },
           { path: "orders", element: <Orders /> },
           {
             path: "tables",
@@ -69,7 +82,7 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
-        loader: requireRole(["MANAGER"]),
+        loader: requireRole(["MANAGER", "CHEF"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
@@ -108,9 +121,9 @@ const router = createBrowserRouter([
         ],
       },
       {
-          path: "kitchen",
-          loader: requireRole(["MANAGER", "CHEF"]),
-          element: <Kitchen />
+        path: "kitchen",
+        loader: requireRole(["MANAGER", "CHEF"]),
+        element: <Kitchen />
       },
       {
         path: "privacy-and-policy",

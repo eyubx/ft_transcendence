@@ -14,6 +14,7 @@ import {
 } from "@/app/components/ui/dialog";
 import { api } from "@/app/lib/http";
 import type { Choicespros, Product } from "../types/types";
+
 function Products({ sid, setFid }: Choicespros) {
 
   const { counter, setNote, increment, reset, decrement } = useCountNote();
