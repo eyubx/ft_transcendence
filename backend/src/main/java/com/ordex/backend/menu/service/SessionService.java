@@ -37,10 +37,10 @@ public class SessionService {
                 newSession.setStartedAt(LocalDateTime.now());
                 newSession.setWaiterStaffAccount(waiter);
                 sessionRepository.save(newSession);
-                // table was reserved so i have to send and event ?
                 return newSession.getId();
         }
 
+        @Transactional 
         public Long takeAwaySession(Long waiterId) {
                 Session newSession = new Session();
                 StaffAccount waiter = staffAccountRepository.findById(waiterId)
@@ -52,16 +52,5 @@ public class SessionService {
                 sessionRepository.save(newSession);
                 return newSession.getId();
 
-        }
-
-        public void deleteSession(Long tableid) {
-                RestaurantTable table = restaurantTableRepository.findById(tableid)
-                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Table not found"));
-                table.setStatus(false);
-                table.setNeedAttention(true);
-                table.setNeedAttention(true);
-                Session session = sessionRepository.findByTable(table)
-                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
-                sessionRepository.delete(session);
         }
 }

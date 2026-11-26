@@ -1,5 +1,5 @@
 import type z from "zod";
-import {type loginSchema, type onboardingSchema, type userRole, type changePasswordSchema, type changePinSchema} from "./schemas";
+import {type loginSchema, type signupSchema, type onboardingSchema, type userRole, type changePasswordSchema, type changePinSchema} from "./schemas";
 
 export type Role = z.infer<typeof userRole>;
 
@@ -49,6 +49,10 @@ export interface OnboardingVerification {
 }
 
 export type LoginPayload = z.infer<typeof loginSchema>
+
+export type SignupPayload = z.infer<typeof signupSchema>;
+
+export type SignupResponse = { pendingApproval: boolean };
 
 export type OnboardingPayload = z.infer<typeof onboardingSchema>
 

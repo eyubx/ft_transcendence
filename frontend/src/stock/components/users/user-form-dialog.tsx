@@ -25,17 +25,26 @@ export function UserFormDialog({ user, onClose }: { user?: ManagedUser; onClose:
   const roles = useQuery(managedRolesQuery);
   const { register, control, handleSubmit, setError, clearErrors, formState: { errors } } = useForm<ManagedUserPayload>({
     resolver: zodResolver(managedUserSchema),
-    defaultValues: user ?? { firstname: "", lastname: "", username: "", email: "", role: "WAITER" },
+    defaultValues: {
+      firstname: user?.firstname ?? "",
+      lastname: user?.lastname ?? "",
+      username: user?.username ?? "",
+      email: user?.email ?? "",
+      role: user?.role ?? "WAITER",
+    },
   });
   const mutation = useMutation<void | ManagedUser, AxiosError<ApiError>, ManagedUserPayload>({
     mutationFn: payload => user ? userService.update(user.id, payload) : userService.create(payload),
     onSuccess: async (updated) => {
       if (updated) {
         queryClient.setQueriesData<ManagedUser[]>({ queryKey: managedUsersKey }, users => users?.map(item => item.id === updated.id ? updated : item));
-        useAuthStore.setState(state => ({
-          user: state.user?.id === updated.id ? { ...state.user, firstName: updated.firstname, lastName: updated.lastname, email: updated.email, username: updated.username, role: updated.role } : state.user,
-          accounts: state.accounts.map(account => account.id === updated.id ? { ...account, firstName: updated.firstname, lastName: updated.lastname, username: updated.username, role: updated.role } : account),
-        }));
+        const { role } = updated;
+        if (role) {
+          useAuthStore.setState(state => ({
+            user: state.user?.id === updated.id ? { ...state.user, firstName: updated.firstname, lastName: updated.lastname, email: updated.email, username: updated.username, role } : state.user,
+            accounts: state.accounts.map(account => account.id === updated.id ? { ...account, firstName: updated.firstname, lastName: updated.lastname, username: updated.username, role } : account),
+          }));
+        }
         void queryClient.invalidateQueries({ queryKey: ["profile"] });
       }
       await queryClient.invalidateQueries({ queryKey: managedUsersKey });

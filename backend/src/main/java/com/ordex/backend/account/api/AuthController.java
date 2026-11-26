@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.util.Arrays;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import org.springframework.security.core.Authentication;
 
 import com.ordex.backend.account.service.AuthService;
 import com.ordex.backend.account.service.CookieService;
+import com.ordex.backend.account.service.UserService;
 import com.ordex.backend.common.security.JwtProperties;
 
 import jakarta.servlet.http.Cookie;
@@ -30,11 +32,19 @@ public class AuthController {
     private final AuthService authService;
     private final JwtProperties jwtProps;
     private final CookieService cookieService;
+    private final UserService userService;
 
-    public AuthController(AuthService authService, JwtProperties jwtProps, CookieService cookieService) {
+    public AuthController(AuthService authService, JwtProperties jwtProps, CookieService cookieService,
+            UserService userService) {
         this.authService = authService;
         this.jwtProps = jwtProps;
         this.cookieService = cookieService;
+        this.userService = userService;
+    }
+
+    @PostMapping("/signup")
+    public ResponseEntity<SignupResponse> signup(@Valid @RequestBody SignupRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.signup(request));
     }
 
     @PostMapping("/login")
@@ -43,8 +53,7 @@ public class AuthController {
         ResponseCookie cookie = cookieService.create(
                 tokenResponse.res().id(),
                 tokenResponse.refreshToken(),
-                jwtProps.refreshTokenTtl());
-            System.out.println("string cookie" + cookie.toString());
+                request.rememberMe() ? jwtProps.refreshTokenTtl() : Duration.ofDays(1));
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(tokenResponse.res());
@@ -96,9 +105,8 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/switch") 
+    @PostMapping("/switch")
     public ResponseEntity<LoginResponse> switchAccount(@Valid @RequestBody SwitchAccountRequest body, HttpServletRequest req) {
-//        System.out.println("switchAccount request: " + readRefreshCookie(req, body.userId()) + ", " + body.userId() + ", " + body.pin());
         TokenResponse tr = authService.switchAccount(readRefreshCookie(req, body.userId()), body.userId(), body.pin());
         ResponseCookie cookie = cookieService.create(tr.res().id(), tr.refreshToken(), jwtProps.refreshTokenTtl());
         return ResponseEntity.ok()

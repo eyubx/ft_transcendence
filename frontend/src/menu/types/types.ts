@@ -73,6 +73,7 @@ export type OrederActions = {
   createOrderItem: (c: Product) => void;
   setTable: (id: number) => void;
   hanleCartAdd: (item: orderitem) => void;
+  resetorder: () => void;
   hanleCartMin: (item: orderitem) => void;
   submit: (setOpen: React.Dispatch<React.SetStateAction<boolean>>) => void;
   dinIn: () => void;
