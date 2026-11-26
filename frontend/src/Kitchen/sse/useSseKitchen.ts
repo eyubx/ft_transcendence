@@ -19,7 +19,7 @@ export default function useSseKitchen() {
                 Authorization: `Bearer ${token}`,
             },
             signal: controller.signal,
-            openWhenHidden: true, // hadi bash conniction dyal SSE ma tsadsh mali tkhraj men tab dyalik 
+            openWhenHidden: true,
             onmessage(event) {
                 if (event.event === "ORDER_CREATED" ||
                     event.event === "ORDER_STATUS_UPDATE") {
@@ -36,8 +36,8 @@ export default function useSseKitchen() {
 
                     const data = await response.json().catch(() => null);
 
-                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED"
-                    ) {
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED")
+                    {
                         await useAuthStore.getState().restoreSession();
 
                         throw new Error("TOKEN_EXPIRED");
@@ -53,7 +53,11 @@ export default function useSseKitchen() {
                 }
 
                 // invalidate queries to refresh data when the SSE connection is established (ila bkhayti za3ma o sf machi obligatoire)
-
+                void Promise.all([
+                        queryClient.invalidateQueries({ queryKey: ["New Orders"] }),
+                        queryClient.invalidateQueries({ queryKey: ["Accepted Orders"] }),
+                        queryClient.invalidateQueries({ queryKey: ["Finished Orders"] }),
+                    ]);
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
@@ -67,7 +71,7 @@ export default function useSseKitchen() {
                     throw error;
                 }
 
-                return 3000;
+                return 1000;
             }
 
         });

@@ -5,6 +5,7 @@ import { Separator } from "@/app/components/ui/separator";
 import { Toaster } from "@/app/components/ui/toast";
 
 interface Item {
+	id: number,
 	name: string,
 	quantity: number,
 	note: string | null,
