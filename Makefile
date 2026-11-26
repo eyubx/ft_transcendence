@@ -8,17 +8,13 @@ build:
 db:
 	docker compose up -d db adminer
 
-mail:
-	docker compose up -d mailpit
-
 backend:
 	make db
-	make mail
+	docker compose up -d mailpit rag rag_db
 	backend/mvnw -f backend/ spring-boot:run
 
 clean :
 	backend/mvnw -f backend/ spring-boot:run clean compile
-
 
 frontend:
 	pnpm -C frontend run dev
