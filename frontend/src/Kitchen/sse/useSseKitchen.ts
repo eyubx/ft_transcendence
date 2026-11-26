@@ -45,7 +45,10 @@ export default function useSseKitchen() {
                     }
                 }
             },
-            onerror(error)
+            onclose() {
+                throw new Error("SSE connection closed unexpectedly");
+            },
+            onerror()
             {
                 return 1000;
             }

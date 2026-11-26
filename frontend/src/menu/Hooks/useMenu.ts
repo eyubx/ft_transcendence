@@ -70,22 +70,25 @@ export default function useMenu() {
                 }
             },
             async onopen(response) {
-                if (!isCurrentConnection()) return;
-                const contentType = response.headers.get("content-type");
-
-                if (!response.ok || !contentType?.startsWith("text/event-stream")) {
-                    throw new Error("Invalid SSE response");
+                if (!response.ok){
+                    const data = await response.json().catch(()=>null)
+                    if (response.status === 401  && data?.error ===  "TOKEN_EXPIRED")
+                    {
+                        const newToken = await useAuthStore.getState().restoreSession();
+                        if (newToken) {
+                            void queryClient.invalidateQueries({
+                                queryKey: ["cashier"],
+                            });
+                        }
+                        throw new Error("TOKEN_EXPIRED");
+                    }
                 }
-
-                void queryClient.invalidateQueries({
-                    queryKey: ["cashier"],
-                });
+                // here invalidate the queries to fetch akhir updated data men menu machi cashier 
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
             },
-            onerror(err) {
-                console.error("SSE error:", err);
+            onerror() {
                 return 3000;
             }
         }).catch((error) => {

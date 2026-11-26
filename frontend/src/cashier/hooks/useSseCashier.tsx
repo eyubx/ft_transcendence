@@ -113,9 +113,12 @@ export default function useSseCashier() {
                     queryKey: ["cashier"],
                 });
             },
+            onclose() {
+                    throw new Error("SSE connection closed unexpectedly");
+            },
             onerror() {
                 return 3000;
-            }
+            },
         });
         return () => {
             ctrl.abort();
