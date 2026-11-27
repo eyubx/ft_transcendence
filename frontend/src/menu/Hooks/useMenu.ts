@@ -49,7 +49,6 @@ export default function useMenu() {
                         }
                         break;
                     }
-                    case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_STATUS_CHANGED": {
                         queryClient.invalidateQueries({ queryKey: ["tables"] });
                         break;
