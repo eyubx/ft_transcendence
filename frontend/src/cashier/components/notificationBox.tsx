@@ -16,7 +16,7 @@ export default function NotificationBox() {
           <DialogClose
             type="button"
             aria-label="Close waiter requests"
-            className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#657b8c] transition-colors hover:bg-[#f2f6f9]"
+            className="flex size-10 shrink-0 items-center justify-center rounded-base text-[#657b8c] transition-colors hover:bg-[#f2f6f9]"
           >
             <X className="size-6" strokeWidth={1.8} />
           </DialogClose>
