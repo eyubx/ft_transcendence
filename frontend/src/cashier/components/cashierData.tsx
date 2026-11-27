@@ -10,7 +10,7 @@ import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
 import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserCog, UserRound, ShieldCheck, ScrollText } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 
 const handleRefresh = () => {
@@ -90,13 +90,17 @@ export function ButtonsHeader() {
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="rounded-md" onClick={() => navigate("/privacy-and-policy")}>
-            <ShieldCheck className="size-4" aria-hidden="true" />
-            Privacy Policy
+          <DropdownMenuItem className="rounded-md" >
+            <Link to={"/privacy-and-policy"} target="_blank" className="flex items-center gap-2">
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              Privacy Policy
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem className="rounded-md" onClick={() => navigate("/terms-of-service")}>
-            <ScrollText className="size-4" aria-hidden="true" />
-            Terms of Service
+            <Link to={"/terms-of-service"} target="_blank" className="flex items-center gap-2">
+              <ScrollText className="size-4" aria-hidden="true" />
+              Terms of Service
+            </Link>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
