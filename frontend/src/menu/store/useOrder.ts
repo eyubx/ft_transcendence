@@ -28,7 +28,6 @@ export const useOrder = create<OrederActions>()(
                 }))
             ),
             addItem: (item) => (
-                console.log("item.price : " + item.price),
                 set((state) => ({
                     total: state.total + item.total,
                     items: [...state.items, item]
@@ -118,7 +117,6 @@ export const useOrder = create<OrederActions>()(
             submit: async (setOpen) => {
                 if (get().items.length === 0)
                     return;
-                console.log("useOrderStatus.getState().sessionId : ", useOrderStatus.getState().sessionId);
                 const order =
                 {
                     table: get().tableId,
@@ -136,9 +134,7 @@ export const useOrder = create<OrederActions>()(
                 if (order.items.length !== 0) {
                     try {
                         const res = await api.post("/menu/orders", order);
-                        console.log("res.data : ", res.data);
                         useOrderStatus.getState().updateOrders(res.data)
-                        console.log("useOrderStatus.getState().orders : ", useOrderStatus.getState().orders);
                         set({ items: [], total: 0 })
                         setOpen(false);
 

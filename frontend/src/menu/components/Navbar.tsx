@@ -39,7 +39,7 @@ export function Notify() {
   );
 }
 
-function Navbar() {
+  function Navbar() {
   const [open, setOpen] = useState(false);
   const [showing, setShowing] = useState(false);
   const [cooldown, setCooldown] = useState(0);

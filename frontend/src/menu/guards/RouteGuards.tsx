@@ -4,7 +4,6 @@ import { useOrderStatus } from "../store/useOrderStatus";
 
 export function NoSessionGuard() {
     const session = useOrderStatus((state) => state.sessionId);
-    console.log("session : " , session);
     return session
         ? <Navigate to="/menu/products" replace />
         : <Outlet />;

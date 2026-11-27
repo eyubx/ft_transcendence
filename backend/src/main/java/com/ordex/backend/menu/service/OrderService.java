@@ -102,7 +102,7 @@ public class OrderService {
 
                 return new InnerOrderService(orderEntity.getId(),
                                 orderEntity.getStatus(),
-                                "orer is pending",
+                                "order is pending",
                                 orderEntity.getType(),
                                 orderEntity.getTable() == null ? null
                                                 : orderEntity.getTable().getName());
