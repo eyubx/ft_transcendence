@@ -56,7 +56,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                     </>
                 )}
             </DrawerTrigger>
-            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! h-dvh md:h-(--drawer-content-height) bg-white xl:w-[30%]">
+            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! h-dvh md:h-(--drawer-content-height) bg-white ">
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:contents">
                 <DrawerHeader className="relative  border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
                     <DrawerClose aria-label="Close order bill" className="absolute right-2 top-2 flex size-11 items-center justify-center text-white md:hidden"><X aria-hidden="true" /></DrawerClose>

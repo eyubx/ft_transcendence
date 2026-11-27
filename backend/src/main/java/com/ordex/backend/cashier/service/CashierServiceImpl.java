@@ -102,7 +102,7 @@ public class CashierServiceImpl implements CashierService{
                 .map(item -> item.price()
                         .add(item.supplementationPrice())
                         .multiply(BigDecimal.valueOf(item.quantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
 
         BigDecimal taxPrice = PaymentAmounts.tax(total);
         return new SessionBillResponse(
@@ -144,7 +144,7 @@ public class CashierServiceImpl implements CashierService{
                 ).toList();
                 
         Map<Long, BigDecimal> orderSubtotals = ordersMapping.calculateOrderTotal(
-                payableOrders.stream().map(Order::getId).toList());
+            payableOrders.stream().map(order -> order.getId()).toList());
 
         List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
 
