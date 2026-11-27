@@ -8,8 +8,6 @@ import lombok.Getter;
 @Getter
 @Builder
 public class DashboardStatsResponse {
-
-    private HealthStats healthStats;
     private BigDecimal todaySales;
     private long todayOrders;
     private long activeOrders;

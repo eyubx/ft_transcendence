@@ -1,3 +1,4 @@
+
 import type { StockStatus } from "../types/inventory";
 
 export const statusOptions: {
@@ -28,18 +29,22 @@ export const statusConfig: Record<
 > = {
   IN_STOCK: {
     label: "In stock",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    className:
+      "border-emerald-500/20 bg-emerald-500/10 text-emerald-600",
   },
   LOW_STOCK: {
     label: "Low stock",
-    className: "border-amber-200 bg-amber-50 text-amber-700",
+    className:
+      "border-amber-500/20 bg-amber-500/10 text-amber-600",
   },
   OUT_OF_STOCK: {
     label: "Out of stock",
-    className: "border-red-200 bg-red-50 text-red-700",
+    className:
+      "border-rose-500/20 bg-rose-500/10 text-rose-600",
   },
   EXPIRED: {
     label: "Expired",
-    className: "border-orange-200 bg-orange-50 text-orange-700",
+    className:
+      "border-violet-500/20 bg-violet-500/10 text-violet-600",
   },
 };
