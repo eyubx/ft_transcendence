@@ -69,17 +69,7 @@ export function ButtonsHeader() {
         <ArrowLeftRight  strokeWidth={2} />
       </button>
       
-      {/* <button
-        onClick={() => {
-          navigate("/profile");
-        }}
-        type="button"
-        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
-        aria-label="Open profile"
-        title="Open profile"
-      >
-        <UserCog  strokeWidth={2} />
-      </button> */}
+
       <DropdownMenu>
         <DropdownMenuTrigger render={
         <button
