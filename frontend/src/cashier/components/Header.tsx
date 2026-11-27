@@ -8,7 +8,7 @@ export default function HeaderLayout() {
       <div className="min-w-0 flex-1 items-center font-mono font-medium text-white ">
         <ChaierName/>
       </div>
-      <div className="flex w-full min-w-0 items-center justify-between gap-2 rounded-base bg-white px-0 md:w-auto md:justify-end md:gap-3 md:px-2">
+      <div className="flex w-full min-w-0 items-center justify-between gap-2 rounded-md bg-white px-0 md:w-auto md:justify-end md:gap-3 md:px-2">
         <ButtonsHeader/>
       </div>
     </div>

@@ -28,7 +28,7 @@ import { useMakeTablePaid } from"../hooks/useMakeTablePaid";
 export function OrderDetails(orderItem: OrderItem) {
     return (
         <section className="grid w-full grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-4 md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-y-0 md:px-9">
-            <span className="flex size-8 items-center justify-center rounded-base bg-(--color-background) font-space-mono text-sm font-bold text-[#16232F]">
+            <span className="flex size-8 items-center justify-center rounded-md bg-(--color-background) font-space-mono text-sm font-bold text-[#16232F]">
                 {orderItem.quantity}x
             </span>
             <div className="flex min-w-0 flex-col items-start gap-1">
@@ -113,7 +113,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                       <h3 className="font-geist text-2xl font-extrabold tracking-tight text-white">
                         {props.table.name}
                       </h3>
-                      <span className="rounded-base bg-[#F04B41] px-3 py-1.5 font-geist text-xs font-bold leading-none text-white">
+                      <span className="rounded-md bg-[#F04B41] px-3 py-1.5 font-geist text-xs font-bold leading-none text-white">
                         {props.table.needAttention
                           ?"NEEDS ATTENTION"
                           : props.table.status
@@ -172,7 +172,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                     </div>
                     <button
                       type="button"
-                      className="cursor-pointer inline-flex shrink-0 items-center justify-center gap-3 rounded-base border border-[#F2D1BE] bg-white px-5 py-5 text-base leading-6 font-semibold transition-colors hover:bg-[#FFF9F5]"
+                      className="cursor-pointer inline-flex shrink-0 items-center justify-center gap-3 rounded-md border border-[#F2D1BE] bg-white px-5 py-5 text-base leading-6 font-semibold transition-colors hover:bg-[#FFF9F5]"
                       onClick={() => attationMutation.mutate(sessionBill.restaurantTableInfo.id)}
                     >
                       <Check className="size-3" strokeWidth={1.75} aria-hidden="true" />
@@ -232,7 +232,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
                               onSuccess: () => setIsOpen(false),
                             });
                           }}
-                          className="w-full cursor-pointer rounded-base bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                          className="w-full cursor-pointer rounded-md bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             Mark paid & close
                         </button>

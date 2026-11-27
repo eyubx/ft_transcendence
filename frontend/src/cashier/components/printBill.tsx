@@ -38,7 +38,7 @@ export default function PrintBill({ disabled = false, ...props }: RestaurantBill
              type="button"
              disabled={disabled}
              onClick={() => handlePrint()}
-             className="cursor-pointer flex flex-row gap-2 items-center justify-center rounded-base border border-[#C43E18] px-4 py-4 w-full disabled:cursor-not-allowed disabled:opacity-50">
+             className="cursor-pointer flex flex-row gap-2 items-center justify-center rounded-md border border-[#C43E18] px-4 py-4 w-full disabled:cursor-not-allowed disabled:opacity-50">
                 <Printer className="text-[#450C3F] w-4 h-4" />
                 <p className="font-geist text-sm font-semibold text-[#450C3F]">Print bill</p>
             </button>

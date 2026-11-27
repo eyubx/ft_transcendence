@@ -13,9 +13,9 @@ export default function BoxOrder(order: LiveOrder) {
     const isServed = order.status === "SERVED";
     
     return (
-        <article className="flex w-full flex-col gap-3 rounded-base border border-[#E4EAF0] bg-white p-4 ">
+        <article className="flex w-full flex-col gap-3 rounded-md border border-[#E4EAF0] bg-white p-4 ">
             <div className="flex flex-wrap gap-2 md:flex-nowrap md:gap-0 items-start justify-between ">
-                <div className={`flex items-center gap-1 rounded-base px-2 py-2 ${isTakeaway ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
+                <div className={`flex items-center gap-1 rounded-md px-2 py-2 ${isTakeaway ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
                     <Utensils className="h-3 w-3 shrink-0 text-white" strokeWidth={2.2} />
                     <span className="font-geist text-[0.90rem] text-white uppercase font-semibold">
                         {locationName.slice(0 , 30)}
@@ -62,7 +62,7 @@ export default function BoxOrder(order: LiveOrder) {
             {!isTakeaway && isPrepared && (
                 <button
                     type="button"
-                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-base bg-[#561B0B] px-3 py-4 text-white"
+                    className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#561B0B] px-3 py-4 text-white"
                     disabled={mutation.isPending}
                     onClick={() => mutation.mutate(order.orderId)}
                 >
