@@ -1,6 +1,6 @@
 
 import { useState, type CSSProperties } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router";
 
 import {
   SidebarInset,
@@ -103,9 +103,10 @@ export default function StockLayout() {
                     © {new Date().getFullYear()} Ordex Stock Manager.
                   </p>
 
-                  <p>
-                    Inventory Management System
-                  </p>
+                  <div className="flex flex-col items-center justify-between gap-2 text-[11px] text-neutral-400 sm:flex-row">
+                    <p><Link to={"/privacy-and-policy"} target="_blank" className="flex gap-2">Privacy And Policy</Link></p>
+                    <p><Link to={"/terms-of-service"} target="_blank" className="flex gap-2">Terms Of Service</Link></p>
+                  </div>
                 </div>
               </footer>
             </div>
