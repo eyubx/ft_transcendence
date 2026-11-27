@@ -39,7 +39,7 @@ export function Notify() {
   );
 }
 
-function Navbar() {
+  function Navbar() {
   const [open, setOpen] = useState(false);
   const [showing, setShowing] = useState(false);
   const [cooldown, setCooldown] = useState(0);
@@ -114,11 +114,6 @@ function Navbar() {
                 <ItemsNumber />
               </DialogTrigger>
             </Dialog>
-            {/* <div className="bg-white border border-[#ddcfc4] active:shadow transition active:border-orange-600 rounded-full p-3 active:scale-95">
-                < PowerCircleIcon
-                  onClick={() => mutate(tableId)}
-                  className="text-[#f74812] size-8 " />
-              </div> */}
           </div>
         </div>
       </div>

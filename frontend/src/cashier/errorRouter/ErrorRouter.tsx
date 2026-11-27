@@ -10,7 +10,7 @@ export default function ErrorRouter({status = 404, message = "Oops! We're doing 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#D7DCD5] px-4 py-10 text-[#2D2D2D]">
       <div className="flex w-full max-w-155 flex-col items-center justify-center">
-        <div className="mb-8 flex w-full max-w-140 items-center justify-center rounded-base bg-[#000000] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+        <div className="mb-8 flex w-full max-w-140 items-center justify-center rounded-md bg-[#000000] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
 
           <img src="/images/images-Cashier/gif.gif" alt="Maintenance illustration" className="h-auto w-full max-w-140" />
         </div>
@@ -28,7 +28,7 @@ export default function ErrorRouter({status = 404, message = "Oops! We're doing 
         <button
           type="button"
           onClick={handleRefresh}
-          className="mt-8 inline-flex items-center justify-center gap-2 rounded-base bg-[#f54e1e] active:bg-[#c43e18] px-8 py-3 text-base font-semibold text-white  transition    "
+          className="mt-8 inline-flex items-center justify-center gap-2 rounded-md bg-[#f54e1e] active:bg-[#c43e18] px-8 py-3 text-base font-semibold text-white  transition    "
         >
           <RefreshCw className="h-5 w-5" />
           Go to Login

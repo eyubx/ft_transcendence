@@ -12,6 +12,7 @@ type OrderStatusEvent = {
 import { useOrderStatus, type OrderStatus } from "../store/useOrderStatus";
 import { useNavigate } from "react-router";
 import useOrder from "../store/useOrder";
+import { useNavigationStore } from "../store/useNavigationStore";
 
 export default function useMenu() {
     const queryClient = useQueryClient();
@@ -20,8 +21,6 @@ export default function useMenu() {
     const navigate = useNavigate();
     useEffect(() => {
         if (!token || !userId) return;
-
-        useOrderStatus.getState().setSession(localStorage.getItem("sessionId"));
 
         const ctrl = new AbortController();
         const isCurrentConnection = () => !ctrl.signal.aborted
@@ -37,11 +36,10 @@ export default function useMenu() {
             signal: ctrl.signal,
             openWhenHidden: true,
             onmessage(event) {
+
                 if (!isCurrentConnection()) return;
 
-                console.log("event.data" + event.data);
                 switch (event.event) {
-                    case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE": {
                         const data: OrderStatusEvent = JSON.parse(event.data);
                         if (String(data.sessionId) === useOrderStatus.getState().sessionId) {
@@ -51,7 +49,6 @@ export default function useMenu() {
                         }
                         break;
                     }
-                    case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_STATUS_CHANGED": {
                         queryClient.invalidateQueries({ queryKey: ["tables"] });
                         break;
@@ -64,6 +61,7 @@ export default function useMenu() {
                         useOrderStatus.getState().clearOrders();
                         useOrder.persist.clearStorage();
                         useOrderStatus.persist.clearStorage();
+                        useNavigationStore.getState().unBlockNavigation();
                         navigate("/accounts/switch");
                         break;
                     }

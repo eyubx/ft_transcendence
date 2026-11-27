@@ -5,9 +5,13 @@ import Navbar from "./Navbar";
 import Products from "./Products";
 import MenuBar from "./MenuBar";
 import { Clock3 } from "lucide-react";
+import { useNavigationStore } from "../store/useNavigationStore";
+import { useBlocker } from "react-router";
+
 export function Menu() {
   const [sid, setSid] = useState(1);
-  const [fid, setFid] = useState(1);
+  useNavigationStore.getState().blockNavigation();
+  useBlocker(() => useNavigationStore.getState().isBlocked);
   return (
     <div className="min-h-screen  bg-[#F8FAFC] text-[#241b16]">
       <Navbar />
@@ -25,7 +29,7 @@ export function Menu() {
           </div>
         </section>
         <MenuBar setSid={setSid} />
-        <Products sid={sid} setFid={setFid} />
+        <Products sid={sid} />
       </main>
       <MiniChat />
     </div>

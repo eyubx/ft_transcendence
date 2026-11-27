@@ -7,7 +7,6 @@ import { useCountNote } from "./useCountNote";
 // import { useSupplementPrice } from "./useSupplementPrice";
 import { useSupplement } from "./useSupplement";
 import { omit, isEqual } from "lodash";
-import { toast } from "react-toastify";
 import { useOrderStatus } from "./useOrderStatus";
 export const useOrder = create<OrederActions>()(
     persist(
@@ -29,7 +28,6 @@ export const useOrder = create<OrederActions>()(
                 }))
             ),
             addItem: (item) => (
-                console.log("item.price : " + item.price),
                 set((state) => ({
                     total: state.total + item.total,
                     items: [...state.items, item]
@@ -119,7 +117,6 @@ export const useOrder = create<OrederActions>()(
             submit: async (setOpen) => {
                 if (get().items.length === 0)
                     return;
-                console.log("useOrderStatus.getState().sessionId : ", useOrderStatus.getState().sessionId);
                 const order =
                 {
                     table: get().tableId,
@@ -136,10 +133,10 @@ export const useOrder = create<OrederActions>()(
                 }
                 if (order.items.length !== 0) {
                     try {
-                        await api.post("/menu/orders", order);
-                        setOpen(false);
+                        const res = await api.post("/menu/orders", order);
+                        useOrderStatus.getState().updateOrders(res.data)
                         set({ items: [], total: 0 })
-
+                        setOpen(false);
 
                     } catch (error) {
                         console.log(error);

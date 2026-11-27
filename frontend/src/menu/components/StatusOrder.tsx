@@ -1,7 +1,7 @@
 import Steps from "rc-steps";
 import "rc-steps/assets/index.css";
 import "./StatusOrder.css";
-import { Check, ReceiptText, ShoppingBag, Utensils, X } from "lucide-react";
+import { Check, ChefHat, Clock, ReceiptText, ShoppingBag, Utensils, X } from "lucide-react";
 import { useOrderStatus } from "../store/useOrderStatus";
 
 import {
@@ -12,26 +12,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/app/components/ui/dialog";
+import { Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger } from "@/app/components/ui/stepper";
+import { data } from "react-router";
 
-const steps = [
-  { title: "Received" },
-  { title: "Preparing" },
-  { title: "Ready" },
-];
 
-const statuses: Record<string, { label: string; color: string; step: number }> = {
-  IDLE: { label: "Received", color: "bg-orange-50 text-orange-700", step: 0 },
-  PREPARING: { label: "Preparing", color: "bg-orange-50 text-orange-700", step: 1 },
-  PREPARED: { label: "Ready", color: "bg-emerald-50 text-emerald-700", step: 2 },
-  SERVED: { label: "Served", color: "bg-emerald-50 text-emerald-700", step: 3 },
-  PAID: { label: "Paid", color: "bg-emerald-50 text-emerald-700", step: -1 },
-  FAILED: { label: "Order failed", color: "bg-red-50 text-red-700", step: -1 },
-  UNKNOWN: { label: "Status unavailable", color: "bg-stone-100 text-stone-600", step: -1 },
-};
 
 export default function StatusOrder() {
   const orders = useOrderStatus((state) => state.orders);
-
+  const steps = [1, 2, 3]
+  console.log("orders : ", orders)
+  const labels = ["Pending", "Preparing", "Prepared"];
   return (
     <Dialog>
       <DialogTrigger
@@ -57,9 +47,50 @@ export default function StatusOrder() {
             Follow your order, one delicious step at a time.
           </DialogDescription>
         </DialogHeader>
+        {orders.length !== 0 ? (
+          
+          orders.map((order) => {
+            
+            const currentStep =
+            order.status === "IDLE" ? 1 :
+            order.status === "PREPARING" ? 2 :
+            order.status === "PREPARED" ? 3 : 0;
+            return (
+              <div key={order.orderId} className="rounded-xl border p-8">
 
-        {orders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
+              <h3 className="mb-4">
+                Order #{order.orderId}
+              </h3>
+
+              <Stepper value={currentStep} className="pb-">
+                {steps.map((step) => (
+                  <StepperItem
+                  className="not-last:flex-1"
+                  key={step}
+                    step={step}
+                  >
+                    <StepperTrigger >
+                      <span
+                        className={`rounded-full px-4 py-2 text-xs font-semibold ${step <= currentStep
+                          ? "bg-orange-600 text-white"
+                          : "bg-gray-200 text-gray-500"
+                          }`}
+                          >
+                        {labels[step - 1]}
+                      </span>
+                    </StepperTrigger>
+
+                    {step < steps.length && <StepperSeparator />}
+                  </StepperItem>
+                ))}
+              </Stepper>
+
+            </div>
+          );
+        })
+        
+      ) : (
+<div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
             <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-orange-50 text-[#e85d2a]">
               <ReceiptText aria-hidden="true" className="size-6" />
             </div>
@@ -68,58 +99,11 @@ export default function StatusOrder() {
               Place an order and follow its progress here.
             </p>
           </div>
-        ) : (
-          <div className="min-w-0 space-y-4">
-            {orders.map((order) => {
-              const status = statuses[order.status] ?? statuses.UNKNOWN;
-              const isTakeaway = order.type === "TAKEAWAY";
+      )
+        
+        }
 
-              return (
-                <article key={order.orderId} className="rounded-2xl border border-[#eadfd4] bg-white p-4 shadow-sm sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-medium text-[#806e62]">Order #{order.orderId}</p>
-                      <h3 className="mt-1.5 flex items-center gap-2 text-base font-semibold">
-                        {isTakeaway ? (
-                          <ShoppingBag aria-hidden="true" className="size-4 text-[#e85d2a]" />
-                        ) : (
-                          <Utensils aria-hidden="true" className="size-4 text-[#e85d2a]" />
-                        )}
-                        {isTakeaway ? "Takeaway" : order.tableName || "Table not assigned"}
-                      </h3>
-                    </div>
-                    <span role="status" className={`rounded-full px-3 py-1 text-xs font-semibold ${status.color}`}>
-                      {status.label}
-                    </span>
-                  </div>
 
-                  {status.step >= 0 && (
-                    <div
-                      aria-label={`Progress for order ${order.orderId}`}
-                      className="mt-6"
-                      role="group"
-                    >
-                      <Steps
-                        className="order-stepper"
-                        current={status.step}
-                        items={steps}
-                        labelPlacement="vertical"
-                        icons={{
-                          finish: <Check aria-hidden="true" className="inline-block size-4" />,
-                          error: <X aria-hidden="true" className="inline-block size-4" />,
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <p className="mt-5 rounded-xl bg-[#faf8f5] px-3 py-2.5 text-xs leading-5 text-[#806e62]">
-                    {order.message || "Your order updates will appear here."}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-        )}
       </DialogContent>
     </Dialog>
   );

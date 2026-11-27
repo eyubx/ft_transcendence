@@ -9,9 +9,9 @@ import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.sse.dto.OrderStatusAndId;
 import com.ordex.backend.common.sse.dto.SseOrderStatusChanged;
 import com.ordex.backend.common.sse.event.SseEvent;
-import com.ordex.backend.common.sse.service.SseService;
 import com.ordex.backend.common.entity.*;
 import com.ordex.backend.common.enums.EventType;
+import com.ordex.backend.common.enums.OrderStatus;
 import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.exception.ApiException;
@@ -34,7 +34,7 @@ public class OrderService {
         private final ApplicationEventPublisher eventPublisher;
 
         @Transactional
-        public void createOrder(Long waiterId, OrderRequest order) {
+        public InnerOrderService createOrder(Long waiterId, OrderRequest order) {
                 Order orderEntity = new Order();
                 List<OrderItem> newOrderItem = new ArrayList<>();
 
@@ -74,6 +74,7 @@ public class OrderService {
                 Session session = sessionRepository.findById(order.sessionId())
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
                 orderEntity.setSession(session);
+                orderEntity.setStatus(OrderStatus.IDLE);
                 orderEntity.setType(order.type().equals(OrderType.DINE_IN) ? OrderType.DINE_IN : OrderType.TAKEAWAY);
                 if (orderEntity.getType() == OrderType.DINE_IN) {
                         RestaurantTable table = restaurantTableRepository.findById(order.table())
@@ -99,5 +100,11 @@ public class OrderService {
                                                                 orderEntity.getTable() == null ? null
                                                                                 : orderEntity.getTable().getName())))));
 
+                return new InnerOrderService(orderEntity.getId(),
+                                orderEntity.getStatus(),
+                                "order is pending",
+                                orderEntity.getType(),
+                                orderEntity.getTable() == null ? null
+                                                : orderEntity.getTable().getName());
         }
 }
