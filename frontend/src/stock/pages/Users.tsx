@@ -266,17 +266,17 @@ export default function Users() {
                           {sort?.column !== column ? (
                             <ArrowUpDown
                               aria-hidden="true"
-                              className="size-5 text-[#94A3B8]"
+                              className="size-2.5 text-[#94A3B8]"
                             />
                           ) : sort.direction === "asc" ? (
                             <ArrowUp
                               aria-hidden="true"
-                              className="size-5 text-[#F54E1E]"
+                              className="size-2.5 text-[#F54E1E]"
                             />
                           ) : (
                             <ArrowDown
                               aria-hidden="true"
-                              className="size-5 text-[#F54E1E]"
+                              className="size-2.5 text-[#F54E1E]"
                             />
                           )}
                         </button>

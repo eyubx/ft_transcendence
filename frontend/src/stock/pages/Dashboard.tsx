@@ -7,7 +7,7 @@ export default function Dashboard() {
       <PageHeader
         eyebrow="Workspace"
         title="Dashboard"
-        description="Today's sales, live orders and ingredient health at a glance."
+        description="Today's sales and live orders at a glance."
       />
 
       <DashboardStats />

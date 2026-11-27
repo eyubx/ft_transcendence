@@ -8,7 +8,7 @@ import {
 import { useDashboardStats } from "@/stock/hooks/use-dashboard-stats";
 import { formatPrice } from "@/stock/utils/formatters";
 
-function getGreeting(name: string) {
+function getGreeting(name?: string) {
   const hour = new Date().getHours();
 
   if (hour < 12) {
@@ -79,7 +79,11 @@ export function DashboardStats() {
     <section className="rounded-md bg-gradient-to-r from-[#F54E1E] via-[#F86A2B] to-[#FB8C4D] px-4 py-5 sm:px-8 sm:py-7">
       <header>
         <h2 className="flex items-center gap-1 text-xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">
-          {greeting.title} <span className="font-light italic">@{greeting.name}</span>!
+          {greeting.title}
+          {greeting.name ? (
+            <span className="font-light italic">@{greeting.name}</span>
+          ) : null}
+          !
         </h2>
         <p className="mt-0.5 text-[11px] font-regular text-white/70 sm:text-xs">
           Here&apos;s what&apos;s happening in your restaurant today.

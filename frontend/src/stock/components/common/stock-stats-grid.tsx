@@ -1,5 +1,4 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
 
 import { Card, CardContent } from "@/app/components/ui/card";
 import { Skeleton } from "@/app/components/ui/skeleton";
@@ -10,7 +9,6 @@ export type StockStatItem = {
   description: string;
   icon: LucideIcon;
   featured?: boolean;
-  featuredClass?: string;
   iconClass: string;
   statusClass: string;
 };
@@ -19,8 +17,7 @@ type StockStatsGridProps = {
   stats: StockStatItem[];
   isLoading: boolean;
   isUnavailable?: boolean;
-  desktopColumns: 4 | 5 | 6;
-  leading?: ReactNode;
+  desktopColumns: 4 | 5;
 };
 
 export function StockStatsGrid({
@@ -28,18 +25,15 @@ export function StockStatsGrid({
   isLoading,
   isUnavailable = false,
   desktopColumns,
-  leading,
 }: StockStatsGridProps) {
   const gridColumns = {
     4: "xl:grid-cols-4",
     5: "xl:grid-cols-5",
-    6: "xl:grid-cols-6",
   }[desktopColumns];
 
   return (
     <section className="w-full">
       <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${gridColumns}`}>
-        {leading}
         {stats.map((stat) => {
           const Icon = stat.icon;
           const statusClass =
@@ -47,9 +41,7 @@ export function StockStatsGrid({
               ? "bg-red-50 text-red-600"
               : stat.statusClass;
           const featured = stat.featured ?? false;
-          const cardClass = featured
-            ? (stat.featuredClass ?? "bg-[#F54E1E]")
-            : "bg-white";
+          const cardClass = featured ? "bg-[#F54E1E]" : "bg-white";
           const textClass = featured ? "text-white" : "text-[#0F172A]";
 
           return (

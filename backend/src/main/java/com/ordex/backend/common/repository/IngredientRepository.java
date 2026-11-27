@@ -3,7 +3,6 @@ package com.ordex.backend.common.repository;
 import java.util.Optional;
 
 import com.ordex.backend.common.entity.Ingredient;
-import com.ordex.backend.common.repository.projection.IngredientHealthProjection;
 import com.ordex.backend.common.repository.projection.InventoryStatsProjection;
 
 import jakarta.persistence.LockModeType;
@@ -108,27 +107,4 @@ public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
             WHERE active = true
             """, nativeQuery = true)
     InventoryStatsProjection findInventoryStats();
-
-    @Query(value = """
-            SELECT COUNT(*) AS "totalIngredients",
-                   COUNT(*) FILTER (
-                       WHERE expiration_date IS NOT NULL
-                         AND expiration_date < CURRENT_DATE
-                     ) AS "expired",
-                   COUNT(*) FILTER (
-                       WHERE expiration_date >= CURRENT_DATE
-                         AND expiration_date <= CURRENT_DATE + INTERVAL '30 days'
-                     ) AS "expiringWithinMonth",
-                   COUNT(*) FILTER (
-                       WHERE expiration_date > CURRENT_DATE + INTERVAL '30 days'
-                         AND expiration_date <= CURRENT_DATE + INTERVAL '60 days'
-                     ) AS "expiringWithinTwoMonths",
-                   COUNT(*) FILTER (
-                       WHERE expiration_date > CURRENT_DATE + INTERVAL '60 days'
-                         AND expiration_date <= CURRENT_DATE + INTERVAL '90 days'
-                     ) AS "expiringWithinThreeMonths"
-            FROM ingredients
-            WHERE active = true
-            """, nativeQuery = true)
-    IngredientHealthProjection findIngredientHealthStats();
 }
