@@ -70,8 +70,14 @@ export default function useSseCashier() {
                         break;
                     }
                     case "SESSION_CLOSED":
-                        queryClient.invalidateQueries({ queryKey: ["cashier"] });
+                    {
+                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                        queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
+                        queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] });
+
+                        queryClient.invalidateQueries({ queryKey: ["cashier", "table"] , refetchType: "none" });
                         break;
+                    }
                     case "ORDER_PAID":
                         queryClient.invalidateQueries({ queryKey: ["cashier"] });
                         break;

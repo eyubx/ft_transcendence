@@ -5,7 +5,7 @@ import { Skeleton } from "@/app/components/ui/skeleton";
 
 export type StockStatItem = {
   label: string;
-  value: number;
+  value: number | string;
   description: string;
   icon: LucideIcon;
   featured?: boolean;
@@ -26,8 +26,10 @@ export function StockStatsGrid({
   isUnavailable = false,
   desktopColumns,
 }: StockStatsGridProps) {
-  const gridColumns =
-    desktopColumns === 4 ? "xl:grid-cols-4" : "xl:grid-cols-5";
+  const gridColumns = {
+    4: "xl:grid-cols-4",
+    5: "xl:grid-cols-5",
+  }[desktopColumns];
 
   return (
     <section className="w-full">
@@ -68,7 +70,11 @@ export function StockStatsGrid({
                       <p
                         className={`mt-0.5 text-[32px] font-semibold leading-9 tracking-[-0.055em] ${textClass}`}
                       >
-                        {isUnavailable ? "—" : stat.value.toLocaleString()}
+                        {isUnavailable
+                          ? "—"
+                          : typeof stat.value === "number"
+                            ? stat.value.toLocaleString()
+                            : stat.value}
                       </p>
                     )}
                   </div>

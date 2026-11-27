@@ -21,7 +21,7 @@ export function TableBox(table : RestaurantTablesInfo) {
   return (
     <div
       key={table.id}
-      className={`${table.status || table.needAttention ? "cursor-pointer" : "cursor-not-allowed"} flex min-h-36 flex-col justify-between rounded-2xl gap-3 p-5 ${colorStyle}`}
+      className={`${table.status || table.needAttention ? "cursor-pointer" : "cursor-not-allowed"} flex min-h-36 flex-col justify-between rounded-base gap-3 p-5 ${colorStyle}`}
     >
       <div className="flex flex-wrap gap-2 md:flex-nowrap md:gap-0 items-center justify-between">
         <h3 className="text-2xl font-bold">{table.name.slice(0,20)}</h3>
@@ -117,7 +117,7 @@ export default function Tables() {
                 key={filter.value}
                 type="button"
                 onClick={() => setActiveFilter(filter.value)}
-                className={`flex min-h-15.75 cursor-pointer items-center justify-center gap-[10.8px] rounded-[10.8px] border  px-2 font-geist text-sm md:px-4.5 md:text-[16.2px]  transition-colors  ${isActive
+                className={`flex min-h-15.75 cursor-pointer items-center justify-center gap-[10.8px] rounded-base border  px-2 font-geist text-sm md:px-4.5 md:text-[16.2px]  transition-colors  ${isActive
                   ? "border-[#C43E18] bg-[#98431f] font-semibold text-white"
                   : filter.value === "attention"
                     ? "border-[#edae91] bg-[#FFFAF6] text-[#BC4215] "
@@ -125,7 +125,7 @@ export default function Tables() {
                   }`}
               >
                 {filter.label}
-                <span className={`flex h-[30.6px] min-w-[30.6px] items-center justify-center rounded-lg  px-[7.2px] ${isActive ? "bg-white/10 text-white" : "bg-[#EFF4F7] text-[#526D82]"}`}>
+                <span className={`flex h-[30.6px] min-w-[30.6px] items-center justify-center rounded-base  px-[7.2px] ${isActive ? "bg-white/10 text-white" : "bg-[#EFF4F7] text-[#526D82]"}`}>
                   {filter.count}
                 </span>
               </button>

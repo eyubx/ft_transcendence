@@ -10,11 +10,11 @@ function TableRowData(orderInfo: RecentOrdersResponse) {
       <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">#ORD-{orderInfo.orderId}</td>
       <td className="w-1/4 p-4 text-left align-middle  font-medium font-geist text-lg text-[#16232F]">
         {orderInfo.type === "TAKEAWAY" ? (
-          <span className="font-geist text-[0.90rem] bg-[#a5570428] font-semibold text-[#A55704] p-3 rounded-lg">
+          <span className="font-geist text-[0.90rem] bg-[#a5570428] font-semibold text-[#A55704] p-3 rounded-base">
             TakeAway
           </span>
         ) : (
-          <span className="font-geist text-[0.90rem] bg-[#B9D17528] font-semibold text-[#B9D175] p-3 rounded-lg">
+          <span className="font-geist text-[0.90rem] bg-[#B9D17528] font-semibold text-[#B9D175] p-3 rounded-base">
             Dine-In
           </span>
         )}
@@ -58,26 +58,26 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
   };
 
   return (
-    <div className="w-full rounded-lg bg-white">
+    <div className="w-full rounded-base bg-white">
       <section className="m-3 flex flex-col items-stretch justify-between md:m-4 md:flex-row md:items-center">
         <h3 className="font-geist text-xl font-semibold text-[#16232F]">Recent paid orders</h3>
-        <div  className="grid grid-cols-3 gap-2 py-2 px-0 md:flex md:flex-row md:px-3 rounded-lg">
+        <div  className="grid grid-cols-3 gap-2 py-2 px-0 md:flex md:flex-row md:px-3 rounded-base">
           <button
-            className={`min-h-11 rounded-lg border px-2 py-2 md:min-h-0 md:px-5  font-geist text-xs md:text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+            className={`min-h-11 rounded-base border px-2 py-2 md:min-h-0 md:px-5  font-geist text-xs md:text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
             onClick={() => handleTypeChange("ALL")}
           >
             All
           </button>
           <button
-             className={`min-h-11 rounded-lg border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer ${type === "TAKEAWAY" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+             className={`min-h-11 rounded-base border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer ${type === "TAKEAWAY" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
             onClick={() => handleTypeChange("TAKEAWAY")}
           >
             TAKEAWAY
           </button>
           <button
-             className={`min-h-11 rounded-lg border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer  ${type === "DINE_IN" ? "bg-[#C43E18] text-white" : "bg-white"}`}
+             className={`min-h-11 rounded-base border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer  ${type === "DINE_IN" ? "bg-[#C43E18] text-white" : "bg-white"}`}
             // disabled={page === 0}
             onClick={() => handleTypeChange("DINE_IN")}
           >
@@ -111,7 +111,7 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
               type="button"
               onClick={goToPrevious}
               disabled={page === 0}
-              className="w-full rounded-lg border border-[#D7D7D7] bg-white p-4 font-geist text-xs md:text-base font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              className="w-full rounded-base border border-[#D7D7D7] bg-white p-4 font-geist text-xs md:text-base font-medium text-[#1D2430] transition enabled:active:bg-[#F1F3F5] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               Previous
             </button>
@@ -120,7 +120,7 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
               type="button"
               onClick={goToNext}
               disabled={page + 1 >= (data?.page.totalPages ?? 0)}
-              className="w-full rounded-lg bg-[#FF5A36] p-4 font-geist text-base font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto "
+              className="w-full rounded-base bg-[#FF5A36] p-4 font-geist text-base font-medium text-white transition enabled:active:bg-[#e3372e] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto "
             >
               Next
             </button>
