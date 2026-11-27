@@ -12,7 +12,7 @@ type OrderStatusEvent = {
 import { useOrderStatus, type OrderStatus } from "../store/useOrderStatus";
 import { useNavigate } from "react-router";
 import useOrder from "../store/useOrder";
-import { useNavigationStore } from "../store/usenNavigationStore";
+import { useNavigationStore } from "../store/useNavigationStore";
 
 export default function useMenu() {
     const queryClient = useQueryClient();
@@ -40,7 +40,6 @@ export default function useMenu() {
                 if (!isCurrentConnection()) return;
 
                 switch (event.event) {
-                    case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE": {
                         const data: OrderStatusEvent = JSON.parse(event.data);
                         if (String(data.sessionId) === useOrderStatus.getState().sessionId) {
@@ -56,10 +55,7 @@ export default function useMenu() {
                         break;
                     }
                     case "SESSION_CLOSED": {
-                        console.log("wash said")
                         const data: { sessionId: number } = JSON.parse(event.data);
-                        console.log("data.sessionId : " , data.sessionId);
-                        console.log("useOrderStatus.getState().sessionId : ", useOrderStatus.getState().sessionId);
                         if (String(data.sessionId) !== useOrderStatus.getState().sessionId) break;
 
                         useOrder.getState().resetorder();
@@ -67,7 +63,6 @@ export default function useMenu() {
                         useOrder.persist.clearStorage();
                         useOrderStatus.persist.clearStorage();
                         useNavigationStore.getState().unBlockNavigation();
-                        console.log("isBlocked : " , useNavigationStore.getState().isBlocked);
                         navigate("/accounts/switch");
                         break;
                     }

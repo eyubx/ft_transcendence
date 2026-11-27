@@ -15,7 +15,7 @@ import {
 import { api } from "@/app/lib/http";
 import type { Choicespros, Product } from "../types/types";
 
-function Products({ sid, setFid }: Choicespros) {
+function Products({ sid } : Choicespros) {
 
   const { counter, setNote, increment, reset, decrement } = useCountNote();
   const { createOrderItem } = useOrder();
@@ -70,7 +70,7 @@ function Products({ sid, setFid }: Choicespros) {
               <DialogTrigger
                 render={
                   <Button
-                    onClick={() => (setFid(c.id), reset())}
+                    onClick={() => (reset())}
                     className="
                 mt-auto h-11 w-full rounded-lg
                 bg-orange-600 font-semibold text-white

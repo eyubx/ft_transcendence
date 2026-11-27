@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ordex.backend.menu.api.dto.InnerOrderService;
 import com.ordex.backend.menu.api.dto.OrderRequest;
 import com.ordex.backend.menu.service.OrderService;
 
@@ -19,8 +20,8 @@ public class OrderController {
             this.orderService = orderService;
     }
     @PostMapping("/orders")
-    public  void createOrder(@AuthenticationPrincipal Long waiterId, @RequestBody  OrderRequest order) {
-        orderService.createOrder(waiterId, order);
+    public  InnerOrderService createOrder(@AuthenticationPrincipal Long waiterId, @RequestBody  OrderRequest order) {
+        return orderService.createOrder(waiterId, order);
     }
 
 }

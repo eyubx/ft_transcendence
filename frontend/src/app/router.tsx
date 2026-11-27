@@ -1,5 +1,5 @@
 
-import { createBrowserRouter, Navigate, Outlet, redirect } from "react-router";
+import { createBrowserRouter, Navigate, Outlet } from "react-router";
 import { Menu } from "@/menu/components/Menu";
 import TerminalLayout from "@/cashier/TerminalLayout.tsx";
 import ErrorRouter from "@/cashier/errorRouter/ErrorRouter.tsx";
@@ -24,6 +24,8 @@ import ProductManager from "@/stock/pages/ProductManager";
 import MenuLayout from "@/menu/components/Menulayout";
 import PrivacyPolicy from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
+import { DineInGuard, NoSessionGuard, SessionGuard } from "@/menu/guards/RouteGuards";
+
 
 
 const router = createBrowserRouter([
@@ -43,12 +45,33 @@ const router = createBrowserRouter([
         loader: requireRole(),
         element: <MenuLayout />,
         children: [
-          { index: true, element: <OrderType />,  },
-          { path: "tables", element: <TableActivity />,  },
           {
-            path: "products", element: <Menu />, 
+            element: <NoSessionGuard />,
+            children: [
+              {
+                index: true,
+                element: <OrderType />
+              },
+              {
+                element: <DineInGuard />,
+                children: [
+                  {
+                    path: "tables",
+                    element: <TableActivity />
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            element: <SessionGuard />,
+            children: [
+              {
+                path: "products",
+                element: <Menu />
+              }
+            ]
           }
-
         ]
       },
       {

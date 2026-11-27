@@ -135,10 +135,12 @@ export const useOrder = create<OrederActions>()(
                 }
                 if (order.items.length !== 0) {
                     try {
-                        await api.post("/menu/orders", order);
-                        setOpen(false);
+                        const res = await api.post("/menu/orders", order);
+                        console.log("res.data : ", res.data);
+                        useOrderStatus.getState().updateOrders(res.data)
+                        console.log("useOrderStatus.getState().orders : ", useOrderStatus.getState().orders);
                         set({ items: [], total: 0 })
-
+                        setOpen(false);
 
                     } catch (error) {
                         console.log(error);
