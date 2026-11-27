@@ -6,7 +6,7 @@ import { MiniProfile } from "./mini-profile";
 
 export function Header(){
     return (
-        <header className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 py-2.5 flex justify-between items-center  ">
+        <header className="px-3 py-1 md:px-5 md:py-2 lg:px-9 lg:py-3 flex justify-between items-center  ">
 				<OrdexKitchenLogo />
 
 				<div className="flex items-center gap-3 sm:gap-3.5 lg:gap-5 xl:gap-7">
