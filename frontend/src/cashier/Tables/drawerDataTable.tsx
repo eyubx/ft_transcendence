@@ -104,7 +104,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
             aria-label={`View bill for ${props.table.name}`} className="w-full">
               {props.children}
             </DrawerTrigger>
-            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! flex h-dvh md:h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white xl:w-[30%]">
+            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! flex h-dvh md:h-full max-h-dvh flex-col items-stretch overflow-hidden bg-white ">
               <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:contents">
               <DrawerHeader className="m-0 flex flex-col items-stretch gap-0 bg-[#561B0B] px-6 py-7 text-left sm:px-10">
                 <DrawerTitle className="flex flex-col gap-5">
