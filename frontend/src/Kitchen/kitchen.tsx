@@ -31,10 +31,10 @@ export function Kitchen() {
 
 			<Separator />
 
-			<main className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-32 pt-3 min-h-screen bg-gray-100">
+			<main className="px-3 pt-1 md:px-5 md:pt-3 lg:px-9 lg:pt-6 min-h-screen bg-gray-100">
 
 				<div className="mb-2">
-					<h1 className="text-5xl font-bold">
+					<h1 className="text-3xl font-bold">
 						Kitchen Orders
 					</h1>
 					<p className="text-sm text-muted-foreground">Review incoming tickets and keep service moving.</p>
