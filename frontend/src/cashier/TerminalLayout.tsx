@@ -53,7 +53,7 @@ export default function TerminalLayout() {
           </main>
         </div>
 
-        <nav aria-label="Mobile Cashier navigation" className="grid shrink-0 grid-cols-4 border-t border-[#D8C9BC] bg-black px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden">
+        <nav aria-label="Mobile Cashier navigation" className="grid shrink-0 grid-cols-4 border-t border-[#D8C9BC] bg-black px-2 pt-1 md:hidden">
           <ButtonDashboard mobile />
           <ButtonExit mobile />
         </nav>
