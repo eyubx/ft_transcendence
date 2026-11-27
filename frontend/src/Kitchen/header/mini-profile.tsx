@@ -1,9 +1,9 @@
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from "@/app/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar"
 import { Button } from "@/app/components/ui/button"
 import { useNavigate } from "react-router";
 import { useAuthStore } from "@/accounts/authStore";
-import { UserRound, LogOut } from "lucide-react";
+import { UserRound, LogOut, ShieldCheck, FileText } from "lucide-react";
 
 export function MiniProfile() {
 	const navigate = useNavigate();
@@ -28,9 +28,16 @@ export function MiniProfile() {
 			</Button>} />
 			<DropdownMenuContent>
 				<DropdownMenuGroup>
+					<DropdownMenuLabel>My Account</DropdownMenuLabel>
 					<DropdownMenuItem onClick={() => navigate("/profile")}> <UserRound /> Profile</DropdownMenuItem>
 					<DropdownMenuItem variant="destructive"
 						onClick={() => void handleLogout()} > <LogOut />LogOut</DropdownMenuItem>
+				</DropdownMenuGroup>
+				<DropdownMenuSeparator />
+				<DropdownMenuGroup>
+					<DropdownMenuLabel>About</DropdownMenuLabel>
+					<DropdownMenuItem onClick={() => navigate("/privacy-and-policy")}> <ShieldCheck /> Privacy And Policy</DropdownMenuItem>
+					<DropdownMenuItem onClick={() => navigate("/terms-of-service")}> <FileText /> Terms Of Service</DropdownMenuItem>
 				</DropdownMenuGroup>
 
 			</DropdownMenuContent>

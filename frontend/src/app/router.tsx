@@ -10,11 +10,9 @@ import OrderType from "@/menu/components/OrderType";
 import TableActivity from "@/menu/components/TablesActivity";
 // import { usersLoader } from "@/cashier/components/cashierName";
 import StockLayout from "../stock/StockLayout";
-//import StockSettings from "@/stock/pages/Settings";
 import Dashboard from "@/stock/pages/Dashboard";
 import Inventory from "@/stock/pages/Inventory";
 import Movements from "@/stock/pages/Movements";
-import Analytics from "@/stock/pages/Analytics";
 import Users from "@/stock/pages/Users";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "@/accounts/authStore";
@@ -94,17 +92,9 @@ const router = createBrowserRouter([
             element: <Movements />,
           },
           {
-            path: "analytics",
-            element: <Analytics />,
-          },
-          {
             path: "users",
             element: <Users />
           }
-          // {
-          //   path: "settings",
-          //   element: <Settings />,
-          // },
         ],
       },
       {

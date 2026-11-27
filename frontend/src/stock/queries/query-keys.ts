@@ -2,6 +2,10 @@ import type { GetIngredientsParams } from "@/stock/types/inventory";
 import type { GetMovementsParams } from "@/stock/types/movement";
 
 export const stockKeys = {
+  dashboard: {
+    stats: () => ["stock", "dashboard", "stats"] as const,
+  },
+
   inventory: {
     ingredients: () => ["stock", "inventory", "ingredients"] as const,
     ingredientList: (params: GetIngredientsParams) =>

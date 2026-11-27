@@ -11,8 +11,8 @@ export const movementConfig = {
     description: "Stock received",
     icon: ShoppingCart,
     color: "text-emerald-600",
-    background: "bg-emerald-50",
-    border: "border-emerald-200",
+    background: "bg-emerald-500/10",
+    border: "border-emerald-500/20",
   },
 
   USAGE: {
@@ -20,25 +20,25 @@ export const movementConfig = {
     description: "Ingredients consumed",
     icon: Utensils,
     color: "text-blue-600",
-    background: "bg-blue-50",
-    border: "border-blue-200",
+    background: "bg-blue-500/10",
+    border: "border-blue-500/20",
   },
 
   WASTE: {
     label: "Waste",
     description: "Damaged or discarded stock",
     icon: Trash2,
-    color: "text-red-600",
-    background: "bg-red-50",
-    border: "border-red-200",
+    color: "text-rose-600",
+    background: "bg-rose-500/10",
+    border: "border-rose-500/20",
   },
 
   ADJUSTMENT: {
     label: "Adjustment",
     description: "Manual stock correction",
     icon: ArrowLeftRight,
-    color: "text-amber-600",
-    background: "bg-amber-50",
-    border: "border-amber-200",
+    color: "text-violet-600",
+    background: "bg-violet-500/10",
+    border: "border-violet-500/20",
   },
 } as const;
