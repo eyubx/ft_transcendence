@@ -44,6 +44,9 @@ public class ProfileService {
     public ProfileResponse getPublicProfile(Long userId) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.isPendingApproval()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "User not found");
+        }
         UserProfile profile = user.getUserProfile();
         String fullAvatarUrl = LocalUploadService.buildPublicUrl("avatars", profile.getAvatarPath());
         boolean isOnline = user.isOnline(jwtDuration);

@@ -38,10 +38,7 @@ export default function useMenu() {
             openWhenHidden: true,
             onmessage(event) {
                 if (!isCurrentConnection()) return;
-
-                console.log("event.data" + event.data);
                 switch (event.event) {
-                    case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE": {
                         const data: OrderStatusEvent = JSON.parse(event.data);
                         if (String(data.sessionId) === useOrderStatus.getState().sessionId) {
@@ -51,7 +48,6 @@ export default function useMenu() {
                         }
                         break;
                     }
-                    case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_STATUS_CHANGED": {
                         queryClient.invalidateQueries({ queryKey: ["tables"] });
                         break;
@@ -70,22 +66,43 @@ export default function useMenu() {
                 }
             },
             async onopen(response) {
-                if (!isCurrentConnection()) return;
-                const contentType = response.headers.get("content-type");
 
-                if (!response.ok || !contentType?.startsWith("text/event-stream")) {
-                    throw new Error("Invalid SSE response");
+                if (!response.ok) {
+
+                    const data = await response.json().catch(() => null);
+
+                    if (response.status === 401 && data?.error === "TOKEN_EXPIRED"
+                    ) {
+                        await useAuthStore.getState().restoreSession();
+
+                        throw new Error("TOKEN_EXPIRED");
+                    }
+
+                    throw new Error(`HTTP_ERROR_${response.status}`);
                 }
 
-                void queryClient.invalidateQueries({
-                    queryKey: ["cashier"],
-                });
+                const contentType = response.headers.get("content-type");
+
+                if (contentType?.split(";")[0].trim() !== "text/event-stream") {
+                    throw new Error("INVALID_CONTENT_TYPE");
+                }
+
+                // invalidate queries to refresh data when the SSE connection is established (ila bkhayti za3ma o sf machi obligatoire)
+
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
             },
-            onerror(err) {
-                console.error("SSE error:", err);
+
+            onerror(error) {
+                if (
+                    error.message === "HTTP_ERROR_401" ||
+                    error.message === "HTTP_ERROR_403" ||
+                    error.message === "INVALID_CONTENT_TYPE"
+                ) {
+                    throw error;
+                }
+
                 return 3000;
             }
         }).catch((error) => {

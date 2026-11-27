@@ -44,8 +44,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 var user = userRepository.findById(Long.valueOf(claims.getSubject()))
                         .orElseThrow(() -> new JwtException("User no longer exists"));
-                if (!user.getStaffAccount().isEnabled()) throw new JwtException("Account disabled");
-                String role = user.getStaffAccount().getRole().name();
+                var staffAccount = user.getStaffAccount();
+                if (user.isPendingApproval() || !staffAccount.isEnabled() || staffAccount.getRole() == null) {
+                    throw new JwtException("Account disabled");
+                }
+                String role = staffAccount.getRole().name();
 
                 var auth = new UsernamePasswordAuthenticationToken(
                         Long.valueOf(claims.getSubject()),

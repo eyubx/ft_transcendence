@@ -102,7 +102,7 @@ public class CashierServiceImpl implements CashierService{
                 .map(item -> item.price()
                         .add(item.supplementationPrice())
                         .multiply(BigDecimal.valueOf(item.quantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
 
         BigDecimal taxPrice = PaymentAmounts.tax(total);
         return new SessionBillResponse(
@@ -144,7 +144,7 @@ public class CashierServiceImpl implements CashierService{
                 ).toList();
                 
         Map<Long, BigDecimal> orderSubtotals = ordersMapping.calculateOrderTotal(
-                payableOrders.stream().map(Order::getId).toList());
+            payableOrders.stream().map(order -> order.getId()).toList());
 
         List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
 
@@ -236,8 +236,8 @@ public class CashierServiceImpl implements CashierService{
             }
             StaffAccount cashierAccount = getCashierStaffAccount(cashierId);
 
-            if (order.getStatus() == OrderStatus.FAILED || order.getStatus() == OrderStatus.UNKNOWN)
-                throw new ApiException(HttpStatus.CONFLICT, "ORDER_FAILED_OR_UNKNOWN PAY_REJECTED");
+            if (order.getStatus() == OrderStatus.FAILED || order.getStatus() == OrderStatus.UNKNOWN || order.getStatus() == OrderStatus.IDLE)
+                throw new ApiException(HttpStatus.CONFLICT, "PAY_REJECTED");
             order.setPaidAt(LocalDateTime.now());
             order.setStatus(OrderStatus.PAID);
             order.setCashierAccount(cashierAccount);

@@ -3,6 +3,8 @@ import {api} from "@/app/lib/http";
 import type { DailySalesSummary , ReportDateRange} from "@/cashier/interface/dailySalesSummary";
 
 
+
+
 export const useDailySalesSummary = (dateRange: ReportDateRange): UseQueryResult<DailySalesSummary , Error> => {
 
     const query = useQuery({

@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
 import { Button } from "@/app/components/ui/button";
 import { cn } from "cn";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
 import { useNavigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
@@ -9,17 +9,29 @@ import type { Account } from "./types";
 import { defaultRoute } from "@/app/guards/requireRole";
 
 
-type AccountCardProps = ComponentProps<"div"> & { account: Account, className?: string };
+type AccountCardProps = ComponentProps<"div"> & { account: Account, onRemove: () => void, className?: string };
 
 
-const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
+const AccountCard = ({ account, onRemove, className, ...props }: AccountCardProps) => {
 
     return (
-        <div {...props} className={cn("w-32 h-32 rounded-full ring-1 ring-gray-400 cursor-pointer hover:ring-gray-600 hover:animate-pulse", className)}>
-            <Avatar className="w-32 h-32">
-                <AvatarImage src={account.avatar} />
-                <AvatarFallback>{account.username.charAt(0)}</AvatarFallback>
-            </Avatar>
+        <div className="relative w-32 h-32">
+            <div {...props} className={cn("w-32 h-32 rounded-full ring-1 ring-gray-400 cursor-pointer hover:ring-gray-600 hover:animate-pulse", className)}>
+                <Avatar className="w-32 h-32">
+                    <AvatarImage src={account.avatar} />
+                    <AvatarFallback>{account.username.charAt(0)}</AvatarFallback>
+                </Avatar>
+            </div>
+            <Button
+                type="button"
+                variant="destructive"
+                size="icon"
+                className="absolute top-0 right-0 rounded-full bg-white hover:bg-red-100"
+                aria-label={`Remove ${account.username} from the account switcher`}
+                onClick={onRemove}
+            >
+                <X />
+            </Button>
         </div>
     )
 }
@@ -29,6 +41,7 @@ const AccountCard = ({ account, className, ...props }: AccountCardProps) => {
 const AccountSwitcher = (): JSX.Element => {
     const navigate = useNavigate();
     const accounts = useAuthStore((s) => s.accounts);
+    const removeAccount = useAuthStore((s) => s.removeAccount);
 
     const onSelect = async (acc: Account) => {
         const {user, switchAccount} = useAuthStore.getState();
@@ -60,6 +73,7 @@ const AccountSwitcher = (): JSX.Element => {
                                 key={account.id}
                                 account={account}
                                 onClick={() => onSelect(account)}
+                                onRemove={() => removeAccount(account.id)}
                             />
                         )
 

@@ -101,7 +101,7 @@ public class OrdersMapping {
         if  (order.isEmpty()) {
             throw new ApiException(
                     HttpStatus.NOT_FOUND,
-                    "SESSION_ORDERS_NOT_FOUND"
+                    "NO_ORDERS_FOUND_FOR_SESSION"
             );
         }
         List<Long> orderIds = order.stream().map(Order::getId).toList();

@@ -32,7 +32,7 @@ function ReportDatePicker({dateRange,onChange}: {
       setOpen(nextOpen);
     }}>
       <PopoverTrigger
-        className="flex min-h-15.75 cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 font-geist text-base text-[#1E293B] transition-colors "
+        className="flex min-h-15.75 cursor-pointer items-center gap-2 rounded-base border bg-white px-3 font-geist text-base text-[#1E293B] transition-colors "
         aria-label={`Report date range: ${label}`}
       >
         <CalendarDays className="size-5" aria-hidden="true" />
@@ -50,7 +50,7 @@ function ReportDatePicker({dateRange,onChange}: {
               type="date"
               value={draft.startDate}
               onChange={(event) => setDraft({ ...draft, startDate: event.target.value })}
-              className="min-h-12 min-w-0 rounded-lg border bg-white px-3 text-base text-[#1E293B]"
+              className="min-h-12 min-w-0 rounded-base border bg-white px-3 text-base text-[#1E293B]"
             />
           </label>
           <label className="grid gap-1.5 text-sm font-medium">
@@ -60,7 +60,7 @@ function ReportDatePicker({dateRange,onChange}: {
               value={draft.endDate}
               min={draft.startDate || undefined}
               onChange={(event) => setDraft({ ...draft, endDate: event.target.value })}
-              className="min-h-12 min-w-0 rounded-lg border bg-white px-3 text-base text-[#1E293B]"
+              className="min-h-12 min-w-0 rounded-base border bg-white px-3 text-base text-[#1E293B]"
             />
           </label>
           {invalidRange && (
@@ -69,10 +69,10 @@ function ReportDatePicker({dateRange,onChange}: {
             </p>
           )}
           <div className="flex justify-end gap-2">
-            <button type="button"  onClick={() => apply(TODAY_RANGE)} className="min-h-12 rounded-lg border px-3">
+            <button type="button"  onClick={() => apply(TODAY_RANGE)} className="min-h-12 rounded-base border px-3">
               Today
             </button>
-            <button type="submit" disabled={!canApply} className="min-h-12 rounded-lg bg-[#561B0B] px-4 font-medium text-white ">
+            <button type="submit" disabled={!canApply} className="min-h-12 rounded-base bg-[#561B0B] px-4 font-medium text-white ">
               Apply
             </button>
           </div>
@@ -91,7 +91,7 @@ function ExportButton({ dateRange }: { dateRange: ReportDateRange }) {
         type="button"
         onClick={() => exportOrdersMutation.mutate(dateRange)}
         disabled={exportOrdersMutation.isPending}
-        className="flex min-h-15.75 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-white px-2.5 font-geist text-base transition-colors hover:bg-[#f0f0f0] active:bg-(--color-primary)"
+        className="flex min-h-15.75 cursor-pointer items-center justify-center gap-2 rounded-base border bg-white px-2.5 font-geist text-base transition-colors hover:bg-[#f0f0f0] active:bg-(--color-primary)"
       >
         <Download className="size-6" aria-hidden="true" />
         {exportOrdersMutation.isPending ? "Exporting…" : "Export CSV"}
@@ -133,7 +133,7 @@ export function Reports() {
         </div>
       </div>
         <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-2 ">
-          <section className="flex min-h-46 overflow-hidden rounded-lg  bg-[#561B0B] p-6 text-white ">
+          <section className="flex min-h-46 overflow-hidden rounded-base  bg-[#561B0B] p-6 text-white ">
             <div className=" flex w-full flex-col justify-between">
               <div className="flex items-center justify-between">
                 <h2 className="font-geist text-base font-semibold text-[#D8E5EF]">Total sales</h2>
@@ -141,7 +141,7 @@ export function Reports() {
               </div>
               <p className="font-geist text-3xl wrap-anywhere md:text-[2.6rem] md:wrap-normal font-bold ">{data?.totalSales || 0} MAD</p>
               <p className="flex items-center gap-2 font-geist text-sm text-[#D8E5EF]">
-                <span className="flex size-5 items-center justify-center rounded-full bg-[#355466]">
+                <span className="flex size-5 items-center justify-center rounded-base bg-[#355466]">
                   <Check className="size-3" />
                 </span>
                 Paid orders in the selected period
@@ -149,7 +149,7 @@ export function Reports() {
             </div>
           </section>
 
-          <section className="flex min-h-46 flex-col justify-between rounded-[18px] border border-[#D5DEE5] bg-white p-[1.6rem]">
+          <section className="flex min-h-46 flex-col justify-between rounded-base border border-[#D5DEE5] bg-white p-[1.6rem]">
             <div className="flex items-start justify-between">
               <h2 className="font-geist text-base font-medium text-[#365C7D]">Paid orders</h2>
               <ClipboardList className="size-5" />
@@ -158,7 +158,7 @@ export function Reports() {
             <p className="font-geist text-sm text-[#365C7D]">{data?.countDineInOrders || 0} dine-in&nbsp;&nbsp;·&nbsp;&nbsp;{data?.countTakeawayOrders || 0} takeaway</p>
           </section>
         </div>
-          <section className="flex h-64 min-h-46 flex-col justify-between rounded-[18px] border border-[#D5DEE5] bg-white p-3 md:h-auto md:p-[1.6rem]">
+          <section className="flex h-64 min-h-46 flex-col justify-between rounded-base border border-[#D5DEE5] bg-white p-3 md:h-auto md:p-[1.6rem]">
             {data ? <SalesChart {...data} /> : <p className="font-geist text-base font-medium text-[#365C7D]">No sales data available for the selected period.</p>}
           </section>
       <TableReportOrder key={`${dateRange.startDate}/${dateRange.endDate}`} dateRange={dateRange} />

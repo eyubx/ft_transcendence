@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-// import { getNewOrders } from "../api/orders-api";
 import { TabsContent } from "@/app/components/ui/tabs"
 import { OrderCard } from "../order-card-details/OrderCard";
 import { ReceiptText } from "lucide-react";
