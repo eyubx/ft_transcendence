@@ -68,11 +68,7 @@ function matchesStatus(order: LiveOrder, status: Status["status"]) {
   }
 }
 
-// function OrderCard({ order }: { order: LiveOrder }) {
-//   return <BoxOrder 
-//     {...order}
-//   />
-// }
+
 
 function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
   return (
@@ -192,7 +188,7 @@ export default function Orders() {
       ) : 
       (
         <div className="p-3 mx-0 md:mx-4">
-          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8FAFC] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8FAFC] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
               data.liveOrders.filter((order) => matchesStatus(order, selectedStatus))
                 .map((order) => <BoxOrder key={order.orderId} {...order} />)}

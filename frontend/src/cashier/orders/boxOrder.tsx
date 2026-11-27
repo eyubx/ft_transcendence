@@ -17,8 +17,8 @@ export default function BoxOrder(order: LiveOrder) {
             <div className="flex flex-wrap gap-2 md:flex-nowrap md:gap-0 items-start justify-between ">
                 <div className={`flex items-center gap-1 rounded-lg px-2 py-2 ${isTakeaway ? "bg-[#A55704]" : "bg-[#B9D175]"}`} >
                     <Utensils className="h-3 w-3 shrink-0 text-white" strokeWidth={2.2} />
-                    <span className="font-geist text-[0.90rem] text-white font-semibold">
-                        {locationName}
+                    <span className="font-geist text-[0.90rem] text-white uppercase font-semibold">
+                        {locationName.slice(0 , 30)}
                     </span>
                 </div>
                 <div className="flex items-center gap-1 pt-2 text-[#526D82]">
