@@ -266,17 +266,17 @@ export default function Users() {
                           {sort?.column !== column ? (
                             <ArrowUpDown
                               aria-hidden="true"
-                              className="size-3 text-[#94A3B8]"
+                              className="size-2.5 text-[#94A3B8]"
                             />
                           ) : sort.direction === "asc" ? (
                             <ArrowUp
                               aria-hidden="true"
-                              className="size-3 text-[#F54E1E]"
+                              className="size-2.5 text-[#F54E1E]"
                             />
                           ) : (
                             <ArrowDown
                               aria-hidden="true"
-                              className="size-3 text-[#F54E1E]"
+                              className="size-2.5 text-[#F54E1E]"
                             />
                           )}
                         </button>
@@ -337,7 +337,7 @@ export default function Users() {
                     </TableCell>
                     <TableCell className="px-5">
                       <span
-                        className={`rounded-md px-2 py-1 text-[11px] font-medium ${user.onboarded ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
+                        className={`rounded-md px-2 py-1 text-[11px] font-medium ${user.onboarded ? "bg-emerald-500 text-white" : "bg-amber-500 text-white"}`}
                       >
                         {userStatus(user)}
                       </span>
