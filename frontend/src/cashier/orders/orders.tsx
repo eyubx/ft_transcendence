@@ -68,15 +68,11 @@ function matchesStatus(order: LiveOrder, status: Status["status"]) {
   }
 }
 
-// function OrderCard({ order }: { order: LiveOrder }) {
-//   return <BoxOrder 
-//     {...order}
-//   />
-// }
+
 
 function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
   return (
-    <div className="flex flex-col gap-3 p-2 bg-white rounded-xl ">
+    <div className="flex flex-col gap-3 p-2 bg-white rounded-base ">
       <div className="flex flex-row items-center justify-between gap-3 mr-2 ml-2">
         <div className="flex flex-row items-center gap-2 p-2">
           <img src={props.path} alt="" className="h-6 w-6 shrink-0" />
@@ -84,11 +80,11 @@ function BoxOrdersStatus(props: Status & { orders: LiveOrder[] }) {
             {props.title}
           </p>
         </div>
-        <span className={`flex bg-[#FCC8B9] h-6 min-w-6 shrink-0 items-center justify-center rounded-lg text-sm font-bold font-geist text-[#6E230D]`}>
+        <span className="flex bg-[#FCC8B9] h-6 min-w-6 shrink-0 items-center justify-center rounded-base text-sm font-bold font-geist text-[#6E230D]">
           {props.orders.length}
         </span>
       </div>
-      <hr className="border-b-emerald-200 border-b-2" />
+      <hr className="border-b-[#561B0B] border-b-2" />
 
       {props.orders.length === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
         props.orders.map((order) => <BoxOrder key={order.orderId} {...order} />)}
@@ -137,11 +133,11 @@ export default function Orders() {
         </div>
 
         <div className="flex flex-row gap-2 p-3">
-          <div className="bg-[#B9D175] rounded-lg flex items-center justify-center p-3 gap-1 ">
+          <div className="bg-[#B9D175] rounded-base flex items-center justify-center p-3 gap-1 ">
             <Utensils className="w-4 h-4 text-white font-medium" />
             <p className="font-geist text-white text-sm font-medium">Dine-in ({handleStatusCount("DINE_IN")})</p>
           </div>
-          <div className="bg-[#A55704] rounded-lg flex items-center justify-center p-3 gap-1">
+          <div className="bg-[#A55704] rounded-base flex items-center justify-center p-3 gap-1">
             <PaperBag className="w-4 h-4 text-white font-medium" />
             <p className="font-geist text-white text-sm font-medium">Takeaway ({handleStatusCount("TAKEAWAY")})</p>
           </div>
@@ -154,7 +150,7 @@ export default function Orders() {
             key={item.status}
             type="button"
             onClick={() => setSelectedStatus(item.status)}
-            className={`cursor-pointer flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
+            className={`cursor-pointer flex min-h-14 w-full items-center gap-3 rounded-base border px-4 py-3 text-left font-geist transition-colors  ${selectedStatus === item.status
               ? "border-[#C43E18] bg-[#98431f] text-white "
               : item.status === "Ready"
                 ? "border-[#C8DED3] bg-[#FFFAF6] text-[#3C715B] "
@@ -169,7 +165,7 @@ export default function Orders() {
             <span className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base">
               {item.title}
             </span>
-            <span className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg px-2 text-sm font-bold ${selectedStatus === item.status
+            <span className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-base px-2 text-sm font-bold ${selectedStatus === item.status
               ? "bg-white/15 text-white"
               : "bg-[#EEF2F5] text-[#607487]"
               }`}>
@@ -192,7 +188,7 @@ export default function Orders() {
       ) : 
       (
         <div className="p-3 mx-0 md:mx-4">
-          <div className="grid w-full items-start gap-4 rounded-xl bg-[#F8FAFC] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid w-full items-start gap-4 rounded-base bg-[#F8FAFC] p-3 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {handleStatusCount(selectedStatus) === 0 ? <p className="p-4 text-[#64748B]">No orders in this stage.</p> :
               data.liveOrders.filter((order) => matchesStatus(order, selectedStatus))
                 .map((order) => <BoxOrder key={order.orderId} {...order} />)}

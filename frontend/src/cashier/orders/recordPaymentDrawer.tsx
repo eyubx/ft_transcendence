@@ -42,7 +42,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
     return (
         <Drawer swipeDirection="right">
             <DrawerTrigger
-                className={cn("flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-3 font-geist text-lg font-medium " , triggerClassName)}
+                className={cn("flex w-full cursor-pointer items-center justify-center gap-2 rounded-base px-3 font-geist text-lg font-medium " , triggerClassName)}
             >
                 {canPay ? (
                     <>
@@ -56,7 +56,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                     </>
                 )}
             </DrawerTrigger>
-            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! h-dvh md:h-(--drawer-content-height) bg-white xl:w-[30%]">
+            <DrawerContent className="w-full! md:w-96! xl:w-[30%]! h-dvh md:h-(--drawer-content-height) bg-white ">
                 <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:contents">
                 <DrawerHeader className="relative  border-b border-[#E4EAF0] bg-[#561B0B] p-5 pr-14 font-giest flex flex-col justify-center items-center ">
                     <DrawerClose aria-label="Close order bill" className="absolute right-2 top-2 flex size-11 items-center justify-center text-white md:hidden"><X aria-hidden="true" /></DrawerClose>
@@ -125,7 +125,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                             onClick={() => {
                                 if (canPay) payment.mutate(props.orderId);
                             }}
-                            className="w-full cursor-pointer rounded-lg bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            className="w-full cursor-pointer rounded-base bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {payment.isPending ? "Recording payment…" : "Mark paid & close"}
                         </button>

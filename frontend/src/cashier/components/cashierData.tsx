@@ -8,9 +8,10 @@ import {
 } from "@/app/components/ui/dialog";
 import NotificationBox from "@/cashier/components/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
-import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserPen } from "lucide-react";
+import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserCog, UserRound, ShieldCheck, ScrollText } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
 import { useNavigate } from "react-router";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 
 const handleRefresh = () => {
   window.location.reload();
@@ -30,7 +31,7 @@ export function ButtonsHeader() {
         type="button"
         aria-label="Refresh terminal"
         title="Refresh terminal"
-        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-base border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
       >
         <RefreshCw strokeWidth={2} />
       </button>
@@ -39,13 +40,13 @@ export function ButtonsHeader() {
         <DialogTrigger
           aria-label="Notifications"
           title="Notifications"
-          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-stock-hover bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-base border border-stock-hover bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
         >
           <Bell strokeWidth={2} />
         </DialogTrigger>
         <DialogContent
           showCloseButton={false}
-          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100vw-1rem)]  gap-0 overflow-y-auto rounded-[20px] border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 md:max-w-181.5"
+          className="max-h-[calc(100dvh-2rem)] w-181.5 max-w-[calc(100vw-1rem)]  gap-0 overflow-y-auto rounded-base border border-[#d8e2ea] bg-white p-0 shadow-none ring-0 md:max-w-181.5"
         >
           <NotificationBox />
         </DialogContent>
@@ -58,7 +59,7 @@ export function ButtonsHeader() {
 
       <button
         type="button"
-        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-base border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
         aria-label="Switch account"
         title="Switch account"
         onClick={() => {
@@ -67,18 +68,38 @@ export function ButtonsHeader() {
       >
         <ArrowLeftRight  strokeWidth={2} />
       </button>
-        <button
-        onClick={() => {
-          navigate("/profile");
-        }}
-        type="button"
-        className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-full border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
-        aria-label="Open profile"
-        title="Open profile"
-      >
-        <UserPen  strokeWidth={2} />
-      </button>
+      
 
+      <DropdownMenu>
+        <DropdownMenuTrigger render={
+        <button
+
+          type="button"
+          className="flex size-11 md:size-12 shrink-0 items-center justify-center rounded-base border border-[#561B0B] bg-transparent transition-colors active:bg-[#c43d18c0] lg:size-14"
+          aria-label="Open profile"
+          title="Open profile">
+            <UserCog  strokeWidth={2} />
+        </button>}/>
+
+        <DropdownMenuContent className="w-56 rounded-base">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuItem className="rounded-base" onClick={() => navigate("/profile")}>
+              <UserRound className="size-4" aria-hidden="true" />
+              Profile
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="rounded-base" onClick={() => navigate("/privacy-and-policy")}>
+            <ShieldCheck className="size-4" aria-hidden="true" />
+            Privacy Policy
+          </DropdownMenuItem>
+          <DropdownMenuItem className="rounded-base" onClick={() => navigate("/terms-of-service")}>
+            <ScrollText className="size-4" aria-hidden="true" />
+            Terms of Service
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <button
         type="button"
         onClick={() => {
@@ -86,7 +107,7 @@ export function ButtonsHeader() {
           navigate("/accounts/switch");
         }}
         aria-label="Lock terminal"
-        className="flex size-11 shrink-0 items-center justify-center gap-1 md:h-12 md:w-auto md:justify-normal rounded-lg border border-[#561B0B] bg-transparent px-0 md:px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
+        className="flex size-11 shrink-0 items-center justify-center gap-1 md:h-12 md:w-auto md:justify-normal rounded-base border border-[#561B0B] bg-transparent px-0 md:px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
       >
         <UserLock className="size-5" strokeWidth="2.5"/>
         <span className="hidden md:inline font-geist text-sm font-bold">
@@ -124,7 +145,7 @@ export function ChaierName() {
     <>
       <div className="flex min-w-0 flex-wrap  items-center gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center  gap-1">
-          <div className="size-2 shrink-0 rounded-full border-2 border-[#f54d1e4c] bg-[#f54d1e4c] "></div>
+          <div className="size-2 shrink-0 rounded-base border-2 border-[#f54d1e4c] bg-[#f54d1e4c] "></div>
           <h2 className="wrap-break-word font-geist text-[1.2375rem] font-semibold tracking-wide text-[#561B0B] lg:text-[1.375rem]">
             <Clock />
           </h2>
