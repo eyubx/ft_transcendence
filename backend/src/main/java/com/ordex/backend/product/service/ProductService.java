@@ -33,7 +33,6 @@ import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.service.LocalUploadService;
 import com.ordex.backend.product.dto.ProductRequest;
 import com.ordex.backend.product.dto.ProductResponse;
-import com.ordex.backend.menu.projection.SupplementProjection;
 
 import lombok.RequiredArgsConstructor;
 
@@ -48,11 +47,6 @@ public class ProductService {
     private final LocalUploadService uploadService;
     private final SupplementRepository supplementRepository;
     private final SupplementProductRepository supplementProductRepository;
-
-    @Transactional(readOnly = true)
-    public List<SupplementProjection> getSupplementOptions() {
-        return supplementRepository.findSupplementBy();
-    }
 
     @Transactional(readOnly = true)
     public Page<ProductResponse> getProducts(int page, int size, String search, Long categoryId) {
