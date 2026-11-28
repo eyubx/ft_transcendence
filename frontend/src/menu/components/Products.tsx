@@ -14,8 +14,9 @@ import {
 } from "@/app/components/ui/dialog";
 import { api } from "@/app/lib/http";
 import type { Choicespros, Product } from "../types/types";
+import { useSupplement } from "../store/useSupplement";
 
-function Products({ sid } : Choicespros) {
+function Products({ sid }: Choicespros) {
 
   const { counter, setNote, increment, reset, decrement } = useCountNote();
   const { createOrderItem } = useOrder();
@@ -30,6 +31,10 @@ function Products({ sid } : Choicespros) {
   if (error) console.log("error");
   if (isLoading) console.log("loading");
 
+  const resetAll = () => {
+    useSupplement.setState({ supplements: [] });
+    reset();
+  }
 
   return (
     <div className="grid rounded-2xl grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))]  overflow-hidden gap-5">
@@ -45,7 +50,7 @@ function Products({ sid } : Choicespros) {
         >
           <div className="overflow-hidden">
             <img
-              src="/images/cousous.jpeg"
+              src={c.image}
               alt={c.title}
               className="aspect-4/3  w-full object-cover transition-transform duration-300 hover:scale-105"
             />
@@ -70,7 +75,7 @@ function Products({ sid } : Choicespros) {
               <DialogTrigger
                 render={
                   <Button
-                    onClick={() => (reset())}
+                    onClick={resetAll}
                     className="
                 mt-auto h-11 w-full rounded-lg
                 bg-orange-600 font-semibold text-white
@@ -84,7 +89,7 @@ function Products({ sid } : Choicespros) {
               />
 
               <DialogContent className="max-h-[90dvh]  sm:max-w-lg">
-                <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-5 ">
 
                   <div className="flex items-center gap-4">
                     <img
@@ -102,7 +107,7 @@ function Products({ sid } : Choicespros) {
                       </p>
                     </div>
                   </div>
-
+                  <p className="text-wrap">{c.description}</p>
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">Quantity</span>
 

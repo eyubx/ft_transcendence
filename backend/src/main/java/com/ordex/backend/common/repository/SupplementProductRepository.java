@@ -24,4 +24,6 @@ public interface SupplementProductRepository extends JpaRepository<SupplementPro
 
     @EntityGraph(attributePaths = "supplement")
     List<SupplementProduct> findByProductIdIn(List<Long> productIds);
+
+    boolean existsBySupplementId(Long supplementId);
 }

@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface SupplementRepository extends JpaRepository<Supplement, Long> {
     List<SupplementProjection> findSupplementBy();
+
+    boolean existsByTitleIgnoreCaseAndIdNot(String title, Long id);
 }
