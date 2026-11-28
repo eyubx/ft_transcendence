@@ -46,7 +46,9 @@ export function OrderCard({order}:OrderElmProps){
 			<Card className="m-2 h-90 ">
 				<CardHeader>
 					<CardTitle className="font-bold">#{order.id}</CardTitle>
-					<CardDescription>New Order</CardDescription>
+					<CardDescription>{order.status === "IDLE" ? "New Order"
+										: order.status === "PREPARING" ? "Accepted Order" 
+										: "Finished Order"}</CardDescription>
 					<CardAction className={cn("border rounded-sm p-1.5 flex items-center gap-1 font-bold", cardColor)}>
 						{order.orderType === "TAKEAWAY" ? <PaperBag size={16}/> : <Utensils size={16}/>}
 						{order.orderType}
