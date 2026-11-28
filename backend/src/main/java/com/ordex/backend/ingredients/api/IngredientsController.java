@@ -2,6 +2,7 @@ package com.ordex.backend.ingredients.api;
 
 import com.ordex.backend.common.enums.StockStatus;
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
+import com.ordex.backend.ingredients.api.dto.ExpiringIngredientsResponse;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
 import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
@@ -40,6 +41,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class IngredientsController {
 
     private static final int MAX_PAGE_SIZE = 100;
+    private static final String DEFAULT_EXPIRING_WINDOW_DAYS = "7";
+    private static final String DEFAULT_EXPIRING_LIMIT = "6";
 
     private final IngredientService ingredientService;
 
@@ -67,6 +70,20 @@ public class IngredientsController {
     @PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
     public ResponseEntity<InventoryStatsResponse> getInventoryStats() {
         return ResponseEntity.ok(ingredientService.getInventoryStats());
+    }
+
+    @GetMapping("/expiring")
+    @PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
+    public ResponseEntity<ExpiringIngredientsResponse> getExpiringIngredients(
+            @RequestParam(defaultValue = DEFAULT_EXPIRING_WINDOW_DAYS)
+            @Min(value = 1, message = "Window must be at least 1 day")
+            @Max(value = 90, message = "Window cannot exceed 90 days") int withinDays,
+
+            @RequestParam(defaultValue = DEFAULT_EXPIRING_LIMIT)
+            @Min(value = 1, message = "Limit must be at least 1")
+            @Max(value = 20, message = "Limit cannot exceed 20") int limit) {
+
+        return ResponseEntity.ok(ingredientService.getExpiringIngredients(withinDays, limit));
     }
 
     @PostMapping

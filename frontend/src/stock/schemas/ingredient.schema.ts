@@ -45,6 +45,10 @@ export const ingredientQuantitySchema = z
   .finite("Enter a valid quantity")
   .min(0, "Quantity cannot be negative");
 
+export const ingredientExpirationDateSchema = z
+  .string()
+  .min(1, "Expiration date is required");
+
 export const ingredientSchema = z.object({
   name: ingredientNameSchema,
   categoryId: ingredientCategoryIdSchema,
@@ -53,7 +57,7 @@ export const ingredientSchema = z.object({
   minimumStock: ingredientMinimumStockSchema,
   price: ingredientPriceSchema,
   unit: ingredientUnitSchema,
-  expirationDate: z.string().min(1, "Expiration date is required"),
+  expirationDate: ingredientExpirationDateSchema,
 });
 
 export type IngredientFormValues = z.input<typeof ingredientSchema>;

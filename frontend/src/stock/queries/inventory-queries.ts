@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { stockKeys } from "@/stock/queries/query-keys";
 
 import {
+  getExpiringIngredients,
   getIngredients,
   getInventoryStats,
 } from "@/stock/service/inventory.service";
@@ -21,6 +22,12 @@ export const inventoryStatsQuery = () =>
   queryOptions({
     queryKey: stockKeys.inventory.stats(),
     queryFn: getInventoryStats,
+  });
+
+export const expiringIngredientsQuery = () =>
+  queryOptions({
+    queryKey: stockKeys.inventory.expiring(),
+    queryFn: getExpiringIngredients,
   });
 
 export const categoriesQuery = () =>

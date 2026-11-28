@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Tags } from "lucide-react";
+import { Plus, Puzzle, Tags } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
 import { PageHeader } from "@/stock/components/common/page-header";
 import { ALL_FILTER_VALUE, StockToolbar } from "@/stock/components/common/stock-toolbar";
 import { DeleteProductDialog } from "@/stock/components/product/delete-product-dialog";
 import { ProductFormDialog } from "@/stock/components/product/product-form-dialog";
 import { ProductCategoriesDialog } from "@/stock/components/product/product-categories-dialog";
+import { ProductSupplementsDialog } from "@/stock/components/product/product-supplements-dialog";
 import { ProductsTable } from "@/stock/components/product/product-table";
 import { productApi, productCategoriesQuery, productsKey, type Product } from "@/stock/components/product/product-api";
 import { useDebouncedValue } from "@/stock/hooks/use-debounced-value";
 import { getApiErrorMessage } from "@/stock/utils/api-error";
 
-type ProductDialog = { mode: "create" | "categories" } | { mode: "edit" | "delete"; product: Product } | null;
+type ProductDialog = { mode: "create" | "categories" | "supplements" } | { mode: "edit" | "delete"; product: Product } | null;
 
 export default function ProductManager() {
   const [search, setSearch] = useState("");
@@ -29,6 +30,7 @@ export default function ProductManager() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Management" title="Products" description="Manage products, prices, and recipes." actions={[
+        { label: "Supplements", icon: <Puzzle className="size-4" />, variant: "outline", onClick: () => setDialog({ mode: "supplements" }) },
         { label: "Categories", icon: <Tags className="size-4" />, variant: "outline", onClick: () => setDialog({ mode: "categories" }) },
         { label: "Add product", icon: <Plus className="size-4" />, onClick: () => setDialog({ mode: "create" }) },
       ]} />
@@ -38,6 +40,7 @@ export default function ProductManager() {
       {(!query.isError || query.data) && <ProductsTable products={query.data?.content ?? []} totalElements={totalElements} page={page} pageSize={pageSize} isLoading={query.isPending} isFetching={query.isFetching} hasFilters={!!debouncedSearch || category !== ALL_FILTER_VALUE} onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(0); }} onEdit={product => setDialog({ mode: "edit", product })} onDelete={product => setDialog({ mode: "delete", product })} />}
       {(dialog?.mode === "create" || dialog?.mode === "edit") && <ProductFormDialog productId={dialog.mode === "edit" ? dialog.product.id : undefined} onClose={() => setDialog(null)} onSaved={() => { setPage(0); setDialog(null); }} />}
       {dialog?.mode === "delete" && <DeleteProductDialog product={dialog.product} onClose={() => setDialog(null)} onDeleted={() => { if (query.data?.content.length === 1 && page > 0) setPage(page - 1); setDialog(null); }} />}
+      {dialog?.mode === "supplements" && <ProductSupplementsDialog onClose={() => setDialog(null)} />}
       {dialog?.mode === "categories" && <ProductCategoriesDialog onClose={() => setDialog(null)} onDeleted={id => { if (category === String(id)) { setCategory(ALL_FILTER_VALUE); setPage(0); } }} />}
     </div>
   );

@@ -68,4 +68,9 @@ public class KitchenController {
 		return ResponseEntity.noContent().build();
 	}
 
+	@PatchMapping("/cancel/order")
+	public ResponseEntity<Void> cancelOrder(@AuthenticationPrincipal Long userId, @Valid @RequestBody UpdateOrderStatusDto request){
+		kitchenService.cancelOrder(userId, request);
+		return ResponseEntity.noContent().build();
+	}
 }

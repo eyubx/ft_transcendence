@@ -228,4 +228,30 @@ public class KitchenService {
 						userId);
 			}
 	}
+
+	@Transactional
+	public void cancelOrder(Long userId, UpdateOrderStatusDto request) {
+		Order order = orderRepository.findByOrderIdForUpdate(request.orderId())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+
+		if (order.getStatus() != OrderStatus.IDLE) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Order is not new");
+		}
+
+		order.setStatus(OrderStatus.FAILED);
+
+		// SSE
+		applicationEventPublisher.publishEvent(new SseEvent(
+				userId,
+				List.of(UserRole.CHEF, UserRole.MANAGER, UserRole.WAITER, UserRole.CASHIER),
+				EventType.ORDER_STATUS_UPDATE,
+				new SseOrderStatusChanged(
+						order.getSession().getId(),
+						List.of(new OrderStatusAndId(
+								order.getId(),
+								"Order Canceled",
+								order.getStatus(),
+								order.getType(),
+								order.getTable() == null ? null : order.getTable().getName())))));
+	}
 }
