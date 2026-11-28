@@ -50,8 +50,7 @@ function Products({ sid }: Choicespros) {
         >
           <div className="overflow-hidden">
             <img
-              // src={c.image}
-              src="/images/cousous.jpeg"
+              src={c.image}
               alt={c.title}
               className="aspect-4/3  w-full object-cover transition-transform duration-300 hover:scale-105"
             />
@@ -94,8 +93,7 @@ function Products({ sid }: Choicespros) {
 
                   <div className="flex items-center gap-4">
                     <img
-                      // src={c.image}
-                      src="/images/cousous.jpeg"
+                      src={c.image}
                       alt={c.title}
                       className="size-24 shrink-0 rounded-xl object-cover"
                     />
@@ -109,8 +107,7 @@ function Products({ sid }: Choicespros) {
                       </p>
                     </div>
                   </div>
-                    {/* <p className="text-wrap">{c.description}</p> */}
-                    <p className="text-wrap">Utilities for controlling how text wraps within an element. Utilities for controlling how text wraps within an element.Utilities for controlling how text wraps within an element.</p>
+                  <p className="text-wrap">{c.description}</p>
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">Quantity</span>
 
