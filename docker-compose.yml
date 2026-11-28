@@ -131,6 +131,8 @@ services:
   mailpit:
     container_name: mail
     image: axllent/mailpit
+    networks:
+      - ordex
     ports:
       - "8025:8025"   # web UI
       - "1025:1025"   # SMTP

@@ -9,6 +9,7 @@ import com.ordex.backend.kitchen.api.dto.OrderDto;
 import com.ordex.backend.kitchen.api.dto.UpdateOrderStatusDto;
 import com.ordex.backend.kitchen.service.KitchenService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
@@ -44,7 +45,7 @@ public class KitchenController {
 	}
 
 	@PatchMapping("/accept/order")
-	public ResponseEntity<Void> acceptOrder(@AuthenticationPrincipal Long userId, @RequestBody UpdateOrderStatusDto request) {
+	public ResponseEntity<Void> acceptOrder(@AuthenticationPrincipal Long userId,@Valid @RequestBody UpdateOrderStatusDto request) {
 		kitchenService.acceptOrder(userId, request);
 		return ResponseEntity.noContent().build();
 	}

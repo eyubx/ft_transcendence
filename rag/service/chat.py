@@ -3,11 +3,8 @@ import json
 import logging
 import re
 from collections.abc import AsyncIterator
-from time import monotonic
 
 import asyncpg
-from anyio import CancelScope
-from fastapi import HTTPException, Request
 
 from repository import chat, chunks
 from schema.chat import ChatRequest
@@ -50,80 +47,45 @@ class ChatService:
         self.pool = pool
         self.gemini = gemini
 
-    async def prepare(self, request: ChatRequest, http_request: Request, request_id: str):
-        loop = asyncio.get_running_loop()
-        first_deadline = loop.time() + 25
-        deadline = loop.time() + 90
-        started = monotonic()
-        async with asyncio.timeout_at(first_deadline):
+    async def prepare(self, request: ChatRequest, request_id: str) -> AsyncIterator[str]:
+        """Retrieval step. Runs before the response starts, so failures here become HTTP errors."""
+        async with asyncio.timeout(25):
             current_id = await chat.add_message(
                 self.pool, request.session_id, request.user_id, "user", request.query
             )
             prior = await chat.prior_turns(self.pool, request.session_id, request.user_id, current_id)
-            vector = await self.gemini.embed_query(request.query, first_deadline)
+            vector = await self.gemini.embed_query(request.query)
             faq, menu = await chunks.search(
                 self.pool, vector, self.gemini.settings.embedding_model,
                 self.gemini.settings.similarity_threshold, request.available_product_ids,
             )
-            logger.info("chat_retrieved", extra={"fields": {
-                "request_id": request_id, "faq_hits": len(faq), "menu_hits": len(menu),
-            }})
-            recommendation = RECOMMENDATION.search(request.query)
-            if await http_request.is_disconnected():
-                raise HTTPException(status_code=499, detail="CLIENT_DISCONNECTED")
-            if (recommendation and not menu) or not (faq or menu):
-                fallback = MENU_FALLBACK if recommendation else FAQ_FALLBACK
-                return self._stream(request, request_id, started, deadline, fallback, None), None
+        logger.info("chat_retrieved", extra={"fields": {
+            "request_id": request_id, "faq_hits": len(faq), "menu_hits": len(menu),
+        }})
 
-            prompt = json.dumps({
-                "question": request.query, "faq_passages": faq, "menu_candidates": menu,
-                "prior_messages": [dict(message) for message in prior],
-            }, ensure_ascii=False)
-            iterator, first = await self.gemini.first_text(SYSTEM_PROMPT, prompt, first_deadline)
+        recommendation = RECOMMENDATION.search(request.query)
+        if (recommendation and not menu) or not (faq or menu):
+            # Nothing relevant was found: answer with a fixed text, without calling Gemini.
+            return self._reply(request, fallback=MENU_FALLBACK if recommendation else FAQ_FALLBACK)
 
-        try:
-            if await http_request.is_disconnected():
-                raise HTTPException(status_code=499, detail="CLIENT_DISCONNECTED")
-        except BaseException:
-            with CancelScope(shield=True):
-                await iterator.aclose()
-            raise
-        return self._stream(request, request_id, started, deadline, first, iterator), iterator
+        prompt = json.dumps({
+            "question": request.query, "faq_passages": faq, "menu_candidates": menu,
+            "prior_messages": [dict(message) for message in prior],
+        }, ensure_ascii=False)
+        return self._reply(request, prompt=prompt)
 
-    async def _stream(
-        self, request: ChatRequest, request_id: str, started: float, deadline: float,
-        first: str, iterator: AsyncIterator[str] | None,
-    ):
-        parts = [first]
-        outcome = "interrupted"
-        try:
-            yield first
-            if iterator is not None:
-                while True:
-                    try:
-                        async with asyncio.timeout_at(deadline):
-                            text = await anext(iterator)
-                    except StopAsyncIteration:
-                        break
-                    parts.append(text)
-                    yield text
-            async with asyncio.timeout_at(deadline):
-                await chat.add_message(
-                    self.pool, request.session_id, request.user_id, "assistant", "".join(parts)
-                )
-            outcome = "completed"
-        except Exception as error:
-            outcome = "failed"
-            logger.warning("chat_stream_failed", extra={"fields": {
-                "request_id": request_id, "failure": type(error).__name__,
-            }})
-            # Uvicorn must abort the HTTP body after its headers have been sent.
-            raise RuntimeError("RAG answer stream failed") from None
-        finally:
-            if iterator is not None:
-                with CancelScope(shield=True):
-                    await iterator.aclose()
-            logger.info("chat_stream", extra={"fields": {
-                "request_id": request_id, "outcome": outcome,
-                "duration_ms": round((monotonic() - started) * 1000),
-            }})
+    async def _reply(
+        self, request: ChatRequest, fallback: str | None = None, prompt: str | None = None
+    ) -> AsyncIterator[str]:
+        """Generation step. Yields the answer piece by piece, then saves the complete answer."""
+        parts = []
+        if fallback is not None:
+            parts.append(fallback)
+            yield fallback
+        else:
+            async for text in self.gemini.stream(SYSTEM_PROMPT, prompt):
+                parts.append(text)
+                yield text
+        # No try/except on purpose: an error must cut the stream so the backend knows it failed.
+        # This line is only reached when the answer finished, so half answers are never saved.
+        await chat.add_message(self.pool, request.session_id, request.user_id, "assistant", "".join(parts))
