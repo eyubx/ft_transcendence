@@ -58,10 +58,10 @@ export default function useMenu() {
                         if (String(data.sessionId) !== useOrderStatus.getState().sessionId) break;
 
                         useOrder.getState().resetorder();
-                        useOrderStatus.getState().clearOrders();
                         useOrder.persist.clearStorage();
                         useOrderStatus.persist.clearStorage();
                         useNavigationStore.getState().unBlockNavigation();
+                        useOrderStatus.getState().clearOrders();
                         navigate("/accounts/switch");
                         break;
                     }

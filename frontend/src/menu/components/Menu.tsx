@@ -9,7 +9,7 @@ import { useNavigationStore } from "../store/useNavigationStore";
 import { useBlocker } from "react-router";
 
 export function Menu() {
-  const [sid, setSid] = useState(1);
+  const [sid, setSid] = useState(0);
   useNavigationStore.getState().blockNavigation();
   useBlocker(() => useNavigationStore.getState().isBlocked);
   return (

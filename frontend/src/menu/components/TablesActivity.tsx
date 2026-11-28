@@ -65,7 +65,7 @@ function TableActivity() {
           <h1 className='text-4xl font-semibold'>Resturant Tabes</h1>
           <p className='text-lg text-gray-500'>Manage your dining area</p>
         </div>
-        <div className='flex flex-wrap font-semibold text-xl gap-2 '>
+        <div className='flex flex-wrap md:flex-nowrap font-semibold text-xl gap-2 '>
           <StatCard className="text-gray-600 bg-[#f3e0cb]" count={counts?.available ?? 0} title='avilable' />
           <StatCard className="bg-[#e96d07] text-white" count={counts?.occupied ?? 0} title='occupied' />
           <StatCard className="bg-[#e3330c] text-white" count={counts?.needAttention ?? 0} title='needAtention' />
@@ -80,7 +80,7 @@ function TableActivity() {
 
                 <div
                   className={`
-                flex flex-col  gap-4 border rounded-lg p-4 px-6 
+                flex flex-col  gap-4 border rounded-md p-4 px-6 
                 ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
                 `}
                 >

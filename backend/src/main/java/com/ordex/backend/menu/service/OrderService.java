@@ -83,13 +83,9 @@ public class OrderService {
                 } else
                         orderEntity.setTable(null);
                 orderRepository.save(orderEntity);
-                List<UserRole> roles = new ArrayList<>();
-                roles.add(UserRole.CHEF);
-                roles.add(UserRole.CASHIER);
-                roles.add(UserRole.WAITER);
-
+               
                 eventPublisher.publishEvent(new SseEvent(waiterId,
-                                List.of(UserRole.CHEF, UserRole.CASHIER, UserRole.WAITER), EventType.ORDER_CREATED,
+                                List.of(UserRole.CHEF, UserRole.CASHIER, UserRole.MANAGER), EventType.ORDER_CREATED,
                                 new SseOrderStatusChanged(
                                                 orderEntity.getSession().getId(),
                                                 List.of(new OrderStatusAndId(

@@ -36,10 +36,10 @@ export const useOrderStatus = create<OrderStatusStore>()(
           ],
         })),
 
-      clearOrders: () => set({ orders: [] }),
+      clearOrders: () => set({ orders: [] , sessionId : null}),
     }),
     {
-      name: "order-status",
+      name: "order-status"
     }
   )
 );

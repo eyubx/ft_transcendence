@@ -21,5 +21,5 @@ export function SessionGuard() {
 
     return session 
         ? <Outlet />
-        : <Navigate to="/menu" replace />;
+        : <Navigate to="/accounts/switch" replace />;
 }

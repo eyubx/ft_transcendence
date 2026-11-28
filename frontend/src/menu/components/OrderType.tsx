@@ -47,7 +47,7 @@ const handleLogout = async () => {
         <div className="min-w-screen h-screen bg-orange-50 flex flex-col items-center md:flex-row sm:text-xl md:text-2xl lg:text-4xl justify-center  gap-10">
             <div className="fixed top-5 right-5 flex items-end justify-end">
                 <DropdownMenu >
-                    <DropdownMenuTrigger className="" render={<Button variant="ghost" size="icon" className="rounded-full cursor-pointer">
+                    <DropdownMenuTrigger className="" render={<Button variant="ghost" size="icon" className="rounded-md cursor-pointer">
                         <Avatar className="size-10 sm:size-12">
                             <AvatarImage src={user?.avatar} alt="Chef Profile Picture" />
                             <AvatarFallback>{user?.firstName.charAt(0).toUpperCase()}{user?.lastName.charAt(0).toUpperCase()}</AvatarFallback>
@@ -67,7 +67,7 @@ const handleLogout = async () => {
             </div>
             <AlertDialog>
                 <AlertDialogTrigger render={
-                    <button className="border text-white bg-orange-600 py-5 min-w-1/3 font-semibold rounded-2xl">Take Away</button>
+                    <button className="border text-white bg-orange-600 py-5 min-w-1/3 font-semibold rounded-md">Take Away</button>
                 } />
                 <AlertDialogContent>
                     <AlertDialogTitle>Confirm takeaway order</AlertDialogTitle>
@@ -80,7 +80,7 @@ const handleLogout = async () => {
             </AlertDialog>
             <AlertDialog>
                 <AlertDialogTrigger render={
-                    <button className="border bg-orange-600 text-white py-5 min-w-1/3 font-semibold rounded-2xl">Din In</button>
+                    <button className="border bg-orange-600 text-white py-5 min-w-1/3 font-semibold rounded-md">Din In</button>
                 } />
                 <AlertDialogContent>
                     <AlertDialogTitle>Confirm dine-in order</AlertDialogTitle>
