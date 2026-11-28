@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { useAuthStore } from "@/accounts/authStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
 import { ArrowLeftRightIcon, LogOut, UserRound } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from '@/app/components/ui/alert-dialog';
 function OrderType() {
     const logout = useAuthStore((state) => state.logout);
     const user = useAuthStore((state) => state.user);
@@ -21,12 +22,8 @@ function OrderType() {
     const handleSwitch = () => {
         navigate("/accounts/switch", { replace: true });
     }
-    const handleLogout = async () => {
-        try {
+const handleLogout = async () => {
             await logout();
-        } catch {
-            // The store clears the session even when the request fails.
-        }
         navigate("/accounts/switch", { replace: true });
     };
     const takeAwaySession = async () => {
@@ -42,8 +39,12 @@ function OrderType() {
             console.log(error);
         }
     }
+    const setUpDinin = () => {
+        useOrder.setState({ type: "DINE_IN" });
+        navigate("/menu/tables");
+    }
     return (
-        <div className="min-w-screen h-screen bg-orange-50 flex items-center sm:text-xl md:text-2xl lg:text-4xl justify-center  gap-10">
+        <div className="min-w-screen h-screen bg-orange-50 flex flex-col items-center md:flex-row sm:text-xl md:text-2xl lg:text-4xl justify-center  gap-10">
             <div className="fixed top-5 right-5 flex items-end justify-end">
                 <DropdownMenu >
                     <DropdownMenuTrigger className="" render={<Button variant="ghost" size="icon" className="rounded-full cursor-pointer">
@@ -52,21 +53,44 @@ function OrderType() {
                             <AvatarFallback>{user?.firstName.charAt(0).toUpperCase()}{user?.lastName.charAt(0).toUpperCase()}</AvatarFallback>
                         </Avatar>
                     </Button>} />
-                    <DropdownMenuContent>
+                    <DropdownMenuContent className={`min-w-50 mt-2`}>
                         <DropdownMenuGroup>
-                            <DropdownMenuItem onClick={() => navigate("/profile")}> <UserRound /> Profile</DropdownMenuItem>
-                            <DropdownMenuItem variant="destructive"
+                            <DropdownMenuItem className={`text-nowrap`} onClick={() => navigate("/profile")}> <UserRound /> Profile</DropdownMenuItem>
+                            <DropdownMenuItem className={`text-nowrap`} variant="destructive"
                                 onClick={() => handleLogout()} > <LogOut />LogOut</DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleSwitch() }> <ArrowLeftRightIcon/> Switch account</DropdownMenuItem>
+                            <DropdownMenuItem className={`text-nowrap`} onClick={() => handleSwitch()}> <ArrowLeftRightIcon /> Switch account</DropdownMenuItem>
                         </DropdownMenuGroup>
 
                     </DropdownMenuContent>
 
                 </DropdownMenu>
             </div>
-
-            <button disabled={isPending} onClick={() => navigate("/menu/tables")} className="border bg-orange-600 text-white  p-8 w-1/4 font-semibold rounded-2xl">Din In</button>
-            <button disabled={isPending} onClick={takeAwaySession} className="border text-white bg-orange-600 p-8 w-1/4 font-semibold rounded-2xl">Take Away</button>
+            <AlertDialog>
+                <AlertDialogTrigger render={
+                    <button className="border text-white bg-orange-600 py-5 min-w-1/3 font-semibold rounded-2xl">Take Away</button>
+                } />
+                <AlertDialogContent>
+                    <AlertDialogTitle>Confirm takeaway order</AlertDialogTitle>
+                    <AlertDialogDescription>Your order will be prepared for takeaway instead of dining in. Would you like to continue?</AlertDialogDescription>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction disabled={isPending} onClick={takeAwaySession}>Confirm takeaway</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog>
+                <AlertDialogTrigger render={
+                    <button className="border bg-orange-600 text-white py-5 min-w-1/3 font-semibold rounded-2xl">Din In</button>
+                } />
+                <AlertDialogContent>
+                    <AlertDialogTitle>Confirm dine-in order</AlertDialogTitle>
+                    <AlertDialogDescription>Your order will be served at your table instead of being prepared for takeaway. Would you like to continue?</AlertDialogDescription>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction disabled={isPending} onClick={setUpDinin}>Confirm dine-in</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

@@ -22,6 +22,9 @@ import ProductManager from "@/stock/pages/ProductManager";
 import MenuLayout from "@/menu/components/Menulayout";
 import PrivacyPolicy from "@/privacy-policy/privacy-policy";
 import TermsOfService from "@/terms-of-service/terms-of-service";
+import { DineInGuard, NoSessionGuard, SessionGuard } from "@/menu/guards/RouteGuards";
+
+
 
 const router = createBrowserRouter([
   { index: true, element: <Navigate to={"/accounts/switch"} /> },
@@ -38,12 +41,35 @@ const router = createBrowserRouter([
       {
         path: "/menu",
         loader: requireRole(),
-        element: <MenuLayout/>,
+        element: <MenuLayout />,
         children: [
-          { index: true, element: <OrderType /> },
-          { path: "tables", element: <TableActivity /> },
-          { path: "products", element: <Menu /> }
-
+          {
+            element: <NoSessionGuard />,
+            children: [
+              {
+                index: true,
+                element: <OrderType />
+              },
+              {
+                element: <DineInGuard />,
+                children: [
+                  {
+                    path: "tables",
+                    element: <TableActivity />
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            element: <SessionGuard />,
+            children: [
+              {
+                path: "products",
+                element: <Menu />
+              }
+            ]
+          }
         ]
       },
       {
@@ -52,7 +78,7 @@ const router = createBrowserRouter([
         loader: requireRole(["MANAGER", "CASHIER"]),
         errorElement: <ErrorRouter />, // <-- React Router renders this if the loader fails
         children: [
-          {index: true, element: <Navigate to="orders" replace />},
+          { index: true, element: <Navigate to="orders" replace /> },
           { path: "orders", element: <Orders /> },
           {
             path: "tables",
@@ -67,7 +93,7 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
-        loader: requireRole(["MANAGER"]),
+        loader: requireRole(["MANAGER", "CHEF"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [
@@ -98,9 +124,9 @@ const router = createBrowserRouter([
         ],
       },
       {
-          path: "kitchen",
-          loader: requireRole(["MANAGER", "CHEF"]),
-          element: <Kitchen />
+        path: "kitchen",
+        loader: requireRole(["MANAGER", "CHEF"]),
+        element: <Kitchen />
       },
       {
         path: "privacy-and-policy",

@@ -4,5 +4,8 @@ import java.util.*;
 
 import com.ordex.backend.common.enums.OrderType;
 
-public record OrderRequest(Long table, OrderType type,Long sessionId, List<OrderItemRequest> items) {
+import jakarta.validation.constraints.NotNull;
+
+public record OrderRequest(@NotNull  Long table,@NotNull OrderType type,@NotNull Long sessionId,@NotNull List<OrderItemRequest> items) {
 }
+/// i have to check 
