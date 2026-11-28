@@ -49,6 +49,29 @@ export type countActions = {
   reset: () => void;
 };
 
+export type OrderStatusEvent = {
+    sessionId: number;
+    orderStatusAndIds: OrderStatus[];
+};
+
+export type OrderStatus = {
+  orderId: number;
+  status: string;
+  message: string;
+  type: string;
+  tableName: string | null;
+};
+
+export type OrderStatusStore = {
+  sessionId: string | null;
+  orders: OrderStatus[];
+  setSession: (sessionId: string | null) => void;
+  updateOrders: (orders: OrderStatus) => void;
+  clearOrders: () => void;
+};
+
+
+
 export type chat = {
   id: string,
   role: string,

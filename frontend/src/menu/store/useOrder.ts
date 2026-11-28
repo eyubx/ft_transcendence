@@ -33,7 +33,6 @@ export const useOrder = create<OrederActions>()(
                 }))),
 
             updateItem: (item, num) => {
-                console.log("num : " , num),
                 (set((state) => (
                     {
                         items: state.items.map((c) => (
@@ -42,7 +41,7 @@ export const useOrder = create<OrederActions>()(
                                 quantity: c.quantity + num,
                                 total: c.total + (item.price * num)
                             } : c)),
-                        total: state.total + item.price
+                        total: state.total +  (item.price * num)
                     })))
 
             },

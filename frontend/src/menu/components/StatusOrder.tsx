@@ -1,7 +1,4 @@
-import Steps from "rc-steps";
-import "rc-steps/assets/index.css";
-import "./StatusOrder.css";
-import { Check, ChefHat, Clock, ReceiptText, ShoppingBag, Utensils, X } from "lucide-react";
+import { ReceiptText } from "lucide-react";
 import { useOrderStatus } from "../store/useOrderStatus";
 
 import {
@@ -12,15 +9,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/app/components/ui/dialog";
-import { Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger } from "@/app/components/ui/stepper";
-import { data } from "react-router";
+import { Stepper, StepperItem, StepperSeparator, StepperTrigger } from "@/app/components/ui/stepper";
 
 
 
 export default function StatusOrder() {
   const orders = useOrderStatus((state) => state.orders);
   const steps = [1, 2, 3]
-  console.log("orders : ", orders)
   const labels = ["Pending", "Preparing", "Prepared"];
   return (
     <Dialog>
@@ -48,49 +43,48 @@ export default function StatusOrder() {
           </DialogDescription>
         </DialogHeader>
         {orders.length !== 0 ? (
-          
+
           orders.map((order) => {
-            
+
             const currentStep =
-            order.status === "IDLE" ? 1 :
-            order.status === "PREPARING" ? 2 :
-            order.status === "PREPARED" ? 3 : 0;
+              order.status === "IDLE" ? 1 :
+                order.status === "PREPARING" ? 2 :
+                  order.status === "PREPARED" ? 3 : 0;
             return (
-              <div key={order.orderId} className="rounded-xl border p-8">
+              <div key={order.orderId} className="rounded-xl border p-2 flex flex-col gap-2">
 
-              <h3 className="mb-4">
-                Order #{order.orderId}
-              </h3>
+                <h3 className="">
+                  Order #{order.orderId}
+                </h3>
 
-              <Stepper value={currentStep} className="pb-">
-                {steps.map((step) => (
-                  <StepperItem
-                  className="not-last:flex-1"
-                  key={step}
-                    step={step}
-                  >
-                    <StepperTrigger >
-                      <span
-                        className={`rounded-full px-4 py-2 text-xs font-semibold ${step <= currentStep
-                          ? "bg-orange-600 text-white"
-                          : "bg-gray-200 text-gray-500"
-                          }`}
-                          >
-                        {labels[step - 1]}
-                      </span>
-                    </StepperTrigger>
+                <Stepper value={currentStep} className="">
+                  {steps.map((step) => (
+                    <StepperItem
+                      className="not-last:flex-1"
+                      key={step}
+                      step={step}
+                    >
+                      <StepperTrigger >
+                        <span
+                          className={`rounded-full px-4 py-2 text-xs font-semibold ${step <= currentStep
+                            ? "bg-orange-600 text-white"
+                            : "bg-gray-200 text-gray-500"
+                            }`}
+                        >
+                          {labels[step - 1]}
+                        </span>
+                      </StepperTrigger>
 
-                    {step < steps.length && <StepperSeparator />}
-                  </StepperItem>
-                ))}
-              </Stepper>
+                      {step < steps.length && <StepperSeparator />}
+                    </StepperItem>
+                  ))}
+                </Stepper>
 
-            </div>
-          );
-        })
-        
-      ) : (
-<div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
+              </div>
+            );
+          })
+        ) : (
+          <div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
             <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-orange-50 text-[#e85d2a]">
               <ReceiptText aria-hidden="true" className="size-6" />
             </div>
@@ -99,11 +93,7 @@ export default function StatusOrder() {
               Place an order and follow its progress here.
             </p>
           </div>
-      )
-        
-        }
-
-
+        )}
       </DialogContent>
     </Dialog>
   );

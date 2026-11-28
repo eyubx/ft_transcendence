@@ -1,22 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-
-export type OrderStatus = {
-  orderId: number;
-  status: string;
-  message: string;
-  type: string;
-  tableName: string | null;
-};
-
-type OrderStatusStore = {
-  sessionId: string | null;
-  orders: OrderStatus[];
-  setSession: (sessionId: string | null) => void;
-  updateOrders: (orders: OrderStatus) => void;
-  clearOrders: () => void;
-};
-
+import type { OrderStatusStore } from "../types/types";
 export const useOrderStatus = create<OrderStatusStore>()(
   persist(
     (set) => ({

@@ -17,7 +17,6 @@ function TableActivity() {
       return res.data;
     }
   })
-
   console.log(sessionError)
   const update = async (id: number) => {
     if (isPending) return;
@@ -75,7 +74,7 @@ function TableActivity() {
       <main className='p-4 flex flex-col gap-4'>
         <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 '>
           {data?.map((c) => (
-            <AlertDialog  key={c.id}>
+            <AlertDialog key={c.id}>
               <AlertDialogTrigger>
 
                 <div
