@@ -6,7 +6,7 @@ import {
 
   DialogTrigger,
 } from "@/app/components/ui/dialog";
-import NotificationBox from "@/cashier/components/notificationBox";
+import NotificationBox from "@/cashier/components/common/notificationBox";
 import { useControleTable } from "@/cashier/store/useControleTable";
 import { Bell, RefreshCw, UserLock, ArrowLeftRight, UserCog, UserRound, ShieldCheck, ScrollText } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";

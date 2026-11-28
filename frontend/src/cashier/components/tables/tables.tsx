@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RestaurantTables } from "@/cashier/interface/restaurantTable";
-import { useRestaurentTables } from "../hooks/useRestaurentTables";
+import { useRestaurentTables } from "@/cashier/hooks/useRestaurentTables";
 import { handelColor } from "@/cashier/utils/handelColor";
 import DrawerTableBoxOrder from "./drawerDataTable";
 import type { RestaurantTablesInfo } from "@/cashier/interface/restaurantTable";

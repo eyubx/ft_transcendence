@@ -1,4 +1,4 @@
-import type { OrderStatusAndId } from "../interface/orderStatusAndId";
+import type { OrderStatusAndId } from "../../interface/orderStatusAndId";
 
 export default function ToasetNotification(toast: OrderStatusAndId) {
     return (

@@ -4,7 +4,7 @@ import { useAuthStore } from "@/accounts/authStore";
 import { api } from "@/app/lib/http";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { toast } from "react-toastify";
-import ToasetNotification from "../components/toasetNotification";
+import ToasetNotification from "../components/common/toasetNotification";
 import type { OrderStatusAndId } from "../interface/orderStatusAndId";
 
 export default function useSseCashier() {

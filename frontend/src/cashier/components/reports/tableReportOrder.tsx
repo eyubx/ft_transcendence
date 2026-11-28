@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { usePageRecentOrdersList } from "../hooks/usePageRecentOrdersList";
-import type { ReportDateRange } from "../interface/dailySalesSummary";
-import type { RecentOrdersResponse, ReportOrderType } from "../interface/recentOrders";
+import { usePageRecentOrdersList } from "@/cashier/hooks/usePageRecentOrdersList";
+import type { ReportDateRange } from "@/cashier/interface/dailySalesSummary";
+import type { RecentOrdersResponse, ReportOrderType } from "@/cashier/interface/recentOrders";
 
 
 function TableRowData(orderInfo: RecentOrdersResponse) {
@@ -54,7 +54,7 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
 
   const handleTypeChange = (newType: ReportOrderType) => {
     setType(newType);
-    setPage(0); // Reset to the first page when changing the type
+    setPage(0);
   };
 
   return (
@@ -64,21 +64,18 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
         <div  className="grid grid-cols-3 gap-2 py-2 px-0 md:flex md:flex-row md:px-3 rounded-md">
           <button
             className={`min-h-11 rounded-md border px-2 py-2 md:min-h-0 md:px-5  font-geist text-xs md:text-base font-medium text-[#1D2430]  cursor-pointer  ${type === "ALL" ? "bg-[#C43E18] text-white" : "bg-white"}`}
-            // disabled={page === 0}
             onClick={() => handleTypeChange("ALL")}
           >
             All
           </button>
           <button
              className={`min-h-11 rounded-md border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer ${type === "TAKEAWAY" ? "bg-[#C43E18] text-white" : "bg-white"}`}
-            // disabled={page === 0}
             onClick={() => handleTypeChange("TAKEAWAY")}
           >
             TAKEAWAY
           </button>
           <button
              className={`min-h-11 rounded-md border px-2 py-2 md:min-h-0 md:px-5 font-geist text-xs md:text-base font-medium text-[#1D2430] cursor-pointer  ${type === "DINE_IN" ? "bg-[#C43E18] text-white" : "bg-white"}`}
-            // disabled={page === 0}
             onClick={() => handleTypeChange("DINE_IN")}
           >
             DINE-IN
@@ -86,7 +83,7 @@ export default function TableReportOrder({ dateRange }: { dateRange: ReportDateR
         </div>
       </section>
       <div role="region" aria-label="Paid orders table, scroll for more columns" tabIndex={0} className="mr-2 max-w-full md:mr-0 md:max-w-none overflow-x-auto ml-2">
-        <table className="min-w-[640px] md:min-w-0 w-full table-fixed border-collapse">
+        <table className="min-w-160 md:min-w-0 w-full table-fixed border-collapse">
           <thead>
             <tr className="border-b border-[#e5e9ec] bg-[#F9FAFB]">
               <th className="w-1/4 p-4 text-left font-geist text-base font-medium text-[#9CA3AF]">Order</th>

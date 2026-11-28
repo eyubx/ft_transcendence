@@ -1,6 +1,6 @@
 import { X } from"lucide-react";
 import { DialogClose, DialogDescription, DialogTitle } from"@/app/components/ui/dialog";
-import NotificationRowBox from"@/cashier/components/notificationRowBox";
+import NotificationRowBox from"@/cashier/components/common/notificationRowBox";
 import { useControleTable } from"@/cashier/store/useControleTable";
 
 export default function NotificationBox() {
