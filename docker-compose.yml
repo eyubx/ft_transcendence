@@ -1,30 +1,40 @@
 name: ordex
 services:
 
+  web:
+    hostname: web
+    container_name: web
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "8443:443"
+    networks:
+      - ordex
+    depends_on:
+      - backend
+      - frontend
   frontend:
     hostname: frontend
-    container_name: ordex_frontend
+    container_name: frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    ports:
-      - "3000:5173"
-    depends_on:
-      - backend
+    # ports:
+    #   - "80:80"
+    # depends_on:
+    #   - backend
     networks:
       - ordex
 
   backend:
     hostname: backend
-    container_name: ordex_backend
+    container_name: backend
     build:
       context: ./backend
       dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
+    # ports:
+    #   - "8080:80"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
