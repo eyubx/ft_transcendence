@@ -233,8 +233,7 @@ public class CashierServiceImpl implements CashierService {
             }
             StaffAccount cashierAccount = getCashierStaffAccount(cashierId);
 
-            if (order.getStatus() == OrderStatus.FAILED || order.getStatus() == OrderStatus.UNKNOWN
-                    || order.getStatus() == OrderStatus.IDLE)
+            if (order.getStatus() != OrderStatus.PREPARED && order.getStatus() != OrderStatus.SERVED)
                 throw new ApiException(HttpStatus.CONFLICT, "PAY_REJECTED");
             order.setPaidAt(LocalDateTime.now());
             order.setStatus(OrderStatus.PAID);

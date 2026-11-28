@@ -12,7 +12,8 @@ export default function useSseCashier() {
     const token = useAuthStore((state) => state.accessToken);
 
     useEffect(() => {
-
+        if (!token)
+            return;
         const ctrl = new AbortController();
 
 
@@ -30,13 +31,13 @@ export default function useSseCashier() {
                 switch (event.event) {
                     case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE":
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                        void queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
+                        void queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
                         break;
                     case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_NEEDS_ATTENTION":
                         {
-                            queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                            void queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
                             let tableId: unknown;
                             try {
                                 tableId = JSON.parse(event.data)?.id;
@@ -71,15 +72,16 @@ export default function useSseCashier() {
                     }
                     case "SESSION_CLOSED":
                     {
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] });
-
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "table"] , refetchType: "none" });
+                        void Promise.all([
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] }),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] }),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] }),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "table"], refetchType: "none" }),
+                        ]);
                         break;
                     }
                     case "ORDER_PAID":
-                        queryClient.invalidateQueries({ queryKey: ["cashier"] });
+                        void queryClient.invalidateQueries({ queryKey: ["cashier"] });
                         break;
                 }
 
@@ -137,7 +139,7 @@ export default function useSseCashier() {
 
                 return 3000;
             }
-        });
+        }).catch(() => { ctrl.abort()});
         return () => {
             ctrl.abort();
             toast.clearWaitingQueue({ containerId: "cashier-orders" });

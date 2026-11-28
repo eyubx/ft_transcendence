@@ -106,9 +106,7 @@ export default function useMenu() {
                 return 3000;
             }
         
-        }).catch((error) => {
-            if (isCurrentConnection()) console.error("SSE connection failed:", error);
-        });
+        }).catch(() => { ctrl.abort()});
         return () => {
             ctrl.abort();
         };
