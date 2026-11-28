@@ -1,5 +1,7 @@
 package com.ordex.backend.common.repository;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import com.ordex.backend.common.entity.Ingredient;
@@ -78,6 +80,16 @@ public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
             @Param("search") String search,
             @Param("status") String status,
             Pageable pageable);
+
+    @Query("""
+            SELECT i
+            FROM Ingredient i
+            WHERE i.active = true
+              AND i.expirationDate IS NOT NULL
+              AND i.expirationDate <= :until
+            ORDER BY i.expirationDate ASC, i.name ASC
+            """)
+    Page<Ingredient> findExpiringSoon(@Param("until") LocalDate until, Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT i FROM Ingredient i WHERE i.id = :id")

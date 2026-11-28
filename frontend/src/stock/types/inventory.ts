@@ -1,8 +1,4 @@
-export type StockStatus =
-  | "IN_STOCK"
-  | "LOW_STOCK"
-  | "OUT_OF_STOCK"
-  | "EXPIRED";
+export type StockStatus = "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK" | "EXPIRED";
 
 export type IngredientUnit = "kg" | "g" | "L" | "ml" | "pcs";
 
@@ -45,6 +41,18 @@ export type InventoryStats = {
   expired: number;
 };
 
+export type ExpiringIngredient = {
+  id: number;
+  name: string;
+  expirationDate: string;
+  daysLeft: number;
+};
+
+export type ExpiringIngredientsResponse = {
+  items: ExpiringIngredient[];
+  total: number;
+};
+
 export type CreateIngredientPayload = {
   name: string;
   categoryId: number;
@@ -56,7 +64,4 @@ export type CreateIngredientPayload = {
   expirationDate: string;
 };
 
-export type UpdateIngredientPayload = Omit<
-  CreateIngredientPayload,
-  "expirationDate"
->;
+export type UpdateIngredientPayload = CreateIngredientPayload;

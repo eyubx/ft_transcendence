@@ -1,7 +1,13 @@
 import { api } from "@/app/lib/http";
 
+import {
+  EXPIRING_LIMIT,
+  EXPIRING_WINDOW_DAYS,
+} from "@/stock/constants/expiring";
+
 import type {
   CreateIngredientPayload,
+  ExpiringIngredientsResponse,
   GetIngredientsParams,
   Ingredient,
   IngredientPageResponse,
@@ -27,6 +33,21 @@ export const getInventoryStats = async (): Promise<InventoryStats> => {
   return data;
 };
 
+export const getExpiringIngredients =
+  async (): Promise<ExpiringIngredientsResponse> => {
+    const { data } = await api.get<ExpiringIngredientsResponse>(
+      `${BASE_URL}/expiring`,
+      {
+        params: {
+          withinDays: EXPIRING_WINDOW_DAYS,
+          limit: EXPIRING_LIMIT,
+        },
+      },
+    );
+
+    return data;
+  };
+
 export const createIngredient = async (
   payload: CreateIngredientPayload,
 ): Promise<Ingredient> => {
@@ -39,10 +60,7 @@ export const updateIngredient = async (
   id: number,
   payload: UpdateIngredientPayload,
 ): Promise<Ingredient> => {
-  const { data } = await api.put<Ingredient>(
-    `${BASE_URL}/${id}`,
-    payload,
-  );
+  const { data } = await api.put<Ingredient>(`${BASE_URL}/${id}`, payload);
 
   return data;
 };

@@ -2,6 +2,7 @@ package com.ordex.backend.ingredients.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import com.ordex.backend.common.entity.Ingredient;
 import com.ordex.backend.common.entity.IngredientCategory;
@@ -15,6 +16,8 @@ import com.ordex.backend.common.repository.IngredientRepository;
 import com.ordex.backend.common.repository.SupplierRepository;
 import com.ordex.backend.common.repository.projection.InventoryStatsProjection;
 import com.ordex.backend.ingredients.api.dto.CreateIngredientRequest;
+import com.ordex.backend.ingredients.api.dto.ExpiringIngredientResponse;
+import com.ordex.backend.ingredients.api.dto.ExpiringIngredientsResponse;
 import com.ordex.backend.ingredients.api.dto.IngredientResponse;
 import com.ordex.backend.ingredients.api.dto.InventoryStatsResponse;
 import com.ordex.backend.ingredients.api.dto.UpdateIngredientRequest;
@@ -23,6 +26,7 @@ import com.ordex.backend.stockmovement.service.IngredientMovementService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,6 +62,26 @@ public class IngredientServiceImpl implements IngredientService {
                 .lowStock(stats.getLowStock())
                 .outOfStock(stats.getOutOfStock())
                 .expired(stats.getExpired())
+                .build();
+    }
+
+    @Override
+    public ExpiringIngredientsResponse getExpiringIngredients(int withinDays, int limit) {
+        LocalDate today = LocalDate.now();
+
+        Page<Ingredient> expiring = ingredientRepository.findExpiringSoon(
+                today.plusDays(withinDays), PageRequest.of(0, limit));
+
+        return ExpiringIngredientsResponse.builder()
+                .items(expiring.getContent().stream()
+                        .map(ingredient -> ExpiringIngredientResponse.builder()
+                                .id(ingredient.getId())
+                                .name(ingredient.getName())
+                                .expirationDate(ingredient.getExpirationDate())
+                                .daysLeft(ChronoUnit.DAYS.between(today, ingredient.getExpirationDate()))
+                                .build())
+                        .toList())
+                .total(expiring.getTotalElements())
                 .build();
     }
 
