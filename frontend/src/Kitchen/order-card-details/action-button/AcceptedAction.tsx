@@ -1,9 +1,9 @@
 import { Button } from "@/app/components/ui/button";
-import { DialogFooter, DialogClose } from "@/app/components/ui/dialog";
+import { DialogFooter } from "@/app/components/ui/dialog";
 import type { Order } from "../../kitchen";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { api } from "@/app/lib/http";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/app/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/app/components/ui/dropdown-menu"
 import React from "react";
 
 interface OrderElmProps {
