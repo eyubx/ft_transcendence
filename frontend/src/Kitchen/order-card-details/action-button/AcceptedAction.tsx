@@ -1,12 +1,13 @@
 import { Button } from "@/app/components/ui/button";
-import { DialogFooter, DialogClose } from "@/app/components/ui/dialog";
+import { DialogFooter } from "@/app/components/ui/dialog";
 import type { Order } from "../../kitchen";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { api } from "@/app/lib/http";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuLabel, DropdownMenuSeparator } from "@/app/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/app/components/ui/dropdown-menu"
 import React from "react";
 import { isAxiosError } from "axios";
 import { toast } from "@/app/components/ui/toast";
+import { ScrollArea } from "@/app/components/ui/scroll-area";
 
 interface OrderElmProps {
 	order: Order
@@ -147,7 +148,8 @@ export function AcceptedAction({ order }: OrderElmProps) {
 						<DropdownMenuTrigger render={<Button className="flex-1 h-10 bg-amber-600 hover:bg-amber-600 hover:opacity-80 cursor-pointer">
 							Mark item as burned
 						</Button>} />
-						<DropdownMenuContent side="right">
+						<DropdownMenuContent side="right" className={"mt-2 p-2"}>
+							<ScrollArea className={"max-h-64"}>
 							<DropdownMenuGroup>
 								{order.items.map((item, index) => <React.Fragment key={item.id}>
 									<DropdownMenuItem variant="destructive" disabled={burnedMutation.isPending || finishMutation.isPending || failedMutation.isPending} onClick={() => burnedMutation.mutate(item.id)}>{item.name}</DropdownMenuItem>
@@ -158,7 +160,7 @@ export function AcceptedAction({ order }: OrderElmProps) {
 								)}
 
 							</DropdownMenuGroup>
-
+							</ScrollArea>
 						</DropdownMenuContent>
 					</DropdownMenu>
 				</div>
