@@ -24,7 +24,11 @@ export function Opt({
 
 
   return (
-    <div className="flex flex-col overflow-scroll h-50 gap-5 ">
+    <div className="flex flex-col overflow-scroll overflow-x-hidden     [&::-webkit-scrollbar]:w-2
+    [&::-webkit-scrollbar-track]:bg-gray-100
+    [&::-webkit-scrollbar-thumb]:bg-gray-400
+    [&::-webkit-scrollbar-thumb]:rounded-full
+    [&::-webkit-scrollbar-thumb:hover]:bg-gray-500 h-50 gap-5 ">
       {Object.entries(data ?? {}).map(([type, supp]) => (
         <div key={type} className="  ">
 

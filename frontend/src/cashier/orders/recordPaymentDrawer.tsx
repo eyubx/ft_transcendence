@@ -42,7 +42,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
     return (
         <Drawer swipeDirection="right">
             <DrawerTrigger
-                className={cn("flex w-full cursor-pointer items-center justify-center gap-2 rounded-base px-3 font-geist text-lg font-medium " , triggerClassName)}
+                className={cn("flex w-full cursor-pointer items-center justify-center gap-2 rounded-md px-3 font-geist text-lg font-medium " , triggerClassName)}
             >
                 {canPay ? (
                     <>
@@ -125,7 +125,7 @@ export default function RecordPaymentDrawer(props: RecordPaymentDrawerProps) {
                             onClick={() => {
                                 if (canPay) payment.mutate(props.orderId);
                             }}
-                            className="w-full cursor-pointer rounded-base bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            className="w-full cursor-pointer rounded-md bg-[#B83B17] px-3 py-4 font-geist font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {payment.isPending ? "Recording payment…" : "Mark paid & close"}
                         </button>

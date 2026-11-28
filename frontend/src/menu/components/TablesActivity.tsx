@@ -6,6 +6,7 @@ import { api } from '@/app/lib/http';
 import { ForkKnife } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ResponseTable } from '../types/types';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from '@/app/components/ui/alert-dialog';
 
 function TableActivity() {
   const navigate = useNavigate();
@@ -22,7 +23,6 @@ function TableActivity() {
     if (isPending) return;
     try {
       const sessionId = String(await mutateAsync(id));
-      console.log("sessionId : ", sessionId);
       useOrderStatus.getState().setSession(sessionId);
       useOrder.setState({ items: [], total: 0, type: "DINE_IN", tableId: id });
       navigate("/menu/products");
@@ -60,12 +60,12 @@ function TableActivity() {
   return (
     <div className=" bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
 
-      <div className='flex  p-6 shadow justify-between'>
+      <div className='flex flex-col md:flex-row gap-3 p-6 shadow justify-between'>
         <div>
           <h1 className='text-4xl font-semibold'>Resturant Tabes</h1>
           <p className='text-lg text-gray-500'>Manage your dining area</p>
         </div>
-        <div className='flex font-semibold text-xl gap-6'>
+        <div className='flex flex-wrap font-semibold text-xl gap-2 '>
           <StatCard className="text-gray-600 bg-[#f3e0cb]" count={counts?.available ?? 0} title='avilable' />
           <StatCard className="bg-[#e96d07] text-white" count={counts?.occupied ?? 0} title='occupied' />
           <StatCard className="bg-[#e3330c] text-white" count={counts?.needAttention ?? 0} title='needAtention' />
@@ -75,21 +75,35 @@ function TableActivity() {
       <main className='p-4 flex flex-col gap-4'>
         <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 '>
           {data?.map((c) => (
-            <div
-              key={c.id}
-              onClick={() => (!c.status && !isPending ? update(c.id) : null)}
-              className={`
-              flex flex-col  gap-4 border rounded-lg p-4 px-6 
-              ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
-              `}
-            >
-              <div className='flex justify-between items-center font-medium text-3xl'>
-                <ForkKnife className='size-8' />
-                <h1 >{c.name}</h1>
-              </div>
-              <h1 className='font-semibold'>{status(c)}</h1>
+            <AlertDialog  key={c.id}>
+              <AlertDialogTrigger>
 
-            </div>
+                <div
+                  className={`
+                flex flex-col  gap-4 border rounded-lg p-4 px-6 
+                ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
+                `}
+                >
+                  <div className='flex justify-between items-center font-medium text-3xl'>
+                    <ForkKnife className='size-8' />
+                    <h1 >{c.name}</h1>
+                  </div>
+                  <h1 className='font-semibold'>{status(c)}</h1>
+
+                </div>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+
+                <AlertDialogTitle>
+                  Confirm table selection
+                </AlertDialogTitle>
+                <AlertDialogDescription>You have selected Table {c.name}. Your orders will be served at this table until your session is closed. Would you like to continue?</AlertDialogDescription>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => (!c.status && !isPending ? update(c.id) : null)}>Confirm table</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           ))}
         </div>
       </main>

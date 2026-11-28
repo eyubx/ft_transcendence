@@ -17,7 +17,6 @@ export type Product = { id: number, image: string, price: number, description: s
 
 export type Choicespros = {
   sid: number;
-  setFid: (value: number) => void;
 }
 
 export type Category = {

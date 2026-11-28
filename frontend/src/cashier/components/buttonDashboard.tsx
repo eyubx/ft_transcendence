@@ -37,16 +37,15 @@ const dashboardLinks: Link[]  = [
 
 export default function ButtonDashboard({ mobile = false }: { mobile?: boolean }) {
   return (
-    <div className={mobile ? "contents" : "mt-36 grid w-full grid-cols-1 gap-0 p-1"}>
-
+    <div className={mobile ? "contents" : "mt-36 grid w-full grid-cols-1 gap-0 p-3"}> 
         {dashboardLinks.map((info) => (
             <NavLink
               key={info.to}
               to={info.to}
               className={({isActive}) => 
                   `flex ${mobile ? 
-                      "min-h-10 gap-1 rounded-base text-xs"
-                        : "min-h-24 rounded-base"} w-full flex-col items-center justify-center ${isActive ? "bg-[#c43d18] border-b-4 border-[#71250f]" : "" }` }
+                      "min-h-10 gap-1 rounded-md text-xs"
+                        : "min-h-24 rounded-md"} w-full flex-col items-center justify-center ${isActive ? "bg-[#c43d18] border-b-4 border-[#71250f]" : "" }` }
             >
               <img src={info.icon} alt="{info.alt}" className={info.style_img}/>
               <p className={info.style_p}>
@@ -79,7 +78,7 @@ const handleLogout = async () => {
 };
 
   return (
-      <button type="button" aria-label="Sign out" className={mobile ? "flex min-h-14 flex-col items-center justify-center gap-1 rounded-base text-xs text-white" : "mb-3 flex min-h-20 flex-col items-center justify-center rounded-base bg-[#B83B17] md:w-full lg:w-[86%]"} onClick={() => void handleLogout()}>
+      <button type="button" aria-label="Sign out" className={mobile ? "flex min-h-14 flex-col items-center justify-center gap-1 rounded-md text-xs text-white" : "mb-3 flex min-h-20 flex-col items-center justify-center rounded-md bg-[#B83B17] md:w-full lg:w-[86%]"} onClick={() => void handleLogout()}>
            <LogOut aria-hidden="true" className="text-white " />
            {mobile && <span>Sign out</span>}
       </button>

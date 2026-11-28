@@ -6,10 +6,5 @@ import com.ordex.backend.common.enums.OrderType;
 
 import jakarta.validation.constraints.NotNull;
 
-public record OrderRequest(
-    @NotNull  Long table,
-    @NotNull OrderType type,
-    @NotNull Long sessionId,
-    List<OrderItemRequest> items
-) {
+public record OrderRequest(@NotNull  Long table,@NotNull OrderType type,@NotNull Long sessionId,@NotNull List<OrderItemRequest> items) {
 }

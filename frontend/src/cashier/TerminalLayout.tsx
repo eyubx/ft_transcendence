@@ -26,7 +26,7 @@ export default function TerminalLayout() {
 
       <div className="flex h-dvh min-w-0 w-full flex-col overflow-hidden md:h-screen md:min-w-3xl">
         <div className="flex w-full flex-row">
-          <div className="hidden h-auto w-30 md:flex  shrink-0 items-center justify-center overflow-hidden bg-black px-2">
+          <div className="hidden h-auto w-34 md:flex  shrink-0 items-center justify-center overflow-hidden bg-black px-2">
             <div
               className="text-[2rem] font-bold leading-5 tracking-tight text-stock-fg pt-5"
             >
@@ -42,7 +42,7 @@ export default function TerminalLayout() {
         </div>
 
         <div className="flex min-h-0 w-full flex-1 flex-row">
-          <nav aria-label="Cashier navigation" className="order-1 hidden md:flex h-full w-30  shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden bg-black ">
+          <nav aria-label="Cashier navigation" className="order-1 hidden md:flex h-full w-34   shrink-0 flex-col items-center justify-between overflow-y-auto overflow-x-hidden bg-black ">
             <ButtonDashboard />
             <ButtonExit />
           </nav>
