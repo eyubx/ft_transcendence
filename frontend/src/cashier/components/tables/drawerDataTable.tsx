@@ -48,7 +48,6 @@ export function OrderDetails(orderItem: OrderItem) {
                 {((orderItem.price + orderItem.supplementationPrice) * orderItem.quantity).toFixed(2)} MAD
             </p>
         </section>
-        
     )
 }
 
@@ -69,19 +68,19 @@ export function OrderDetails(orderItem: OrderItem) {
           <AccordionContent>
             {order.items.map((item) => (
                 <OrderDetails key={item.orderItemId} {...item} />))}
-          </AccordionContent>   
-            
+          </AccordionContent>
+
         </AccordionItem>
-        
+
         ))}
     </Accordion>
-    
-  ); 
+
+  );
 }
 
 export default function DrawerTableBoxOrder(props : TablesProps)
 {
-  
+
   const [isOpen, setIsOpen] = useState(false);
   const query = useSessionBill(props.table.id ,   isOpen && props.table.status);
   const sessionBill = props.table.status ? query.data : undefined;
@@ -90,7 +89,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
   ) ?? [];
   const total = (sessionBill?.paymentSubtotal ?? 0) + (sessionBill?.paymentTaxes ?? 0);
   const attationMutation = useTablesAttention();
-  const tablePaidMutation = useMakeTablePaid(props.table.id);
+  const tablePaidMutation = useMakeTablePaid();
   const canUseBill = sessionBill !== undefined
     && sessionBill.sessionId > 0
     && unpaidOrders.length > 0
@@ -99,7 +98,7 @@ export default function DrawerTableBoxOrder(props : TablesProps)
     && !tablePaidMutation.isPending;
   return (
         <Drawer open={isOpen} onOpenChange={(Open) => setIsOpen(Open)} swipeDirection="right" key={props.table.id}>
-            <DrawerTrigger 
+            <DrawerTrigger
             disabled={!props.table.status}
             aria-label={`View bill for ${props.table.name}`} className="w-full">
               {props.children}
@@ -241,6 +240,6 @@ export default function DrawerTableBoxOrder(props : TablesProps)
               </div>
             </DrawerContent>
         </Drawer>
-        
+
     )
 }

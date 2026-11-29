@@ -29,7 +29,7 @@ export function UserDetailsDialog({
     ["Email", user.email],
     ["Role", user.role ? roleLabels[user.role] : "Unassigned"],
     ["Status", userStatus(user)],
-    ["Created", new Date(user.createdAt).toLocaleDateString()],
+    ["Created", new Date(user.createdAt.endsWith("Z") ? user.createdAt : user.createdAt + "Z").toLocaleDateString()],
   ];
   return (
     <Dialog
