@@ -83,7 +83,7 @@ function PeopleSearch() {
 
   return (
     <div
-      className="relative w-full max-w-lg justify-self-center"
+      className="relative order-last col-span-2 w-full max-w-lg justify-self-center sm:order-none sm:col-span-1"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -237,15 +237,30 @@ export default function AccountNavbar() {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <nav
         aria-label="Account navigation"
-        className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:gap-8 sm:px-6"
+        className="
+          mx-auto
+          grid
+          max-w-7xl
+          grid-cols-[minmax(0,1fr)_auto]
+          items-center
+          gap-x-3
+          gap-y-2.5
+          px-4
+          py-2.5
+
+          sm:grid-cols-[auto_minmax(0,1fr)_auto]
+          sm:gap-x-8
+          sm:px-6
+          sm:py-3
+        "
       >
         <Link
           to={defaultRoute(user.role)}
           aria-label="Ordex home"
-          className="text-[2.5rem] font-bold leading-5 tracking-tight text-stock-surface"
+          className="min-w-0 justify-self-start whitespace-nowrap text-[1.5rem] font-bold leading-6 tracking-tight text-stock-surface sm:text-[2.5rem] sm:leading-5"
         >
           Orde<span className="font-extralight text-stock-accent">x</span>{" "}
-          <span className="text-sm tracking-tight font-light text-stock-accent">
+          <span className="text-[11px] font-light tracking-tight text-stock-accent sm:text-sm">
             Account Manager
           </span>
         </Link>
@@ -255,7 +270,7 @@ export default function AccountNavbar() {
           <DropdownMenuTrigger
             disabled={busy}
             aria-label={`Account menu for ${user.username}`}
-            className="flex cursor-pointer items-center gap-2 rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="flex shrink-0 cursor-pointer items-center gap-2 justify-self-end rounded-full p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >
             <PersonAvatar person={user} />
             <ChevronDown
@@ -320,7 +335,7 @@ export default function AccountNavbar() {
       {error && (
         <p
           role="alert"
-          className="mx-auto max-w-7xl px-4 pb-3 text-sm text-destructive"
+          className="mx-auto max-w-7xl px-4 pb-3 text-[12px] leading-[18px] text-destructive sm:text-sm"
         >
           {error}
         </p>
