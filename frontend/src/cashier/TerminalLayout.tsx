@@ -62,7 +62,7 @@ export default function TerminalLayout() {
         stacked
         className="bottom-20! md:bottom-4!"
         containerId={TOAST_CONTAINER_ID}
-        position="top-center"
+        position="bottom-left"
         autoClose={2000}
         limit={5}
         newestOnTop
