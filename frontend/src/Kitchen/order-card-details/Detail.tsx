@@ -48,7 +48,7 @@ function DetailList({ items }: OrderListProps) {
                             {item.note && (
                                 <div className="text-sm text-muted-foreground">
                                     <p>Note:</p>
-                                    <p className="mr-2">{item.note}</p>
+                                    <p className="mr-2 break-all">{item.note}</p>
                                 </div>
                             )}
                             <br/>

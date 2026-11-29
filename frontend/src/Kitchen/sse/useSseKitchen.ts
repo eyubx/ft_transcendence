@@ -31,8 +31,8 @@ export default function useSseKitchen() {
                         if (!product || typeof product.productId !== "number" || typeof product.title !== "string") return;
 
                         toast.add({
-                            title: "Product deleted",
-                            description: `${product.title} was removed from the menu.`,
+                            title: "Menu updated",
+                            description: `"${product.title}" has been removed from the menu.`,
                             type: "info",
                         });
                     } catch {
