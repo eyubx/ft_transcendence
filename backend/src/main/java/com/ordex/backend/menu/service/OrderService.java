@@ -21,6 +21,8 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+
+import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -37,7 +39,6 @@ public class OrderService {
         public InnerOrderService createOrder(Long waiterId, OrderRequest order) {
                 Order orderEntity = new Order();
                 List<OrderItem> newOrderItem = new ArrayList<>();
-
                 for (OrderItemRequest item : order.items()) {
                         if (item.quantity() == null || item.quantity() < 1) {
                                 throw new ApiException(HttpStatus.BAD_REQUEST, "QUANTITY_MUST_BE_POSITIVE");
@@ -83,7 +84,7 @@ public class OrderService {
                 } else
                         orderEntity.setTable(null);
                 orderRepository.save(orderEntity);
-               
+
                 eventPublisher.publishEvent(new SseEvent(waiterId,
                                 List.of(UserRole.CHEF, UserRole.CASHIER, UserRole.MANAGER), EventType.ORDER_CREATED,
                                 new SseOrderStatusChanged(

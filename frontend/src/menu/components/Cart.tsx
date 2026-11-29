@@ -53,7 +53,7 @@ function Cart({setOpen  } :  {setOpen : React.Dispatch<React.SetStateAction<bool
         </div>
         <div className="flex justify-between rounded-md border border-[#eadfd4] p-2">
           <h1>VAT (10%)</h1>
-          <p>{vat.toFixed(2)}</p>
+          <p>{vat.toFixed(2)}MAD</p>
         </div>
         <div className="flex justify-between rounded-md border border-[#eadfd4] p-2">
           <h1>Subtotal</h1>

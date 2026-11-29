@@ -13,6 +13,7 @@ export const useOrder = create<OrederActions>()(
         (set, get) => ({
             items: [],
             total: 0,
+            cartTotal: 0,
             type: "",
             tableId: 0,
             dinIn: () => (
@@ -29,6 +30,7 @@ export const useOrder = create<OrederActions>()(
             addItem: (item) => (
                 set((state) => ({
                     total: state.total + item.total,
+                    cartTotal: state.cartTotal + item.total,
                     items: [...state.items, item]
                 }))),
 
@@ -41,7 +43,8 @@ export const useOrder = create<OrederActions>()(
                                 quantity: c.quantity + num,
                                 total: c.total + (item.price * num)
                             } : c)),
-                        total: state.total +  (item.price * num)
+                        total: state.total +  (item.price * num),
+                        cartTotal: state.cartTotal + (item.price * num),
                     })))
 
             },
@@ -69,6 +72,7 @@ export const useOrder = create<OrederActions>()(
                 set((state) => ({
                     items: state.items.filter((item) => wanted.cartId !== item.cartId),
                     total: state.total - wanted.total,
+                    cartTotal: state.cartTotal - wanted.total,
                 }))),
 
             hanleCartAdd: (item: orderitem) =>
@@ -85,7 +89,9 @@ export const useOrder = create<OrederActions>()(
                                 : c
                         ),
 
-                        total: state.total + item.price
+                        total: state.total + item.price,
+                        cartTotal: state.cartTotal + item.price,
+
                     };
                 }),
             resetorder: () => {
@@ -111,6 +117,7 @@ export const useOrder = create<OrederActions>()(
                                 : c
                         ),
                         total: item.quantity > 1 ? state.total - item.price : state.total,
+                        cartTotal: item.quantity > 1 ? state.cartTotal - item.price : state.cartTotal,
                     };
                 }),
             submit: async (setOpen) => {
@@ -133,7 +140,8 @@ export const useOrder = create<OrederActions>()(
                 if (order.items.length !== 0) {
                     try {
                         const res = await api.post("/menu/orders", order);
-                        useOrderStatus.getState().updateOrders(res.data)
+                        useOrderStatus.getState().updateOrders(res.data);
+                        
                         set({ items: [], total: 0 })
                         setOpen(false);
 

@@ -6,7 +6,6 @@ export const useOrderStatus = create<OrderStatusStore>()(
     (set) => ({
       sessionId: null,
       orders: [],
-
       setSession: (sessionId) =>
         set((state) =>
           state.sessionId === sessionId ? state : { sessionId, orders: [] }
@@ -15,11 +14,11 @@ export const useOrderStatus = create<OrderStatusStore>()(
       updateOrders: (newOrder) =>
         set((state) => {
           const orders = state.orders.filter((order) => order.orderId !== newOrder.orderId);
-
-          return { orders: newOrder.status === "FAILED" ? orders : [...orders, newOrder] };
+          return { orders: newOrder.status === "FAILED" ? orders : [...orders, newOrder],
+           };
         }),
 
-      clearOrders: () => set({ orders: [] , sessionId : null}),
+      clearOrders: () => set({ orders: [], sessionId: null }),
     }),
     {
       name: "order-status"

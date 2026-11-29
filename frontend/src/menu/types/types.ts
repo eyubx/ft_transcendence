@@ -87,6 +87,7 @@ export type ResponseTable = {
 export type OrederActions = {
   total: number;
   items: orderitem[];
+  cartTotal: number;
   tableId: number;
   addItem: (item: orderitem) => void;
   remouveItem: (wanted: orderitem) => void;
