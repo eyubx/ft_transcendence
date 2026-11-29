@@ -1,5 +1,5 @@
 export function formatTimeAgo(createdAt: string): string {
-  const created = new Date(createdAt).getTime();
+  const created = new Date(createdAt.endsWith("Z") ? createdAt : createdAt + "Z").getTime();
   const now = Date.now();
 
   const seconds = Math.max(0, Math.floor((now - created) / 1000));
