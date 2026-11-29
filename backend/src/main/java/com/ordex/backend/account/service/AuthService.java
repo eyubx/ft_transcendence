@@ -28,6 +28,7 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final JwtService jwtService;
     private final SecureTokenService secureTokenService;
+    private final LocalUploadService localUploadService;
 
     public AuthService(
             UserRepository userRepo,
@@ -35,13 +36,15 @@ public class AuthService {
             RefreshTokenService refreshTokenService,
             PasswordEncoder encoder,
             JwtService jwtService,
-            SecureTokenService secureTokenService) {
+            SecureTokenService secureTokenService,
+            LocalUploadService localUploadService) {
         this.userRepo = userRepo;
         this.staffAccountRepository = staffAccountRepository;
         this.refreshTokenService = refreshTokenService;
         this.encoder = encoder;
         this.jwtService = jwtService;
         this.secureTokenService = secureTokenService;
+        this.localUploadService = localUploadService;
     }
 
     private void verifyPin(User user, String pin) {
@@ -83,7 +86,7 @@ public class AuthService {
     public LoginResponse refresh(String refreshToken, Long userId) {
         User user = refreshTokenService.validateAndGetUser(refreshToken, userId);
         String jwtToken = jwtService.generateAccessToken(user.getId(), user.getStaffAccount().getRole());
-        String avatarUrl = LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath());
+        String avatarUrl = localUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath());
         return new LoginResponse(
                 user.getId(),
                 user.getUserProfile().getFirstName(),
@@ -152,7 +155,7 @@ public class AuthService {
                         user.getUserProfile().getLastName(),
                         user.getUsername(),
                         user.getEmail(),
-                        LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath()),
+                        localUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath()),
                         user.getStaffAccount().getRole(),
                         jwtToken,
                         user.isRequiresPin(),

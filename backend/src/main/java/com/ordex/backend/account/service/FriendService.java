@@ -22,10 +22,16 @@ public class FriendService {
 
     private final FriendRepository friendRepo;
     private final EntityManager entityManager;
+    private final LocalUploadService localUploadService;
 
-    public FriendService(FriendRepository friendRepo, EntityManager entityManager) {
+    public FriendService(
+        FriendRepository friendRepo,
+        EntityManager entityManager,
+        LocalUploadService localUploadService
+    ) {
         this.friendRepo = friendRepo;
         this.entityManager = entityManager;
+        this.localUploadService = localUploadService;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +44,7 @@ public class FriendService {
         }
         return friendRepo.findPeople(userId).stream().map(user -> new FriendResponse(
                 user.getId(), user.getUserProfile().getFirstName(), user.getUserProfile().getLastName(),
-                user.getUsername(), LocalUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath()),
+                user.getUsername(), localUploadService.buildPublicUrl("avatars", user.getUserProfile().getAvatarPath()),
                 statuses.getOrDefault(user.getId(), Status.NONE))).toList();
     }
 
