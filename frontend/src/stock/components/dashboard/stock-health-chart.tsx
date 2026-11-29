@@ -115,6 +115,7 @@ export function StockHealthChart() {
         <p className="px-4 py-10 text-center text-[12px] leading-[18px] text-[#6E6E73] sm:px-5">
           No active ingredients to chart yet.
         </p>
+        
       ) : (
         <div className="flex flex-1 flex-col items-center gap-5 px-4 py-5 sm:flex-row sm:gap-6 sm:px-5">
           <div className="relative w-full max-w-[220px]">

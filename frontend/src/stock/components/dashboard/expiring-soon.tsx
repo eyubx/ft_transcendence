@@ -146,12 +146,12 @@ export function ExpiringSoon() {
       ) : isError ? (
         <p
           role="alert"
-          className="border-t border-[#F1F2F4] px-4 py-6 text-center text-[12px] leading-[18px] text-[#6E6E73] sm:px-5"
+          className="px-4 py-10 text-center text-[12px] leading-[18px] text-[#6E6E73] sm:px-5"
         >
           Expiring ingredients are unavailable right now.
         </p>
       ) : items.length === 0 ? (
-        <p className="border-t border-[#F1F2F4] px-4 py-6 text-center text-[12px] leading-[18px] text-[#6E6E73] sm:px-5">
+        <p className="px-4 py-10 text-center text-[12px] leading-[18px] text-[#6E6E73] sm:px-5">
           Nothing is expired or expiring soon.
         </p>
       ) : (
