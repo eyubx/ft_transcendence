@@ -27,7 +27,7 @@ public class SessionService {
         public Long dinInSession(Long waiterId, Long tableid) {
                 Session newSession = new Session();
 
-                StaffAccount waiter = staffAccountRepository.findById(waiterId)
+                StaffAccount waiter = staffAccountRepository.findByUserId(waiterId)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Waiter not found"));
                 RestaurantTable table = restaurantTableRepository.findById(tableid)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Table not found"));
@@ -43,7 +43,7 @@ public class SessionService {
         @Transactional 
         public Long takeAwaySession(Long waiterId) {
                 Session newSession = new Session();
-                StaffAccount waiter = staffAccountRepository.findById(waiterId)
+                StaffAccount waiter = staffAccountRepository.findByUserId(waiterId)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
 
                 newSession.setStartedAt(LocalDateTime.now());

@@ -73,9 +73,10 @@ export type OrderStatusStore = {
 
 
 export type chat = {
-  id: string,
-  role: string,
+  id: string | number,
+  role: "user" | "assistant",
   content: string,
+  pending?: boolean,
 }
 
 export type ResponseTable = {

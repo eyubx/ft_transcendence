@@ -104,6 +104,7 @@ export function EditIngredientDialog({
       minimumStock: ingredient.minimumStock ?? 0,
       price: ingredient.price ?? 0,
       unit: ingredient.unit ?? "kg",
+      expirationDate: ingredient.expirationDate?.slice(0, 10) ?? "",
     },
   });
 
@@ -133,6 +134,7 @@ export function EditIngredientDialog({
       minimumStock: ingredient.minimumStock ?? 0,
       price: ingredient.price ?? 0,
       unit: ingredient.unit ?? "kg",
+      expirationDate: ingredient.expirationDate?.slice(0, 10) ?? "",
     });
   }, [open, ingredient, reset]);
 
@@ -224,6 +226,7 @@ export function EditIngredientDialog({
       minimumStock: values.minimumStock,
       price: values.price,
       unit: values.unit,
+      expirationDate: values.expirationDate,
     });
   };
 
@@ -282,10 +285,7 @@ export function EditIngredientDialog({
 
                   <SelectContent className="rounded-md">
                     {categories.map((category) => (
-                      <SelectItem
-                        key={category.id}
-                        value={String(category.id)}
-                      >
+                      <SelectItem key={category.id} value={String(category.id)}>
                         {category.title}
                       </SelectItem>
                     ))}
@@ -315,10 +315,7 @@ export function EditIngredientDialog({
 
                   <SelectContent className="rounded-md">
                     {suppliers.map((supplier) => (
-                      <SelectItem
-                        key={supplier.id}
-                        value={String(supplier.id)}
-                      >
+                      <SelectItem key={supplier.id} value={String(supplier.id)}>
                         {supplier.name}
                       </SelectItem>
                     ))}
@@ -331,7 +328,10 @@ export function EditIngredientDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="edit-ingredient-quantity" className={LABEL_CLASS}>
+                <label
+                  htmlFor="edit-ingredient-quantity"
+                  className={LABEL_CLASS}
+                >
                   Current quantity
                 </label>
 
@@ -348,7 +348,10 @@ export function EditIngredientDialog({
               </div>
 
               <div>
-                <label htmlFor="edit-ingredient-minimum" className={LABEL_CLASS}>
+                <label
+                  htmlFor="edit-ingredient-minimum"
+                  className={LABEL_CLASS}
+                >
                   Minimum stock
                 </label>
 
@@ -411,6 +414,24 @@ export function EditIngredientDialog({
 
                 <FieldError message={errors.unit?.message} />
               </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-ingredient-expiration"
+                className={LABEL_CLASS}
+              >
+                Expiration date
+              </label>
+
+              <Input
+                id="edit-ingredient-expiration"
+                type="date"
+                className={INPUT_CLASS}
+                {...register("expirationDate")}
+              />
+
+              <FieldError message={errors.expirationDate?.message} />
             </div>
 
             {optionsError && (

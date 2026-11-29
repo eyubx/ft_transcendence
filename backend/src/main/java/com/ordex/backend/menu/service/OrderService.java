@@ -22,7 +22,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 
-import java.math.BigDecimal;
 import java.util.*;
 
 @Service
@@ -45,7 +44,8 @@ public class OrderService {
                         }
                         OrderItem orderItem = new OrderItem();
                         Product product = productRepository.findById(item.id())
-                                        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
+                                    .filter(p -> p.getDeletedAt() == null)
+                                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found"));
                         orderItem.setProduct(product);
                         orderItem.setNote(item.note());
                         orderItem.setQuantity(item.quantity());

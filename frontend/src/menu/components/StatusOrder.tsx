@@ -13,7 +13,6 @@ import { Stepper, StepperItem, StepperSeparator, StepperTrigger } from "@/app/co
 import useOrder from "../store/useOrder";
 
 
-
 export default function StatusOrder() {
   const orders = useOrderStatus((state) => state.orders);
   const total = useOrder.getState().cartTotal;
@@ -46,6 +45,7 @@ export default function StatusOrder() {
             </DialogDescription>
           </DialogHeader>
           {orders.length !== 0 ? (
+
 
             orders.map((order) => {
 

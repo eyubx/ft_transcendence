@@ -46,7 +46,10 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     issuer: ordex_backend
-    access-token-ttl: 15m
+    access-token-ttl: 1h
     refresh-token-ttl: 30d
   upload:
     root-dir: ${UPLOAD_DIR:./uploads}
+  rag:
+    base-url: ${RAG_BASE_URL:http://rag:9090}
+    shared-secret: ${RAG_SHARED_SECRET:}

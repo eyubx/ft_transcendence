@@ -26,6 +26,8 @@ public record ProductResponse(Long id, String title, String description, BigDeci
 
     public record CategoryResponse(Long id, String title) {}
 
+    public record SupplementResponse(Long id, String title, String type, BigDecimal price) {}
+
     public record RecipeIngredientResponse(Long ingredientId, String name, String unit, BigDecimal requiredAmount) {}
 
     public record ProductSupplementResponse(Long supplementId, String title, String type, BigDecimal basePrice, BigDecimal price) {}
