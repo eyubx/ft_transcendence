@@ -23,6 +23,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ordex.backend.common.entity.IngredientProduct;
 import com.ordex.backend.common.entity.Product;
 import com.ordex.backend.common.entity.SupplementProduct;
+import com.ordex.backend.common.enums.EventType;
+import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.event.ProductCatalogChanged;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.exception.ApiValidationException;
@@ -33,6 +35,7 @@ import com.ordex.backend.common.repository.ProductRepository;
 import com.ordex.backend.common.repository.SupplementRepository;
 import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.service.LocalUploadService;
+import com.ordex.backend.common.sse.event.SseEvent;
 import com.ordex.backend.product.dto.ProductRequest;
 import com.ordex.backend.product.dto.ProductResponse;
 
@@ -87,13 +90,14 @@ public class ProductService {
         return saveProduct(findActiveProduct(id), request, image);
     }
 
-    public void deleteProduct(Long id) {
+    public void deleteProduct(Long id, Long userId) {
         var product = productRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
         if (product.getDeletedAt() == null) {
             product.setDeletedAt(LocalDateTime.now());
             eventPublisher.publishEvent(new ProductCatalogChanged());
         }
+        eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER), EventType.DELETE_PRODUCT, product));
     }
 
     private Product findActiveProduct(Long id) {

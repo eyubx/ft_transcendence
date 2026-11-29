@@ -8,5 +8,5 @@ public enum EventType {
     SESSION_CLOSED,
     TABLE_STATUS_CHANGED,
     ORDER_PAID,
-
+    DELETE_PRODUCT
 }
