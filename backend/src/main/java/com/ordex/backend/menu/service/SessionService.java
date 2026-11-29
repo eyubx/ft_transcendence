@@ -2,6 +2,7 @@ package com.ordex.backend.menu.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -33,12 +34,13 @@ public class SessionService {
         @Transactional
         public Long dinInSession(Long waiterId, Long tableid) {
                 Session newSession = new Session();
-
                 StaffAccount waiter = staffAccountRepository.findByUserId(waiterId)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Waiter not found"));
                 RestaurantTable table = restaurantTableRepository.findById(tableid)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Table not found"));
 
+                if (sessionRepository.existsByTable_IdAndEndedAtIsNull(tableid))
+                        throw new ApiException(HttpStatus.CONFLICT, "Session already exists for this table");
                 table.setStatus(true);
                 newSession.setTable(table);
                 newSession.setStartedAt(LocalDateTime.now());

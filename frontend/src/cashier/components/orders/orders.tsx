@@ -1,9 +1,9 @@
 
-import BoxOrder from "@/cashier/orders/boxOrder";
+import BoxOrder from "@/cashier/components/orders/boxOrder";
 import { Utensils, PaperBag } from "lucide-react";
 import { useState } from "react";
-import type { LiveOrder } from "../interface/liveOrders";
-import { useOrders } from "../hooks/useOrders";
+import type { LiveOrder } from "@/cashier/interface/liveOrders";
+import { useOrders } from "@/cashier/hooks/useOrders";
 
 type Status = {
   status: "All" | "New" | "Preparing" | "Ready";

@@ -1,4 +1,4 @@
-import {ChaierName , ButtonsHeader  }from "@/cashier/components/cashierData"
+import {ChaierName , ButtonsHeader  }from "@/cashier/components/common/cashierData"
 
 
 

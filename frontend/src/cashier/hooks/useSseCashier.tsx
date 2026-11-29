@@ -4,15 +4,17 @@ import { useAuthStore } from "@/accounts/authStore";
 import { api } from "@/app/lib/http";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { toast } from "react-toastify";
-import ToasetNotification from "../components/toasetNotification";
+import ToasetNotification from "../components/common/toasetNotification";
 import type { OrderStatusAndId } from "../interface/orderStatusAndId";
+import { refreshTableBills } from "../utils/refreshTableBills";
 
 export default function useSseCashier() {
     const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.accessToken);
 
     useEffect(() => {
-
+        if (!token)
+            return;
         const ctrl = new AbortController();
 
 
@@ -30,56 +32,28 @@ export default function useSseCashier() {
                 switch (event.event) {
                     case "ORDER_CREATED":
                     case "ORDER_STATUS_UPDATE":
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
+                        void queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
+                        void refreshTableBills(queryClient);
                         break;
                     case "TABLE_ATTENTION_SOLVED":
                     case "TABLE_NEEDS_ATTENTION":
-                        {
-                            queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-                            let tableId: unknown;
-                            try {
-                                tableId = JSON.parse(event.data)?.id;
-                            } catch {
-                                void queryClient.invalidateQueries({
-                                    queryKey: ["cashier", "table"],
-                                });
-                            }
-                            if (typeof tableId === "number") {
-                                void queryClient.invalidateQueries({
-                                    queryKey: ["cashier", "table", tableId, "bill"],
-                                });
-                            }
-                            break;
-                        }
-                    case "TABLE_STATUS_CHANGED": {
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-                        let tableId: unknown;
-                        try {
-                            tableId = JSON.parse(event.data)?.id;
-                        } catch {
-                            void queryClient.invalidateQueries({
-                                queryKey: ["cashier", "table"]
-                            });
-                        }
-                        if (typeof tableId === "number") {
-                            void queryClient.invalidateQueries({
-                                queryKey: ["cashier", "table", tableId, "bill"],
-                            });
-                        }
+                    case "TABLE_STATUS_CHANGED":
+                        void refreshTableBills(queryClient);
                         break;
-                    }
                     case "SESSION_CLOSED":
                     {
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "tables"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] });
-
-                        queryClient.invalidateQueries({ queryKey: ["cashier", "table"] , refetchType: "none" });
+                        void Promise.all([
+                            refreshTableBills(queryClient),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] }),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] }),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "table"],  refetchType: "none" }),
+                        ]);
                         break;
                     }
                     case "ORDER_PAID":
-                        queryClient.invalidateQueries({ queryKey: ["cashier"] });
+                        void queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] });
+                        void queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] });
+                        void refreshTableBills(queryClient);
                         break;
                 }
 
@@ -119,9 +93,11 @@ export default function useSseCashier() {
                     throw new Error("INVALID_CONTENT_TYPE");
                 }
 
-                void queryClient.invalidateQueries({
+                await queryClient.invalidateQueries({
                     queryKey: ["cashier"],
+                    predicate: ({ queryKey }) => queryKey[1] !== "table" && queryKey[1] !== "tables",
                 });
+                await refreshTableBills(queryClient);
             },
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
@@ -137,7 +113,7 @@ export default function useSseCashier() {
 
                 return 3000;
             }
-        });
+        }).catch(() => { ctrl.abort()});
         return () => {
             ctrl.abort();
             toast.clearWaitingQueue({ containerId: "cashier-orders" });

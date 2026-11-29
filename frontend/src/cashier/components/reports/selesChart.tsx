@@ -6,7 +6,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import type { DailySalesSummary } from "../interface/dailySalesSummary";
+import type { DailySalesSummary } from "@/cashier/interface/dailySalesSummary";
 
 
 

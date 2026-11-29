@@ -1,8 +1,8 @@
 import { Utensils, ClipboardClock, Check } from "lucide-react";
 import type { LiveOrder } from "@/cashier/interface/liveOrders";
-import RecordPaymentDrawer from "@/cashier/orders/recordPaymentDrawer";
-import { formatTimeAgo } from "../utils/timeAgo";
-import { countOrderItems } from "../utils/OrderUtils";
+import RecordPaymentDrawer from "@/cashier/components/orders/recordPaymentDrawer";
+import { formatTimeAgo } from "@/cashier/utils/timeAgo";
+import { countOrderItems } from "@/cashier/utils/OrderUtils";
 import {useMarkServed} from "@/cashier/hooks/useMarkServed"
 
 export default function BoxOrder(order: LiveOrder) {

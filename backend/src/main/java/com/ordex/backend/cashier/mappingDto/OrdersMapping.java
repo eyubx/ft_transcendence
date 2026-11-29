@@ -99,10 +99,7 @@ public class OrdersMapping {
         List<Order> order = orderRepository.findBySessionId(sessionId);
 
         if  (order.isEmpty()) {
-            throw new ApiException(
-                    HttpStatus.NOT_FOUND,
-                    "NO_ORDERS_FOUND_FOR_SESSION"
-            );
+            return List.of();
         }
         List<Long> orderIds = order.stream().map(Order::getId).toList();
         List<OrderItem> allItems = loadAndValidateOrderItems(orderIds);
