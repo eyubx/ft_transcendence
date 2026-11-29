@@ -15,12 +15,7 @@ import {
 } from "@/app/components/ui/dialog";
 import { Stepper, StepperItem, StepperSeparator, StepperTrigger } from "@/app/components/ui/stepper";
 import useOrder from "../store/useOrder";
-
-type TrackedOrderItem = {
-  id: number;
-  title: string;
-  quantity: number;
-};
+import type { TrackedOrderItem } from "../types/types";
 
 export default function StatusOrder() {
   const [open, setOpen] = useState(false);

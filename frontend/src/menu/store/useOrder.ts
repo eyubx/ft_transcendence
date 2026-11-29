@@ -75,7 +75,7 @@ export const useOrder = create<OrederActions>()(
                     cartTotal: state.cartTotal - wanted.total,
                 }))),
 
-            hanleCartAdd: (item: orderitem) =>
+            handleCartAdd: (item: orderitem) =>
                 set((state) => {
                     return {
                         items: state.items.map((c) =>
@@ -83,7 +83,7 @@ export const useOrder = create<OrederActions>()(
                                 ? {
                                     ...c,
                                     quantity: c.quantity + 1,
-                                    total: c.total + c.price,
+                                    total: c.total + item.price,
                                 }
 
                                 : c
@@ -103,7 +103,7 @@ export const useOrder = create<OrederActions>()(
                 }
                 ))
             },
-            hanleCartMin: (item: orderitem) =>
+            handleCartMin: (item: orderitem) =>
                 set((state) => {
 
                     return {

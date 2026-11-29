@@ -19,6 +19,12 @@ export type Choicespros = {
   sid: number;
 }
 
+export type TrackedOrderItem = {
+  id: number;
+  title: string;
+  quantity: number;
+};
+
 export type Category = {
   id: number;
   title: string;
@@ -50,8 +56,8 @@ export type countActions = {
 };
 
 export type OrderStatusEvent = {
-    sessionId: number;
-    orderStatusAndIds: OrderStatus[];
+  sessionId: number;
+  orderStatusAndIds: OrderStatus[];
 };
 
 export type OrderStatus = {
@@ -96,9 +102,9 @@ export type OrederActions = {
 
   createOrderItem: (c: Product) => void;
   setTable: (id: number) => void;
-  hanleCartAdd: (item: orderitem) => void;
+  handleCartAdd: (item: orderitem) => void;
   resetorder: () => void;
-  hanleCartMin: (item: orderitem) => void;
+  handleCartMin: (item: orderitem) => void;
   submit: (setOpen: React.Dispatch<React.SetStateAction<boolean>>) => void;
   dinIn: () => void;
   takeAway: () => void;
