@@ -9,13 +9,22 @@ export async function refreshTableBills(queryClient: QueryClient) {
     });
 
     const tables = queryClient.getQueryState<RestaurantTables>(["cashier", "tables"]);
-    // A failed or superseded refresh must not use old occupancy data.
     if (tables?.status !== "success" || tables.fetchStatus !== "idle") return;
 
     await queryClient.invalidateQueries({
         queryKey: ["cashier", "table"],
-        predicate: ({ queryKey }) => tables.data?.tables.some(
-            (table) => table.id === queryKey[2] && table.status,
-        ) ?? false,
+        predicate: (query) => {
+
+            const tableId = query.queryKey[2];
+
+            for (const table of tables.data?.tables ?? []) {
+
+                if (table.id === tableId && table.status) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     });
 }
