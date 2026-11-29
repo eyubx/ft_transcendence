@@ -52,7 +52,6 @@ public class OrderService {
                 Order orderEntity = new Order();
                 List<OrderItem> newOrderItem = new ArrayList<>();
 
-
                 Session session = sessionRepository.findById(order.sessionId())
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
                 
