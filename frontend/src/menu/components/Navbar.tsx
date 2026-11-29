@@ -50,7 +50,7 @@ function Navbar() {
   const { mutate: callWaiter } = useMutation({
     mutationFn: async (tableId: number) => {
       if (cooldown > 0) return;
-
+      
       const res = await api.put(`/menu/tables/needattention/${tableId}`);
       return res.data;
 

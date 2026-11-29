@@ -48,7 +48,7 @@ public class ProfileService {
             throw new ApiException(HttpStatus.NOT_FOUND, "User not found");
         }
         UserProfile profile = user.getUserProfile();
-        String fullAvatarUrl = LocalUploadService.buildPublicUrl("avatars", profile.getAvatarPath());
+        String fullAvatarUrl = localUploadService.buildPublicUrl("avatars", profile.getAvatarPath());
         boolean isOnline = user.isOnline(jwtDuration);
         return new ProfileResponse(
                 user.getId(),

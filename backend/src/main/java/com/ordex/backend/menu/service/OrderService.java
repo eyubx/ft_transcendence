@@ -1,6 +1,7 @@
 package com.ordex.backend.menu.service;
 
 import org.springframework.stereotype.Service;
+import com.ordex.backend.common.repository.OrderItemRepository;
 import com.ordex.backend.common.repository.OrderRepository;
 import com.ordex.backend.common.repository.ProductRepository;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
@@ -16,11 +17,12 @@ import com.ordex.backend.common.enums.OrderType;
 import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.menu.api.dto.*;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.*;
 
 @Service
@@ -29,9 +31,21 @@ public class OrderService {
         private final ProductRepository productRepository;
         private final SupplementProductRepository supplementProductRepository;
         private final OrderRepository orderRepository;
+        private final OrderItemRepository orderItemRepository;
         private final SessionRepository sessionRepository;
         private final RestaurantTableRepository restaurantTableRepository;
         private final ApplicationEventPublisher eventPublisher;
+
+        @Transactional(readOnly = true)
+        public Map<Long, List<TrackedOrderItem>> getTrackedOrderItems(long waiterId, long sessionId) {
+                Map<Long, List<TrackedOrderItem>> itemsByOrder = new HashMap<>();
+                for (OrderItem item : orderItemRepository.findForOpenMenuSession(sessionId, waiterId)) {
+                        itemsByOrder.computeIfAbsent(item.getOrder().getId(), id -> new ArrayList<>())
+                                        .add(new TrackedOrderItem(item.getId(), item.getProduct().getTitle(),
+                                                        item.getQuantity()));
+                }
+                return itemsByOrder;
+        }
 
         @Transactional
         public InnerOrderService createOrder(Long waiterId, OrderRequest order) {
@@ -88,7 +102,7 @@ public class OrderService {
                 } else
                         orderEntity.setTable(null);
                 orderRepository.save(orderEntity);
-               
+
                 eventPublisher.publishEvent(new SseEvent(waiterId,
                                 List.of(UserRole.CHEF, UserRole.CASHIER, UserRole.MANAGER), EventType.ORDER_CREATED,
                                 new SseOrderStatusChanged(

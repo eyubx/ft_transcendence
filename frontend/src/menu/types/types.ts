@@ -19,6 +19,12 @@ export type Choicespros = {
   sid: number;
 }
 
+export type TrackedOrderItem = {
+  id: number;
+  title: string;
+  quantity: number;
+};
+
 export type Category = {
   id: number;
   title: string;
@@ -49,6 +55,29 @@ export type countActions = {
   reset: () => void;
 };
 
+export type OrderStatusEvent = {
+  sessionId: number;
+  orderStatusAndIds: OrderStatus[];
+};
+
+export type OrderStatus = {
+  orderId: number;
+  status: string;
+  message: string;
+  type: string;
+  tableName: string | null;
+};
+
+export type OrderStatusStore = {
+  sessionId: string | null;
+  orders: OrderStatus[];
+  setSession: (sessionId: string | null) => void;
+  updateOrders: (orders: OrderStatus) => void;
+  clearOrders: () => void;
+};
+
+
+
 export type chat = {
   id: string | number,
   role: "user" | "assistant",
@@ -65,6 +94,7 @@ export type ResponseTable = {
 export type OrederActions = {
   total: number;
   items: orderitem[];
+  cartTotal: number;
   tableId: number;
   addItem: (item: orderitem) => void;
   remouveItem: (wanted: orderitem) => void;
@@ -72,9 +102,9 @@ export type OrederActions = {
 
   createOrderItem: (c: Product) => void;
   setTable: (id: number) => void;
-  hanleCartAdd: (item: orderitem) => void;
+  handleCartAdd: (item: orderitem) => void;
   resetorder: () => void;
-  hanleCartMin: (item: orderitem) => void;
+  handleCartMin: (item: orderitem) => void;
   submit: (setOpen: React.Dispatch<React.SetStateAction<boolean>>) => void;
   dinIn: () => void;
   takeAway: () => void;

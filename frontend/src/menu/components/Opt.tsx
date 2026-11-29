@@ -1,6 +1,5 @@
 
 import { api } from "@/app/lib/http";
-// import { useEffect, useState } from "react";
 import type { SupplementProduct, props } from "../types/types";
 import { useSupplement } from "../store/useSupplement";
 import { useQuery } from "@tanstack/react-query";

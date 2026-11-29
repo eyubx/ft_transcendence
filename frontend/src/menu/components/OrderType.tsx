@@ -22,8 +22,8 @@ function OrderType() {
     const handleSwitch = () => {
         navigate("/accounts/switch", { replace: true });
     }
-const handleLogout = async () => {
-            await logout();
+    const handleLogout = async () => {
+        await logout();
         navigate("/accounts/switch", { replace: true });
     };
     const takeAwaySession = async () => {

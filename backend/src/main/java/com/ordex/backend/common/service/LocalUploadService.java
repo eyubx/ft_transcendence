@@ -1,11 +1,5 @@
 package com.ordex.backend.common.service;
 
-import org.apache.tika.Tika;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -15,33 +9,47 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import java.util.UUID;
-
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tika.Tika;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 @Slf4j
 public class LocalUploadService {
 
+    @Value("${app.url}")
+    private String baseUrl;
 
     private static final Tika TIKA = new Tika();
-    
     private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
-            "image/jpeg",
-            "image/png",
-            "image/gif",
-            "image/webp",
-            "image/apng"
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "image/apng"
     );
 
     private final Path avatarDir;
     private final Path productDir;
 
-    public LocalUploadService(@Value("${app.upload.root-dir}") String rootDir) throws IOException {
-        this.avatarDir = Paths.get(rootDir, "avatars").toAbsolutePath().normalize();
-        this.productDir = Paths.get(rootDir, "products").toAbsolutePath().normalize();
+    public LocalUploadService(
+        @Value("${app.upload.root-dir}") String rootDir
+    ) throws IOException {
+        this.avatarDir = Paths.get(rootDir, "avatars")
+            .toAbsolutePath()
+            .normalize();
+        this.productDir = Paths.get(rootDir, "products")
+            .toAbsolutePath()
+            .normalize();
     }
 
-    public String replaceAvatar(MultipartFile file, String oldFileName) throws IOException {
+    public String replaceAvatar(
+        MultipartFile file,
+        String oldFileName
+    ) throws IOException {
         if (oldFileName != null && !oldFileName.isBlank()) {
             Files.deleteIfExists(avatarDir.resolve(oldFileName).normalize());
         }
@@ -55,7 +63,11 @@ public class LocalUploadService {
         if (!newPath.startsWith(avatarDir)) {
             throw new IllegalArgumentException("Invalid file path");
         }
-        Files.copy(file.getInputStream(), newPath, StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(
+            file.getInputStream(),
+            newPath,
+            StandardCopyOption.REPLACE_EXISTING
+        );
         return fileName;
     }
 
@@ -64,7 +76,8 @@ public class LocalUploadService {
         if (file.getSize() > 5 * 1024 * 1024) {
             throw new IllegalArgumentException("Image must be at most 5 MB.");
         }
-        String fileName = UUID.randomUUID() + getSafeExtension(file.getOriginalFilename());
+        String fileName =
+            UUID.randomUUID() + getSafeExtension(file.getOriginalFilename());
         Files.createDirectories(productDir);
         Path target = productDir.resolve(fileName);
         try (InputStream input = file.getInputStream()) {
@@ -86,35 +99,46 @@ public class LocalUploadService {
         try {
             if (image.contains("/")) {
                 String path = URI.create(image).getPath();
-                if (path == null || !path.startsWith("/uploads/products/")) return;
+                if (
+                    path == null || !path.startsWith("/uploads/products/")
+                ) return;
                 fileName = path.substring("/uploads/products/".length());
             }
-            if (!fileName.matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(?:jpg|jpeg|png|webp)")) return;
+            if (
+                !fileName.matches(
+                    "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\.(?:jpg|jpeg|png|webp)"
+                )
+            ) return;
             Files.deleteIfExists(productDir.resolve(fileName));
         } catch (IllegalArgumentException | IOException exception) {
             log.warn("Could not remove product image {}", fileName, exception);
         }
     }
 
-    public static String buildPublicUrl(String folder, String fileName) {
+    public String buildPublicUrl(String folder, String fileName) {
         if (fileName == null || fileName.isBlank()) {
             return null;
         }
-        return ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/uploads/")
-                .path(folder)
-                .path("/")
-                .path(fileName)
-                .toUriString();
+
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(
+            baseUrl
+        ).pathSegment("uploads");
+        if (folder != null && !folder.isBlank()) {
+            builder.pathSegment(folder);
+        }
+        return builder.pathSegment(fileName).toUriString();
     }
 
     private String getSafeExtension(String original) {
-        if (original == null || !original.contains("."))
-            return ".png";
-        String ext = original.substring(original.lastIndexOf(".")).toLowerCase();
+        if (original == null || !original.contains(".")) return ".png";
+        String ext = original
+            .substring(original.lastIndexOf("."))
+            .toLowerCase();
         return switch (ext) {
             case ".jpg", ".jpeg", ".png", ".webp" -> ext;
-            default -> throw new IllegalArgumentException("Unsupported image type");
+            default -> throw new IllegalArgumentException(
+                "Unsupported image type"
+            );
         };
     }
 
@@ -124,14 +148,21 @@ public class LocalUploadService {
         }
 
         try (InputStream inputStream = file.getInputStream()) {
-            String detectedMimeType = TIKA.detect(inputStream, file.getOriginalFilename());
+            String detectedMimeType = TIKA.detect(
+                inputStream,
+                file.getOriginalFilename()
+            );
 
             if (!ALLOWED_MIME_TYPES.contains(detectedMimeType)) {
-                throw new IllegalArgumentException("Unsupported file type: " + detectedMimeType);
+                throw new IllegalArgumentException(
+                    "Unsupported file type: " + detectedMimeType
+                );
             }
-
         } catch (IOException e) {
-            throw new RuntimeException("Failed to read file stream for validation.", e);
+            throw new RuntimeException(
+                "Failed to read file stream for validation.",
+                e
+            );
         }
     }
 }

@@ -100,6 +100,7 @@ public class ProductService {
             eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER),
                     EventType.DELETE_PRODUCT, new SseProductDeleted(product.getId(), product.getTitle())));
         }
+        eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER), EventType.DELETE_PRODUCT, product));
     }
 
     private Product findActiveProduct(Long id) {
@@ -184,7 +185,7 @@ public class ProductService {
                 uploadService.deleteProductImage(status == STATUS_COMMITTED ? previousImage : fileName);
             }
         });
-        String publicUrl = LocalUploadService.buildPublicUrl("products", fileName);
+        String publicUrl = uploadService.buildPublicUrl("products", fileName);
         if (publicUrl.length() > 255) {
             throw new ApiValidationException(Map.of("image", "The public image URL exceeds 255 characters."));
         }

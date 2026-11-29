@@ -42,7 +42,7 @@ function ChatWidget({ sessionId }: { sessionId: string }) {
     <>
       {open &&
         <div className=" fixed bottom-4 right-4 z-40 flex h-[min(520px,calc(100dvh-6rem))] w-[calc(100vw-2rem)] max-w-sm flex-col rounded-2xl bg-[#fffaf4] shadow-[0_18px_45px_rgba(36,27,22,0.2)] sm:bottom-6 sm:right-6">
-          <div className="flex  justify-between rounded-t-2xl bg-[#000000] p-4 text-lg font-semibold text-white">
+          <div className="flex  justify-between rounded-t-2xl bg-stock- p-4 text-lg font-semibold text-white">
             <h1>chat</h1>
             <button onClick={() => setOpen(false)} >x</button>
           </div>
