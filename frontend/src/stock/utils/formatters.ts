@@ -28,10 +28,12 @@ export function formatPrice(price: number | null) {
   return PRICE_FORMATTER.format(price ?? 0);
 }
 
+const asUtc = (d: string) => new Date(d.endsWith("Z") ? d : d + "Z");
+
 export function formatDateMovement(date: string) {
-  return DATE_FORMATTER.format(new Date(date));
+  return DATE_FORMATTER.format(asUtc(date));
 }
 
 export function formatTime(date: string) {
-  return TIME_FORMATTER.format(new Date(date));
+  return TIME_FORMATTER.format(asUtc(date));
 }

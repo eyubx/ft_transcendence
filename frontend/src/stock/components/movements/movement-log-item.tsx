@@ -32,7 +32,9 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
         : "text-blue-600";
 
   const date = formatDateMovement(movement.createdAt);
+
   const time = formatTime(movement.createdAt);
+
   const dateLabel = `${date} at ${time}`;
 
   const triggeredBy = movement.createdByUsername
