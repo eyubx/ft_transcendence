@@ -10,7 +10,7 @@ db:
 
 backend:
 	make db
-	docker compose up -d mailpit rag rag_db
+	docker compose up -d mailpit 
 	backend/mvnw -f backend/ spring-boot:run
 
 clean :
