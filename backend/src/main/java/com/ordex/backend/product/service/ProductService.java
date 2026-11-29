@@ -36,6 +36,7 @@ import com.ordex.backend.common.repository.SupplementRepository;
 import com.ordex.backend.common.repository.SupplementProductRepository;
 import com.ordex.backend.common.service.LocalUploadService;
 import com.ordex.backend.common.sse.event.SseEvent;
+import com.ordex.backend.common.sse.dto.SseProductDeleted;
 import com.ordex.backend.product.dto.ProductRequest;
 import com.ordex.backend.product.dto.ProductResponse;
 
@@ -96,8 +97,9 @@ public class ProductService {
         if (product.getDeletedAt() == null) {
             product.setDeletedAt(LocalDateTime.now());
             eventPublisher.publishEvent(new ProductCatalogChanged());
+            eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER),
+                    EventType.DELETE_PRODUCT, new SseProductDeleted(product.getId(), product.getTitle())));
         }
-        eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER), EventType.DELETE_PRODUCT, product));
     }
 
     private Product findActiveProduct(Long id) {

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useAuthStore } from "@/accounts/authStore";
 import { api } from "@/app/lib/http";
+import { toast } from "@/app/components/ui/toast";
 
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
@@ -21,6 +22,24 @@ export default function useSseKitchen() {
             signal: controller.signal,
             openWhenHidden: true,
             onmessage(event) {
+                if (event.event === "DELETE_PRODUCT") {
+                    try {
+                        const product = JSON.parse(event.data) as {
+                            productId: number;
+                            title: string;
+                        } | null;
+                        if (!product || typeof product.productId !== "number" || typeof product.title !== "string") return;
+
+                        toast.add({
+                            title: "Product deleted",
+                            description: `${product.title} was removed from the menu.`,
+                            type: "info",
+                        });
+                    } catch {
+                        return;
+                    }
+                }
+
                 if (event.event === "ORDER_CREATED" ||
                     event.event === "ORDER_STATUS_UPDATE") {
                     void Promise.all([
