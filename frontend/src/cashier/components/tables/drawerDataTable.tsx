@@ -7,7 +7,7 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from"@/app/components/ui/drawer";
-import PrintBill from"@/cashier/components/printBill";
+import PrintBill from"@/cashier/components/common/printBill";
 import {
   Accordion,
   AccordionContent,
@@ -18,12 +18,12 @@ import type {OrdersInfo} from"@/cashier/interface/ordersInfo";
 import {BellRing, Check, X} from"lucide-react";
 import { useSessionBill } from"@/cashier/hooks/useSessionBill";
 import type { OrderItem } from"@/cashier/interface/orderItem";
-import { countOrderItems } from"../utils/OrderUtils";
+import { countOrderItems } from"@/cashier/utils/OrderUtils";
 import type {TablesProps} from"@/cashier/type/TablesProps";
 import { useState } from"react";
 import { formatTimeAgo } from"@/cashier/utils/timeAgo";
-import useTablesAttention from"../hooks/useTablesAttention";
-import { useMakeTablePaid } from"../hooks/useMakeTablePaid";
+import useTablesAttention from"@/cashier/hooks/useTablesAttention";
+import { useMakeTablePaid } from"@/cashier/hooks/useMakeTablePaid";
 
 export function OrderDetails(orderItem: OrderItem) {
     return (

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Outlet } from "react-router";
-import ButtonDashboard from "@/cashier/components/buttonDashboard";
-import HeaderLayout from "@/cashier/components/Header";
-import { ButtonExit } from "./components/buttonDashboard";
+import ButtonDashboard from "@/cashier/components/common/buttonDashboard";
+import HeaderLayout from "@/cashier/components/common/Header";
+import { ButtonExit } from "./components/common/buttonDashboard";
 import useSseCashier from "./hooks/useSseCashier";
 import { useRestaurentTables } from "./hooks/useRestaurentTables";
 import { useControleTable } from "./store/useControleTable";
@@ -62,8 +62,8 @@ export default function TerminalLayout() {
         stacked
         className="bottom-20! md:bottom-4!"
         containerId={TOAST_CONTAINER_ID}
-        position="top-center"
-        autoClose={3000}
+        position="bottom-left"
+        autoClose={2000}
         limit={5}
         newestOnTop
         hideProgressBar

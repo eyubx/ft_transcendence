@@ -2,9 +2,9 @@ import { useState } from "react";
 import { CalendarDays, Check, ClipboardList, Download, Wallet } from "lucide-react";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/app/components/ui/popover";
 import TableReportOrder from "./tableReportOrder";
-import { useDailySalesSummary } from "../hooks/useDailySalesSummary";
-import { useExportOrdersCsv } from "../hooks/useExportOrdersCsv";
-import type { ReportDateRange } from "../interface/dailySalesSummary";
+import { useDailySalesSummary } from "@/cashier/hooks/useDailySalesSummary";
+import { useExportOrdersCsv } from "@/cashier/hooks/useExportOrdersCsv";
+import type { ReportDateRange } from "@/cashier/interface/dailySalesSummary";
 import SalesChart from "./selesChart";
 
 const TODAY_RANGE: ReportDateRange = { startDate: "", endDate: "" };

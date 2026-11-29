@@ -38,6 +38,13 @@ public class OrderService {
                 Order orderEntity = new Order();
                 List<OrderItem> newOrderItem = new ArrayList<>();
 
+                Session session = sessionRepository.findById(order.sessionId())
+                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
+                
+                if (session.getEndedAt() != null || (order.type() == OrderType.DINE_IN && (session.getTable() == null || session.getTable().getId() != order.table())))
+                        throw new ApiException(HttpStatus.BAD_REQUEST, "Session is not valid for this table");
+                if (session.getWaiterStaffAccount().getUser().getId() != waiterId)
+                        throw new ApiException(HttpStatus.FORBIDDEN, "You are not the waiter of this session");
                 for (OrderItemRequest item : order.items()) {
                         if (item.quantity() == null || item.quantity() < 1) {
                                 throw new ApiException(HttpStatus.BAD_REQUEST, "QUANTITY_MUST_BE_POSITIVE");
@@ -70,10 +77,7 @@ public class OrderService {
                         orderItem.setPrice(product.getPrice());
                         newOrderItem.add(orderItem);
                 }
-                orderEntity.setItems(newOrderItem);
-
-                Session session = sessionRepository.findById(order.sessionId())
-                                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Session not found"));
+                orderEntity.setItems(newOrderItem);                
                 orderEntity.setSession(session);
                 orderEntity.setStatus(OrderStatus.IDLE);
                 orderEntity.setType(order.type().equals(OrderType.DINE_IN) ? OrderType.DINE_IN : OrderType.TAKEAWAY);

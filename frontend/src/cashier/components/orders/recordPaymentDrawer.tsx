@@ -12,8 +12,8 @@ import { ArrowUpRight, ReceiptText, X } from "lucide-react";
 import type { LiveOrder } from "@/cashier/interface/liveOrders";
 import type { OrderItem } from "@/cashier/interface/orderItem";
 import useMarkPaidTakeaway from "@/cashier/hooks/useMarkPaidTakeaway"
-import PrintBill from "../components/printBill";
-import { countOrderItems } from "../utils/OrderUtils";
+import PrintBill from "../common/printBill";
+import { countOrderItems } from "../../utils/OrderUtils";
 import { cn } from "cn";
 
 type RecordPaymentDrawerProps = {
