@@ -6,4 +6,9 @@ data.sql
 order.json
 node_modules/
 ft_transcendence.pdf
-
+backend/target/
+backend/uploads/
+frontend/dist/
+.pnpm-store/
+.pytest_cache/
+uploads/

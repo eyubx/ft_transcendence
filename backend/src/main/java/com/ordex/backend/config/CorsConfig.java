@@ -14,6 +14,10 @@ public class CorsConfig {
 
     @Value("${app.upload.root-dir}")
     private String staticFolder;
+
+    @Value("${app.url}")
+    private String appUrl;
+
     @Bean
     public WebMvcConfigurer corsConfigurer() {
 
@@ -23,7 +27,7 @@ public class CorsConfig {
             public void addCorsMappings(CorsRegistry registry) {
 
                 registry.addMapping("/**")
-                        .allowedOrigins("https://localhost:8443")
+                        .allowedOrigins(appUrl)
                         .allowedMethods(
                                 "GET",
                                 "POST",

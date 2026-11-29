@@ -14,8 +14,8 @@ import org.springframework.web.util.HtmlUtils;
 public class EmailService {
     private final JavaMailSender mailSender;
 
-    @Value("${app.frontend-url}")
-    private String frontendUrl;
+    @Value("${app.url}")
+    private String appUrl;
 
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
@@ -24,7 +24,7 @@ public class EmailService {
     @Async
     public void sendOnboardingLink(String to, String name, String token) {
         try {
-            String onboardingLink = frontendUrl + "/accounts/onboarding?token=" + token;
+            String onboardingLink = appUrl + "/accounts/onboarding?token=" + token;
             String textBody = """
                     Hello %s,
                     Your Ordex account is ready. Set your password and PIN here:

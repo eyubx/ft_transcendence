@@ -1,23 +1,4 @@
-setup:
-	./setup.sh
-	@echo "Setup completed! Please run: source ~/.zshrc"
-
-build:
-	docker compose build backend
-
-db:
-	docker compose up -d db adminer
-
-backend:
-	make db
-	docker compose up -d mailpit rag rag_db
-	backend/mvnw -f backend/ spring-boot:run
-
-clean :
-	backend/mvnw -f backend/ spring-boot:run clean compile
-
-frontend:
-	pnpm -C frontend run dev
+all: up
 
 up:
 	docker compose up --build -d
@@ -25,7 +6,9 @@ up:
 down:
 	docker compose down
 
-nukedb:
+fclean:
 	docker compose down -v
 
-.PHONY: frontend backend
+re: fclean up
+
+.PHONY: all up down fclean re

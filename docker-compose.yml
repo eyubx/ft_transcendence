@@ -7,23 +7,28 @@ services:
     build:
       context: ./web
       dockerfile: Dockerfile
+      args:
+        DOMAIN: ${DOMAIN:-localhost}
     ports:
       - "8443:443"
-    networks:
-      - ordex
     depends_on:
       - backend
       - frontend
+    restart: unless-stopped
+    volumes:
+      - uploads:/var/www/uploads:ro
+    networks:
+      - ordex
+
   frontend:
     hostname: frontend
     container_name: frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    # ports:
-    #   - "80:80"
-    # depends_on:
-    #   - backend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    restart: unless-stopped
     networks:
       - ordex
 
@@ -33,20 +38,36 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    # ports:
-    #   - "8080:80"
+    volumes:
+      - uploads:/app/uploads
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
-      SPRING_DATASOURCE_USERNAME: ${DB_USER}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      JWT_SECRET: ${JWT_SECRET:-}
+      APP_URL: ${APP_URL:?}
+      DB_HOST: db                  # Docker-specific value, overrides .env's localhost
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:?}
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      DDL_AUTO: ${DDL_AUTO:-update}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_ISSUER: ${JWT_ISSUER:-ordex}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-1h}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-30d}
+      UPLOAD_DIR: /app/uploads     # must match the volume mount path
+      MAIL_HOST: ${MAIL_HOST:-mail}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       RAG_BASE_URL: ${RAG_BASE_URL:-http://rag:9090}
-      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:-}
+      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:?}
       INITIAL_TABLE_COUNT: ${INITIAL_TABLE_COUNT:-0}
     depends_on:
       db:
         condition: service_healthy
+      rag:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
     networks:
       - ordex
 
@@ -68,18 +89,18 @@ services:
     volumes:
       - ./rag:/app:ro
     environment:
-      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:-}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:?}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
       GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
       EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-768}
       GEMINI_GENERATION_MODEL: ${GEMINI_GENERATION_MODEL:-gemini-3.1-flash-lite}
       GEMINI_TEMPERATURE: ${GEMINI_TEMPERATURE:-0.2}
       RAG_SIMILARITY_THRESHOLD: ${RAG_SIMILARITY_THRESHOLD:-0.60}
       RAG_DB_HOST: rag_db
-      RAG_DB_PORT: "5432"
-      RAG_DB_NAME: ${RAG_DB_NAME:-rag_db}
-      RAG_DB_USER: ${RAG_DB_USER:-ordex_rag}
-      RAG_DB_PASSWORD: ${RAG_DB_PASSWORD:-}
+      RAG_DB_PORT: ${RAG_DB_PORT:-5432}
+      RAG_DB_NAME: ${RAG_DB_NAME:?}
+      RAG_DB_USER: ${RAG_DB_USER:?}
+      RAG_DB_PASSWORD: ${RAG_DB_PASSWORD:?}
     depends_on:
       rag_db:
         condition: service_healthy
@@ -96,9 +117,9 @@ services:
     container_name: rag_db
     image: pgvector/pgvector:0.8.7-pg17-bookworm
     environment:
-      POSTGRES_DB: ${RAG_DB_NAME:-rag_db}
-      POSTGRES_USER: ${RAG_DB_USER:-ordex_rag}
-      POSTGRES_PASSWORD: ${RAG_DB_PASSWORD:-}
+      POSTGRES_DB: ${RAG_DB_NAME:?}
+      POSTGRES_USER: ${RAG_DB_USER:?}
+      POSTGRES_PASSWORD: ${RAG_DB_PASSWORD:?}
     volumes:
       - rag_db_data:/var/lib/postgresql/data
     healthcheck:
@@ -113,11 +134,9 @@ services:
     image: postgres:17-alpine
     container_name: ordex_postgres
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_USER: ${DB_USER:?}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -127,6 +146,7 @@ services:
       retries: 5
     networks:
       - ordex
+# to be removed in dev
   adminer:
     image: dockette/adminer:latest
     container_name: local-adminer
@@ -138,6 +158,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+# ---------------------------
   mailpit:
     container_name: mail
     image: axllent/mailpit
@@ -146,11 +167,13 @@ services:
     ports:
       - "8025:8025"   # web UI
       - "1025:1025"   # SMTP
+
 networks:
   ordex:
     name: ordex
     driver: bridge
 
 volumes:
+  uploads:
   db_data:
   rag_db_data:

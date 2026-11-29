@@ -11,7 +11,7 @@ RUN if [ ! -f /etc/nginx/certs/fullchain.pem ] || [ ! -f /etc/nginx/certs/privke
       openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
         -keyout /etc/nginx/certs/privkey.pem \
         -out /etc/nginx/certs/fullchain.pem \
-        -subj "/CN=${DOMAIN}"; \
+        -subj "/CN=${DOMAIN}" \
+        -addext "subjectAltName=DNS:${DOMAIN}"; \
     fi
-RUN mkdir -p /var/www/uploads/uploads /var/www/uploads/products
 EXPOSE 443
