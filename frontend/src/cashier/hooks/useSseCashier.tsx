@@ -46,7 +46,7 @@ export default function useSseCashier() {
                             refreshTableBills(queryClient),
                             queryClient.invalidateQueries({ queryKey: ["cashier", "orders"] }),
                             queryClient.invalidateQueries({ queryKey: ["cashier", "reports"] }),
-                            queryClient.invalidateQueries({ queryKey: ["cashier", "table"], refetchType: "none" }),
+                            queryClient.invalidateQueries({ queryKey: ["cashier", "table"]}),
                         ]);
                         break;
                     }
