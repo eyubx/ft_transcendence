@@ -32,7 +32,6 @@ export default function useMenu() {
             onmessage(event) {
 
                 if (!isCurrentConnection()) return;
-
                 switch (event.event) {
                     case "ORDER_STATUS_UPDATE": {
                         const data: OrderStatusEvent = JSON.parse(event.data);
@@ -86,6 +85,7 @@ export default function useMenu() {
             onclose() {
                 throw new Error("SSE connection closed unexpectedly");
             },
+
             onerror(error) {
                 if (
                     error.message === "HTTP_ERROR_401" ||
@@ -97,7 +97,6 @@ export default function useMenu() {
 
                 return 3000;
             }
-        
         }).catch(() => { ctrl.abort()});
         return () => {
             ctrl.abort();
