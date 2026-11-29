@@ -136,12 +136,19 @@ public class CashierServiceImpl implements CashierService {
         if (orders.isEmpty())
             throw new ApiException(HttpStatus.NOT_FOUND, "NO_ORDER_FOUND PAY_REJECTED");
 
-        if (orders.stream().anyMatch(order ->  order.getStatus() == OrderStatus.UNKNOWN || order.getStatus() == OrderStatus.IDLE || order.getStatus() == OrderStatus.PREPARING)) {
+        if (orders.stream().anyMatch(order -> order.getStatus() != OrderStatus.PAID
+                && order.getStatus() != OrderStatus.FAILED
+                && order.getStatus() != OrderStatus.PREPARED
+                && order.getStatus() != OrderStatus.SERVED)) {
             throw new ApiException(HttpStatus.CONFLICT, "PAY_REJECTED");
         }
         List<Order> payableOrders = orders.stream()
-                .filter(order -> order.getStatus() == OrderStatus.PREPARED || order.getStatus() == OrderStatus.SERVED)
+                .filter(order -> order.getStatus() == OrderStatus.PREPARED
+                        || order.getStatus() == OrderStatus.SERVED)
                 .toList();
+        if (payableOrders.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "PAY_REJECTED");
+        }
 
         Map<Long, BigDecimal> orderSubtotals = ordersMapping.calculateOrderTotal(
                 payableOrders.stream().map(order -> order.getId()).toList());
@@ -284,10 +291,9 @@ public class CashierServiceImpl implements CashierService {
         else {
             List<UserRole> roles = List.of(UserRole.CASHIER, UserRole.MANAGER, UserRole.WAITER);
 
-            long countSession = orderRepository.countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(
-                    order.getSession().getId(), List.of(OrderStatus.PAID, OrderStatus.FAILED, OrderStatus.UNKNOWN));
-            if (countSession == 0)
-                throw new ApiException(HttpStatus.CONFLICT, "REFUSE_PAYED_ORDER_BECAUSE_NO_SESSION_EXISTS");
+            if (session.getEndedAt() != null) {
+                throw new ApiException(HttpStatus.CONFLICT, "SESSION_IS_ALREADY_ENDED");
+            }
             StaffAccount cashier = getCashierStaffAccount(cashierId);
 
             order.setStatus(OrderStatus.PAID);
@@ -295,6 +301,8 @@ public class CashierServiceImpl implements CashierService {
             order.setCashierAccount(cashier);
             recordOrderAmount(order);
 
+            long countSession = orderRepository.countBySession_IdAndSession_EndedAtIsNullAndStatusNotIn(
+                    session.getId(), List.of(OrderStatus.PAID, OrderStatus.FAILED, OrderStatus.UNKNOWN));
             if (countSession == 0) {
                 RestaurantTable table = order.getTable();
 
