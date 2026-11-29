@@ -15,7 +15,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
+@PreAuthorize("hasAnyAuthority('MANAGER')")
 @RequestMapping("/api/stock/products/supplements")
 @RequiredArgsConstructor
 public class ProductSupplementController {

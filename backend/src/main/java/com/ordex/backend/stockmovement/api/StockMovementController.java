@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Validated
 @RequestMapping("/api/stock/movements")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
+@PreAuthorize("hasAnyAuthority('MANAGER')")
 public class StockMovementController {
 
     private static final int MAX_PAGE_SIZE = 100;

@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Validated
 @RequestMapping("/api/stock/ingredients")
+@PreAuthorize("hasAnyAuthority('MANAGER')")
 @RequiredArgsConstructor
 public class IngredientsController {
 
@@ -47,7 +48,6 @@ public class IngredientsController {
     private final IngredientService ingredientService;
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
     public ResponseEntity<Page<IngredientResponse>> getIngredients(
             @RequestParam(defaultValue = "0")
             @Min(value = 0, message = "Page cannot be negative") int page,
@@ -67,13 +67,11 @@ public class IngredientsController {
     }
 
     @GetMapping("/stats")
-    @PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
     public ResponseEntity<InventoryStatsResponse> getInventoryStats() {
         return ResponseEntity.ok(ingredientService.getInventoryStats());
     }
 
     @GetMapping("/expiring")
-    @PreAuthorize("hasAnyAuthority('MANAGER', 'CHEF')")
     public ResponseEntity<ExpiringIngredientsResponse> getExpiringIngredients(
             @RequestParam(defaultValue = DEFAULT_EXPIRING_WINDOW_DAYS)
             @Min(value = 1, message = "Window must be at least 1 day")
@@ -87,7 +85,6 @@ public class IngredientsController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<IngredientResponse> createIngredient(
             @Valid @RequestBody CreateIngredientRequest request,
             @AuthenticationPrincipal Long actorId) {
@@ -97,7 +94,6 @@ public class IngredientsController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<IngredientResponse> updateIngredient(
             @PathVariable @Positive(message = "Ingredient ID must be positive") Long id,
             @Valid @RequestBody UpdateIngredientRequest request,
@@ -107,7 +103,6 @@ public class IngredientsController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('MANAGER')")
     public ResponseEntity<Void> archiveIngredient(
             @PathVariable @Positive(message = "Ingredient ID must be positive") Long id) {
 
