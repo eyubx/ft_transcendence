@@ -4,7 +4,6 @@ import { persist } from "zustand/middleware"
 import type { orderitem, OrederActions } from "../types/types";
 import type { Product } from "../types/types";
 import { useCountNote } from "./useCountNote";
-// import { useSupplementPrice } from "./useSupplementPrice";
 import { useSupplement } from "./useSupplement";
 import { omit, isEqual } from "lodash";
 import { useOrderStatus } from "./useOrderStatus";
@@ -34,13 +33,14 @@ export const useOrder = create<OrederActions>()(
                 }))),
 
             updateItem: (item, num) => {
+                console.log("num : " , num),
                 (set((state) => (
                     {
                         items: state.items.map((c) => (
                             c.cartId === item.cartId ? {
                                 ...c,
                                 quantity: c.quantity + num,
-                                total: c.total + item.price
+                                total: c.total + (item.price * num)
                             } : c)),
                         total: state.total + item.price
                     })))

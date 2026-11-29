@@ -1,7 +1,6 @@
-import Steps from "rc-steps";
 import "rc-steps/assets/index.css";
 import "./StatusOrder.css";
-import { Check, ChefHat, Clock, ReceiptText, ShoppingBag, Utensils, X } from "lucide-react";
+import {  ReceiptText,} from "lucide-react";
 import { useOrderStatus } from "../store/useOrderStatus";
 
 import {
@@ -12,9 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/app/components/ui/dialog";
-import { Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger } from "@/app/components/ui/stepper";
-import { data } from "react-router";
-
+import { Stepper, StepperItem, StepperSeparator, StepperTrigger } from "@/app/components/ui/stepper";
 
 
 export default function StatusOrder() {
@@ -48,9 +45,9 @@ export default function StatusOrder() {
           </DialogDescription>
         </DialogHeader>
         {orders.length !== 0 ? (
-          
+
           orders.map((order) => {
-            
+
             const currentStep =
             order.status === "IDLE" ? 1 :
             order.status === "PREPARING" ? 2 :
@@ -88,7 +85,7 @@ export default function StatusOrder() {
             </div>
           );
         })
-        
+
       ) : (
 <div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
             <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-orange-50 text-[#e85d2a]">
@@ -100,7 +97,7 @@ export default function StatusOrder() {
             </p>
           </div>
       )
-        
+
         }
 
 

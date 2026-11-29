@@ -32,16 +32,21 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findManagedProducts(@Param("search") String search,
             @Param("categoryId") Long categoryId, Pageable pageable);
 
-    @Query("""
-                SELECT p FROM Product p
-                WHERE p.category.id = :id
-                AND p.deletedAt IS NULL
-                AND NOT EXISTS(
-                    SELECT ip FROM IngredientProduct ip
-                    WHERE ip.product = p
-                    AND ip.ingredient.availableQuantity < ip.requiredAmount
-                    )
-            """)
+    @EntityGraph(attributePaths = "category")
+    @Query("SELECT p FROM Product p WHERE p.deletedAt IS NULL ORDER BY p.id")
+    List<Product> findActiveCatalogProducts();
+
+    String AVAILABLE = """
+            p.deletedAt IS NULL AND NOT EXISTS (
+                SELECT ip FROM IngredientProduct ip
+                WHERE ip.product = p AND ip.ingredient.availableQuantity < ip.requiredAmount
+            )
+            """;
+
+    @Query("SELECT p.id FROM Product p WHERE " + AVAILABLE + " ORDER BY p.id")
+    List<Long> findAvailableProductIds();
+
+    @Query("SELECT p FROM Product p WHERE p.category.id = :id AND " + AVAILABLE)
     List<ProductProjection> findAvialableProducts(@Param("id") Long id);
 
 }

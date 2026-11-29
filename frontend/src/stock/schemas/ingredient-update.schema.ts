@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   ingredientCategoryIdSchema,
+  ingredientExpirationDateSchema,
   ingredientMinimumStockSchema,
   ingredientNameSchema,
   ingredientPriceSchema,
@@ -18,11 +19,10 @@ export const ingredientUpdateSchema = z.object({
   minimumStock: ingredientMinimumStockSchema,
   price: ingredientPriceSchema,
   unit: ingredientUnitSchema,
+  expirationDate: ingredientExpirationDateSchema,
 });
 
-export type IngredientUpdateFormValues = z.input<
-  typeof ingredientUpdateSchema
->;
+export type IngredientUpdateFormValues = z.input<typeof ingredientUpdateSchema>;
 
 export type ValidIngredientUpdateFormValues = z.output<
   typeof ingredientUpdateSchema

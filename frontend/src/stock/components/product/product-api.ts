@@ -48,13 +48,20 @@ export type ProductListParams = {
 };
 export type ProductPage = { content: Product[]; page: PageMetadata };
 
+export type SupplementPayload = {
+  title: string;
+  type: string;
+  price: number;
+};
+
 const url = "/stock/products";
 const categoriesUrl = `${url}/categories`;
+const supplementsUrl = `${url}/supplements`;
 export const productsKey = ["stock", "products"] as const;
 export const productSupplementOptionsQuery = queryOptions({
   queryKey: ["stock", "product-supplements"],
   queryFn: async () =>
-    (await api.get<SupplementOption[]>(`${url}/supplements`)).data,
+    (await api.get<SupplementOption[]>(supplementsUrl)).data,
 });
 export const productCategoriesQuery = queryOptions({
   queryKey: ["stock", "product-categories"],
@@ -68,6 +75,17 @@ export const productCategoryApi = {
     (await api.put<ProductCategory>(`${categoriesUrl}/${id}`, { title })).data,
   delete: async (id: number) => {
     await api.delete(`${categoriesUrl}/${id}`);
+  },
+};
+
+export const productSupplementApi = {
+  create: async (payload: SupplementPayload) =>
+    (await api.post<SupplementOption>(supplementsUrl, payload)).data,
+  update: async (id: number, payload: SupplementPayload) =>
+    (await api.put<SupplementOption>(`${supplementsUrl}/${id}`, payload))
+      .data,
+  delete: async (id: number) => {
+    await api.delete(`${supplementsUrl}/${id}`);
   },
 };
 

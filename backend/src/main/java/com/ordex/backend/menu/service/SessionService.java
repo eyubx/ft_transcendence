@@ -27,8 +27,6 @@ public class SessionService {
         @Transactional 
         public Long dinInSession(Long waiterId, Long tableid) {
                 Session newSession = new Session();
-
-                
                 StaffAccount waiter = staffAccountRepository.findByUserId(waiterId)
                                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Waiter not found"));
                 RestaurantTable table = restaurantTableRepository.findById(tableid)

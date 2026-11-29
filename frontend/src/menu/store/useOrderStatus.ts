@@ -29,17 +29,16 @@ export const useOrderStatus = create<OrderStatusStore>()(
         ),
 
       updateOrders: (newOrder) =>
-        set((state) => ({
-          orders: [
-            ...state.orders.filter((order) => order.orderId !== newOrder.orderId),
-            newOrder,
-          ],
-        })),
+        set((state) => {
+          const orders = state.orders.filter((order) => order.orderId !== newOrder.orderId);
 
-      clearOrders: () => set({ orders: [] }),
+          return { orders: newOrder.status === "FAILED" ? orders : [...orders, newOrder] };
+        }),
+
+      clearOrders: () => set({ orders: [] , sessionId : null}),
     }),
     {
-      name: "order-status",
+      name: "order-status"
     }
   )
 );

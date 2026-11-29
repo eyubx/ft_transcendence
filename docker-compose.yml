@@ -1,39 +1,111 @@
 name: ordex
 services:
 
+  web:
+    hostname: web
+    container_name: web
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "8443:443"
+    networks:
+      - ordex
+    depends_on:
+      - backend
+      - frontend
   frontend:
     hostname: frontend
-    container_name: ordex_frontend
+    container_name: frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    ports:
-      - "3000:5173"
-    depends_on:
-      - backend
+    # ports:
+    #   - "80:80"
+    # depends_on:
+    #   - backend
     networks:
       - ordex
 
   backend:
     hostname: backend
-    container_name: ordex_backend
+    container_name: backend
     build:
       context: ./backend
       dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
+    # ports:
+    #   - "8080:80"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: ${JWT_SECRET:-}
+      RAG_BASE_URL: ${RAG_BASE_URL:-http://rag:9090}
+      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:-}
       INITIAL_TABLE_COUNT: ${INITIAL_TABLE_COUNT:-0}
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - ordex
+
+  rag:
+    container_name: rag
+    build: ./rag
+    ports:
+      - "127.0.0.1:9090:9090"
+    command:
+      - uvicorn
+      - main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "9090"
+      - --reload
+      - --reload-include
+      - "*.md"
+    volumes:
+      - ./rag:/app:ro
+    environment:
+      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-768}
+      GEMINI_GENERATION_MODEL: ${GEMINI_GENERATION_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_TEMPERATURE: ${GEMINI_TEMPERATURE:-0.2}
+      RAG_SIMILARITY_THRESHOLD: ${RAG_SIMILARITY_THRESHOLD:-0.60}
+      RAG_DB_HOST: rag_db
+      RAG_DB_PORT: "5432"
+      RAG_DB_NAME: ${RAG_DB_NAME:-rag_db}
+      RAG_DB_USER: ${RAG_DB_USER:-ordex_rag}
+      RAG_DB_PASSWORD: ${RAG_DB_PASSWORD:-}
+    depends_on:
+      rag_db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:9090/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    networks:
+      - ordex
+
+  rag_db:
+    container_name: rag_db
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    environment:
+      POSTGRES_DB: ${RAG_DB_NAME:-rag_db}
+      POSTGRES_USER: ${RAG_DB_USER:-ordex_rag}
+      POSTGRES_PASSWORD: ${RAG_DB_PASSWORD:-}
+    volumes:
+      - rag_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - ordex
 
@@ -67,7 +139,10 @@ services:
       db:
         condition: service_healthy
   mailpit:
+    container_name: mail
     image: axllent/mailpit
+    networks:
+      - ordex
     ports:
       - "8025:8025"   # web UI
       - "1025:1025"   # SMTP
@@ -78,3 +153,4 @@ networks:
 
 volumes:
   db_data:
+  rag_db_data:

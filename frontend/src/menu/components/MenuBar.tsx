@@ -10,6 +10,7 @@ import type { Category, CategoriesProps } from "../types/types";
 function MenuBar({ setSid }: CategoriesProps) {
   const getCategries = async () => {
       const res = await api.get("/menu/categories");
+      setSid(res?.data?.[0].id)
       return res.data;
   }
 
@@ -25,7 +26,6 @@ function MenuBar({ setSid }: CategoriesProps) {
   return (
     <Menubar className="mb-6 flex w-full gap-2 overflow-x-auto border-0 bg-transparent p-0 pb-1">
       {
-
         data?.map(c =>
           <MenubarMenu key={c.id}>
             <MenubarTrigger onClick={() => setSid(c.id)} className="min-h-11 whitespace-nowrap rounded-full border border-[#ddcfc4] bg-white px-4 py-2.5 text-sm font-semibold text-[#6f5b4e] transition active:scale-95 active:border-[#e85d2a] active:bg-[#e85d2a] active:text-white sm:hover:border-[#e85d2a] sm:hover:bg-[#e85d2a] sm:hover:text-white">{c.title}</MenubarTrigger>

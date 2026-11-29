@@ -14,30 +14,30 @@ function Cart({setOpen  } :  {setOpen : React.Dispatch<React.SetStateAction<bool
   const vatTotal = total +  vat;
   return (
     <div className="flex h-[min(620px,80dvh)] overflow-hidden flex-col gap-3 text-[#241b16]">
-      <div className="flex items-center justify-center rounded-xl mt-5 bg-[#f05b0b] px-4 py-3 text-white">
+      <div className="flex items-center justify-center rounded-md mt-5 bg-[#f05b0b] px-4 py-3 text-white">
         <h1 className="text-xl font-semibold">My cart</h1>
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
         {
           items.length === 0 ? (
-            <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-[#ddcfc4] bg-[#fcfaf8] px-4 text-center text-sm text-[#806e62]">
+            <div className="flex min-h-32 items-center justify-center rounded-md border border-dashed border-[#ddcfc4] bg-[#fcfaf8] px-4 text-center text-sm text-[#806e62]">
               Your cart is empty. Add something delicious.
             </div>
           ) : items.map((c) => (
-            <div key={c.cartId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3  rounded-2xl border border-[#eadfd4] bg-white p-3">
+            <div key={c.cartId} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3  rounded-md border border-[#eadfd4] bg-white p-3">
 
-              <img src={c.image} className="size-16 rounded-xl object-cover sm:size-20" alt={c.name || "Food item"} />
+              <img src={c.image} className="size-16 rounded-md object-cover sm:size-20" alt={c.name || "Food item"} />
               <div className="flex min-w-0 flex-col justify-between gap-2">
                 <p className="truncate text-base font-medium sm:text-lg">{c.name || "Food item"}</p>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => handlerMin(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">-</button>
+                  <button type="button" onClick={() => handlerMin(c)} className="flex min-h-9 min-w-9 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">-</button>
                   <span className="flex min-h-11 min-w-8 items-center justify-center text-sm font-semibold">{c.quantity}</span>
-                  <button type="button" onClick={() => handlerAdd(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">+</button>
+                  <button type="button" onClick={() => handlerAdd(c)} className="flex min-h-9 min-w-9 items-center justify-center rounded-full bg-[#f3e9e0] text-lg active:scale-95">+</button>
                 </div>
               </div>
 
               <div className="flex min-w-14 flex-col items-end justify-between gap-2">
-                <button type="button" onClick={() => handlerDelete(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[#806e62] active:scale-95 active:bg-[#f3e9e0]">
+                <button type="button" onClick={() => handlerDelete(c)} className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#806e62] active:scale-95 active:bg-[#f3e9e0]">
                   <Trash2 className="size-4" />
                 </button>
                 <p className="whitespace-nowrap text-sm font-semibold">{c.total} MAD</p>
@@ -46,20 +46,20 @@ function Cart({setOpen  } :  {setOpen : React.Dispatch<React.SetStateAction<bool
           ))
         }
       </div>
-      <div className="flex flex-col gap-3 rounded-xl border border-[#eadfd4] bg-white p-3">
-        <div className="flex justify-between rounded-lg border border-[#eadfd4] p-2">
+      <div className="flex flex-col gap-2 rounded-md border border-[#eadfd4] bg-white p-2">
+        <div className="flex justify-between rounded-md border border-[#eadfd4] p-2">
           <h1>Total</h1>
-          <p>{total}MAD </p>
+          <p>{total.toFixed(2)}MAD </p>
         </div>
-        <div className="flex justify-between rounded-lg border border-[#eadfd4] p-2">
+        <div className="flex justify-between rounded-md border border-[#eadfd4] p-2">
           <h1>VAT (10%)</h1>
-          <p>{vat}</p>
+          <p>{vat.toFixed(2)}</p>
         </div>
-        <div className="flex justify-between rounded-lg border border-[#eadfd4] p-2">
+        <div className="flex justify-between rounded-md border border-[#eadfd4] p-2">
           <h1>Subtotal</h1>
-          <p>{vatTotal}MAD</p>
+          <p>{vatTotal.toFixed(2)}MAD</p>
         </div>
-        <Button onClick={() => submit(setOpen)} className="min-h-11 rounded-xl bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</Button>
+        <Button onClick={() => submit(setOpen)} className="min-h-11 rounded-md bg-[#e85d2a] p-3 text-center font-semibold text-white active:scale-[0.99] sm:hover:bg-[#c94e20]">Submit my order</Button>
       </div>
     </div>
   );

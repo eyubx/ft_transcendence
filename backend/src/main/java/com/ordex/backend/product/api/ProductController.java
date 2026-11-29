@@ -1,7 +1,5 @@
 package com.ordex.backend.product.api;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -13,7 +11,6 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ordex.backend.product.dto.ProductRequest;
 import com.ordex.backend.product.dto.ProductResponse;
 import com.ordex.backend.product.service.ProductService;
-import com.ordex.backend.menu.projection.SupplementProjection;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,11 +21,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductController {
     private final ProductService productService;
-
-    @GetMapping("/supplements")
-    public List<SupplementProjection> getSupplementOptions() {
-        return productService.getSupplementOptions();
-    }
 
     @GetMapping({"", "/"})
     public Page<ProductResponse> getProducts(@RequestParam(defaultValue = "0") int page,

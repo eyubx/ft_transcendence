@@ -11,6 +11,7 @@ export const stockKeys = {
     ingredientList: (params: GetIngredientsParams) =>
       ["stock", "inventory", "ingredients", params] as const,
     stats: () => ["stock", "inventory", "stats"] as const,
+    expiring: () => ["stock", "inventory", "expiring"] as const,
     categories: () => ["stock", "inventory", "categories"] as const,
     suppliers: () => ["stock", "inventory", "suppliers"] as const,
   },

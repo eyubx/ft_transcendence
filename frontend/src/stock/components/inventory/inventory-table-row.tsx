@@ -28,8 +28,7 @@ export function InventoryTableRow({
     <TableRow className="border-b border-[#F1F5F9] transition-colors hover:bg-[#FAFBFC]">
       <TableCell className="whitespace-nowrap px-5 py-4">
         <div className="min-w-[170px]">
-          <p className="text-xs font-semibold text-[#0F172A]">{ingredient.name}</p>
-          <p className="mt-0.5 text-[10px] text-[#94A3B8]">ID #{ingredient.id}</p>
+          <p className="text-xs font-medium text-[#0F172A]">{ingredient.name}</p>
         </div>
       </TableCell>
 

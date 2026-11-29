@@ -1,5 +1,7 @@
 package com.ordex.backend.menu.api.dto;
 
-public record OrderItemSupplementRequest(Long id) {
+import jakarta.validation.constraints.NotNull;
+
+public record OrderItemSupplementRequest(@NotNull  Long id) {
 
 }
