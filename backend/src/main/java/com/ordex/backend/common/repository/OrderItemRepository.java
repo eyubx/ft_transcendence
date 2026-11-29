@@ -15,6 +15,17 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<OrderItem> findByOrderId(Long orderId);
 
     @Query("""
+            select item from OrderItem item
+            join fetch item.product
+            where item.order.session.id = :sessionId
+              and item.order.session.endedAt is null
+              and item.order.session.waiterStaffAccount.user.id = :waiterId
+            order by item.id
+            """)
+    List<OrderItem> findForOpenMenuSession(@Param("sessionId") long sessionId,
+                                          @Param("waiterId") long waiterId);
+
+    @Query("""
             select distinct item from OrderItem item
             join fetch item.product
             left join fetch item.supplements orderedSupplement

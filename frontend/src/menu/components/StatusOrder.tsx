@@ -1,4 +1,8 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ReceiptText } from "lucide-react";
+import { useAuthStore } from "@/accounts/authStore";
+import { api } from "@/app/lib/http";
 import { useOrderStatus } from "../store/useOrderStatus";
 
 import {
@@ -12,14 +16,34 @@ import {
 import { Stepper, StepperItem, StepperSeparator, StepperTrigger } from "@/app/components/ui/stepper";
 import useOrder from "../store/useOrder";
 
+type TrackedOrderItem = {
+  id: number;
+  title: string;
+  quantity: number;
+};
 
 export default function StatusOrder() {
+  const [open, setOpen] = useState(false);
+  const userId = useAuthStore((state) => state.user?.id);
+  const sessionId = useOrderStatus((state) => state.sessionId);
   const orders = useOrderStatus((state) => state.orders);
   const total = useOrder.getState().cartTotal;
-  const steps = [1, 2, 3]
+  const orderIds = orders.map((order) => order.orderId).sort((a, b) => a - b);
+  const { data: itemsByOrder, isPending: itemsPending } = useQuery({
+    queryKey: ["tracked-order-items", userId, sessionId, orderIds],
+    enabled: open && userId != null && sessionId != null && orders.length > 0,
+    queryFn: async ({ signal }) => {
+      const response = await api.get<Record<number, TrackedOrderItem[]>>("/menu/orders/items", {
+        params: { sessionId },
+        signal,
+      });
+      return response.data;
+    },
+  });
+  const steps = [1, 2, 3];
   const labels = ["Pending", "Preparing", "Prepared"];
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           <button
@@ -33,43 +57,49 @@ export default function StatusOrder() {
         }
       />
 
-      <DialogContent className="max-h-[85dvh] overflow-y-auto rounded-3xl bg-[#fffaf6] p-5 text-[#241b16] sm:max-w-lg sm:p-6">
-        <div className="flex flex-col gap-2">
-          <DialogHeader className="gap-2 pr-8">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c94e20]">
-              Fresh from our kitchen
-            </span>
-            <DialogTitle className="text-2xl font-semibold tracking-tight">Your orders</DialogTitle>
-            <DialogDescription className="text-sm leading-6 text-[#806e62]">
-              Follow your order, one delicious step at a time.
-            </DialogDescription>
-          </DialogHeader>
-          {orders.length !== 0 ? (
-
-
-            orders.map((order) => {
-
-              const currentStep =
-                order.status === "IDLE" ? 1 :
-                  order.status === "PREPARING" ? 2 :
-                    order.status === "PREPARED" ? 3 : 0;
-              return (
-                <div>
-
+      <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden rounded-3xl bg-[#fffaf6] p-5 text-[#241b16] sm:max-w-lg sm:p-6">
+        <DialogHeader className="shrink-0 gap-2 pr-8">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#c94e20]">
+            Fresh from our kitchen
+          </span>
+          <DialogTitle className="text-2xl font-semibold tracking-tight">Your orders</DialogTitle>
+          <DialogDescription className="text-sm leading-6 text-[#806e62]">
+            Follow your order, one delicious step at a time.
+          </DialogDescription>
+        </DialogHeader>
+        <section
+          tabIndex={orders.length > 0 ? 0 : undefined}
+          className="min-h-0 overflow-y-auto overscroll-contain"
+        >
+          <div className="flex flex-col gap-2">
+            {orders.length !== 0 ? (
+              orders.map((order) => {
+                const items = itemsByOrder?.[order.orderId];
+                const currentStep =
+                  order.status === "IDLE" ? 1 :
+                    order.status === "PREPARING" ? 2 :
+                      order.status === "PREPARED" ? 3 : 0;
+                return (
                   <div key={order.orderId} className="rounded-xl border p-2 flex flex-col gap-2">
-
-                    <h3 className="">
-                      Order #{order.orderId}
-                    </h3>
+                    {items?.length ? (
+                      <ul aria-label="Order items" className="space-y-1 px-2 py-1 text-sm font-medium">
+                        {items.map((item) => (
+                          <li key={item.id} className="flex items-baseline gap-2">
+                            <span className="shrink-0 text-[#806e62]">{item.quantity}×</span>
+                            <span className="min-w-0 wrap-anywhere">{item.title}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="px-2 py-1 text-sm text-[#806e62]">
+                        {itemsPending ? "Loading items…" : "Item details unavailable"}
+                      </p>
+                    )}
 
                     <Stepper value={currentStep}>
                       {steps.map((step) => (
-                        <StepperItem
-                          className="not-last:flex-1"
-                          key={step}
-                          step={step}
-                        >
-                          <StepperTrigger >
+                        <StepperItem className="not-last:flex-1" key={step} step={step}>
+                          <StepperTrigger>
                             <span
                               className={`rounded-full px-4 py-2 text-xs font-semibold ${step <= currentStep
                                 ? "bg-orange-600 text-white"
@@ -85,26 +115,27 @@ export default function StatusOrder() {
                       ))}
                     </Stepper>
                   </div>
-
+                );
+              })
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
+                <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-orange-50 text-[#e85d2a]">
+                  <ReceiptText aria-hidden="true" className="size-6" />
                 </div>
-              );
-            })
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#ddcfc4] bg-white px-5 py-10 text-center">
-              <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-orange-50 text-[#e85d2a]">
-                <ReceiptText aria-hidden="true" className="size-6" />
+                <p className="font-semibold">No orders yet</p>
+                <p className="mt-2 text-sm text-[#806e62]">
+                  Place an order and follow its progress here.
+                </p>
               </div>
-              <p className="font-semibold">No orders yet</p>
-              <p className="mt-2 text-sm text-[#806e62]">
-                Place an order and follow its progress here.
-              </p>
-            </div>
-          )}
-          <div className="flex justify-between border rounded-md mt-2 p-2 font-medium">
+            )}
+          </div>
+        </section>
+        {orders.length > 0 && (
+          <div className="flex shrink-0 justify-between rounded-md border p-2 font-medium">
             <h1>Total</h1>
             <p>{total}MAD</p>
           </div>
-        </div>
+        )}
       </DialogContent>
     </Dialog>
   );

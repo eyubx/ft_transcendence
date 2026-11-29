@@ -1,17 +1,23 @@
 package com.ordex.backend.menu.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.ordex.backend.cashier.dto.RestaurantTableInfo;
 import com.ordex.backend.common.entity.RestaurantTable;
 import com.ordex.backend.common.entity.Session;
 import com.ordex.backend.common.entity.StaffAccount;
+import com.ordex.backend.common.enums.EventType;
+import com.ordex.backend.common.enums.UserRole;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.RestaurantTableRepository;
 import com.ordex.backend.common.repository.SessionRepository;
 import com.ordex.backend.common.repository.StaffAccountRepository;
+import com.ordex.backend.common.sse.event.SseEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +28,9 @@ public class SessionService {
         private final SessionRepository sessionRepository;
         private final RestaurantTableRepository restaurantTableRepository;
         private final StaffAccountRepository staffAccountRepository;
+        private final ApplicationEventPublisher eventPublisher;
 
-        @Transactional 
+        @Transactional
         public Long dinInSession(Long waiterId, Long tableid) {
                 Session newSession = new Session();
 
@@ -37,10 +44,15 @@ public class SessionService {
                 newSession.setStartedAt(LocalDateTime.now());
                 newSession.setWaiterStaffAccount(waiter);
                 sessionRepository.save(newSession);
+                eventPublisher.publishEvent(
+                                new SseEvent(waiterId, List.of(UserRole.CASHIER, UserRole.WAITER, UserRole.MANAGER),
+                                                EventType.TABLE_STATUS_CHANGED,
+                                                new RestaurantTableInfo(table.getId(), table.getName(),
+                                                                table.getStatus(), table.getNeedAttention())));
                 return newSession.getId();
         }
 
-        @Transactional 
+        @Transactional
         public Long takeAwaySession(Long waiterId) {
                 Session newSession = new Session();
                 StaffAccount waiter = staffAccountRepository.findByUserId(waiterId)

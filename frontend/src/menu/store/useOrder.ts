@@ -154,12 +154,6 @@ export const useOrder = create<OrederActions>()(
         ,
         {
             name: "order-storage",
-            partialize: (state) => ({
-                items: state.items,
-                total: state.total,
-                type: state.type,
-                tableId: state.tableId,
-            }),
         }
 
     )

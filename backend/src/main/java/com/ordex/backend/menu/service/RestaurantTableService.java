@@ -34,6 +34,5 @@ public class RestaurantTableService {
 
         eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CASHIER , UserRole.WAITER,UserRole.MANAGER ), EventType.TABLE_NEEDS_ATTENTION, 
                 new RestaurantTableInfo(table.getId(), table.getName(), table.getStatus(), table.getNeedAttention())));
-        // i have to send and event to the waiter that the tables need an attentionor
     }
 }
