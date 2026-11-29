@@ -106,9 +106,8 @@ export function ButtonsHeader() {
       </DropdownMenu>
       <button
         type="button"
-        onClick={() => {
-          lock();
-          navigate("/accounts/switch");
+        onClick={async () => {
+          await lock();
         }}
         aria-label="Lock terminal"
         className="flex size-11 shrink-0 items-center justify-center gap-1 md:h-12 md:w-auto md:justify-normal rounded-md border border-[#561B0B] bg-transparent px-0 md:px-4 font-geist text-sm font-semibold tracking-wide text-[#561B0B] transition-colors active:bg-[#c43d18c0] lg:px-5"
