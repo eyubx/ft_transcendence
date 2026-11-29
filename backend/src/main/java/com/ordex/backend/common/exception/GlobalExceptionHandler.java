@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -26,7 +27,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Map<String, String>> handleApi(ApiException e) {
-        return ResponseEntity.status(e.getStatus())
+        return ResponseEntity.status(e.getStatus()).contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("error", e.getCode()));
     }
 
@@ -65,7 +66,7 @@ public class GlobalExceptionHandler {
                 error.getField(),
                 error.getDefaultMessage() == null ? "Invalid value" : error.getDefaultMessage()));
 
-        return ResponseEntity.badRequest().body(errors);
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON).body(errors);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -75,7 +76,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
-        return ResponseEntity.badRequest().body(message("Invalid value for parameter: " + e.getName()));
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
+                .body(message("Invalid value for parameter: " + e.getName()));
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
@@ -85,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleUnreadableRequest(HttpMessageNotReadableException e) {
-        return ResponseEntity.badRequest()
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
                 .body(message("Request body is invalid or contains an incorrect data format"));
     }
 

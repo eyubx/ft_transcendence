@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ordex.backend.common.entity.IngredientProduct;
 import com.ordex.backend.common.entity.Product;
 import com.ordex.backend.common.entity.SupplementProduct;
+import com.ordex.backend.common.event.ProductCatalogChanged;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.exception.ApiValidationException;
 import com.ordex.backend.common.repository.CategoryRepository;
@@ -41,6 +43,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final CategoryRepository categoryRepository;
     private final IngredientRepository ingredientRepository;
     private final IngredientProductRepository recipeRepository;
@@ -87,7 +90,10 @@ public class ProductService {
     public void deleteProduct(Long id) {
         var product = productRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Product not found."));
-        if (product.getDeletedAt() == null) product.setDeletedAt(LocalDateTime.now());
+        if (product.getDeletedAt() == null) {
+            product.setDeletedAt(LocalDateTime.now());
+            eventPublisher.publishEvent(new ProductCatalogChanged());
+        }
     }
 
     private Product findActiveProduct(Long id) {
@@ -123,6 +129,7 @@ public class ProductService {
         productRepository.save(product);
         recipeRepository.saveAll(recipe);
         if (request.supplements() != null) supplementProductRepository.saveAll(supplements);
+        eventPublisher.publishEvent(new ProductCatalogChanged());
         return ProductResponse.from(product, recipe, supplements);
     }
 

@@ -23,4 +23,5 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 
     Optional<Session> findByTable(RestaurantTable restaurantTable);
 
+    boolean existsByTable_IdAndEndedAtIsNull(long tableId);
 }

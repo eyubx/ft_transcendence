@@ -15,14 +15,25 @@ export default defineConfig({
     tailwindcss(),
   ],
 
+  build: {
+    rolldownOptions: {
+      output: {
+        minify: {
+          compress: {
+            dropConsole: true,
+            dropDebugger: true,
+          }
+        }
+      }
+    }
+  },
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
 
-
-  // proxy cors helppppppp 
   server: {
     host: true,
     port: 5173,

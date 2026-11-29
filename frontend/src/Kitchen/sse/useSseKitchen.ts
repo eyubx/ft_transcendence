@@ -52,7 +52,6 @@ export default function useSseKitchen() {
                     throw new Error("INVALID_CONTENT_TYPE");
                 }
 
-                // invalidate queries to refresh data when the SSE connection is established (ila bkhayti za3ma o sf machi obligatoire)
                 void Promise.all([
                         queryClient.invalidateQueries({ queryKey: ["New Orders"] }),
                         queryClient.invalidateQueries({ queryKey: ["Accepted Orders"] }),
@@ -74,7 +73,7 @@ export default function useSseKitchen() {
                 return 1000;
             }
 
-        });
+        }).catch(() => { controller.abort()});
 
         return () => controller.abort();
     }, [queryClient, token]);
