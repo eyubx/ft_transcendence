@@ -60,7 +60,7 @@ function TableActivity() {
   const status = (c: ResponseTable) =>
     c.status ? c.needAttention ? "NEEDS ATTENTION" : "OCCUPIED" : "AVAILABLE";
   return (
-    <div className=" bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
+    <div className="bg-[#F8FAFC] min-h-screen min-w-screen text-black flex flex-col gap-10">
 
       <div className='flex flex-col md:flex-row gap-3 p-6 shadow justify-between'>
         <div>
@@ -79,9 +79,8 @@ function TableActivity() {
           {data?.map((c) => (
             <AlertDialog key={c.id}>
               <AlertDialogTrigger render={
-
                 <button
-                disabled={c.status}
+                  disabled={c.status}
                   className={`
                 flex flex-col  gap-4 border rounded-md p-4 px-6 
                 ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
@@ -92,9 +91,8 @@ function TableActivity() {
                     <h1 >{c.name}</h1>
                   </span>
                   <h1 className='font-semibold'>{status(c)}</h1>
-
                 </button>
-              }/>
+              } />
               <AlertDialogContent>
 
                 <AlertDialogTitle>
