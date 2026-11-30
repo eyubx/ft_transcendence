@@ -252,8 +252,19 @@ The RAG database is separate from the main application database:
 | Real-time features (Web) | Major | 2 | Real-time order management and communication between waiter, cashier, chef, and clients using Server-Sent Events (SSE). Supports live order status updates, synchronized broadcasting across connected clients, and real-time client requests to waiters. |
 | Advanced analytics dashboard (Data and Analytics) | Major | 2 | Interactive charts/graphs, real-time data updates, export functionality. |
 | Complete notification system (Web) | Minor | 1 | Notifications cover creation, update, and deletion actions for orders and products. |
-| Additional browser support (Accessibility and Internationalization) | Minor | 1 | Full compatibility with at least two browsers(Brave, Fire fox) in addition to the latest stable Google Chrome. |
+| Additional browser support (Accessibility and Internationalization) | Minor | 1 | Full compatibility with at least two browsers, it actually works on (Safari, Edge, Firefox) in addition to the latest stable Google Chrome. |
 | **Total points** |  | **20** |
+
+## Custom module justifications
+### Major: PIN lock system
+- Why: restaurant staff share devices and need to step away and come back in seconds without retyping a password. 
+- Challenges: the lock is enforced on the server for every API call, PIN attempts are limited even though failed requests roll back (noRollbackFor), the PIN is hashed with BCrypt, and the lock state survives refresh and token renewal. Value: an unattended device can’t be misused. 
+- Why Major: it spans the authentication filter, the database, the token lifecycle and a dedicated lock screen, and it is the base for account switching.
+
+### Minor: Account switching
+- Why: A restaurant has more staff than devices, so the same tablet changes hands all shift. Switching account takes seconds instead of a full logout and login.
+- How: Each account has its own refresh cookie, so several staff stay signed in on one browser without mixing sessions. Switching to someone else needs their PIN.
+- Why Minor: It builds on the existing login and PIN lock rather than adding a new security mechanism.
 
 ## Individual Contributions
 
