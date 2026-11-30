@@ -252,7 +252,7 @@ The RAG database is separate from the main application database:
 | Real-time features (Web) | Major | 2 | Real-time order management and communication between waiter, cashier, chef, and clients using Server-Sent Events (SSE). Supports live order status updates, synchronized broadcasting across connected clients, and real-time client requests to waiters. |
 | Advanced analytics dashboard (Data and Analytics) | Major | 2 | Interactive charts/graphs, real-time data updates, export functionality. |
 | Complete notification system (Web) | Minor | 1 | Shared notifications confirm product, inventory, category, supplier, supplement, user, friendship, order, and cashier actions. Kitchen and cashier receive live order events; Kitchen also receives product deletions. Friend request changes privately notify the other user while connected. |
-| Additional browser support (Accessibility and Internationalization) | Minor | 1 | Full compatibility with at least two browsers, it actually works on (Safari, Edge, Firefox) in addition to the latest stable Google Chrome. |
+| Additional browser support (Accessibility and Internationalization) | Minor | 1 | Full compatibility with at least two browsers, works on (Safari, Edge, Firefox) in addition to the latest stable Google Chrome. |
 | **Total points** |  | **20** |
 
 ## Custom module justifications
