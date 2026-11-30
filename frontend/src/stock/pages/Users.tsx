@@ -71,7 +71,8 @@ export default function Users() {
   });
 
   const handleResendOnboarding = (user: ManagedUser) => {
-    if (resendOnboarding.isPending || user.id === ownId || user.pendingApproval) return;
+    if (resendOnboarding.isPending || user.id === ownId || user.pendingApproval)
+      return;
     if (
       user.onboarded &&
       !window.confirm(
@@ -312,8 +313,11 @@ export default function Users() {
                           {user.firstname.charAt(0)}
                           {user.lastname.charAt(0)}
                         </span>
-                        <div>
-                          <p className="text-[13px] font-medium text-[#0F172A]">
+                        <div className="min-w-0 max-w-[220px]">
+                          <p
+                            className="truncate text-[13px] font-medium text-[#0F172A]"
+                            title={`${user.firstname} ${user.lastname}`}
+                          >
                             {user.firstname} {user.lastname}
                             {user.id === ownId && (
                               <span className="ml-2 text-[10px] text-[#94A3B8]">
@@ -321,14 +325,22 @@ export default function Users() {
                               </span>
                             )}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#94A3B8]">
+                          <p
+                            className="mt-0.5 truncate text-xs text-[#94A3B8]"
+                            title={`@${user.username}`}
+                          >
                             @{user.username}
                           </p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="px-5 text-xs text-[#64748B]">
-                      {user.email}
+                      <span
+                        className="block max-w-[200px] truncate"
+                        title={user.email}
+                      >
+                        {user.email}
+                      </span>
                     </TableCell>
                     <TableCell className="px-5">
                       <span className="rounded-md bg-[#F1F5F9] px-2 py-1 text-[11px] font-medium text-[#475569]">
@@ -391,19 +403,24 @@ export default function Users() {
                             { mode: "edit", label: "Edit", Icon: Pencil },
                             { mode: "delete", label: "Delete", Icon: Trash2 },
                           ] as const
-                        ).filter(({ mode }) => mode !== "edit" || !user.pendingApproval).map(({ mode, label, Icon }) => (
-                          <Button
-                            key={mode}
-                            variant="ghost"
-                            size="icon"
-                            className={`size-8 rounded-md ${mode === "delete" ? "text-red-500 hover:bg-red-50 hover:text-red-600" : "text-[#64748B]"}`}
-                            aria-label={`${label} ${user.username}`}
-                            disabled={mode === "delete" && user.id === ownId}
-                            onClick={() => setDialog({ mode, user })}
-                          >
-                            <Icon className="size-3.5" />
-                          </Button>
-                        ))}
+                        )
+                          .filter(
+                            ({ mode }) =>
+                              mode !== "edit" || !user.pendingApproval,
+                          )
+                          .map(({ mode, label, Icon }) => (
+                            <Button
+                              key={mode}
+                              variant="ghost"
+                              size="icon"
+                              className={`size-8 rounded-md ${mode === "delete" ? "text-red-500 hover:bg-red-50 hover:text-red-600" : "text-[#64748B]"}`}
+                              aria-label={`${label} ${user.username}`}
+                              disabled={mode === "delete" && user.id === ownId}
+                              onClick={() => setDialog({ mode, user })}
+                            >
+                              <Icon className="size-3.5" />
+                            </Button>
+                          ))}
                       </div>
                     </TableCell>
                   </TableRow>

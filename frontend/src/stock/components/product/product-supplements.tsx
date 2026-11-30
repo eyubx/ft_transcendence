@@ -76,7 +76,12 @@ export function ProductSupplements({
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{supplement.title}</p>
+              <p
+                className="truncate text-sm font-medium"
+                title={supplement.title}
+              >
+                {supplement.title}
+              </p>
               <p className="mt-1 text-xs text-neutral-500">
                 {supplement.type && `${supplement.type} · `}Default:{" "}
                 {formatPrice(supplement.basePrice)} MAD
@@ -191,7 +196,10 @@ export function ProductSupplements({
                         })
                       }
                     >
-                      <span>
+                      <span
+                        className="min-w-0 truncate"
+                        title={`${option.title}${option.type ? ` (${option.type})` : ""}`}
+                      >
                         {option.title}
                         {option.type && (
                           <span className="ml-1 text-neutral-500">

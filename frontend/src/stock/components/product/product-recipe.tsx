@@ -75,7 +75,9 @@ export function ProductRecipe({
         >
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{field.name}</p>
+              <p className="truncate text-sm font-medium" title={field.name}>
+                {field.name}
+              </p>
               <label
                 className={`${LABEL_CLASS} mt-1`}
                 htmlFor={`recipe-amount-${field.id}`}
@@ -174,13 +176,18 @@ export function ProductRecipe({
                           })
                         }
                       >
-                        <span>
+                        <span
+                          className="min-w-0 truncate"
+                          title={ingredient.name}
+                        >
                           {ingredient.name}{" "}
                           <span className="text-neutral-500">
                             ({ingredient.unit})
                           </span>
                         </span>
-                        <span>{selected ? "Added" : "Add"}</span>
+                        <span className="shrink-0">
+                          {selected ? "Added" : "Add"}
+                        </span>
                       </button>
                     </li>
                   );
