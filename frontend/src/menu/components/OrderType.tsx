@@ -46,7 +46,7 @@ function OrderType() {
         navigate("/menu/tables");
     }
     return (
-        <div className="flex min-h-dvh flex-col bg-[#F8FAFC]">
+        <div className="flex flex-1 flex-col bg-[#F8FAFC]">
             <main className="flex flex-1 flex-col items-center justify-center gap-10 px-4 py-16 sm:text-xl md:flex-row md:text-2xl lg:text-4xl">
                 <div className="fixed top-5 right-5 flex items-end justify-end">
                     <DropdownMenu >
@@ -95,16 +95,6 @@ function OrderType() {
                     </AlertDialogContent>
                 </AlertDialog>
             </main>
-            <footer className="border-t border-slate-200 px-4 py-4">
-                <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-slate-600">
-                    <a className="rounded-sm underline-offset-4 hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2" href="/privacy-and-policy">
-                        Privacy Policy
-                    </a>
-                    <a className="rounded-sm underline-offset-4 hover:text-slate-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2" href="/terms-of-service">
-                        Terms of Service
-                    </a>
-                </nav>
-            </footer>
         </div>
     );
 }

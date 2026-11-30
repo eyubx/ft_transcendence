@@ -7,7 +7,7 @@ export default function MenuLayout() {
   useMenu();
 
   return (
-    <div className="min-h-dvh flex flex-col bg-orange-50">
+    <div className="min-h-dvh flex flex-col bg-[#F8FAFC]">
       <Outlet />
       <LegalFooter />
     </div>

@@ -57,7 +57,7 @@ function TableActivity() {
   const status = (c: ResponseTable) =>
     c.status ? c.needAttention ? "NEEDS ATTENTION" : "OCCUPIED" : "AVAILABLE";
   return (
-    <div className="bg-[#F8FAFC] min-h-screen min-w-screen text-black flex flex-col gap-10">
+    <div className="bg-[#F8FAFC] flex-1 text-black flex flex-col gap-10">
 
       <div className='flex flex-col md:flex-row gap-3 p-6 shadow justify-between'>
         <div>
