@@ -7,6 +7,8 @@ import { useNavigate } from "react-router";
 import {useAuthStore} from "@/accounts/authStore.ts";
 import type { Account } from "./types";
 import { defaultRoute } from "@/app/guards/requireRole";
+import { toast } from "@/app/components/ui/toast";
+import { publicApi } from "@/app/lib/http";
 
 
 type AccountCardProps = ComponentProps<"div"> & { account: Account, onRemove: () => void, className?: string };
@@ -50,6 +52,12 @@ const AccountSwitcher = (): JSX.Element => {
         }
 
         if (acc.requiresPin) {
+            try {
+                await publicApi.get("/health");
+            } catch {
+                toast.add({ title: "Server unreachable", description: "Try again later.", type: "error" });
+                return;
+            }
             return navigate(`/accounts/${acc.id}/unlock`);
         }
 
