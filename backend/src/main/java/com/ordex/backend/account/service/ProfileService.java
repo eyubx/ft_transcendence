@@ -77,7 +77,6 @@ public class ProfileService {
                 .toList();
     }
 
-
     public void changePassword(Long userId, ChangePasswordRequest request) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
@@ -105,7 +104,6 @@ public class ProfileService {
         UserProfile profile = user.getUserProfile();
         String previousAvatar = profile.getAvatarPath();
 
-        // Validate and store the new file first, so a rejected upload keeps the current avatar.
         profile.setAvatarPath(localUploadService.addAvatar(request.avatar()));
         userRepo.saveAndFlush(user);
         localUploadService.deleteAvatar(previousAvatar);

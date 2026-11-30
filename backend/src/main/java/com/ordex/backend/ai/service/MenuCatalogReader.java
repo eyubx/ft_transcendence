@@ -26,7 +26,6 @@ public class MenuCatalogReader {
         return productRepository.findAvailableProductIds();
     }
 
-    /** One ready-to-embed text block per active product, in the format the RAG stores as-is. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<String> snapshot() {
         var products = productRepository.findActiveCatalogProducts();
@@ -61,7 +60,6 @@ public class MenuCatalogReader {
         return joined.isEmpty() ? "None" : joined;
     }
 
-    // Newlines are collapsed so a field can never fake a "---" separator or another field line.
     private static String oneLine(String value, String fallback) {
         if (value == null || value.isBlank()) {
             return fallback;

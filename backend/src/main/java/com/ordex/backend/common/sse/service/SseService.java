@@ -78,13 +78,10 @@ public class SseService {
         connections.values().forEach(client -> sendToClient(recipientId, client, eventName, payload));
     }
 
-    // A user is online while at least one of their SSE connections is open.
     public boolean isConnected(long userId) {
         return emitters.containsKey(userId);
     }
 
-    // Detects closed tabs and dropped networks: a failed ping removes the dead connection,
-    // so the user goes offline within one interval. Also keeps idle streams open behind nginx.
     @Scheduled(fixedRate = 25_000)
     public void heartbeat() {
         emitters.forEach((userId, connectionMap) ->

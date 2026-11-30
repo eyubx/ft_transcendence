@@ -208,7 +208,7 @@ public class AiService {
             return !window.active && window.starts.isEmpty();
         });
         var window = sessions.computeIfAbsent(sessionId, ignored -> new SessionWindow());
-        // A session has a single verified waiter, so this also guards the waiter/session pair.
+
         if (window.active || window.starts.size() >= MAX_REQUESTS_PER_WINDOW) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "CHAT_RATE_LIMITED");
         }
@@ -251,13 +251,13 @@ public class AiService {
             if (thread != null && thread != Thread.currentThread()) {
                 thread.interrupt();
             }
-            // Closing the response wrapper would drain the body instead of cancelling it.
+
             var body = upstream.getAndSet(null);
             if (body != null) {
                 try {
                     body.close();
                 } catch (IOException ignored) {
-                    // The peer may already have closed the socket.
+
                 }
             }
         }

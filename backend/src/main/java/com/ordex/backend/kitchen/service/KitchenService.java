@@ -112,11 +112,9 @@ public class KitchenService {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Order is not new");
 		}
 
-		// discount from stock
 		for (OrderItem item : order.getItems()) {
 
 			long quantity = item.getQuantity();
-			// System.out.println(">>>>> " + quantity + " <<<<<");
 
 			List<IngredientProduct> ingredients = getOrderIngredients(item);
 
@@ -127,23 +125,18 @@ public class KitchenService {
 				BigDecimal totalAmount = ingredientProduct.getRequiredAmount()
 						.multiply(BigDecimal.valueOf(quantity));
 
-				// System.out.println(">>>>> id: " + ingredient.getId());
-				// System.out.println(">>>>> name: " + ingredient.getName());
-				// System.out.println(">>>>> amount: " + ingredientProduct.getRequiredAmount() + " = " + totalAmount);
-
 				movementService.recordMovement(
 						ingredient.getId(),
 						MovementType.USAGE,
 						totalAmount,
 						userId);
 			}
-			
+
 		}
 
 		order.setStatus(OrderStatus.PREPARING);
 		order.setChefAccount(chef);
 
-		// SSE
 		applicationEventPublisher.publishEvent(new SseEvent(
 				userId,
 				List.of(UserRole.CHEF, UserRole.MANAGER, UserRole.WAITER, UserRole.CASHIER),
@@ -158,7 +151,6 @@ public class KitchenService {
 								order.getTable() == null ? null : order.getTable().getName())))));
 
 	}
-
 
 	private List<IngredientProduct> getOrderIngredients(OrderItem item) {
 		if (item == null || item.getProduct() == null || item.getProduct().getId() == null) {
@@ -194,7 +186,6 @@ public class KitchenService {
 
 		order.setStatus(status);
 
-		// SSE
 		applicationEventPublisher.publishEvent(new SseEvent(
 				userId,
 				List.of(UserRole.CHEF, UserRole.MANAGER, UserRole.WAITER, UserRole.CASHIER),
@@ -212,14 +203,10 @@ public class KitchenService {
 	@Transactional
 	public void burnedItem(Long userId, BurnedItemDto item) {
 		List<IngredientProduct> ingredients =  ingredientProductRepository.findByProductId(item.itemId());
-		
+
 		for (IngredientProduct ingredientProduct : ingredients) {
 
 				Ingredient ingredient = ingredientProduct.getIngredient();
-
-				// System.out.println(">>>>> id: " + ingredient.getId());
-				// System.out.println(">>>>> name: " + ingredient.getName());
-				// System.out.println(">>>>> amount: " + ingredientProduct.getRequiredAmount());
 
 				movementService.recordMovement(
 						ingredient.getId(),
@@ -240,7 +227,6 @@ public class KitchenService {
 
 		order.setStatus(OrderStatus.FAILED);
 
-		// SSE
 		applicationEventPublisher.publishEvent(new SseEvent(
 				userId,
 				List.of(UserRole.CHEF, UserRole.MANAGER, UserRole.WAITER, UserRole.CASHIER),

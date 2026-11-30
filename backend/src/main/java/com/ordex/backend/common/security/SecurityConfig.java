@@ -47,7 +47,7 @@ public class SecurityConfig {
                                 "/api/health",
                                 "/error", "/uploads/avatars/**", "/uploads/products/**" )
                         .permitAll()
-                        // .anyRequest().permitAll()
+
                 .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
                 .requestMatchers("/api/auth/unlock").authenticated()
                 .requestMatchers(new AndRequestMatcher(

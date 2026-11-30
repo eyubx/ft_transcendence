@@ -39,10 +39,9 @@ public class Order {
     private Session session;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "table_id") // nullable because take away orders do not have a table
+    @JoinColumn(name = "table_id")
     private RestaurantTable table;
 
-  
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "chef_account_id")
     private StaffAccount chefAccount;
