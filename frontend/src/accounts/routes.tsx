@@ -1,4 +1,4 @@
-import { type RouteObject } from "react-router";
+import { Navigate, type RouteObject } from "react-router";
 import AccountSwitcher from "./AccountSwitcher";
 import Index from "./Index";
 import ProfileLayout, { Profile, Settings } from "./Profile";
@@ -16,7 +16,7 @@ const accountsRoutes: RouteObject[] = [
         path: "/accounts",
         element: <Index />,
         children: [
-            { index: true, element: <>Account HOME PAGE</> },
+            { index: true, element: <Navigate to={'/accounts/login'} /> },
             { path: "login", element: <Login /> },
             { path: "signup", element: <Signup /> },
             { path: "switch", element: <AccountSwitcher /> },
