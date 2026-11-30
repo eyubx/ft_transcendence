@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2 } from "lucide-react";
 import { useAuthStore } from "@/accounts/authStore";
@@ -28,6 +29,7 @@ export function DeleteUserDialog({
   const mutation = useMutation({
     mutationFn: () => userService.delete(user.id),
     onSuccess: async () => {
+      toast.add({ title: "User deleted", type: "success" });
       useAuthStore.getState().removeAccount(user.id);
       await queryClient.invalidateQueries({ queryKey: managedUsersKey });
       void queryClient.invalidateQueries({ queryKey: ["profile"] });

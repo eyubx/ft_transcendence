@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import {
   useMutation,
@@ -124,7 +125,8 @@ export function SuppliersDialog({
         ? createSupplier(name)
         : updateSupplier(id, name),
 
-    onSuccess: (supplier) => {
+    onSuccess: (supplier, variables) => {
+      toast.add({ title: variables.id === undefined ? "Supplier created" : "Supplier updated", type: "success" });
       queryClient.setQueryData<Supplier[]>(
         suppliersKey,
         (current) =>
@@ -169,6 +171,7 @@ export function SuppliersDialog({
     mutationFn: deleteSupplier,
 
     onSuccess: (_, id) => {
+      toast.add({ title: "Supplier deleted", type: "success" });
       queryClient.setQueryData<Supplier[]>(
         suppliersKey,
         (current) =>

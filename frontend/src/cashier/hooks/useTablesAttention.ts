@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { api } from "@/app/lib/http";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import type { RestaurantTables } from "../interface/restaurantTable";
@@ -8,6 +9,7 @@ export default function useTablesAttention() {
   return useMutation({
     mutationFn: (tableId: number) => api.patch(`cashier/tables/${tableId}/attention`),
     onSuccess: (_data, tableId) => {
+      toast.add({ title: "Waiter request acknowledged", type: "success" });
       queryClient.setQueryData<RestaurantTables>(["cashier", "tables"], (previous) => {
         if (!previous?.tables.some((table) => table.id === tableId && table.needAttention)) {
           return previous;

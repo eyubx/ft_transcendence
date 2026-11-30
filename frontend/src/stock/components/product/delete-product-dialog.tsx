@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
@@ -26,6 +27,7 @@ export function DeleteProductDialog({
   const mutation = useMutation({
     mutationFn: () => productApi.delete(product.id),
     onSuccess: () => {
+      toast.add({ title: "Product deleted", type: "success" });
       void queryClient.invalidateQueries({ queryKey: productsKey });
       onDeleted();
     },
