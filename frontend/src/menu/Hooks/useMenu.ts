@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/accounts/authStore";
 import { api } from "@/app/lib/http";
@@ -13,6 +13,7 @@ export default function useMenu() {
     const token = useAuthStore((state) => state.accessToken);
     const userId = useAuthStore((state) => state.user?.id);
     const navigate = useNavigate();
+    const [showOrderCanceled, setShowOrderCanceled] = useState(false);
     useEffect(() => {
         if (!token || !userId) return;
 
@@ -36,9 +37,13 @@ export default function useMenu() {
                     case "ORDER_STATUS_UPDATE": {
                         const data: OrderStatusEvent = JSON.parse(event.data);
                         if (String(data.sessionId) === useOrderStatus.getState().sessionId) {
-                            data.orderStatusAndIds.forEach(
-                                useOrderStatus.getState().updateOrders
-                            );
+                            const { updateOrders } = useOrderStatus.getState();
+                            data.orderStatusAndIds.forEach((order) => {
+                                updateOrders(order);
+                                if (order.status === "FAILED" && order.message === "Order Canceled") {
+                                    setShowOrderCanceled(true);
+                                }
+                            });
                         }
                         break;
                     }
@@ -103,4 +108,6 @@ export default function useMenu() {
             ctrl.abort();
         };
     }, [queryClient, token, userId, navigate]);
+
+    return { showOrderCanceled, setShowOrderCanceled };
 }
