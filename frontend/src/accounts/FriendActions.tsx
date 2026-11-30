@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { Button } from "@/app/components/ui/button";
@@ -14,7 +15,15 @@ const FriendActions = ({ user }: { user: FriendResponse }) => {
             if (action === "accept") return acceptFriend(user.id);
             return removeFriend(user.id);
         },
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["friends", userId] }),
+        onSuccess: (_, action) => {
+            const title = action === "request" ? "Friend request sent"
+                : action === "accept" ? "Friend request accepted"
+                : user.status === "SENT" ? "Friend request cancelled"
+                : user.status === "RECEIVED" ? "Friend request declined"
+                : "Friend removed";
+            toast.add({ title, type: "success" });
+            return queryClient.invalidateQueries({ queryKey: ["friends", userId] });
+        },
         onError: () => { void queryClient.invalidateQueries({ queryKey: ["friends", userId] }); },
     });
     const message = isAxiosError<ApiError>(error)

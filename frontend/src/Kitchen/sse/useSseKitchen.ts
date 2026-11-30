@@ -8,11 +8,17 @@ import { toast } from "@/app/components/ui/toast";
 export default function useSseKitchen() {
     const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.accessToken);
+    const userId = useAuthStore((state) => state.user?.id);
 
     useEffect(() => {
         const controller = new AbortController();
 
-        if (!token) return;
+        if (!token || userId === undefined) return;
+
+        const isCurrentConnection = () =>
+            !controller.signal.aborted &&
+            useAuthStore.getState().user?.id === userId &&
+            useAuthStore.getState().accessToken === token;
 
         void fetchEventSource(api.getUri({ url: "sse/connect" }), {
             headers: {
@@ -22,6 +28,7 @@ export default function useSseKitchen() {
             signal: controller.signal,
             openWhenHidden: true,
             onmessage(event) {
+                if (!isCurrentConnection()) return;
                 if (event.event === "DELETE_PRODUCT") {
                     try {
                         const product = JSON.parse(event.data) as {
@@ -50,10 +57,12 @@ export default function useSseKitchen() {
                 }
             },
             async onopen(response) {
+                if (!isCurrentConnection()) return;
 
                 if (!response.ok) {
 
                     const data = await response.json().catch(() => null);
+                    if (!isCurrentConnection()) return;
 
                     if (response.status === 401 && data?.error === "TOKEN_EXPIRED")
                     {
@@ -81,6 +90,7 @@ export default function useSseKitchen() {
                 throw new Error("SSE connection closed unexpectedly");
             },
             onerror(error) {
+                if (!isCurrentConnection()) throw error;
                 if (
                     error.message === "HTTP_ERROR_401" ||
                     error.message === "HTTP_ERROR_403" ||
@@ -95,5 +105,5 @@ export default function useSseKitchen() {
         }).catch(() => { controller.abort()});
 
         return () => controller.abort();
-    }, [queryClient, token]);
+    }, [queryClient, token, userId]);
 }

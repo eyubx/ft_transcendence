@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { Button } from '@/app/components/ui/button';
 import { api } from '@/app/lib/http';
 import { useNavigate } from "react-router";
@@ -17,7 +18,9 @@ function OrderType() {
         mutationFn: async () => {
             const res = await api.post(`/menu/tables/session`);
             return res.data;
-        }
+        },
+        onSuccess: () => toast.add({ title: "Takeaway session started", type: "success" }),
+        onError: () => toast.add({ title: "Unable to start session", description: "Please try again.", type: "error" })
     })
     const handleSwitch = () => {
         navigate("/accounts/switch", { replace: true });

@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { BellRing, ShoppingCartIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Bell } from 'lucide-react';
@@ -34,6 +35,7 @@ export function ItemsNumber() {
 
 function Navbar() {
   const [open, setOpen] = useState(false);
+  const [attentionOpen, setAttentionOpen] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const { tableId } = useOrder();
 
@@ -47,7 +49,7 @@ function Navbar() {
     return () => clearTimeout(time);
   }, [cooldown]);
 
-  const { mutate: callWaiter } = useMutation({
+  const { mutate: callWaiter, isPending: callingWaiter } = useMutation({
     mutationFn: async (tableId: number) => {
       if (cooldown > 0) return;
       
@@ -57,9 +59,9 @@ function Navbar() {
     },
     onSuccess: () => {
       setCooldown(30);
-      setTimeout(() => {
-      }, 1000);
-    }
+      setAttentionOpen(true);
+    },
+    onError: () => toast.add({ title: "Unable to call waiter", description: "Please try again.", type: "error" }),
 
   })
 
@@ -84,19 +86,18 @@ function Navbar() {
             <StatusOrder />
             {
               useOrder.getState().type === "DINE_IN" ?
-                <Dialog>
-                  <DialogTrigger
-                    render={
-                      <button
-                        onClick={() => callWaiter(tableId)}
-                        disabled={cooldown > 0}
-                        className="flex  items-center  justify-center gap-2 rounded-full border border-[#ddcfc4] bg-white px-3 text-md font-semibold transition active:scale-95 active:border-[#e85d2a] active:text-[#c94e20] sm:px-4"
-                      >
-                        <span className="hidden md:flex text-xl p-4">Call waiter</span>
-                        <Bell className="h-12 w-7 rounded-full" />
-                      </button>
-
-                    } />
+                <Dialog open={attentionOpen} onOpenChange={setAttentionOpen}>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={attentionOpen}
+                    onClick={() => callWaiter(tableId)}
+                    disabled={cooldown > 0 || callingWaiter}
+                    className="flex  items-center justify-center gap-2 rounded-full border border-[#ddcfc4] bg-white px-3 text-md font-semibold transition active:scale-95 active:border-[#e85d2a] active:text-[#c94e20] sm:px-4"
+                  >
+                    <span className="hidden md:flex text-xl p-4">Call waiter</span>
+                    <Bell className="h-12 w-7 rounded-full" />
+                  </button>
                   <DialogContent className="max-w-sm rounded-3xl border-[#ddcfc4] bg-[#fffaf6] p-8">
                     <div className="flex flex-col items-center gap-4 text-center">
                       <div className="flex size-20 items-center justify-center rounded-full bg-[#ffeadc]">

@@ -2,7 +2,6 @@ import { OrderTabs } from "./order-tabs"
 import useSseKitchen from "./sse/useSseKitchen";
 import { Header } from "./header/header";
 import { Separator } from "@/app/components/ui/separator";
-import { Toaster } from "@/app/components/ui/toast";
 
 interface Item {
 	id: number,
@@ -25,8 +24,6 @@ export function Kitchen() {
 
 	return (
 		<>
-			<Toaster />
-
 			<Header />
 
 			<Separator />
