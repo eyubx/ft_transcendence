@@ -11,9 +11,6 @@ services:
         DOMAIN: ${DOMAIN:-localhost}
     ports:
       - "8443:443"
-    depends_on:
-      - backend
-      - frontend
     restart: unless-stopped
     volumes:
       - uploads:/var/www/uploads:ro
@@ -58,15 +55,11 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       RAG_BASE_URL: ${RAG_BASE_URL:-http://rag:9090}
-      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:?}
+      RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:-}
       INITIAL_TABLE_COUNT: ${INITIAL_TABLE_COUNT:-0}
     depends_on:
       db:
         condition: service_healthy
-      rag:
-        condition: service_healthy
-      mailpit:
-        condition: service_started
     restart: unless-stopped
     networks:
       - ordex
@@ -75,8 +68,6 @@ services:
     container_name: rag
     build: ./rag
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:9090:9090"
     command:
       - uvicorn
       - main:app
@@ -84,11 +75,7 @@ services:
       - 0.0.0.0
       - --port
       - "9090"
-      - --reload
-      - --reload-include
       - "*.md"
-    volumes:
-      - ./rag:/app:ro
     environment:
       RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:?}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?}
