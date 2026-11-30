@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, Trash2 } from "lucide-react";
@@ -39,6 +40,7 @@ export function ArchiveIngredientDialog({
     mutationFn: () => archiveIngredient(ingredient.id),
 
     onSuccess: async () => {
+      toast.add({ title: "Ingredient archived", type: "success" });
       await invalidateStockQueries(queryClient);
       setError("");
       onArchived?.();

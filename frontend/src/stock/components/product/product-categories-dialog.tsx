@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -83,7 +84,8 @@ export function ProductCategoriesDialog({
       id === undefined
         ? productCategoryApi.create(title)
         : productCategoryApi.update(id, title),
-    onSuccess: (category) => {
+    onSuccess: (category, variables) => {
+      toast.add({ title: variables.id === undefined ? "Product category created" : "Product category updated", type: "success" });
       queryClient.setQueryData<ProductCategory[]>(
         productCategoriesQuery.queryKey,
         (current) =>
@@ -116,6 +118,7 @@ export function ProductCategoriesDialog({
   const deleteMutation = useMutation({
     mutationFn: productCategoryApi.delete,
     onSuccess: (_, id) => {
+      toast.add({ title: "Product category deleted", type: "success" });
       queryClient.setQueryData<ProductCategory[]>(
         productCategoriesQuery.queryKey,
         (current) => current?.filter((item) => item.id !== id),

@@ -4,11 +4,15 @@ import com.ordex.backend.account.dto.friend.FriendResponse;
 import com.ordex.backend.account.dto.friend.FriendResponse.Status;
 import com.ordex.backend.common.entity.Friend;
 import com.ordex.backend.common.entity.User;
+import com.ordex.backend.common.enums.EventType;
+import com.ordex.backend.common.sse.dto.SseFriendChanged;
+import com.ordex.backend.common.sse.event.UserSseEvent;
 import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.repository.FriendRepository;
 import com.ordex.backend.common.service.LocalUploadService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,15 +27,18 @@ public class FriendService {
     private final FriendRepository friendRepo;
     private final EntityManager entityManager;
     private final LocalUploadService localUploadService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public FriendService(
         FriendRepository friendRepo,
         EntityManager entityManager,
-        LocalUploadService localUploadService
+        LocalUploadService localUploadService,
+        ApplicationEventPublisher eventPublisher
     ) {
         this.friendRepo = friendRepo;
         this.entityManager = entityManager;
         this.localUploadService = localUploadService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +69,7 @@ public class FriendService {
         friend.setRequester(entityManager.getReference(User.class, userId));
         friend.setRecipient(recipient);
         friendRepo.save(friend);
+        notifyUser(userId, otherId, EventType.FRIEND_REQUESTED);
     }
 
     @Transactional
@@ -75,12 +83,24 @@ public class FriendService {
             throw new ApiException(HttpStatus.CONFLICT, "You are already friends");
         }
         friend.setAccepted(true);
+        notifyUser(userId, otherId, EventType.FRIEND_ACCEPTED);
     }
 
     @Transactional
     public void remove(Long userId, Long otherId) {
         lockUsers(userId, otherId);
-        friendRepo.delete(findFriend(userId, otherId));
+        Friend friend = findFriend(userId, otherId);
+        EventType event = friend.isAccepted() ? EventType.FRIEND_REMOVED
+                : friend.getRequester().getId().equals(userId) ? EventType.FRIEND_REQUEST_CANCELLED
+                : EventType.FRIEND_REQUEST_DECLINED;
+        friendRepo.delete(friend);
+        notifyUser(userId, otherId, event);
+    }
+
+    private void notifyUser(Long actorId, Long recipientId, EventType event) {
+        User actor = entityManager.getReference(User.class, actorId);
+        eventPublisher.publishEvent(new UserSseEvent(recipientId, event,
+                new SseFriendChanged(actorId, actor.getUsername())));
     }
 
     private Friend findFriend(Long userId, Long otherId) {

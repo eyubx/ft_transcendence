@@ -11,9 +11,6 @@ export function useMarkServed() {
     },
 
     onSuccess: (_data, orderId : number) => {
-      // queryClient.invalidateQueries({
-      //   queryKey: ["cashier", "orders"],
-      // });
       
       queryClient.setQueryData(["cashier", "orders"], (oldData: LiveOrders) => {
         if (!oldData) return oldData;

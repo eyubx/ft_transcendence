@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -170,6 +171,7 @@ export function EditIngredientDialog({
     mutationFn: (payload: UpdateIngredientPayload) =>
       updateIngredient(ingredient.id, payload),
     onSuccess: async () => {
+      toast.add({ title: "Ingredient updated", type: "success" });
       await invalidateStockQueries(queryClient);
       onOpenChange(false);
     },
