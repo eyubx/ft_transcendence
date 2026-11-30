@@ -10,7 +10,7 @@ export function Opt({
 
   const { toggleId } = useSupplement();
 
-  const { data, error } = useQuery({
+  const { data } = useQuery({
     queryKey: ["supplemet", fid],
     queryFn: async () => {
 
@@ -19,7 +19,7 @@ export function Opt({
     }
   }
   )
-  if (error) console.log("error");
+
 
 
   return (

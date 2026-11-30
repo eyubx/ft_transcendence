@@ -1,6 +1,6 @@
 import { MenubarMenu, MenubarTrigger } from "@/app/components/ui/menubar";
 import { api } from "@/app/lib/http";
-import { Menubar } from "@base-ui/react"; 
+import { Menubar } from "@base-ui/react";
 import {
   useQuery,
 } from '@tanstack/react-query'
@@ -14,14 +14,13 @@ function MenuBar({ setSid }: CategoriesProps) {
       return res.data;
   }
 
-  const {data, error, isLoading} = useQuery<Category[]>({
+  const {data} = useQuery<Category[]>({
     queryKey: ["categories"],
     queryFn: getCategries,
-    
+
   });
 
-  if (error) console.log("error");
-  if (isLoading) console.log("loading")
+
 
   return (
     <Menubar className="mb-6 flex w-full gap-2 overflow-x-auto border-0 bg-transparent p-0 pb-1">
