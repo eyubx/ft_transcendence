@@ -57,7 +57,7 @@ function TableActivity() {
   const status = (c: ResponseTable) =>
     c.status ? c.needAttention ? "NEEDS ATTENTION" : "OCCUPIED" : "AVAILABLE";
   return (
-    <div className=" bg-orange-50 min-h-screen min-w-screen text-black flex flex-col gap-10">
+    <div className="bg-[#F8FAFC] min-h-screen min-w-screen text-black flex flex-col gap-10">
 
       <div className='flex flex-col md:flex-row gap-3 p-6 shadow justify-between'>
         <div>
@@ -77,19 +77,19 @@ function TableActivity() {
             <AlertDialog key={c.id}>
               <AlertDialogTrigger>
 
-                <div
+                <span
                   className={`
                 flex flex-col  gap-4 border rounded-md p-4 px-6 
                 ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
                 `}
                 >
-                  <div className='flex justify-between items-center font-medium text-3xl'>
-                    <ForkKnife className='size-8' />
-                    <h1 >{c.name}</h1>
-                  </div>
-                  <h1 className='font-semibold'>{status(c)}</h1>
+                  <span className='flex items-start justify-between gap-2'>
+                    <ForkKnife aria-hidden="true" className='size-8 shrink-0' />
+                    <span className='text-right text-sm font-semibold'>{status(c)}</span>
+                  </span>
+                  <span className='text-3xl font-medium'>{c.name}</span>
 
-                </div>
+                </span>
               </AlertDialogTrigger>
               <AlertDialogContent>
 
