@@ -1,5 +1,5 @@
 import { api, publicApi } from "@/app/lib/http"
-import type { AuthResponse, SignupPayload, SignupResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse, FriendResponse } from "./types";
+import type { AuthResponse, SignupPayload, SignupResponse, OnboardingPayload, OnboardingVerification, ChangePasswordPayload, ChangePinPayload, ProfileResponse, FriendResponse, UpdateProfilePayload } from "./types";
 import type { LoginPayload } from "./types";
 
 const login = async (payload: LoginPayload) => {
@@ -56,6 +56,11 @@ const changePin = async (payload: ChangePinPayload) => {
     await api.post("/profile/change-pin", payload.enablePin ? payload : { enablePin: false });
 }
 
+const updateProfile = async (payload: UpdateProfilePayload) => {
+    const res = await api.put<ProfileResponse>("/profile", payload);
+    return res.data;
+}
+
 const uploadAvatar = async (file: File) => {
     if (!/\.(jpe?g|a?png|webp)$/i.test(file.name)) {
         throw new Error("Choose a JPG, PNG, or WebP image.");
@@ -89,4 +94,4 @@ const removeFriend = async (userId: number) => {
     await api.delete(`/friends/${userId}`);
 };
 
-export { login, signup, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, uploadAvatar, getFriends, requestFriend, acceptFriend, removeFriend };
+export { login, signup, logout, validateOnboarding, completeOnboarding, lock, unlock, switchAccount, changePassword, changePin, updateProfile, uploadAvatar, getFriends, requestFriend, acceptFriend, removeFriend };

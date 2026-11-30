@@ -4,6 +4,7 @@ import com.ordex.backend.account.dto.profile.ChangePasswordRequest;
 import com.ordex.backend.account.dto.profile.ChangePinRequest;
 import com.ordex.backend.account.dto.profile.ProfileResponse;
 import com.ordex.backend.account.dto.profile.PeopleSearchResponse;
+import com.ordex.backend.account.dto.profile.UpdateProfileRequest;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.exception.ApiException;
 import jakarta.validation.Valid;
@@ -39,6 +40,13 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.getPublicProfile(userId));
     }
 
+
+    @PutMapping()
+    public ResponseEntity<ProfileResponse> updateProfile(@AuthenticationPrincipal Long userId,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        profileService.updateProfile(userId, request);
+        return ResponseEntity.ok(profileService.getPublicProfile(userId));
+    }
 
     @GetMapping("/{userId}")
     public ResponseEntity<ProfileResponse> getPublicProfile(@PathVariable Long userId) {

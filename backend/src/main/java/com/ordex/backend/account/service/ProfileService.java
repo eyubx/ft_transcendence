@@ -14,6 +14,7 @@ import com.ordex.backend.account.dto.profile.ChangePasswordRequest;
 import com.ordex.backend.account.dto.profile.ChangePinRequest;
 import com.ordex.backend.account.dto.profile.ProfileResponse;
 import com.ordex.backend.account.dto.profile.PeopleSearchResponse;
+import com.ordex.backend.account.dto.profile.UpdateProfileRequest;
 import com.ordex.backend.account.dto.profile.UploadAvatar;
 import com.ordex.backend.common.entity.User;
 import com.ordex.backend.common.entity.UserProfile;
@@ -86,6 +87,15 @@ public class ProfileService {
         }
 
         user.setPassword(encoder.encode(request.password()));
+        userRepo.save(user);
+    }
+
+    public void updateProfile(Long userId, UpdateProfileRequest request) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "User not found"));
+        UserProfile profile = user.getUserProfile();
+        profile.setFirstName(request.firstName());
+        profile.setLastName(request.lastName());
         userRepo.save(user);
     }
 
