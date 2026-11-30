@@ -1,6 +1,5 @@
 package com.ordex.backend.common.entity;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -10,7 +9,6 @@ import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -109,14 +107,6 @@ public class User {
 
     public UserProfile getUserProfile() {
         return staffAccount != null ? staffAccount.getUserProfile() : null;
-    }
-
-    @JsonIgnore
-    public boolean isOnline(Duration window) {
-        Instant since = Instant.now().minus(window);
-        return refreshTokens.stream().anyMatch(token ->
-                token.getRevokedAt() == null && token.getLastAccessedAt() != null
-                        && token.getLastAccessedAt().isAfter(since));
     }
 
     public void clearTokens() {

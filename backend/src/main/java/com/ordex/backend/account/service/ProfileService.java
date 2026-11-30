@@ -1,12 +1,10 @@
 package com.ordex.backend.account.service;
 
 import java.io.IOException;
-import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,21 +21,23 @@ import com.ordex.backend.common.exception.ApiException;
 import com.ordex.backend.common.exception.ApiValidationException;
 import com.ordex.backend.common.repository.UserRepository;
 import com.ordex.backend.common.service.LocalUploadService;
+import com.ordex.backend.common.sse.service.SseService;
 
 @Transactional
 @Service
 public class ProfileService {
 
-    @Value("${app.jwt.access-token-ttl}")
-    private Duration jwtDuration;
     private final UserRepository userRepo;
     private final PasswordEncoder encoder;
     private final LocalUploadService localUploadService;
+    private final SseService sseService;
 
-    public ProfileService(UserRepository userRepo, PasswordEncoder encoder, LocalUploadService localUploadService) {
+    public ProfileService(UserRepository userRepo, PasswordEncoder encoder, LocalUploadService localUploadService,
+            SseService sseService) {
         this.userRepo = userRepo;
         this.encoder = encoder;
         this.localUploadService = localUploadService;
+        this.sseService = sseService;
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +49,7 @@ public class ProfileService {
         }
         UserProfile profile = user.getUserProfile();
         String fullAvatarUrl = localUploadService.buildPublicUrl("avatars", profile.getAvatarPath());
-        boolean isOnline = user.isOnline(jwtDuration);
+        boolean isOnline = sseService.isConnected(userId);
         return new ProfileResponse(
                 user.getId(),
                 user.getUsername(),
