@@ -48,7 +48,7 @@ export function DeleteProductDialog({
           description="Remove this product from management and the menu."
         />
         <div className={DIALOG_BODY_CLASS}>
-          <p className="text-sm leading-6 text-neutral-600">
+          <p className="text-sm leading-6 text-neutral-600 [overflow-wrap:anywhere]">
             Delete <strong className="text-neutral-900">{product.title}</strong>
             ? Historical orders will be kept.
           </p>

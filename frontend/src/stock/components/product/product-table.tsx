@@ -91,8 +91,11 @@ export function ProductsTable({
                         <ImageOff className="size-4" />
                       </span>
                     )}
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-[#0F172A]">
+                    <div className="min-w-0 max-w-[220px]">
+                      <p
+                        className="truncate text-[13px] font-medium text-[#0F172A]"
+                        title={product.title}
+                      >
                         {product.title}
                       </p>
                       {product.description && (
@@ -107,15 +110,27 @@ export function ProductsTable({
                   </div>
                 </TableCell>
                 <TableCell className="px-5 text-xs text-[#64748B]">
-                  {product.category.title}
+                  <span
+                    className="block max-w-[150px] truncate"
+                    title={product.category.title}
+                  >
+                    {product.category.title}
+                  </span>
                 </TableCell>
-                <TableCell className="whitespace-nowrap px-5 text-xs tabular-nums text-[#475569]">
-                  {formatPrice(product.price)} MAD
+                <TableCell className="px-5 text-xs tabular-nums text-[#475569]">
+                  <span
+                    className="block max-w-[120px] truncate"
+                    title={`${formatPrice(product.price)} MAD`}
+                  >
+                    {formatPrice(product.price)} MAD
+                  </span>
                 </TableCell>
-                <TableCell className="whitespace-nowrap px-5 text-xs text-[#64748B]">
-                  {product.ingredients.length
-                    ? `${product.ingredients.length} ingredient${product.ingredients.length === 1 ? "" : "s"}`
-                    : "No recipe"}
+                <TableCell className="px-5 text-xs text-[#64748B]">
+                  <span className="block max-w-[140px] truncate">
+                    {product.ingredients.length
+                      ? `${product.ingredients.length} ingredient${product.ingredients.length === 1 ? "" : "s"}`
+                      : "No recipe"}
+                  </span>
                 </TableCell>
                 <TableCell className="px-5">
                   <div className="flex justify-end gap-1">

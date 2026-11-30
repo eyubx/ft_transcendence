@@ -101,7 +101,7 @@ public class OrdersMapping {
         if  (order.isEmpty()) {
             return List.of();
         }
-        List<Long> orderIds = order.stream().map(Order::getId).toList();
+        List<Long> orderIds = order.stream().map(orderTmp -> orderTmp.getId()).toList();
         List<OrderItem> allItems = loadAndValidateOrderItems(orderIds);
 
         return order.stream().map((orderTmp) -> new OrdersInfoResponse(
@@ -171,7 +171,7 @@ public class OrdersMapping {
         if (orders.isEmpty()) {
             return List.of();
         }
-        List<Long>  orderIds = orders.stream().map(Order::getId).toList();
+        List<Long> orderIds = orders.stream().map(order -> order.getId()).toList();
         List<OrderItem> allItems = loadAndValidateOrderItems(orderIds);
         HashMap<Long, BigDecimal> subTotalsSupplement = calculateSubTotalSupplement(orderIds);
         HashMap<Long, BigDecimal> subTotalsItem =  calculateSubTotalItem(orderIds);

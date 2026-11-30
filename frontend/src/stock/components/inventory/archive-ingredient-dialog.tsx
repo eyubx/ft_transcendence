@@ -87,7 +87,7 @@ export function ArchiveIngredientDialog({
         />
 
         <div className={DIALOG_BODY_CLASS}>
-          <p className="text-sm leading-6 text-neutral-600">
+          <p className="text-sm leading-6 text-neutral-600 [overflow-wrap:anywhere]">
             You are about to archive{" "}
             <span className="font-semibold text-neutral-900">
               {ingredient.name}
