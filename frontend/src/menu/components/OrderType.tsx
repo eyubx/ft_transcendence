@@ -46,7 +46,7 @@ function OrderType() {
         navigate("/menu/tables");
     }
     return (
-        <div className="min-w-screen h-screen bg-orange-50 flex flex-col items-center md:flex-row sm:text-xl md:text-2xl lg:text-4xl justify-center  gap-10">
+        <div className="flex-1 bg-orange-50 flex flex-col items-center md:flex-row sm:text-xl md:text-2xl lg:text-4xl justify-center  gap-10">
             <div className="fixed top-5 right-5 flex items-end justify-end">
                 <DropdownMenu >
                     <DropdownMenuTrigger className="" render={<Button variant="ghost" size="icon" className="rounded-md cursor-pointer">

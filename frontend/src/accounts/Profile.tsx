@@ -90,7 +90,7 @@ const ALL_TABS: Tab[] = [
 const CARD_CLASS = "rounded-md border border-[#E5E7EB] bg-white";
 
 const PAGE_SHELL =
-  "min-h-[calc(100svh-4.5rem)] bg-[#F8FAFC]";
+  "flex-1 bg-[#F8FAFC]";
 
 const PAGE_CONTAINER =
   "mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8";

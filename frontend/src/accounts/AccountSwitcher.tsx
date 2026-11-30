@@ -71,7 +71,7 @@ const AccountSwitcher = (): JSX.Element => {
 
     }
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center px-6">
+        <div className="flex-1 flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-6xl flex flex-col items-center gap-12">
                 <img className="w-64 md:w-64 h-auto" alt="Logo" src="/images/Logo.png" />
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 items-center" >
