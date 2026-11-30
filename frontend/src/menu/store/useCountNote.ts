@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { countActions } from "../types/types";
 
+export const MAX_ORDER_NOTE_LENGTH = 255;
+
 export const useCountNote = create<countActions>((set) => ({
     counter: 1,
     note: "",
