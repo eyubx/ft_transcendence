@@ -1,4 +1,3 @@
-
 import { Clock } from "lucide-react";
 
 import { movementConfig } from "@/stock/constants/movement";
@@ -44,7 +43,6 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
   return (
     <li className="px-3 py-3 transition-colors hover:bg-neutral-50 sm:px-4 sm:py-4">
       <div className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto_auto] sm:gap-x-5">
-
         <div
           className={`row-span-2 flex size-10 items-center justify-center rounded-md border ${config.background} ${config.border} ${config.color}`}
         >
@@ -52,7 +50,10 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
         </div>
 
         <div className="col-start-2 row-span-2 min-w-0">
-          <h3 className="min-w-0 text-sm font-semibold text-neutral-900 [overflow-wrap:anywhere]">
+          <h3
+            className="min-w-0 truncate text-sm font-semibold text-neutral-900"
+            title={movement.ingredientName}
+          >
             {movement.ingredientName}
           </h3>
 
@@ -63,7 +64,10 @@ export function MovementLogItem({ movement }: MovementLogItemProps) {
               {config.label}
             </span>
 
-            <span className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${config.background} ${config.border} ${config.color}`}>
+            <span
+              className={`min-w-0 max-w-[180px] truncate rounded-md border px-2 py-0.5 text-[11px] font-medium ${config.background} ${config.border} ${config.color}`}
+              title={triggeredBy}
+            >
               {triggeredBy}
             </span>
           </div>

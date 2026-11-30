@@ -1,5 +1,5 @@
 import { MdAdd } from "react-icons/md";
-import { useCountNote } from "../store/useCountNote";
+import { MAX_ORDER_NOTE_LENGTH, useCountNote } from "../store/useCountNote";
 import { useOrder } from "../store/useOrder";
 import {
   useQuery
@@ -18,7 +18,7 @@ import { useSupplement } from "../store/useSupplement";
 
 function Products({ sid }: Choicespros) {
 
-  const { counter, setNote, increment, reset, decrement } = useCountNote();
+  const { counter, note, setNote, increment, reset, decrement } = useCountNote();
   const { createOrderItem } = useOrder();
 
   const { data, error, isLoading } = useQuery<Product[]>({
@@ -147,11 +147,15 @@ function Products({ sid }: Choicespros) {
                   />
 
                   <div className="flex flex-col gap-2">
-                    <label className="text-sm font-semibold">
+                    <label htmlFor={`order-note-${c.id}`} className="text-sm font-semibold">
                       Special instructions
                     </label>
 
                     <textarea
+                      id={`order-note-${c.id}`}
+                      aria-describedby={`order-note-count-${c.id}`}
+                      value={note}
+                      maxLength={MAX_ORDER_NOTE_LENGTH}
                       onChange={(e) => setNote(e.target.value)}
                       placeholder="Add a note..."
                       rows={3}
@@ -161,6 +165,9 @@ function Products({ sid }: Choicespros) {
                     outline-none focus:border-orange-500
                   "
                     />
+                    <p id={`order-note-count-${c.id}`} className="text-right text-xs text-gray-600">
+                      {note.length} / {MAX_ORDER_NOTE_LENGTH} characters
+                    </p>
                   </div>
                 </div>
 

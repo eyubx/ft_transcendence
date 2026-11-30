@@ -114,7 +114,7 @@ function Navbar() {
                 : null
             }
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogContent className={`bg-orange-50`}>
+              <DialogContent className="bg-orange-50" showCloseButton={false}>
                 <Cart setOpen={setOpen} />
               </DialogContent>
 
