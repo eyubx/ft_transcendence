@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import {
   useMutation,
@@ -126,7 +127,8 @@ export function CategoriesDialog({
         ? createCategory(title)
         : updateCategory(id, title),
 
-    onSuccess: (category) => {
+    onSuccess: (category, variables) => {
+      toast.add({ title: variables.id === undefined ? "Ingredient category created" : "Ingredient category updated", type: "success" });
       queryClient.setQueryData<Category[]>(
         categoriesKey,
         (current) =>
@@ -171,6 +173,7 @@ export function CategoriesDialog({
     mutationFn: deleteCategory,
 
     onSuccess: (_, id) => {
+      toast.add({ title: "Ingredient category deleted", type: "success" });
       queryClient.setQueryData<Category[]>(
         categoriesKey,
         (current) =>

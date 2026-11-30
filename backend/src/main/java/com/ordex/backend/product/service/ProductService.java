@@ -101,7 +101,6 @@ public class ProductService {
             eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER),
                     EventType.DELETE_PRODUCT, new SseProductDeleted(product.getId(), product.getTitle())));
         }
-        eventPublisher.publishEvent(new SseEvent(userId, List.of(UserRole.CHEF, UserRole.MANAGER), EventType.DELETE_PRODUCT, product));
     }
 
     private Product findActiveProduct(Long id) {

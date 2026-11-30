@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { UserRound } from "lucide-react";
@@ -34,6 +35,7 @@ export function ApproveUserDialog({
   const approval = useMutation({
     mutationFn: (selectedRole: ManagedRole) => userService.approve(user.id, selectedRole),
     onSuccess: (updated) => {
+      toast.add({ title: "Staff request approved", type: "success" });
       queryClient.setQueryData<ManagedUser[]>(managedUsersKey, (users) =>
         users?.map((item) => item.id === updated.id ? updated : item),
       );

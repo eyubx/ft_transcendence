@@ -251,7 +251,7 @@ The RAG database is separate from the main application database:
 | Backend as microservices (DevOps) | Major | 2 | The main Spring Boot backend and the separate Python/FastAPI RAG service are deployed as distinct services and communicate through service APIs. | 
 | Real-time features (Web) | Major | 2 | Real-time order management and communication between waiter, cashier, chef, and clients using Server-Sent Events (SSE). Supports live order status updates, synchronized broadcasting across connected clients, and real-time client requests to waiters. |
 | Advanced analytics dashboard (Data and Analytics) | Major | 2 | Interactive charts/graphs, real-time data updates, export functionality. |
-| Complete notification system (Web) | Minor | 1 | Notifications cover creation, update, and deletion actions for orders and products. |
+| Complete notification system (Web) | Minor | 1 | Shared notifications confirm product, inventory, category, supplier, supplement, user, friendship, order, and cashier actions. Kitchen and cashier receive live order events; Kitchen also receives product deletions. Friend request changes privately notify the other user while connected. |
 | Additional browser support (Accessibility and Internationalization) | Minor | 1 | Full compatibility with at least two browsers(Brave, Fire fox) in addition to the latest stable Google Chrome. |
 | **Total points** |  | **20** |
 

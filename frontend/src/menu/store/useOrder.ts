@@ -1,4 +1,6 @@
+import { toast } from "@/app/components/ui/toast";
 import { api } from "@/app/lib/http";
+import { getApiErrorMessage } from "@/stock/utils/api-error";
 import { create } from "zustand";
 import { persist } from "zustand/middleware"
 import type { orderitem, OrederActions } from "../types/types";
@@ -141,12 +143,13 @@ export const useOrder = create<OrederActions>()(
                     try {
                         const res = await api.post("/menu/orders", order);
                         useOrderStatus.getState().updateOrders(res.data);
+                        toast.add({ title: "Order created", description: "Your order has been sent to the kitchen.", type: "success" });
                         
                         set({ items: [], total: 0 })
                         setOpen(false);
 
                     } catch (error) {
-                        console.log(error);
+                        toast.add({ title: "Unable to create order", description: getApiErrorMessage(error, "Please try again."), type: "error" });
                     }
                 }
             },

@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +37,7 @@ export function UserFormDialog({ user, onClose }: { user?: ManagedUser; onClose:
   const mutation = useMutation<void | ManagedUser, AxiosError<ApiError>, ManagedUserPayload>({
     mutationFn: payload => user ? userService.update(user.id, payload) : userService.create(payload),
     onSuccess: async (updated) => {
+      toast.add({ title: user ? "User updated" : "User invitation sent", type: "success" });
       if (updated) {
         queryClient.setQueriesData<ManagedUser[]>({ queryKey: managedUsersKey }, users => users?.map(item => item.id === updated.id ? updated : item));
         const { role } = updated;

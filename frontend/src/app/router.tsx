@@ -98,7 +98,7 @@ const router = createBrowserRouter([
       },
       {
         path: "stock",
-        loader: requireRole(["MANAGER", "CHEF"]),
+        loader: requireRole(["MANAGER"]),
         element: <StockLayout />,
         errorElement: <ErrorRouter />,
         children: [

@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import {
   useMutation,
@@ -138,6 +139,7 @@ export function AddIngredientDialog({
     mutationFn: createIngredient,
 
     onSuccess: async () => {
+      toast.add({ title: "Ingredient created", type: "success" });
       await invalidateStockQueries(queryClient);
 
       reset(DEFAULT_VALUES);

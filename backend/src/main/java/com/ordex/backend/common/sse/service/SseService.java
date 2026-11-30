@@ -66,16 +66,23 @@ public class SseService {
                 connectionMap.forEach((connectionId, client) -> {
                     if (!role.contains(client.role))
                         return;
-                   try {
-                       client.emitter.send(
-                               SseEmitter.event().name(eventName.name()).data(dataEvent, MediaType.APPLICATION_JSON)
-                       );
-                   }
-                   catch (IOException | IllegalStateException e) {
-                       removeConnection(id, client);
-                   }
+                   sendToClient(id, client, eventName, dataEvent);
                 });
         });
+    }
+
+    public void sendToUser(Long recipientId, EventType eventName, Object payload) {
+        var connections = emitters.get(recipientId);
+        if (connections == null) return;
+        connections.values().forEach(client -> sendToClient(recipientId, client, eventName, payload));
+    }
+
+    private void sendToClient(long userId, Client client, EventType eventName, Object payload) {
+        try {
+            client.emitter.send(SseEmitter.event().name(eventName.name()).data(payload, MediaType.APPLICATION_JSON));
+        } catch (IOException | IllegalStateException exception) {
+            removeConnection(userId, client);
+        }
     }
 
     private void removeConnection(long userId, Client client) {

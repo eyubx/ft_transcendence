@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import StatCard from '@/app/components/ui/statcard';
 import { useOrder } from '../store/useOrder';
 import { useOrderStatus } from '../store/useOrderStatus';
@@ -15,7 +16,9 @@ function TableActivity() {
     mutationFn: async (id: number) => {
       const res = await api.post(`/menu/tables/${id}/session`);
       return res.data;
-    }
+    },
+    onSuccess: () => toast.add({ title: "Table selected", type: "success" }),
+    onError: () => toast.add({ title: "Unable to start session", description: "Please try again.", type: "error" })
   })
   console.log(sessionError)
   const update = async (id: number) => {
@@ -75,22 +78,23 @@ function TableActivity() {
         <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 '>
           {data?.map((c) => (
             <AlertDialog key={c.id}>
-              <AlertDialogTrigger>
+              <AlertDialogTrigger render={
 
-                <div
+                <button
+                disabled={c.status}
                   className={`
                 flex flex-col  gap-4 border rounded-md p-4 px-6 
                 ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
                 `}
                 >
-                  <div className='flex justify-between items-center font-medium text-3xl'>
+                  <span className='flex justify-between items-center font-medium text-3xl'>
                     <ForkKnife className='size-8' />
                     <h1 >{c.name}</h1>
-                  </div>
+                  </span>
                   <h1 className='font-semibold'>{status(c)}</h1>
 
-                </div>
-              </AlertDialogTrigger>
+                </button>
+              }/>
               <AlertDialogContent>
 
                 <AlertDialogTitle>

@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useEffect, useState } from "react";
 import { Controller, useForm, type Path } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -157,6 +158,7 @@ function ProductForm({
         product?.id,
       ),
     onSuccess: () => {
+      toast.add({ title: product ? "Product updated" : "Product created", type: "success" });
       void queryClient.invalidateQueries({ queryKey: productsKey });
       onSaved();
     },

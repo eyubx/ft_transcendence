@@ -1,3 +1,4 @@
+import { toast } from "@/app/components/ui/toast";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
@@ -66,8 +67,10 @@ export default function Users() {
   const queryClient = useQueryClient();
   const resendOnboarding = useMutation({
     mutationFn: (user: ManagedUser) => userService.resendOnboarding(user.id),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: managedUsersKey }),
+    onSuccess: () => {
+      toast.add({ title: "Setup link sent", type: "success" });
+      return queryClient.invalidateQueries({ queryKey: managedUsersKey });
+    },
   });
 
   const handleResendOnboarding = (user: ManagedUser) => {
