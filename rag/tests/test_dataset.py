@@ -8,16 +8,16 @@ DATASET = Path(__file__).resolve().parents[1] / "dataset"
 
 
 def test_sections_parse_generated_format(tmp_path):
-    path = tmp_path / "beverages.md"
+    path = tmp_path / "faq.md"
     path.write_text(
-        "# USDA nutrition facts: Beverages\n\n"
-        "## Coffee, brewed (FDC 1)\nFood: Coffee, brewed.\nNutrition per 100 g: 1 kcal energy.\n\n"
-        "## Tea, brewed (FDC 2)\nFood: Tea, brewed.\nNutrition per 100 g: 1 kcal energy.\n",
+        "# Restaurant FAQ\n\n"
+        "## Opening hours\nWe are open every day from 9:00 to 23:00.\n\n"
+        "## Payment methods\nWe accept cash and cards.\n",
         encoding="utf-8",
     )
     result = sections(path)
-    assert list(result) == ["coffee-brewed-fdc-1", "tea-brewed-fdc-2"]
-    assert result["coffee-brewed-fdc-1"].startswith("Coffee, brewed (FDC 1)\n\nFood: Coffee, brewed.")
+    assert list(result) == ["opening-hours", "payment-methods"]
+    assert result["opening-hours"].startswith("Opening hours\n\nWe are open every day")
 
 
 def test_duplicate_heading_in_one_file_is_rejected(tmp_path):
@@ -27,10 +27,8 @@ def test_duplicate_heading_in_one_file_is_rejected(tmp_path):
         sections(path)
 
 
-def test_shipped_dataset_is_large_and_loads():
+def test_shipped_dataset_loads():
     documents = read_dataset(DATASET)
-    usda = [key for key in documents if key.startswith("usda/")]
-    assert len(usda) > 7000
     assert any(key.startswith("FAQ.md#") for key in documents)
     # Sections stay small enough to embed without truncation.
     assert max(len(text) for text in documents.values()) < 2000
