@@ -232,7 +232,7 @@ The RAG database is separate from the main application database:
 | Kitchen workspace | `monabati` | View new, accepted, and finished orders; accept, finish, fail, burn an item, or cancel an order. |
 | Cashier workspace | `hdazia` | View tables, bills, and orders; record payments; mark orders as served; inspect shift and recent-order reports; export CSV data; and print bills. |
 | Stock and inventory | `amsaq` | Manage ingredients, products, categories, suppliers, and supplements; inspect stock movements, inventory statistics, and expiring ingredients; view inventory and restaurant operational statistics. |
-| Staff accounts and permissions | `aessaadi` | Signup, login, onboarding, account switching, PIN lock/unlock, profiles, friends, role-based access, and manager account administration. |
+| Staff accounts and permissions | `aessaadi` | Signup, login, onboarding, account switching, PIN lock/unlock, profile editing, avatars, friends, online status, role-based access, and manager account administration. |
 | Menu assistant / RAG | `aessaadi` (RAG), `zalaksya` (menu integration) | Retrieve relevant restaurant FAQ and menu content using Gemini embeddings/generation and pgvector; stream assistant answers to the frontend. |
 | Live order updates | `hdazia`, `monabati`, `zalaksya` | Send order-status updates to connected frontend clients using Server-Sent Events (SSE). |
 
@@ -241,6 +241,7 @@ The RAG database is separate from the main application database:
 | Module | Level | Points | Ordex implementation described in the project |
 | --- | --- | ---: | --- |
 | Frontend and backend frameworks (Web) | Major | 2 | React is used for the frontend and Spring Boot for the main backend API. |
+| Standard user management and authentication (User Management) | Major | 2 | Staff edit their first and last name and upload an avatar (a default avatar is used when none is set). Each user has a profile page showing their information and online status. Users send, accept, decline, and remove friend requests and see their friends list. A user is online while the app holds a live SSE connection for them; a heartbeat every 25 seconds detects closed tabs. |
 | Advanced permissions system (User Management) | Major | 2 | Staff roles, role-based access control, manager account administration, and role-specific views and actions. |
 | ORM (Web) | Minor | 1 | Spring Data JPA and JPA repositories/entities are used to access the PostgreSQL database. |
 | Custom-made design system with reusable components (Web) | Minor | 1 | A custom UI design system with at least 10 reusable components. |
@@ -253,7 +254,7 @@ The RAG database is separate from the main application database:
 | Advanced analytics dashboard (Data and Analytics) | Major | 2 | Interactive charts/graphs, real-time data updates, export functionality. |
 | Complete notification system (Web) | Minor | 1 | Shared notifications confirm product, inventory, category, supplier, supplement, user, friendship, order, and cashier actions. Kitchen and cashier receive live order events; Kitchen also receives product deletions. Friend request changes privately notify the other user while connected. |
 | Additional browser support (Accessibility and Internationalization) | Minor | 1 | Full compatibility with at least two browsers, works on (Safari, Edge, Firefox) in addition to the latest stable Google Chrome. |
-| **Total points** |  | **20** |
+| **Total points** |  | **22** |
 
 ## Custom module justifications
 ### Major: PIN lock system
@@ -270,7 +271,7 @@ The RAG database is separate from the main application database:
 
 | Member | Contribution areas | Related features/modules |
 | --- | --- | --- |
-| `aessaadi` | Staff authentication and secure login, account administration, onboarding and registration, RBAC, account switching, PIN lock, and Python-based RAG service integration. | Staff accounts, advanced permissions, PIN lock, multiple-account switching, RAG, and backend-service integration. |
+| `aessaadi` | Staff authentication and secure login, account administration, onboarding and registration, RBAC, account switching, PIN lock, and Python-based RAG service integration. | Staff accounts, standard user management, advanced permissions, PIN lock, multiple-account switching, RAG, and backend-service integration. |
 | `amsaq` | Inventory and ingredient management, stock tracking and movement monitoring, dashboard development, data visualization, and UI/UX design system. | Stock and inventory workspace, analytics dashboard, and reusable interface components. |
 | `hdazia` | Table management and validation, payment processing, transaction management, invoice generation, billing, and cashier operations. | Cashier workspace, payment and invoice workflows, table management, and cashier reporting. |
 | `monabati` | Kitchen order queue and workflow management, meal-preparation scheduling and progress tracking, order processing, real-time status updates, and kitchen staff UI. | Kitchen workspace and live order-status workflow. |
