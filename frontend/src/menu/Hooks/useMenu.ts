@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 import useOrder from "../store/useOrder";
 import { useNavigationStore } from "../store/useNavigationStore";
 import type { OrderStatusEvent } from "../types/types";
-export default function useMenu() {
+export default function useMenu(onOrderFailed: (orderId: number) => void) {
     const queryClient = useQueryClient();
     const token = useAuthStore((state) => state.accessToken);
     const userId = useAuthStore((state) => state.user?.id);
@@ -36,9 +36,11 @@ export default function useMenu() {
                     case "ORDER_STATUS_UPDATE": {
                         const data: OrderStatusEvent = JSON.parse(event.data);
                         if (String(data.sessionId) === useOrderStatus.getState().sessionId) {
-                            data.orderStatusAndIds.forEach(
-                                useOrderStatus.getState().updateOrders
-                            );
+                            const { updateOrders } = useOrderStatus.getState();
+                            data.orderStatusAndIds.forEach((order) => {
+                                updateOrders(order);
+                                if (order.status === "FAILED") onOrderFailed(order.orderId);
+                            });
                         }
                         break;
                     }
@@ -102,5 +104,5 @@ export default function useMenu() {
         return () => {
             ctrl.abort();
         };
-    }, [queryClient, token, userId, navigate]);
+    }, [queryClient, token, userId, navigate, onOrderFailed]);
 }

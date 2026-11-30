@@ -75,22 +75,23 @@ function TableActivity() {
         <div className='grid  grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-4 '>
           {data?.map((c) => (
             <AlertDialog key={c.id}>
-              <AlertDialogTrigger>
+              <AlertDialogTrigger render={
 
-                <div
+                <button
+                disabled={c.status}
                   className={`
                 flex flex-col  gap-4 border rounded-md p-4 px-6 
                 ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
                 `}
                 >
-                  <div className='flex justify-between items-center font-medium text-3xl'>
+                  <span className='flex justify-between items-center font-medium text-3xl'>
                     <ForkKnife className='size-8' />
-                    <h1 >{c.name}</h1>
-                  </div>
-                  <h1 className='font-semibold'>{status(c)}</h1>
+                    <span>{c.name}</span>
+                  </span>
+                  <span className='font-semibold'>{status(c)}</span>
 
-                </div>
-              </AlertDialogTrigger>
+                </button>
+              }/>
               <AlertDialogContent>
 
                 <AlertDialogTitle>
@@ -99,7 +100,7 @@ function TableActivity() {
                 <AlertDialogDescription>You have selected Table {c.name}. Your orders will be served at this table until your session is closed. Would you like to continue?</AlertDialogDescription>
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => (!c.status && !isPending ? update(c.id) : null)}>Confirm table</AlertDialogAction>
+                  <AlertDialogAction  onClick={() => (!c.status && !isPending ? update(c.id) : null)}>Confirm table</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
