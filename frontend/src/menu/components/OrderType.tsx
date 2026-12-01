@@ -8,8 +8,10 @@ import { useMutation } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { useAuthStore } from "@/accounts/authStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
-import { ArrowLeftRightIcon, LogOut, UserRound } from "lucide-react";
+import { ArrowLeftRightIcon, LogOut, Power, UserRound } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from '@/app/components/ui/alert-dialog';
+import { useState } from "react";
+
 function OrderType() {
     const logout = useAuthStore((state) => state.logout);
     const user = useAuthStore((state) => state.user);
@@ -22,6 +24,26 @@ function OrderType() {
         onSuccess: () => toast.add({ title: "Takeaway session started", type: "success" }),
         onError: () => toast.add({ title: "Unable to start session", description: "Please try again.", type: "error" })
     })
+    const lock = useAuthStore((state) => state.lock);
+    const [isLocking, setIsLocking] = useState(false);
+
+    const handleLock = async () => {
+        if (!user?.requiresPin || isLocking) return;
+
+        setIsLocking(true);
+
+        try {
+            await lock();
+        } catch {
+            toast.add({
+                title: "Couldn't lock your account",
+                description: "Please try again.",
+                type: "error",
+            });
+        } finally {
+            setIsLocking(false);
+        }
+    };
     const handleSwitch = () => {
         navigate("/accounts/switch", { replace: true });
     }
@@ -48,10 +70,20 @@ function OrderType() {
     return (
         <div className="flex min-h-dvh flex-col bg-[#F8FAFC]">
             <main className="flex flex-1 flex-col items-center justify-center gap-10 px-4 py-16 sm:text-xl md:flex-row md:text-2xl lg:text-4xl">
-                <div className="fixed top-5 right-5 flex items-end justify-end">
-                    <DropdownMenu >
-                        <DropdownMenuTrigger className="" render={<Button variant="ghost" size="icon" className="rounded-md cursor-pointer">
-                            <Avatar className="size-10 sm:size-12">
+                <div className="fixed top-4 right-5 flex items-center gap-3">
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        title={user?.requiresPin ? "Lock screen" : "Set up a PIN in profile settings to lock the screen"}
+                        disabled={!user?.requiresPin || isLocking}
+                        className="size-10 cursor-pointer rounded-full bg-white text-red-500 hover:bg-red-50 hover:text-red-800 sm:size-12"
+                        onClick={handleLock}
+                    >
+                        <Power aria-hidden="true" className="size-5" />
+                    </Button>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger aria-label="Account menu" render={<Button variant="ghost" size="icon" className="size-10 cursor-pointer rounded-full sm:size-12">
+                            <Avatar className="size-full">
                                 <AvatarImage src={user?.avatar} alt="Chef Profile Picture" />
                                 <AvatarFallback>{user?.firstName.charAt(0).toUpperCase()}{user?.lastName.charAt(0).toUpperCase()}</AvatarFallback>
                             </Avatar>
@@ -59,9 +91,9 @@ function OrderType() {
                         <DropdownMenuContent className={`min-w-50 mt-2`}>
                             <DropdownMenuGroup>
                                 <DropdownMenuItem className={`text-nowrap`} onClick={() => navigate("/profile")}> <UserRound /> Profile</DropdownMenuItem>
+                                <DropdownMenuItem className={`text-nowrap`} onClick={() => handleSwitch()}> <ArrowLeftRightIcon /> Switch account</DropdownMenuItem>
                                 <DropdownMenuItem className={`text-nowrap`} variant="destructive"
                                     onClick={() => handleLogout()} > <LogOut />LogOut</DropdownMenuItem>
-                                <DropdownMenuItem className={`text-nowrap`} onClick={() => handleSwitch()}> <ArrowLeftRightIcon /> Switch account</DropdownMenuItem>
                             </DropdownMenuGroup>
 
                         </DropdownMenuContent>
@@ -70,7 +102,7 @@ function OrderType() {
                 </div>
                 <AlertDialog>
                     <AlertDialogTrigger render={
-                        <button className="border text-white bg-orange-600 py-5 min-w-1/3 font-semibold rounded-md">Take Away</button>
+                        <button className="border cursor-pointer text-white bg-orange-600 py-5 min-w-1/3 font-semibold rounded-md">Take Away</button>
                     } />
                     <AlertDialogContent>
                         <AlertDialogTitle>Confirm takeaway order</AlertDialogTitle>
@@ -83,7 +115,7 @@ function OrderType() {
                 </AlertDialog>
                 <AlertDialog>
                     <AlertDialogTrigger render={
-                        <button className="border bg-orange-600 text-white py-5 min-w-1/3 font-semibold rounded-md">Din In</button>
+                        <button className="border cursor-pointer bg-orange-600 text-white py-5 min-w-1/3 font-semibold rounded-md">Din In</button>
                     } />
                     <AlertDialogContent>
                         <AlertDialogTitle>Confirm dine-in order</AlertDialogTitle>
