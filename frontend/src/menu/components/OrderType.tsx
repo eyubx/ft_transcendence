@@ -8,7 +8,7 @@ import { useMutation } from "@tanstack/react-query";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@/app/components/ui/dropdown-menu";
 import { useAuthStore } from "@/accounts/authStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/app/components/ui/avatar";
-import { ArrowLeftRightIcon, LogOut, Power, UserRound } from "lucide-react";
+import { ArrowLeftRightIcon, Lock, LogOut, UserRound } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from '@/app/components/ui/alert-dialog';
 import { useState } from "react";
 
@@ -79,7 +79,7 @@ function OrderType() {
                         className="size-10 cursor-pointer rounded-full bg-white text-red-500 hover:bg-red-50 hover:text-red-800 sm:size-12"
                         onClick={handleLock}
                     >
-                        <Power aria-hidden="true" className="size-5" />
+                        <Lock aria-hidden="true" className="size-5" />
                     </Button>
                     <DropdownMenu>
                         <DropdownMenuTrigger aria-label="Account menu" render={<Button variant="ghost" size="icon" className="size-10 cursor-pointer rounded-full sm:size-12">
