@@ -15,7 +15,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-
 @RestController
 @RequestMapping("/api/cashier")
 @RequiredArgsConstructor
@@ -23,7 +22,6 @@ public class CashierController {
     private final CashierService cashierService;
     private final DailySalesReportService dailySalesReportService;
 
-    // Table part
     @GetMapping("/tables")
     @PreAuthorize("hasAnyAuthority('CASHIER','MANAGER')")
     public ResponseEntity<RestaurantTableResponse> getTables() {
@@ -43,7 +41,6 @@ public class CashierController {
         return ResponseEntity.ok(cashierService.setTablesAttentionService(cashierId, tableId));
     }
 
-    // Payment part
     @PatchMapping("/orders/{orderId}/pay")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<Void> setOrderTakeAwayPayed(@PathVariable("orderId") long orderId,
@@ -70,7 +67,6 @@ public class CashierController {
         return ResponseEntity.ok().build();
     }
 
-    // Report part
     @GetMapping("/reports/shift-summary")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<DailySalesSummaryResponse> dailySalesSummary(@AuthenticationPrincipal Long cashierId,
@@ -86,8 +82,7 @@ public class CashierController {
             @RequestParam(name = "type", required = false) OrderType type) {
         return ResponseEntity.ok(dailySalesReportService.getRecentOrders(cashierId, page, size, startDate, endDate, type));
     }
-    
-    // Order part
+
     @GetMapping("/orders")
     @PreAuthorize("hasAnyAuthority('CASHIER', 'MANAGER')")
     public ResponseEntity<LiveOrdersResponse> liveOrders() {

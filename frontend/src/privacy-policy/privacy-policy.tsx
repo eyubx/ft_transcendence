@@ -79,6 +79,11 @@ export default function PrivacyPolicy() {
 					<section>
 						<h2 className="text-2xl font-semibold mb-3">9. Changes</h2>
 						<p className="text-muted-foreground">The operator may update this policy when the app or its data practices change. The current version and its effective date should be made available in the app.</p>
+						<p className="text-muted-foreground mt-3">Use of the app is also governed by the{" "}
+							<a className="text-primary hover:opacity-80" href="/terms-of-service">
+								Terms of Service
+							</a>
+							.</p>
 					</section>
 				</article>
 			</main>

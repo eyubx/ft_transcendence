@@ -21,15 +21,13 @@ function Products({ sid }: Choicespros) {
   const { counter, note, setNote, increment, reset, decrement } = useCountNote();
   const { createOrderItem } = useOrder();
 
-  const { data, error, isLoading } = useQuery<Product[]>({
+  const { data } = useQuery<Product[]>({
     queryKey: ["product", sid],
     queryFn: async () => {
       const res = await api.get(`/menu/${sid}/products`)
       return res.data;
     },
   });
-  if (error) console.log("error");
-  if (isLoading) console.log("loading");
 
   const resetAll = () => {
     useSupplement.setState({ supplements: [] });

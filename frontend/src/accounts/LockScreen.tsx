@@ -107,7 +107,7 @@ const LockScreen = (): JSX.Element => {
     }
 
     return (
-        <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
+        <div className="select-none flex-1 flex flex-col items-center justify-center px-6">
             <div className="w-full max-w-sm flex flex-col items-center gap-6">
                 <img className="w-40 md:w-64 h-auto" alt="Logo" src="/images/Logo.png" />
                 <h1 className="w-full text-center text-lg text-gray-700">

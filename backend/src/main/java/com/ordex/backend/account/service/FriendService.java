@@ -112,7 +112,7 @@ public class FriendService {
         if (userId.equals(otherId)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "You cannot add yourself as a friend");
         }
-        // Lock in a consistent order so simultaneous requests cannot create two rows.
+
         for (Long id : List.of(Math.min(userId, otherId), Math.max(userId, otherId))) {
             if (entityManager.find(User.class, id, LockModeType.PESSIMISTIC_WRITE) == null) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "User not found");

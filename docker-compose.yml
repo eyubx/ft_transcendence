@@ -68,14 +68,6 @@ services:
     container_name: rag
     build: ./rag
     restart: unless-stopped
-    command:
-      - uvicorn
-      - main:app
-      - --host
-      - 0.0.0.0
-      - --port
-      - "9090"
-      - "*.md"
     environment:
       RAG_SHARED_SECRET: ${RAG_SHARED_SECRET:?}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?}

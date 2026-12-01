@@ -44,9 +44,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/refresh",
                                 "/api/auth/logout", "/api/auth/switch",
                                 "/api/auth/onboarding/verify","/api/auth/onboarding/complete",
+                                "/api/health",
                                 "/error", "/uploads/avatars/**", "/uploads/products/**" )
                         .permitAll()
-                        // .anyRequest().permitAll()
+
                 .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
                 .requestMatchers("/api/auth/unlock").authenticated()
                 .requestMatchers(new AndRequestMatcher(

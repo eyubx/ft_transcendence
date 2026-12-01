@@ -41,14 +41,12 @@ If no candidate matches the criteria, reply with this exact text: {MENU_FALLBACK
 For other questions without evidence, reply with this exact text: {FAQ_FALLBACK}
 """.strip()
 
-
 class ChatService:
     def __init__(self, pool: asyncpg.Pool, gemini: Gemini):
         self.pool = pool
         self.gemini = gemini
 
     async def prepare(self, request: ChatRequest, request_id: str) -> AsyncIterator[str]:
-        """Retrieval step. Runs before the response starts, so failures here become HTTP errors."""
         async with asyncio.timeout(25):
             current_id = await chat.add_message(
                 self.pool, request.session_id, request.user_id, "user", request.query
@@ -65,7 +63,7 @@ class ChatService:
 
         recommendation = RECOMMENDATION.search(request.query)
         if (recommendation and not menu) or not (faq or menu):
-            # Nothing relevant was found: answer with a fixed text, without calling Gemini.
+
             return self._reply(request, fallback=MENU_FALLBACK if recommendation else FAQ_FALLBACK)
 
         prompt = json.dumps({
@@ -77,7 +75,6 @@ class ChatService:
     async def _reply(
         self, request: ChatRequest, fallback: str | None = None, prompt: str | None = None
     ) -> AsyncIterator[str]:
-        """Generation step. Yields the answer piece by piece, then saves the complete answer."""
         parts = []
         if fallback is not None:
             parts.append(fallback)
@@ -86,6 +83,5 @@ class ChatService:
             async for text in self.gemini.stream(SYSTEM_PROMPT, prompt):
                 parts.append(text)
                 yield text
-        # No try/except on purpose: an error must cut the stream so the backend knows it failed.
-        # This line is only reached when the answer finished, so half answers are never saved.
+
         await chat.add_message(self.pool, request.session_id, request.user_id, "assistant", "".join(parts))

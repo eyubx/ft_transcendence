@@ -7,13 +7,14 @@ import {
   AlertDialogTitle,
 } from "@/app/components/ui/alert-dialog";
 import useMenu from "../Hooks/useMenu";
+import LegalFooter from "@/app/components/LegalFooter";
 
 
 export default function MenuLayout() {
   const { showOrderCanceled, setShowOrderCanceled } = useMenu();
 
   return (
-    <>
+    <div className="min-h-dvh flex flex-col bg-[#F8FAFC]">
       <Outlet />
       <AlertDialog open={showOrderCanceled} onOpenChange={setShowOrderCanceled}>
         <AlertDialogContent className="w-[calc(100%-2rem)] rounded-3xl border border-[#ddcfc4] bg-[#fffaf6] p-8 data-[size=default]:max-w-sm">
@@ -35,6 +36,8 @@ export default function MenuLayout() {
           </div>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+      <LegalFooter />
+    </div>
   );
 }
+

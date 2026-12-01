@@ -5,16 +5,16 @@ import java.time.Duration;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 
-@Service 
+@Service
 public class CookieService {
-    
+
     public static String name(long userId) { return "rt_" + userId; }
 
     public CookieService() { }
 
     public ResponseCookie create(long userId, String refreshToken, Duration ttl) {
         return ResponseCookie.from(name(userId), refreshToken)
-            .httpOnly(true).secure(false).sameSite("Lax")
+            .httpOnly(true).secure(true).sameSite("Lax")
             .maxAge(ttl)
             .path("/api/auth")
             .build();

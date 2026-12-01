@@ -1,6 +1,5 @@
 package com.ordex.backend.cashier.mappingDto;
 
-
 import com.ordex.backend.cashier.dto.OrderItemResponse;
 import com.ordex.backend.cashier.dto.OrdersInfoResponse;
 import com.ordex.backend.cashier.dto.SupplementResponse;
@@ -15,12 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
-
 
 @Component
 @RequiredArgsConstructor
@@ -28,14 +25,13 @@ public class OrdersMapping {
 
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
-    
+
     public BigDecimal validatePrice(BigDecimal price) {
         if (price == null || price.signum() < 0) {
             throw new ApiException(HttpStatus.CONFLICT, "INVALID_ITEM_PRICE");
         }
         return price;
     }
-
 
     private List<SupplementResponse> getSupplementResponse(OrderItem orderItem) {
         return orderItem.getSupplements().stream()
@@ -94,7 +90,6 @@ public class OrdersMapping {
         return responses;
     }
 
-
     public List<OrdersInfoResponse> getOrdersInfoResponseDto(long sessionId) {
         List<Order> order = orderRepository.findBySessionId(sessionId);
 
@@ -111,14 +106,12 @@ public class OrdersMapping {
         )).toList();
     }
 
-
     public HashMap<Long, BigDecimal> calculateOrderTotal(List<Long> orderIds) {
         HashMap<Long, BigDecimal> totals = new HashMap<>();
         if (orderIds.isEmpty()) {
             return totals;
         }
 
-        // Validate individual prices before using the database sums for payment.
         loadAndValidateOrderItems(orderIds);
 
         HashMap<Long, BigDecimal> amount =  calculateSubTotalItem(orderIds);
@@ -128,7 +121,6 @@ public class OrdersMapping {
         }
         return totals;
     }
-
 
     public HashMap<Long, BigDecimal> calculateSubTotalItem(List<Long> orderIds) {
         if (orderIds.isEmpty()) {
@@ -158,7 +150,6 @@ public class OrdersMapping {
         return subTotalsSupplement;
     }
 
-
     public List<LiveOrder> getLiveOrders() {
 
         List<OrderStatus> orderStatuses = new ArrayList<>();
@@ -166,7 +157,7 @@ public class OrdersMapping {
         orderStatuses.add(OrderStatus.PREPARED);
         orderStatuses.add(OrderStatus.PREPARING);
         orderStatuses.add(OrderStatus.SERVED);
-        
+
         List<Order> orders = orderRepository.findByStatus(orderStatuses);
         if (orders.isEmpty()) {
             return List.of();
