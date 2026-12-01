@@ -10,7 +10,7 @@ public record SessionBillResponse(
         RestaurantTableInfo restaurantTableInfo,
         @JsonFormat(pattern = "uuuu-MM-dd'T'HH:mm:ss") LocalDateTime startedAt,
         String waiterName,
-//        String cashierName,
+
         List<OrdersInfoResponse> orders,
         BigDecimal paymentSubtotal,
         BigDecimal paymentTaxes

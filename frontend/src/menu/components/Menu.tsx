@@ -13,7 +13,7 @@ export function Menu() {
   useNavigationStore.getState().blockNavigation();
   useBlocker(() => useNavigationStore.getState().isBlocked);
   return (
-    <div className="min-h-screen  bg-[#F8FAFC] text-[#241b16]">
+    <div className="flex-1 bg-[#F8FAFC] text-[#241b16]">
       <Navbar />
 
       <main className="mx-auto w-full max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">

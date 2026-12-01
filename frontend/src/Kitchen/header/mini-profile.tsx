@@ -36,8 +36,8 @@ export function MiniProfile() {
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>About</DropdownMenuLabel>
-					<DropdownMenuItem className="text-nowrap"> <Link to={"/privacy-and-policy"} target="_blank" className="flex gap-2"><ShieldCheck /> Privacy And Policy</Link></DropdownMenuItem>
-					<DropdownMenuItem className="text-nowrap"> <Link to={"/terms-of-service"} target="_blank" className="flex gap-2"><FileText />Terms Of Service</Link></DropdownMenuItem>
+					<DropdownMenuItem className="text-nowrap"> <Link to={"/privacy-and-policy"} target="_blank" className="flex gap-2"><ShieldCheck /> Privacy Policy</Link></DropdownMenuItem>
+					<DropdownMenuItem className="text-nowrap"> <Link to={"/terms-of-service"} target="_blank" className="flex gap-2"><FileText />Terms of Service</Link></DropdownMenuItem>
 				</DropdownMenuGroup>
 
 			</DropdownMenuContent>

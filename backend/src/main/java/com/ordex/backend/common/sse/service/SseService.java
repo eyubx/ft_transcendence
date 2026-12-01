@@ -7,6 +7,7 @@ import com.ordex.backend.common.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -75,6 +76,22 @@ public class SseService {
         var connections = emitters.get(recipientId);
         if (connections == null) return;
         connections.values().forEach(client -> sendToClient(recipientId, client, eventName, payload));
+    }
+
+    public boolean isConnected(long userId) {
+        return emitters.containsKey(userId);
+    }
+
+    @Scheduled(fixedRate = 25_000)
+    public void heartbeat() {
+        emitters.forEach((userId, connectionMap) ->
+                connectionMap.values().forEach(client -> {
+                    try {
+                        client.emitter.send(SseEmitter.event().comment("ping"));
+                    } catch (IOException | IllegalStateException exception) {
+                        removeConnection(userId, client);
+                    }
+                }));
     }
 
     private void sendToClient(long userId, Client client, EventType eventName, Object payload) {

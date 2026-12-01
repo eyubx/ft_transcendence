@@ -12,19 +12,15 @@ from config import Settings
 
 logger = logging.getLogger(__name__)
 
-
 class GeminiFailure(Exception):
     def __init__(self, status: int = 502, retry_after: float | None = None):
         self.status = status
         self.retry_after = retry_after
         super().__init__(f"Gemini request failed ({status})")
 
-
 def is_retryable(error: errors.APIError) -> bool:
-    """Only rate limits (429) and Gemini server errors (5xx) can succeed on a second try."""
     code = error.code if isinstance(error.code, int) else 0
     return code == 429 or 500 <= code < 600
-
 
 def retry_delay(error: errors.APIError) -> float | None:
     body = error.details if isinstance(error.details, dict) else {}
@@ -59,7 +55,6 @@ class Gemini:
         return await self._embed(documents, "RETRIEVAL_DOCUMENT")
 
     async def _embed(self, texts: list[str], task_type: str) -> list[Vector]:
-        """Turn texts into normalized 768-number vectors, trying up to 3 times."""
         for attempt in range(3):
             try:
                 response = await self.client.models.embed_content(
@@ -71,7 +66,7 @@ class Gemini:
                 )
                 break
             except errors.APIError as error:
-                # A bad request or a bad API key fails the same way every time: stop at once.
+
                 if not is_retryable(error) or attempt == 2:
                     raise failure_from(error) from None
             except httpx.TransportError:
@@ -88,12 +83,11 @@ class Gemini:
             norm = math.hypot(*values)
             if not math.isfinite(norm) or norm == 0 or len(values) != self.settings.embedding_dimension:
                 raise GeminiFailure()
-            # Vectors shorter than 3072 must be normalized for cosine similarity to be correct.
+
             vectors.append(Vector([value / norm for value in values]))
         return vectors
 
     async def stream(self, system_prompt: str, prompt: str) -> AsyncIterator[str]:
-        """Yield the answer text piece by piece as Gemini generates it."""
         try:
             response = await self.client.models.generate_content_stream(
                 model=self.settings.generation_model,

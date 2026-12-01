@@ -178,7 +178,7 @@ public class ProductService {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to save product image. Try again.");
         }
         String previousImage = product.getImage();
-        // Files are outside the database transaction; retain the old image until commit.
+
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCompletion(int status) {

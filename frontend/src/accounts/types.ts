@@ -1,5 +1,5 @@
 import type z from "zod";
-import {type loginSchema, type signupSchema, type onboardingSchema, type userRole, type changePasswordSchema, type changePinSchema} from "./schemas";
+import {type loginSchema, type signupSchema, type onboardingSchema, type userRole, type changePasswordSchema, type changePinSchema, type updateProfileSchema} from "./schemas";
 
 export type Role = z.infer<typeof userRole>;
 
@@ -58,6 +58,7 @@ export type OnboardingPayload = z.infer<typeof onboardingSchema>
 
 export type ChangePasswordPayload = z.infer<typeof changePasswordSchema>;
 export type ChangePinPayload = z.infer<typeof changePinSchema>;
+export type UpdateProfilePayload = z.infer<typeof updateProfileSchema>;
 
 export type ApiError = {
     error?: string;

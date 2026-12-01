@@ -10,6 +10,7 @@ import Onboarding from "./Onboarding";
 import { requireRole } from "@/app/guards/requireRole";
 import { useAuthStore } from "./authStore";
 import AccountNavbar from "./AccountNavbar";
+import LegalFooter from "@/app/components/LegalFooter";
 
 const accountsRoutes: RouteObject[] = [
     {
@@ -35,7 +36,7 @@ const accountsRoutes: RouteObject[] = [
     },
     {
         path: "/profile",
-        element: <><AccountNavbar /><ProfileLayout /></>,
+        element: <div className="min-h-dvh flex flex-col bg-[#F8FAFC]"><AccountNavbar /><ProfileLayout /><LegalFooter /></div>,
         loader: requireRole(),
         children: [
             { index: true, element: <Profile /> },

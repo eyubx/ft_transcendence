@@ -96,7 +96,7 @@ export function ButtonsHeader() {
               Privacy Policy
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem className="rounded-md" onClick={() => navigate("/terms-of-service")}>
+          <DropdownMenuItem className="rounded-md">
             <Link to={"/terms-of-service"} target="_blank" className="flex items-center gap-2">
               <ScrollText className="size-4" aria-hidden="true" />
               Terms of Service

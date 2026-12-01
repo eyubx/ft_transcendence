@@ -53,6 +53,7 @@ import { isAxiosError } from "axios";
 import { uploadAvatar } from "./api";
 import ChangePasswordForm from "./forms/ChangePasswordForm";
 import ChangePinForm from "./forms/ChangePinForm";
+import UpdateProfileForm from "./forms/UpdateProfileForm";
 import FriendActions from "./FriendActions";
 import { useFriends } from "./useFriends";
 
@@ -90,7 +91,7 @@ const ALL_TABS: Tab[] = [
 const CARD_CLASS = "rounded-md border border-[#E5E7EB] bg-white";
 
 const PAGE_SHELL =
-  "min-h-[calc(100svh-4.5rem)] bg-[#F8FAFC]";
+  "flex-1 bg-[#F8FAFC]";
 
 const PAGE_CONTAINER =
   "mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-5 sm:gap-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8";
@@ -616,14 +617,27 @@ const ProfileFriendActions = ({
 const Settings = () => {
   return (
     <div className="space-y-4 sm:space-y-5">
-      <Panel
-        title="Profile information"
-        description="Update your personal information associated with your account."
+      <section
+        aria-labelledby="profile-information-title"
+        className={CARD_CLASS}
       >
-        <p className="text-[12px] leading-[18px] text-[#6E6E73]">
-          Profile information editing here.
-        </p>
-      </Panel>
+        <header className="border-b border-[#F1F2F4] px-4 py-4 sm:px-5">
+          <h2
+            id="profile-information-title"
+            className="text-[13px] font-semibold leading-5 text-[#1D1D1F]"
+          >
+            Profile information
+          </h2>
+
+          <p className="mt-1 text-[11px] leading-4 text-[#6E6E73]">
+            Update your personal information associated with your account.
+          </p>
+        </header>
+
+        <div className="px-4 py-4 sm:px-5">
+          <UpdateProfileForm />
+        </div>
+      </section>
 
       <section
         aria-labelledby="change-password-title"

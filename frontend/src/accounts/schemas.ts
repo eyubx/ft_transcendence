@@ -61,4 +61,9 @@ const changePinSchema = z.discriminatedUnion("enablePin", [
     path: ["confirmPin"]
 });
 
-export { loginSchema, signupSchema, onboardingSchema, userRole, changePasswordSchema, changePinSchema }
+const updateProfileSchema = z.object({
+    firstName: z.string().trim().min(1, "First name is required").max(255),
+    lastName: z.string().trim().min(1, "Last name is required").max(255)
+});
+
+export { loginSchema, signupSchema, onboardingSchema, userRole, changePasswordSchema, changePinSchema, updateProfileSchema }

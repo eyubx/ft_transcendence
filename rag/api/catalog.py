@@ -20,7 +20,6 @@ router = APIRouter()
     }}}}},
 )
 async def sync_catalog(request: Request) -> Response:
-    """Body: text/plain product blocks, already formatted by the backend, separated by '---' lines."""
     if request.headers.get("content-type", "").split(";")[0].strip() != "text/plain":
         raise HTTPException(status_code=415, detail="TEXT_PLAIN_REQUIRED")
     try:

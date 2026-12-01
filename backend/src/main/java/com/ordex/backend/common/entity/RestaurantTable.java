@@ -19,8 +19,7 @@ public class RestaurantTable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name; //Example : T-01 ....
-
+    private String name;
 
     @Builder.Default
     @Column(nullable = false)

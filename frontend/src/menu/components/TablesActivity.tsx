@@ -12,7 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 function TableActivity() {
   const navigate = useNavigate();
 
-  const { mutateAsync, error: sessionError, isPending } = useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: async (id: number) => {
       const res = await api.post(`/menu/tables/${id}/session`);
       return res.data;
@@ -20,7 +20,6 @@ function TableActivity() {
     onSuccess: () => toast.add({ title: "Table selected", type: "success" }),
     onError: () => toast.add({ title: "Unable to start session", description: "Please try again.", type: "error" })
   })
-  console.log(sessionError)
   const update = async (id: number) => {
     if (isPending) return;
     try {
@@ -34,7 +33,7 @@ function TableActivity() {
     }
   }
 
-  const { data, error, isLoading } = useQuery<ResponseTable[]>({
+  const { data } = useQuery<ResponseTable[]>({
     queryKey: ["tables"],
     queryFn: async () => {
       const res = await api.get("/menu/tables/");
@@ -42,8 +41,6 @@ function TableActivity() {
     },
   });
 
-  if (error) console.log("error");
-  if (isLoading) console.log("Loading");
 
   const counts = data?.reduce((count, tables) => {
     if (tables.status) count.occupied++;
@@ -60,7 +57,7 @@ function TableActivity() {
   const status = (c: ResponseTable) =>
     c.status ? c.needAttention ? "NEEDS ATTENTION" : "OCCUPIED" : "AVAILABLE";
   return (
-    <div className="bg-[#F8FAFC] min-h-screen min-w-screen text-black flex flex-col gap-10">
+    <div className="bg-[#F8FAFC] flex-1 text-black flex flex-col gap-10">
 
       <div className='flex flex-col md:flex-row gap-3 p-6 shadow justify-between'>
         <div>
@@ -82,7 +79,7 @@ function TableActivity() {
                 <button
                   disabled={c.status}
                   className={`
-                flex flex-col  gap-4 border rounded-md p-4 px-6 
+                flex flex-col  gap-4 border rounded-md p-4 px-6
                 ${c.status ? c.needAttention ? "bg-[#e3330c] text-white" : "bg-[#e96d07] text-white" : "text-gray-600  bg-[#f3e0cb]  "}
                 `}
                 >

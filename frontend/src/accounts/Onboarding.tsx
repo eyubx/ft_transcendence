@@ -76,7 +76,7 @@ const OnboardingForm = ({ token }: { token: string }) => {
 
     return (
 
-        <div className="select-none min-h-screen flex flex-col items-center justify-center px-6">
+        <div className="select-none flex-1 flex flex-col items-center justify-center px-6">
             {errors.root && <div className="mb-4 text-red-600">{errors.root.message}</div>}
             <Card className="w-full max-w-2xl card-spacing">
                 <form onSubmit={handleSubmit((data) => {
